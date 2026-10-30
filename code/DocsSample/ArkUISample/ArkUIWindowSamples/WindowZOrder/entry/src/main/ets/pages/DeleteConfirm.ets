@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-// DeleteConfirm.ets
-// 模态子窗承载的确认弹窗页面
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 
