@@ -18,7 +18,7 @@ import { window } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 
-// 弹出确认删除操作的模态子窗
+// 弹出确认删除操作的模态窗口
 async function showDeleteConfirm(context: common.UIAbilityContext): Promise<void> {
   let mainWindow = context.windowStage.getMainWindowSync();
   let options: window.SubWindowOptions = {

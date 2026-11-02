@@ -32,7 +32,7 @@ struct DeleteConfirm {
           })
         Button('Delete')
           .onClick(() => {
-            // 此处执行删除逻辑，完成后销毁模态子窗，主窗口恢复响应
+            // 此处执行删除逻辑，完成后销毁模态窗口，主窗口恢复响应
             this.destroySubWindow();
           })
       }
