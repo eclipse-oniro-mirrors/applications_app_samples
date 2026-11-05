@@ -23,16 +23,16 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       ├── EnvInitialization.ets
-│   │       ├── EnvComponentV2.ets
-│   │       ├── EnvComponent.ets
-│   │       ├── EnvBuilderNode.ets
-│   │       ├── SubWindow.ets
-│   │       ├── EnvLambdaClosure.ets
-│   │       └── SubWindowLambda.ets
+│   │       ├── Index.ats
+│   │       ├── EnvInitialization.ats
+│   │       ├── EnvComponentV2.ats
+│   │       ├── EnvComponent.ats
+│   │       ├── EnvBuilderNode.ats
+│   │       ├── SubWindow.ats
+│   │       ├── EnvLambdaClosure.ats
+│   │       └── SubWindowLambda.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

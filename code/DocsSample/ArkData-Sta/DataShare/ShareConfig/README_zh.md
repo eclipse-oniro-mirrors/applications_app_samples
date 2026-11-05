@@ -25,9 +25,9 @@ data
 ├──entry/src/main
 |	├──ets
 |	|	├──entryability
-|	|	|	└──EntryAbility.ets         // 程序入口类
+|	|	|	└──EntryAbility.ats         // 程序入口类
 |	|	└──pages                        // 页面文件
-|	|		└──Index.ets 				// 主界面
+|	|		└──Index.ats 				// 主界面
 |	├──resources						// 资源文件目录	
 ```
 
@@ -37,7 +37,7 @@ data
   - **静态配置**：应用包在安装时提供的默认共享配置项（不依赖应用启动即生效）。
   - **动态配置**：配置发布方通过调用相关接口可以动态新增、删除或修改配置项（不依赖应用升级）。
 
-- 配置的新建、更新、读取、订阅配置变化与取消订阅的使用的功能函数都集成在[Index.ets](entry/src/main/ets/pages/Index.ets)文件中。
+- 配置的新建、更新、读取、订阅配置变化与取消订阅的使用的功能函数都集成在[Index.ats](entry/src/main/ets/pages/Index.ats)文件中。
 
   - 接口请参考：[@ohos.data.dataShare](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkdata/js-apis-data-dataShare.md)
 

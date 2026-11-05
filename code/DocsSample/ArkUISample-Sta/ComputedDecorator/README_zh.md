@@ -23,11 +23,11 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ComputedComponent.ets
-│   │   │   ├── ComputedObservedV2.ets
-│   │   │   ├── ComputedMonitor.ets
-│   │   │   └── ComputedInitParam.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ComputedComponent.ats
+│   │   │   ├── ComputedObservedV2.ats
+│   │   │   ├── ComputedMonitor.ats
+│   │   │   └── ComputedInitParam.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

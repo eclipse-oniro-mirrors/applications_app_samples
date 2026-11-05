@@ -27,13 +27,13 @@ entry/src/main/
 │  
 ├─ ets/                       # ArkTS业务代码目录（应用功能核心）
 │  ├─ entryability/           # 应用启动入口（Ability组件）
-│  │  └─ EntryAbility.ets     # 主Ability，控制应用生命周期
+│  │  └─ EntryAbility.ats     # 主Ability，控制应用生命周期
 │  │  
 │  ├─ entrybackupability/     # 备份能力（非必需，按需保留）
-│  │  └─ EntryBackupAbility.ets
+│  │  └─ EntryBackupAbility.ats
 │  │  
 │  ├─ pages/                  # 页面组件目录（用户交互界面）
-│  │  └─ Index.ets            # 首页界面代码
+│  │  └─ Index.ats            # 首页界面代码
 │  │  
 │  └─ startup/                # AppStartup启动任务目录（启动流程控制）
 │  
@@ -57,7 +57,7 @@ entry/src/main/
 
 1. 在HAP的“resources/base/profile”路径下，新建启动框架配置文件。文件名可以自定义，本文以"startup_config.json"为例。
 2. 在module.json5配置文件的appStartup标签中，添加启动框架配置文件的索引。
-3. 在“ets/startup”路径下，创建启动参数配置文件。本例中的文件名为StartupConfig.ets。
+3. 在“ets/startup”路径下，创建启动参数配置文件。本例中的文件名为StartupConfig.ats。
 4. 在启动框架配置文件startup_config.json中，添加启动参数配置文件的相关信息。
 5. 在“ets/startup”路径下，依次创建启动任务文件。
 6. 在启动框架配置文件startup_config.json中，添加启动任务配置

@@ -28,7 +28,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -48,7 +48,7 @@
       },
       {
         "name": "EnvAbility0",
-        "srcEntry": "./ets/EnvAbility/EnvAbility0.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility0.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -68,7 +68,7 @@
       },
       {
         "name": "EnvAbility1",
-        "srcEntry": "./ets/EnvAbility/EnvAbility1.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility1.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -88,7 +88,7 @@
       },
       {
         "name": "EnvAbility2",
-        "srcEntry": "./ets/EnvAbility/EnvAbility2.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility2.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -108,7 +108,7 @@
       },
       {
         "name": "EnvAbility3",
-        "srcEntry": "./ets/EnvAbility/EnvAbility3.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility3.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -128,7 +128,7 @@
       },
       {
         "name": "EnvAbility4",
-        "srcEntry": "./ets/EnvAbility/EnvAbility4.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility4.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -148,7 +148,7 @@
       },
       {
         "name": "EnvAbility5",
-        "srcEntry": "./ets/EnvAbility/EnvAbility5.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility5.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -168,7 +168,7 @@
       },
       {
         "name": "EnvAbility6",
-        "srcEntry": "./ets/EnvAbility/EnvAbility6.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility6.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -188,7 +188,7 @@
       },
       {
         "name": "EnvAbility7",
-        "srcEntry": "./ets/EnvAbility/EnvAbility7.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility7.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -208,7 +208,7 @@
       },
       {
         "name": "EnvAbility8",
-        "srcEntry": "./ets/EnvAbilityStage/EnvAbilityStage.ets",
+        "srcEntry": "./ets/EnvAbilityStage/EnvAbilityStage.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -228,7 +228,7 @@
       },
       {
         "name": "EnvAbility9",
-        "srcEntry": "./ets/EnvAbility/EnvAbility9.ets",
+        "srcEntry": "./ets/EnvAbility/EnvAbility9.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -259,7 +259,7 @@
       },
       {
         "name": "EnvAbility10",
-        "srcEntry": "./ets/EnvFormExtensionAbility/EnvFormExtensionAbility.ets",
+        "srcEntry": "./ets/EnvFormExtensionAbility/EnvFormExtensionAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -281,7 +281,7 @@
     "extensionAbilities": [
       {
         "name": "EntryBackupAbility",
-        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ats",
         "type": "backup",
         "exported": false,
         "metadata": [

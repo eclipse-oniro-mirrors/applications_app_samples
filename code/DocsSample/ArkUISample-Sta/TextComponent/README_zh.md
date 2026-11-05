@@ -36,99 +36,99 @@ entry/src/main/ets/
 |---entryability
 |---pages
 |   |---propertyString                               // 属性字符串
-|   |       |---CreateApply.ets
-|   |       |---index.ets
-|   |       |---StyledStringBaselineOffsetStyle.ets  //创建及应用文本基线偏移量对象（BaselineOffsetStyle）示例
-|   |       |---StyledStringConvertedToParagraph.ets //支持将属性字符串转换成Paragraph示例
-|   |       |---StyledStringDecorationStyle.ets      //创建及应用文本装饰线对象（DecorationStyle）示例
-|   |       |---StyledStringGestureStyle.ets
-|   |       |---StyledStringHtml.ets
-|   |       |---StyledStringHtmlOne.ets              //格式转换场景二示例
-|   |       |---StyledStringImageAttachment.ets
-|   |       |---StyledStringLetterSpacingStyle.ets   //创建及应用文本字符间距对象（LetterSpacingStyle）示例
-|   |       |---StyledStringLineHeightStyle.ets      //创建及应用文本行高对象（LineHeightStyle）示例
-|   |       |---StyledStringParagraphStyle.ets
-|   |       |---StyledStringParagraphStyleOne.ets    //设置段落样式方法一示例
-|   |       |---StyledStringReplaceParagraphStyle.ets  //设置段落样式方法二示例
-|   |       |---StyledStringSceneExample.ets
-|   |       |---StyledStringStyle.ets
-|   |       |---StyledStringTextShadowStyle.ets      //创建及应用文本阴影对象（TextShadowStyle）示例
-|   |       |---StyledStringTextStyle.ets            //创建及应用文本字体样式对象（TextStyle）示例
+|   |       |---CreateApply.ats
+|   |       |---index.ats
+|   |       |---StyledStringBaselineOffsetStyle.ats  //创建及应用文本基线偏移量对象（BaselineOffsetStyle）示例
+|   |       |---StyledStringConvertedToParagraph.ats //支持将属性字符串转换成Paragraph示例
+|   |       |---StyledStringDecorationStyle.ats      //创建及应用文本装饰线对象（DecorationStyle）示例
+|   |       |---StyledStringGestureStyle.ats
+|   |       |---StyledStringHtml.ats
+|   |       |---StyledStringHtmlOne.ats              //格式转换场景二示例
+|   |       |---StyledStringImageAttachment.ats
+|   |       |---StyledStringLetterSpacingStyle.ats   //创建及应用文本字符间距对象（LetterSpacingStyle）示例
+|   |       |---StyledStringLineHeightStyle.ats      //创建及应用文本行高对象（LineHeightStyle）示例
+|   |       |---StyledStringParagraphStyle.ats
+|   |       |---StyledStringParagraphStyleOne.ats    //设置段落样式方法一示例
+|   |       |---StyledStringReplaceParagraphStyle.ats  //设置段落样式方法二示例
+|   |       |---StyledStringSceneExample.ats
+|   |       |---StyledStringStyle.ats
+|   |       |---StyledStringTextShadowStyle.ats      //创建及应用文本阴影对象（TextShadowStyle）示例
+|   |       |---StyledStringTextStyle.ats            //创建及应用文本字体样式对象（TextStyle）示例
 |   |---richEditor                                   // 富文本
-|   |       |---AddBuilderDecoratorContent.ets
-|   |       |---AddEvent.ets
-|   |       |---AddImageContent.ets
-|   |       |---AddSymbolSpanContent.ets
-|   |       |---AddTextContent.ets
-|   |       |---BackplaneHighlighting.ets
-|   |       |---CreateRichEditor.ets
-|   |       |---DisableSystemServiceMenu.ets
-|   |       |---GetGraphicInfoInComponent.ets
-|   |       |---index.ets
-|   |       |---SetAttributes.ets
-|   |       |---SetUserPresetTextStyles.ets
+|   |       |---AddBuilderDecoratorContent.ats
+|   |       |---AddEvent.ats
+|   |       |---AddImageContent.ats
+|   |       |---AddSymbolSpanContent.ats
+|   |       |---AddTextContent.ats
+|   |       |---BackplaneHighlighting.ats
+|   |       |---CreateRichEditor.ats
+|   |       |---DisableSystemServiceMenu.ats
+|   |       |---GetGraphicInfoInComponent.ats
+|   |       |---index.ats
+|   |       |---SetAttributes.ats
+|   |       |---SetUserPresetTextStyles.ats
 |   |---symbol                                       // 图标小符号
-|   |       |---index.ets
-|   |       |---CreatSymbolGlyph.ets
-|   |       |---SymbolAddEvent.ets
-|   |       |---SymbolAddToText.ets
-|   |       |---SymbolCustomIconAnimation.ets
-|   |       |---SymbolSceneExample.ets
-|   |       |---SymbolShadowAndColor.ets
+|   |       |---index.ats
+|   |       |---CreatSymbolGlyph.ats
+|   |       |---SymbolAddEvent.ats
+|   |       |---SymbolAddToText.ats
+|   |       |---SymbolCustomIconAnimation.ats
+|   |       |---SymbolSceneExample.ats
+|   |       |---SymbolShadowAndColor.ats
 |   |---text                                         // 文本显示
-|   |       |---index.ets
-|   |       |---AIMenu.ets
-|   |       |---BindSelectionMenu.ets
-|   |       |---ContentTransition.ets
-|   |       |---CreateText.ets
-|   |       |---CustomAndBlockMenus.ets
-|   |       |---CustomTextStyle.ets
-|   |       |---DisplayedTogether.ets
-|   |       |---EnableAutoSpacing.ets
-|   |       |---GeneralEvents.ets
-|   |       |---HeightAdaptivePolicy.ets
-|   |       |---LengthMetric.ets
-|   |       |---LineSpacing.ets
-|   |       |---PrepareMenu.ets
-|   |       |---SelectMenu.ets
-|   |       |---SelectionChange.ets
-|   |       |---ServiceMenuItems.ets
-|   |       |---ShaderStyle.ets
-|   |       |---TextAddEvent.ets
-|   |       |---TextHotSearch.ets
-|   |       |---TextLayout.ets
-|   |       |---TextLong.ets
-|   |       |---TextLongTow.ets
-|   |       |---TextSpan.ets
-|   |       |---TextSpanOnHover.ets
-|   |       |---WordBreakd.ets
-|   |       |---TextMenuShowSubWindow.ets
+|   |       |---index.ats
+|   |       |---AIMenu.ats
+|   |       |---BindSelectionMenu.ats
+|   |       |---ContentTransition.ats
+|   |       |---CreateText.ats
+|   |       |---CustomAndBlockMenus.ats
+|   |       |---CustomTextStyle.ats
+|   |       |---DisplayedTogether.ats
+|   |       |---EnableAutoSpacing.ats
+|   |       |---GeneralEvents.ats
+|   |       |---HeightAdaptivePolicy.ats
+|   |       |---LengthMetric.ats
+|   |       |---LineSpacing.ats
+|   |       |---PrepareMenu.ats
+|   |       |---SelectMenu.ats
+|   |       |---SelectionChange.ats
+|   |       |---ServiceMenuItems.ats
+|   |       |---ShaderStyle.ats
+|   |       |---TextAddEvent.ats
+|   |       |---TextHotSearch.ats
+|   |       |---TextLayout.ats
+|   |       |---TextLong.ats
+|   |       |---TextLongTow.ats
+|   |       |---TextSpan.ats
+|   |       |---TextSpanOnHover.ats
+|   |       |---WordBreakd.ats
+|   |       |---TextMenuShowSubWindow.ats
 |   |---textImageMixedLayout                         // 图文混排
-|   |       |---index.ets
-|   |       |---TextImageAttribute.ets
-|   |       |---TextImageComponent.ets
+|   |       |---index.ats
+|   |       |---TextImageAttribute.ats
+|   |       |---TextImageComponent.ats
 |   |---testInput                                    // 文本输入
-|   |       |---index.ets
-|   |       |---AutoFill.ets
-|   |       |---CreatTextInput.ets
-|   |       |---CursorAvoidance.ets
-|   |       |---CustomTextInputStyle.ets
-|   |       |---DisableSystemServiceMenuItems.ets
-|   |       |---KeyboardAvoidance.ets
-|   |       |---NormalQuestion.ets
-|   |       |---SelectMenu.ets
-|   |       |---SetInputMultiTypeStyle.ets
-|   |       |---SetProperty.ets
-|   |       |---SetTextInputType.ets
-|   |       |---SetTextMargin.ets
-|   |       |---TextInputAddEvent.ets
-|   |       |---TextMenuShowSubWindow.ets
+|   |       |---index.ats
+|   |       |---AutoFill.ats
+|   |       |---CreatTextInput.ats
+|   |       |---CursorAvoidance.ats
+|   |       |---CustomTextInputStyle.ats
+|   |       |---DisableSystemServiceMenuItems.ats
+|   |       |---KeyboardAvoidance.ats
+|   |       |---NormalQuestion.ats
+|   |       |---SelectMenu.ats
+|   |       |---SetInputMultiTypeStyle.ats
+|   |       |---SetProperty.ats
+|   |       |---SetTextInputType.ats
+|   |       |---SetTextMargin.ats
+|   |       |---TextInputAddEvent.ats
+|   |       |---TextMenuShowSubWindow.ats
 |   |---manageKeyBoard                               // 键盘管理
-|   |       |---index.ets
-|   |       |---RequestFocusCloseKeyBoard.ets
-|   |       |---TextInputControllerCloseKeyboard.ets
+|   |       |---index.ats
+|   |       |---RequestFocusCloseKeyBoard.ats
+|   |       |---TextInputControllerCloseKeyboard.ats
 |---pages
-|   |---Index.ets                                    // 应用主页面
+|   |---Index.ats                                    // 应用主页面
 ```
 
 ## 具体实现

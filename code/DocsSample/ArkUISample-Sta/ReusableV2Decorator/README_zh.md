@@ -23,18 +23,18 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ReusableV2BasicUsage.ets
-│   │   │   ├── ReusableV2Lifecycle.ets
-│   │   │   ├── ReusableV2Freeze.ets
-│   │   │   ├── ReusableV2Reset.ets
-│   │   │   ├── ReusableV2ResetMonitor.ets
-│   │   │   ├── ReusableV2IfUsage.ets
-│   │   │   ├── ReusableV2RepeatUsage.ets
-│   │   │   ├── ReusableV2RepeatTemplate.ets
-│   │   │   ├── ReusableV2RepeatNoLazy.ets
-│   │   │   ├── ReusableV2ForEachUsage.ets
-│   │   │   └── ReusableV2LazyForEachUsage.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ReusableV2BasicUsage.ats
+│   │   │   ├── ReusableV2Lifecycle.ats
+│   │   │   ├── ReusableV2Freeze.ats
+│   │   │   ├── ReusableV2Reset.ats
+│   │   │   ├── ReusableV2ResetMonitor.ats
+│   │   │   ├── ReusableV2IfUsage.ats
+│   │   │   ├── ReusableV2RepeatUsage.ats
+│   │   │   ├── ReusableV2RepeatTemplate.ats
+│   │   │   ├── ReusableV2RepeatNoLazy.ats
+│   │   │   ├── ReusableV2ForEachUsage.ats
+│   │   │   └── ReusableV2LazyForEachUsage.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

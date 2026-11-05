@@ -18,16 +18,16 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                     // 程序入口类 
+│   |   |   └── EntryAbility.ats                     // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-│   |   |   |   ├── CheckRenderNodeDisposed.ets      // 检查RenderNode是否释放
-│   |   |   |   ├── CustomDraw.ets                   // 自定义绘制
-│   |   |   |   ├── CustomDrawCanvas.ets             // 自定义绘制画布变换
-│   |   |   |   ├── OperationNodeTree.ets            // 操作节点树
-│   |   |   |   ├── RenderingProperties.ets          // 渲染属性
-│   |   |   |   └── SetLabel.ets                     // 设置标签
-│   │   │   └── Index.ets                            // 主界面
+│   |   |   |   ├── CheckRenderNodeDisposed.ats      // 检查RenderNode是否释放
+│   |   |   |   ├── CustomDraw.ats                   // 自定义绘制
+│   |   |   |   ├── CustomDrawCanvas.ats             // 自定义绘制画布变换
+│   |   |   |   ├── OperationNodeTree.ats            // 操作节点树
+│   |   |   |   ├── RenderingProperties.ats          // 渲染属性
+│   |   |   |   └── SetLabel.ats                     // 设置标签
+│   │   │   └── Index.ats                            // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

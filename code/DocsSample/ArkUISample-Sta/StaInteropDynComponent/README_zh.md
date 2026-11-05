@@ -23,8 +23,8 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   └── StaDynComponent.ets
+│   │   │   ├── Index.ats
+│   │   │   └── StaDynComponent.ats
 │   └── resources
 │       ├── ...
 ├─── ...

@@ -2,7 +2,7 @@
 
 ### 介绍
 
-此Sample为开发指南中图片 **开发指导(ArkTS静态模式)** 章节中部分示例代码的工程。包含图片解码为PixelMap以及图片解码为Picture的相关操作，使用ArkTS静态模式（'use static'）实现。
+此Sample为开发指南中图片 **开发指导(ArkTS静态模式)** 章节中部分示例代码的工程。包含图片解码为PixelMap以及图片解码为Picture的相关操作，使用ArkTS静态模式（.ats后缀）实现。
 
 ### 效果预览
 
@@ -34,9 +34,9 @@
 │       │   │   ├── entryability
 │       │   │   │   └── EntryAbility.ts
 │       │   │   └── pages
-│       │   │       └── Index.ets  // 菜单页面。
-│       │   │       └── DecodeToPixelMap.ets // 图片解码为PixelMap页面。
-│       │   │       └── DecodeToPicture.ets // 图片解码为Picture页面。
+│       │   │       └── Index.ats  // 菜单页面。
+│       │   │       └── DecodeToPixelMap.ats // 图片解码为PixelMap页面。
+│       │   │       └── DecodeToPicture.ats // 图片解码为Picture页面。
 │       │   ├── module.json5
 │       │   └── resources
 │       │       ├── base
@@ -67,8 +67,8 @@
 
 ### 具体实现
 
-+ 图片解码为PixelMap功能在DecodeToPixelMap页面中实现，通过createPixelMap接口将图片解码为PixelMap对象，源码参考[DecodeToPixelMap.ets](./entry/src/main/ets/pages/DecodeToPixelMap.ets)。
-+ 图片解码为Picture功能在DecodeToPicture页面中实现，通过createPicture接口将图片解码为Picture对象，并通过getMainPixelmap获取主PixelMap进行显示，源码参考[DecodeToPicture.ets](./entry/src/main/ets/pages/DecodeToPicture.ets)。
++ 图片解码为PixelMap功能在DecodeToPixelMap页面中实现，通过createPixelMap接口将图片解码为PixelMap对象，源码参考[DecodeToPixelMap.ats](./entry/src/main/ets/pages/DecodeToPixelMap.ats)。
++ 图片解码为Picture功能在DecodeToPicture页面中实现，通过createPicture接口将图片解码为Picture对象，并通过getMainPixelmap获取主PixelMap进行显示，源码参考[DecodeToPicture.ats](./entry/src/main/ets/pages/DecodeToPicture.ats)。
 
 ### 相关权限
 

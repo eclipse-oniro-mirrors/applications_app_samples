@@ -36,9 +36,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---|---|---WebFocusManagement.ets
 |---|---|---WebFocusManagement2.ets
 |---resources								// 静态资源

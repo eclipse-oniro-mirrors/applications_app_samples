@@ -102,16 +102,16 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
 |---|---|---FixingPageFlickering.ets
-|---|---|---Index.ets						// 首页
-|---|---|---OnRenderExited.ets
-|---|---|---OnRenderProcessNotResponding.ets
+|---|---|---Index.ats						// 首页
+|---|---|---OnRenderExited.ats
+|---|---|---OnRenderProcessNotResponding.ats
 |---|---|---onRenderProcessResponding.ets
-|---|---|---SetRenderProcessMode.ets
-|---|---|---TerminateRenderProcess.ets    
-|---|---|---WebComponentCreat.ets 
+|---|---|---SetRenderProcessMode.ats
+|---|---|---TerminateRenderProcess.ats    
+|---|---|---WebComponentCreat.ats 
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

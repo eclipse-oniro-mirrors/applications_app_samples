@@ -38,13 +38,13 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---ChangeUserAgent.ets
-|---|---|---onInterceptRequest.ets
-|---|---|---Index.ets						// 首页
-|---|---|---OpenPermissions.ets
-|---|---|---SetPath.ets
+|---|---|---ChangeUserAgent.ats
+|---|---|---onInterceptRequest.ats
+|---|---|---Index.ats						// 首页
+|---|---|---OpenPermissions.ats
+|---|---|---SetPath.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

@@ -31,7 +31,7 @@ entry/src/
  │   │       ├── exitAbility1.ets            
  │   │       ├── exitAbility2.ets
  │   │   ├── pages
- │   │       ├── Index.ets                   // 首页
+ │   │       ├── Index.ats                   // 首页
  │   ├── module.json5
  │   └── resources
  ├── ohosTest
@@ -44,7 +44,7 @@ entry/src/
 * 获取应用异常退出原因
     * 获取应用异常通过AbilityConstant.LaunchParam参数lastExitReason字段获取，具体源码参考：[ExitAbility1](./entry/src/main/ets/exitability/ExitAbility1.ets)
 * 获取应用异常退出原因类型：
-    * 通过lastExitReason获取不同的退出原因类型（取APP_FREEZE和SIGNAL等）退出原因。源码参考：[ExitAbility](./entry/src/main/ets/exitability/ExitAbility.ets)
+    * 通过lastExitReason获取不同的退出原因类型（取APP_FREEZE和SIGNAL等）退出原因。源码参考：[ExitAbility](./entry/src/main/ets/exitability/ExitAbility.ats)
 
 ### 相关权限
 

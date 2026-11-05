@@ -22,11 +22,11 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---entrybackupability
 |---|---|---EntryBackupAbility.ets
 |---|---pages
-|---|---|---Index.ets						// 首页，包含连接和断开逻辑
+|---|---|---Index.ats						// 首页，包含连接和断开逻辑
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

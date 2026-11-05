@@ -23,7 +23,7 @@ entry/src/main/ets/
 ├──entryability
 ├──entrybackupability
 └──pages
-    └── Index.ets                           // 表冠输入案例   
+    └── Index.ats                           // 表冠输入案例   
 ```
 
 ## 具体实现

@@ -27,15 +27,15 @@
 ```
 entry/src/main/ets/
 |---entryability
-|   |---EntryAbility.ets                    // 应用入口，加载首页
+|   |---EntryAbility.ats                    // 应用入口，加载首页
 |---pages
-|   |---Index.ets                           // 示例入口页面，跳转到各ParallelizeUI示例
-|   |---ExternalState.ets                   // 演示ParallelizeUI中直接使用外部状态变量的限制
-|   |---ParameterConstruction.ets           // 演示通过ParallelizeUI<T>构造并行创建参数
-|   |---MockData.ets                        // 并行创建卡片示例数据
-|   |---Page.ets                            // 演示开启和关闭ParallelizeUI创建卡片组件
-|   |---ParallelDemo.ets                    // 演示非List/Grid容器中的循环并行创建
-|   |---ListParallel.ets                    // 演示List容器中按需并行创建子组件
+|   |---Index.ats                           // 示例入口页面，跳转到各ParallelizeUI示例
+|   |---ExternalState.ats                   // 演示ParallelizeUI中直接使用外部状态变量的限制
+|   |---ParameterConstruction.ats           // 演示通过ParallelizeUI<T>构造并行创建参数
+|   |---MockData.ats                        // 并行创建卡片示例数据
+|   |---Page.ats                            // 演示开启和关闭ParallelizeUI创建卡片组件
+|   |---ParallelDemo.ats                    // 演示非List/Grid容器中的循环并行创建
+|   |---ListParallel.ats                    // 演示List容器中按需并行创建子组件
 |---models
 |   |---MyCallback.ets                      // 回调示例模型
 ```
@@ -43,22 +43,22 @@ entry/src/main/ets/
 ### 具体实现
 
 一、外部状态变量使用限制
-1. 在`ExternalState.ets`中，`ParallelizeUI`内部不能直接使用外部定义的状态变量。
+1. 在`ExternalState.ats`中，`ParallelizeUI`内部不能直接使用外部定义的状态变量。
 2. 如需在并行创建的组件中使用外部状态，需要通过参数构造函数传入。
 
 二、通过参数构造传递外部状态
-1. 在`ParameterConstruction.ets`中定义Param类封装外部状态变量。
+1. 在`ParameterConstruction.ats`中定义Param类封装外部状态变量。
 2. 使用`ParallelizeUI<Param>`的参数构造函数返回`new Param(this.str)`，在并行UI构建函数中通过param读取数据。
 3. 点击UpperCase按钮更新外层状态变量，重新构造参数后刷新并行创建的Text组件。
 
 三、并行化创建组件
-1. 在`MockData.ets`中构造应用卡片和服务卡片数据。
-2. 首页进入`Page.ets`时通过路由参数传入`isEnable`，用于控制`ParallelizeUI`是否开启并行创建。
+1. 在`MockData.ats`中构造应用卡片和服务卡片数据。
+2. 首页进入`Page.ats`时通过路由参数传入`isEnable`，用于控制`ParallelizeUI`是否开启并行创建。
 3. `cardTypeInfos1`使用`ForEach`串行创建，`cardTypeInfos2`通过`ParallelizeUI<Param>`并行创建，并通过参数构造函数传入页面状态。
 
 四、循环并行创建子组件
-1. 在`ParallelDemo.ets`中，使用`ParallelizeUI<Int, CardInfo>({ enable: true }, this.arr, ...)`在非List/Grid容器中循环并行创建卡片组件。
-2. 在`ListParallel.ets`中，使用`ParallelizeUI<Int, Info>({ enable: true }, this.arr, ...)`在List容器中按需并行创建ListItem子组件。
+1. 在`ParallelDemo.ats`中，使用`ParallelizeUI<Int, CardInfo>({ enable: true }, this.arr, ...)`在非List/Grid容器中循环并行创建卡片组件。
+2. 在`ListParallel.ats`中，使用`ParallelizeUI<Int, Info>({ enable: true }, this.arr, ...)`在List容器中按需并行创建ListItem子组件。
 
 ### 相关权限
 

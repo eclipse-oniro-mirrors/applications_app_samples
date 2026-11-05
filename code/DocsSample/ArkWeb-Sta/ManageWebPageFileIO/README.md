@@ -87,25 +87,25 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       ├── Index.ets                   // 主页
-│           │       ├── UploadFiles.ets             // 上传文件
-│           │       ├── UploadFilesCamera.ets       // 相机上传
-│           │       ├── UploadFilesDefault.ets      // 默认上传
-│           │       ├── downloadUtil.ets            // 下载工具
-│           │       ├── InitiatingADownloadTask.ets // 发起下载
-│           │       ├── ListenForPageDown.ets       // 监听下载
-│           │       ├── ResumeDownload.ets          // 恢复下载
-│           │       └── SaveFile.ets                // 保存文件
+│           │       ├── Index.ats                   // 主页
+│           │       ├── UploadFiles.ats             // 上传文件
+│           │       ├── UploadFilesCamera.ats       // 相机上传
+│           │       ├── UploadFilesDefault.ats      // 默认上传
+│           │       ├── downloadUtil.ats            // 下载工具
+│           │       ├── InitiatingADownloadTask.ats // 发起下载
+│           │       ├── ListenForPageDown.ats       // 监听下载
+│           │       ├── ResumeDownload.ats          // 恢复下载
+│           │       └── SaveFile.ats                // 保存文件
 │           └── resources                           // 应用资源文件
 ```
 
 ### 具体实现
 
-* 上传文件，源码参考[UploadFiles.ets](./entry/src/main/ets/pages/UploadFiles.ets)
+* 上传文件，源码参考[UploadFiles.ats](./entry/src/main/ets/pages/UploadFiles.ats)
   * 在拦截回调中调用DocumentViewPicker启动文件选择器，通过异步方式允许用户从设备存储中选择目标文档，获取对应的文件url。调用FileSelectorResult对象的handleFileList方法，通知Web组件进行文件选择操作。
-* 使用Web组件的下载能力，源码参考[ResumeDownload.ets](./entry/src/main/ets/pages/ResumeDownload.ets)
+* 使用Web组件的下载能力，源码参考[ResumeDownload.ats](./entry/src/main/ets/pages/ResumeDownload.ats)
   * 实例化WebDownloadDelegate对象并通过setDownloadDelegate接口将其绑定至当前Web控制器，接管Web组件的下载行为。
   * 在onBeforeDownload中指定文件存储路径，在onDownloadUpdated中实时获取进度。
   * 通过saveDownloadInfo将当前的下载任务信息序列化保存，用于后续恢复下载任务。

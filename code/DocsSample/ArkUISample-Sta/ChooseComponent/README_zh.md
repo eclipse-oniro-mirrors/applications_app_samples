@@ -32,24 +32,24 @@ entry/src/main/ets/
 |     |---button
 |     |      |---ButtionCase1.ets                       // 按钮创建示例代码
 |     |      |---ButtionCase2.ets                       // 按钮创建示例代码
-|     |      |---CreateButton.ets                       // 按钮创建示例代码
-|     |      |---ButtonCustomStyle.ets                  // 按钮自定义示例代码
-|     |      |---FloatingButton.ets                       // 按钮悬浮场景示例代码
-|     |      |---HoverButtonExample.ets                 // 按钮悬浮场景示例代码
-|     |      |---Index.ets                           // 第二层级目录
-|     |      |---SetButtonType.ets                       // 按钮类型设置示例代码
-|     |      |---SubmitForm.ets                       // 按钮注册场景示例代码
+|     |      |---CreateButton.ats                       // 按钮创建示例代码
+|     |      |---ButtonCustomStyle.ats                  // 按钮自定义示例代码
+|     |      |---FloatingButton.ats                       // 按钮悬浮场景示例代码
+|     |      |---HoverButtonExample.ats                 // 按钮悬浮场景示例代码
+|     |      |---Index.ats                           // 第二层级目录
+|     |      |---SetButtonType.ats                       // 按钮类型设置示例代码
+|     |      |---SubmitForm.ats                       // 按钮注册场景示例代码
 |     |---radio
-|     |      |---RadioButton.ets                         // 2个单选框场景示例代码
-|     |      |---RadioSample.ets                         // 单选框场景示例代码
-|     |      |---Index.ets                           // 第二层级目录
+|     |      |---RadioButton.ats                         // 2个单选框场景示例代码
+|     |      |---RadioSample.ats                         // 单选框场景示例代码
+|     |      |---Index.ats                           // 第二层级目录
 |     |---toggle
-|     |      |---CreateToggle.ets                       // 切换按钮创建示例代码
-|     |      |---ToggleCustomStyle.ets              // 切换按钮自定义示例代码
-|     |      |---ToggleCaseExample.ets                       // 切换按钮场景示例代码
-|     |      |---Index.ets                           // 第二层级目录
+|     |      |---CreateToggle.ats                       // 切换按钮创建示例代码
+|     |      |---ToggleCustomStyle.ats              // 切换按钮自定义示例代码
+|     |      |---ToggleCaseExample.ats                       // 切换按钮场景示例代码
+|     |      |---Index.ats                           // 第二层级目录
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                       // 示例代码测试代码

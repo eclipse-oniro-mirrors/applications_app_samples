@@ -48,56 +48,56 @@
 |       |-- main
 |       |   |-- ets
 |       |   |   |-- common
-|       |   |   |   |-- Card.ets
-|       |   |   |   |-- Route.ets
-|       |   |   |   |-- resource.ets
+|       |   |   |   |-- Card.ats
+|       |   |   |   |-- Route.ats
+|       |   |   |   |-- resource.ats
 |       |   |   |-- entryability
-|       |   |   |   |-- EntryAbility.ets
+|       |   |   |   |-- EntryAbility.ats
 |       |   |   |-- pages
-|       |   |   |   |-- Index.ets
+|       |   |   |   |-- Index.ats
 |       |   |   |   |-- lazyCustomLayout
-|       |   |   |   |   |-- Index.ets
-|       |   |   |   |   |-- CustomLazyColumnLayoutSample.ets
-|       |   |   |   |   |-- CustomLazyGridLayoutSample.ets
-|       |   |   |   |   |-- CustomLazyWaterFlowLayoutSample.ets
-|       |   |   |   |   |-- LazyColumnLayoutAlgorithm.ets
-|       |   |   |   |   |-- LazyGridLayoutAlgorithm.ets
-|       |   |   |   |   |-- LazyWaterFlowLayoutAlgorithm.ets
+|       |   |   |   |   |-- Index.ats
+|       |   |   |   |   |-- CustomLazyColumnLayoutSample.ats
+|       |   |   |   |   |-- CustomLazyGridLayoutSample.ats
+|       |   |   |   |   |-- CustomLazyWaterFlowLayoutSample.ats
+|       |   |   |   |   |-- LazyColumnLayoutAlgorithm.ats
+|       |   |   |   |   |-- LazyGridLayoutAlgorithm.ats
+|       |   |   |   |   |-- LazyWaterFlowLayoutAlgorithm.ats
 |       |   |   |   |-- arcSwiper
-|       |   |   |   |   |-- ArcSwiperAction.ets
-|       |   |   |   |   |-- ArcSwiperHorizontal.ets
-|       |   |   |   |   |-- ArcSwiperSideSlip.ets
-|       |   |   |   |   |-- ArcSwiperStyles.ets
-|       |   |   |   |   |-- ArcSwiperToggle.ets
-|       |   |   |   |   |-- ArcSwiperVertical.ets
-|       |   |   |   |   |-- index.ets
+|       |   |   |   |   |-- ArcSwiperAction.ats
+|       |   |   |   |   |-- ArcSwiperHorizontal.ats
+|       |   |   |   |   |-- ArcSwiperSideSlip.ats
+|       |   |   |   |   |-- ArcSwiperStyles.ats
+|       |   |   |   |   |-- ArcSwiperToggle.ats
+|       |   |   |   |   |-- ArcSwiperVertical.ats
+|       |   |   |   |   |-- index.ats
 |       |   |   |   |-- swiper
-|       |   |   |   |   |-- SwiperAndTabsLinkage.ets
-|       |   |   |   |   |-- SwiperAutoPlay.ets
-|       |   |   |   |   |-- SwiperCustomAnimation.ets
-|       |   |   |   |   |-- SwiperDigitIndicatorIgnoreComponentSize.ets
-|       |   |   |   |   |-- SwiperDirection.ets
-|       |   |   |   |   |-- SwiperIgnoreComponentSize.ets
-|       |   |   |   |   |-- SwiperIndicatorStyle.ets
-|       |   |   |   |   |-- SwiperLoop.ets
-|       |   |   |   |   |-- SwiperMultiPage.ets
-|       |   |   |   |   |-- SwiperPageSwitchMethod.ets
-|       |   |   |   |   |-- SwiperVisibleContentPosition.ets
-|       |   |   |   |   |-- index.ets
+|       |   |   |   |   |-- SwiperAndTabsLinkage.ats
+|       |   |   |   |   |-- SwiperAutoPlay.ats
+|       |   |   |   |   |-- SwiperCustomAnimation.ats
+|       |   |   |   |   |-- SwiperDigitIndicatorIgnoreComponentSize.ats
+|       |   |   |   |   |-- SwiperDirection.ats
+|       |   |   |   |   |-- SwiperIgnoreComponentSize.ats
+|       |   |   |   |   |-- SwiperIndicatorStyle.ats
+|       |   |   |   |   |-- SwiperLoop.ats
+|       |   |   |   |   |-- SwiperMultiPage.ats
+|       |   |   |   |   |-- SwiperPageSwitchMethod.ats
+|       |   |   |   |   |-- SwiperVisibleContentPosition.ats
+|       |   |   |   |   |-- index.ats
 |       |   |   |   |-- tabs
-|       |   |   |       |-- AgeFriendlyTabs.ets
-|       |   |   |       |-- BottomTabBar.ets
-|       |   |   |       |-- ContentPageNoAndTabLinkage.ets
-|       |   |   |       |-- ContentWillChange.ets
-|       |   |   |       |-- CustomTabBar.ets
-|       |   |   |       |-- FixedTabBar.ets
-|       |   |   |       |-- NumberOfCachesTabBar.ets
-|       |   |   |       |-- ScrollableTabBar.ets
-|       |   |   |       |-- SideTabBar.ets
-|       |   |   |       |-- SwipeLockedTabBar.ets
-|       |   |   |       |-- TabsLayout.ets
-|       |   |   |       |-- TopTabBar.ets
-|       |   |   |       |-- index.ets
+|       |   |   |       |-- AgeFriendlyTabs.ats
+|       |   |   |       |-- BottomTabBar.ats
+|       |   |   |       |-- ContentPageNoAndTabLinkage.ats
+|       |   |   |       |-- ContentWillChange.ats
+|       |   |   |       |-- CustomTabBar.ats
+|       |   |   |       |-- FixedTabBar.ats
+|       |   |   |       |-- NumberOfCachesTabBar.ats
+|       |   |   |       |-- ScrollableTabBar.ats
+|       |   |   |       |-- SideTabBar.ats
+|       |   |   |       |-- SwipeLockedTabBar.ats
+|       |   |   |       |-- TabsLayout.ats
+|       |   |   |       |-- TopTabBar.ats
+|       |   |   |       |-- index.ats
 |       |   |   |-- res
 |       |   |       |-- waterFlow(0).JPG
 |       |   |       |-- waterFlow(1).JPG

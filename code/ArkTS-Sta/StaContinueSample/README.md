@@ -18,7 +18,7 @@ StaContinueSample/
 │   └── src/main/ets/
 │       ├── entryability/    # 应用入口
 │       └── pages/           # 页面
-│           └── Index.ets    # 主页面
+│           └── Index.ats    # 主页面
 ```
 
 本项目演示了应用的跨设备迁移功能，主要涉及以下两个核心接口：

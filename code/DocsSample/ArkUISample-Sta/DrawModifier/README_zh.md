@@ -18,13 +18,13 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                         // 程序入口类 
+│   |   |   └── EntryAbility.ats                         // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-│   |   |   |   ├── DrawForeground.ets                   // 自定义前景绘制
-│   |   |   |   └── DrawFrontDrawContentDrawBehind.ets   // 自定义前后景与内容绘制
-│   │   │   └── DrawModifierInterface.ets                // DrawModifier接口定义
-│   │   │   └── Index.ets                                // 主界面
+│   |   |   |   ├── DrawForeground.ats                   // 自定义前景绘制
+│   |   |   |   └── DrawFrontDrawContentDrawBehind.ats   // 自定义前后景与内容绘制
+│   │   │   └── DrawModifierInterface.ats                // DrawModifier接口定义
+│   │   │   └── Index.ats                                // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

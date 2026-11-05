@@ -25,21 +25,21 @@
 ```
 entry/src/main/ets
 |---entryability
-|   |---EntryAbility.ets                   // UIAbility定义，同步权限和context获取
+|   |---EntryAbility.ats                   // UIAbility定义，同步权限和context获取
 |---pages
-|   |---Index.ets                          // UI界面布局
-|   |---KvStoreInterface.ets               // 接口调用实现
+|   |---Index.ats                          // UI界面布局
+|   |---KvStoreInterface.ats               // 接口调用实现
 ```
 
 ### 具体实现
 
-* 主UI界面，功能包括创建数据库，数据库增，删，查，同步，订阅，关闭和删除数据库，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)。
+* 主UI界面，功能包括创建数据库，数据库增，删，查，同步，订阅，关闭和删除数据库，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)。
     * 使用CreateKvManager，GetKvStore来创建数据库。
     * 通过Put，Get，Delete，Backup，Restore，DeleteBackup，On，Sync进行数据库的增、删、查询数据、备份数据、恢复数据、删除备份、订阅和数据端端同步。
     * 通过CloseKvStore关闭数据库，DeleteKvStore删除数据库。
 
-* 接口实现端，实现主UI界面按键功能，源码参考：[KvStoreInterface.ets](entry/src/main/ets/pages/KvStoreInterface.ets)。
-* entryability端，实现申请同步权限，源码参考：[EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)。
+* 接口实现端，实现主UI界面按键功能，源码参考：[KvStoreInterface.ats](entry/src/main/ets/pages/KvStoreInterface.ats)。
+* entryability端，实现申请同步权限，源码参考：[EntryAbility.ats](entry/src/main/ets/entryability/EntryAbility.ats)。
 
 ### 相关权限
 

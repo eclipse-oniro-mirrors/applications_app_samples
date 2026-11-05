@@ -30,7 +30,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -50,7 +50,7 @@
       },
       {
         "name": "MyAppServiceExtAbility",
-        "srcEntry": "./ets/myappserviceextability/MyAppServiceExtAbility.ets",
+        "srcEntry": "./ets/myappserviceextability/MyAppServiceExtAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -74,7 +74,7 @@
       // [StartExclude  my_app_service_module_start]
       {
         "name": "EntryBackupAbility",
-        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ats",
         "type": "backup",
         "exported": false,
         "metadata": [
@@ -89,7 +89,7 @@
         "description": "appService",
         "type": "appService",
         "exported": true,
-        "srcEntry": "./ets/myappserviceextabilitytwo/MyAppServiceExtAbility.ets",
+        "srcEntry": "./ets/myappserviceextabilitytwo/MyAppServiceExtAbility.ats",
         "appIdentifierAllowList": [
           // 此处填写允许启动该后台服务的客户端应用的appIdentifier列表
         ]
@@ -100,7 +100,7 @@
         "description": "appService",
         "type": "appService",
         "exported": true,
-        "srcEntry": "./ets/myappserviceextability/MyAppServiceExtAbility.ets",
+        "srcEntry": "./ets/myappserviceextability/MyAppServiceExtAbility.ats",
         "appIdentifierAllowList": [
           // 此处填写允许启动该后台服务的客户端应用的appIdentifier列表
         ]

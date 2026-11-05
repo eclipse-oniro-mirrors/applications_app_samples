@@ -33,18 +33,18 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---Cache_one.ets					// 配置页面资源的缓存模式
-|---|---|---Cache_two.ets					// 清除已缓存的资源
-|---|---|---CookieManagement.ets			// 设置单个Cookie的值
-|---|---|---CookieManagement_LazyInitializeWebEngine.ets
-|---|---|---DomStorage.ets					// 配置Dom Storage
-|---|---|---UserAgent_one.ets				// 获取默认用户代理
-|---|---|---UserAgent_two.ets				// 设置自定义用户代理
-|---|---|---UserAgent_three.ets				// 获取自定义用户代理
-|---|---|---UserAgent_four.ets				// 设置应用级自定义用户代理
+|---|---|---Index.ats						// 首页
+|---|---|---Cache_one.ats					// 配置页面资源的缓存模式
+|---|---|---Cache_two.ats					// 清除已缓存的资源
+|---|---|---CookieManagement.ats			// 设置单个Cookie的值
+|---|---|---CookieManagement_LazyInitializeWebEngine.ats
+|---|---|---DomStorage.ats					// 配置Dom Storage
+|---|---|---UserAgent_one.ats				// 获取默认用户代理
+|---|---|---UserAgent_two.ats				// 设置自定义用户代理
+|---|---|---UserAgent_three.ats				// 获取自定义用户代理
+|---|---|---UserAgent_four.ats				// 设置应用级自定义用户代理
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -54,10 +54,10 @@ entry/src/main/
 
 ### 具体实现
 
-1. 缓存与存储管理：通过cacheMode()接口配置页面资源的缓存模式，通过removeCache()接口清除已经缓存的资源。参考源码：[Cache_one.ets](./entry/src/main/ets/pages/Cache_one.ets)、[Cache_two.ets](./entry/src/main/ets/pages/Cache_two.ets)
-2. Cookie管理：通过webview.WebCookieManager.configCookieSync()接口设置单个Cookie的值。参考源码：[CookieManagement.ets](./entry/src/main/ets/pages/CookieManagement.ets)
-3. Dom Storage：通过domStorageAccess()接口配置Dom Storage。参考源码：[DomStorage.ets](./entry/src/main/ets/pages/DomStorage.ets)
-4. UserAgent定制：通过getUserAgent()、setCustomUserAgent()、getCustomUserAgent()接口获取或设置自定义用户代理，通过setAppCustomUserAgent()和setUserAgentForHosts()接口设置应用级自定义用户代理。参考源码：[UserAgent_one.ets](./entry/src/main/ets/pages/UserAgent_one.ets)、[UserAgent_two.ets](./entry/src/main/ets/pages/UserAgent_two.ets)、[UserAgent_three.ets](./entry/src/main/ets/pages/UserAgent_three.ets)、[UserAgent_four.ets](./entry/src/main/ets/pages/UserAgent_four.ets)
+1. 缓存与存储管理：通过cacheMode()接口配置页面资源的缓存模式，通过removeCache()接口清除已经缓存的资源。参考源码：[Cache_one.ats](./entry/src/main/ets/pages/Cache_one.ats)、[Cache_two.ats](./entry/src/main/ets/pages/Cache_two.ats)
+2. Cookie管理：通过webview.WebCookieManager.configCookieSync()接口设置单个Cookie的值。参考源码：[CookieManagement.ats](./entry/src/main/ets/pages/CookieManagement.ats)
+3. Dom Storage：通过domStorageAccess()接口配置Dom Storage。参考源码：[DomStorage.ats](./entry/src/main/ets/pages/DomStorage.ats)
+4. UserAgent定制：通过getUserAgent()、setCustomUserAgent()、getCustomUserAgent()接口获取或设置自定义用户代理，通过setAppCustomUserAgent()和setUserAgentForHosts()接口设置应用级自定义用户代理。参考源码：[UserAgent_one.ats](./entry/src/main/ets/pages/UserAgent_one.ats)、[UserAgent_two.ats](./entry/src/main/ets/pages/UserAgent_two.ats)、[UserAgent_three.ats](./entry/src/main/ets/pages/UserAgent_three.ats)、[UserAgent_four.ats](./entry/src/main/ets/pages/UserAgent_four.ats)
 
 ### 相关权限
 

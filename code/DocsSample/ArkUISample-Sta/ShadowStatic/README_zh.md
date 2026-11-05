@@ -26,10 +26,10 @@
 ```
 entry/src/main/ets/
 ├── entryability
-│   └── EntryAbility.ets
+│   └── EntryAbility.ats
 └── pages
-    ├── Shadow.ets                                 // 阴影效果
-    └── Index.ets                                  // 页面入口
+    ├── Shadow.ats                                 // 阴影效果
+    └── Index.ats                                  // 页面入口
 ```
 
 ### 具体实现

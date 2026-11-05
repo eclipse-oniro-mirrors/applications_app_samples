@@ -40,9 +40,9 @@ InAppCustomKeyboardSta
 │   └── src
 │       ├── main
 │       │   ├── ets
-│       │   │   ├── entryability/EntryAbility.ets          //应用入口Ability
-│       │   │   ├── keyboard/InAppKeyboardSession.ets      //代理输入法会话管理：订阅回调、注册/注销代理、编辑会话、退出清理
-│       │   │   └── pages/Index.ets                        //键盘页面：监听窗口获焦、绘制键盘组件、处理输入
+│       │   │   ├── entryability/EntryAbility.ats          //应用入口Ability
+│       │   │   ├── keyboard/InAppKeyboardSession.ats      //代理输入法会话管理：订阅回调、注册/注销代理、编辑会话、退出清理
+│       │   │   └── pages/Index.ats                        //键盘页面：监听窗口获焦、绘制键盘组件、处理输入
 │       │   ├── module.json5                              //模块配置文件
 │       │   └── resources/base
 │       │       ├── element/color.json                    //颜色资源
@@ -69,11 +69,11 @@ InAppCustomKeyboardSta
 * 该示例分为两个模块：
   * 会话管理
     * 通过getProxyInputMethodAbility和getProxyKeyboardDelegate获取实例，订阅onInputStart、onKeyboardShow、onKeyboardHide及物理按键事件。页面显示时调用registerInAppProxyIme注册代理并监听窗口获焦事件，应用退出时注销并退订全部回调。收到被动注销通知后清理失效引用并自动重新注册。
-    * 源码链接：[InAppKeyboardSession.ets](./entry/src/main/ets/keyboard/InAppKeyboardSession.ets)
+    * 源码链接：[InAppKeyboardSession.ats](./entry/src/main/ets/keyboard/InAppKeyboardSession.ats)
     * 参考接口：[@ohos.inputMethodEngine](https://gitcode.com/openharmony/docs/blob/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/reference/apis-ime-kit/js-apis-inputmethodengine.md)
   * 键盘页面
     * 页面显示时自动注册代理并监听窗口获焦事件（WindowEventType.WINDOW_ACTIVE），在Index中绘制文本输入框和数字、字母、删除按键，通过ProxyTextInputClient操作编辑框文本。键盘组件不可获焦，点击隐藏按钮时先隐藏组件再调用hideSelf。
-    * 源码链接：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+    * 源码链接：[Index.ats](./entry/src/main/ets/pages/Index.ats)
     * 参考接口：[ArkTS声明式开发范式](https://gitcode.com/openharmony/docs/tree/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/reference/apis-arkui)
 
 ### 相关权限

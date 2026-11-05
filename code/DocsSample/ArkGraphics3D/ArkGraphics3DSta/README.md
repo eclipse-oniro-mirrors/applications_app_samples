@@ -49,35 +49,35 @@
 |--entry/src/main
 │  |--ets // ets代码区
 │  │  |--entryability
-|  |  |  |--EntryAbility.ets // 程序入口类
+|  |  |  |--EntryAbility.ats // 程序入口类
 |  |  |--arkgraphic
-│  │  │  |--animation.ets // 动画
-│  │  │  |--material_common.ets // 通用材质属性导航页
-│  │  │  |--pbr.ets // PBR材质属性导航页
-|  |  |  |--resource.ets // 场景资源
-|  |  |  |--scene.ets // 场景搭建
+│  │  │  |--animation.ats // 动画
+│  │  │  |--material_common.ats // 通用材质属性导航页
+│  │  │  |--pbr.ats // PBR材质属性导航页
+|  |  |  |--resource.ats // 场景资源
+|  |  |  |--scene.ats // 场景搭建
 |  |  |--common
 │  │  │  |--util.ets // 工具函数
 |  |  |--material // 材质子功能页面
-│  │  │  |--material_alpha.ets // 材质透明混合与Alpha裁剪
-│  │  │  |--material_cullmode.ets // 材质面剔除模式
-│  │  │  |--material_render_slot.ets // 材质渲染排序
-│  │  │  |--material_shadowReceiver.ets // 材质阴影接收
-│  │  │  |--pbr_basic.ets // PBR基础色
-│  │  │  |--pbr_clearcoat.ets // PBR清漆
-│  │  │  |--pbr_clearcoat_normal.ets // PBR清漆法线
-│  │  │  |--pbr_ao.ets // PBR环境光遮蔽
-│  │  │  |--pbr_emissive.ets // PBR自发光
-│  │  │  |--pbr_material.ets // PBR金属度与粗糙度
-│  │  │  |--pbr_normal.ets // PBR法线贴图
-│  │  │  |--pbr_sheen.ets // PBR光泽
-│  │  │  |--pbr_specular.ets // PBR高光
+│  │  │  |--material_alpha.ats // 材质透明混合与Alpha裁剪
+│  │  │  |--material_cullmode.ats // 材质面剔除模式
+│  │  │  |--material_render_slot.ats // 材质渲染排序
+│  │  │  |--material_shadowReceiver.ats // 材质阴影接收
+│  │  │  |--pbr_basic.ats // PBR基础色
+│  │  │  |--pbr_clearcoat.ats // PBR清漆
+│  │  │  |--pbr_clearcoat_normal.ats // PBR清漆法线
+│  │  │  |--pbr_ao.ats // PBR环境光遮蔽
+│  │  │  |--pbr_emissive.ats // PBR自发光
+│  │  │  |--pbr_material.ats // PBR金属度与粗糙度
+│  │  │  |--pbr_normal.ats // PBR法线贴图
+│  │  │  |--pbr_sheen.ats // PBR光泽
+│  │  │  |--pbr_specular.ats // PBR高光
 |  |  |--scene
-|  |  |  |--camera.ets // 相机
-|  |  |  |--init.ets // 模型加载
-|  |  |  |--light.ets // 光线
+|  |  |  |--camera.ats // 相机
+|  |  |  |--init.ats // 模型加载
+|  |  |  |--light.ats // 光线
 │  │  |--pages // 页面文件
-│  │  |  |--Index.ets // 初始页面
+│  │  |  |--Index.ats // 初始页面
 │  │  |--utils // 工具类
 |  |--resources // 资源文件目录
 ```

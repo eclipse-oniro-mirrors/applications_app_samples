@@ -23,9 +23,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---|---|---OnInterceptRequest_one
 |---|---|---OnInterceptRequest_two
 |---resources								// 静态资源
@@ -37,7 +37,7 @@ entry/src/main/
 
 ### 具体实现
 
-* 自定义页面请求响应，源码参考[OnInterceptRequest_one.ets](./entry/src/main/ets/pages/OnInterceptRequest_one.ets)
+* 自定义页面请求响应，源码参考[OnInterceptRequest_one.ats](./entry/src/main/ets/pages/OnInterceptRequest_one.ats)
   * 通过onInterceptRequest接口拦截网络请求，通过检测getRequestUrl实现对特定目标URL的匹配。在拦截命中后，实例化WebResourceResponse对象构造自定义HTTP响应。
   * 利用onInterceptRequest拦截特定JavaScript资源的请求，并手动构造WebResourceResponse返回自定义的脚本内容。在响应头中添加"ResponseDataID"字段，开启生成CodeCache的功能。
 

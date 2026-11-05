@@ -35,11 +35,11 @@
 │ ├── main
 │ │ ├── ets
 │ │ │ ├── entryability
-│ │ │ │ └── EntryAbility.ets
+│ │ │ │ └── EntryAbility.ats
 │ │ │ ├── entryformability
-│ │ │ │ └── EntryFormAbility.ets //卡片业务逻辑模块，提供卡片创建、销毁、刷新等生命周期回调。
+│ │ │ │ └── EntryFormAbility.ats //卡片业务逻辑模块，提供卡片创建、销毁、刷新等生命周期回调。
 │ │ │ ├── pages
-│ │ │ │ └── Index.ets //应用的默认页面
+│ │ │ │ └── Index.ats //应用的默认页面
 │ │ │ └── widget
 │ │ │ ├── pages
 │ │ │ │ └── WidgetCard.ets

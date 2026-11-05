@@ -16,19 +16,19 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       ├── ForceUpdateCounterexample.ets
-│   │       ├── ForceUpdatePositiveCase.ets
-│   │       ├── PreciseControlCounterexamples.ets
-│   │       ├── PreciseControlPositiveCases.ets
-│   │       ├── ObjectControlCounterexample.ets
-│   │       ├── ObjectControlPositiveCase.ets
-│   │       ├── LoopStateInefficient.ets
-│   │       ├── LoopStateOptimized.ets
-│   │       ├── CalculationDirectState.ets
-│   │       └── CalculationTempVariable.ets
+│   │       ├── Index.ats
+│   │       ├── ForceUpdateCounterexample.ats
+│   │       ├── ForceUpdatePositiveCase.ats
+│   │       ├── PreciseControlCounterexamples.ats
+│   │       ├── PreciseControlPositiveCases.ats
+│   │       ├── ObjectControlCounterexample.ats
+│   │       ├── ObjectControlPositiveCase.ats
+│   │       ├── LoopStateInefficient.ats
+│   │       ├── LoopStateOptimized.ats
+│   │       ├── CalculationDirectState.ats
+│   │       └── CalculationTempVariable.ats
 │   └── resources
 │       ├── ...
 ├─── ...

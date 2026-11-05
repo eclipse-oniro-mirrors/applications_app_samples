@@ -32,16 +32,16 @@
 ```
 ├───entry/src/main/ets
 │   ├───pages                               
-│   │   └───Index.ets                                        // 首页。
-│   │   └───VoIpDemoForAudioCapturer.ets                     // 使用AudioCapturer录制对端的通话声音页。
-│   │   └───VoIpDemoForAudioRenderer.ets                     // 使用AudioRenderer播放本端的通话声音页。
+│   │   └───Index.ats                                        // 首页。
+│   │   └───VoIpDemoForAudioCapturer.ats                     // 使用AudioCapturer录制对端的通话声音页。
+│   │   └───VoIpDemoForAudioRenderer.ats                     // 使用AudioRenderer播放本端的通话声音页。
 └───entry/src/main/resources                                 // 资源目录。         
 ```
 
 ## 具体实现
 
 ### 使用AudioRenderer播放对端的通话声音
-- 源码参考：[VoIpDemoForAudioRenderer.ets](entry/src/main/ets/pages/VoIpDemoForAudioRenderer.ets)
+- 源码参考：[VoIpDemoForAudioRenderer.ats](entry/src/main/ets/pages/VoIpDemoForAudioRenderer.ats)
 - 使用流程：
   - 点击'初始化'按钮，开始配置`audioRendererOptions`内容，包括采样率、通道数、采样格式、编码格式、流类型以及采集器标志，其中流类型设置为`STREAM_USAGE_VOICE_COMMUNICATION`即可创建语音通话类型的播放流。接着配置写入数据回调并订阅监听。最后调用`audio.createAudioRenderer`创建播放实例。
   - 点击'开始播放'按钮，调用`audioRenderer.start`，开始播放。
@@ -50,7 +50,7 @@
   - 点击'释放资源'按钮，调用`audioRenderer.release`，释放音频流资源并注销回调。
 
 ### 使用AudioCapturer录制本端的通话声音
-- 源码参考：[VoIpDemoForAudioCapturer.ets](entry/src/main/ets/pages/VoIpDemoForAudioCapturer.ets)
+- 源码参考：[VoIpDemoForAudioCapturer.ats](entry/src/main/ets/pages/VoIpDemoForAudioCapturer.ats)
 - 使用流程：
   - 需申请`ohos.permission.MICROPHONE`权限来获取麦克风权限保证录音可以正常起流。当获取权限成功后，后续再使用麦克风权限的接口时不需要重复申请该权限。
   - 点击'初始化'按钮，开始配置`AudioCapturerOptions`内容，包括采样率、通道数、采样格式、编码格式、音源类型以及采集器标志，其中音源类型设置为`SOURCE_TYPE_VOICE_COMMUNICATION`即可创建语音通话类型的录制流。接着配置读入数据回调并订阅监听。最后调用`audio.createAudioCapturer`创建录制实例。

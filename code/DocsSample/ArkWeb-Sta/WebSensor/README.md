@@ -23,9 +23,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources
 |---|---rawfile
 |---|---|---index.html						// 静态资源

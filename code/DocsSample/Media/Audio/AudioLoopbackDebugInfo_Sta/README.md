@@ -17,15 +17,15 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability
-│   │   └───EntryAbility.ets                // Ability生命周期管理。
+│   │   └───EntryAbility.ats                // Ability生命周期管理。
 │   └───pages
-│       └───Index.ets                        // 音频低时延耳返主页面，包含返听实例的创建、配置、启用与调试信息查询。
+│       └───Index.ats                        // 音频低时延耳返主页面，包含返听实例的创建、配置、启用与调试信息查询。
 └───entry/src/main/resources                // 资源目录。
 ```
 
 ## 具体实现
 
-源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
 
 - 需申请 `ohos.permission.MICROPHONE` 权限以保证麦克风正常起流。
 - 点击"创建音频低时延耳返实例"按钮，先调用 `audio.getAudioManager().getStreamManager().isAudioLoopbackSupported(mode)` 查询当前是否支持低时延耳返，若支持则调用 `audio.createAudioLoopback` 创建返听实例。

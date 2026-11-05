@@ -32,11 +32,11 @@
 |   |   └───renderer.cpp                        //NAPI接口配置
 |   ├───ets
 │       ├───entryability                        
-│       │   └───EntryAbility.ets                // Ability的生命周期回调内容。
+│       │   └───EntryAbility.ats                // Ability的生命周期回调内容。
 │       ├───entrybackupability                  
 │       │   └───EntryBackupAbility.ets          // BackupAbility的生命周期回调内容。
 │       ├───pages                               
-│           └───Index.ets                       // 主界面。
+│           └───Index.ats                       // 主界面。
 └───entry/src/main/resources                    // 资源目录。
 ```
 ### 具体实现

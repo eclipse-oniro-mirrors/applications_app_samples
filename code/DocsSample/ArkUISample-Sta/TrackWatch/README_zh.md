@@ -25,12 +25,12 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── TrackWithoutPrecision.ets
-│   │   │   ├── TrackAvoidRedundant.ets
-│   │   │   ├── TrackCustomComponent.ets
-│   │   │   ├── WatchCustomComponent.ets
-│   │   │   └── WatchPropertyName.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── TrackWithoutPrecision.ats
+│   │   │   ├── TrackAvoidRedundant.ats
+│   │   │   ├── TrackCustomComponent.ats
+│   │   │   ├── WatchCustomComponent.ats
+│   │   │   └── WatchPropertyName.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

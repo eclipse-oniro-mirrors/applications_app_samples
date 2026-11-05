@@ -41,20 +41,20 @@
 │           │           └── oh-package.json5
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       ├── Index.ets                   // 主页
-│           │       ├── SchemeHandlerArkts.ets
-│           │       └── SchemeHandlerNdk.ets
+│           │       ├── Index.ats                   // 主页
+│           │       ├── SchemeHandlerArkts.ats
+│           │       └── SchemeHandlerNdk.ats
 │           └── resources                           // 应用资源文件
 ```
 
 ### 具体实现
 
 * 本示例通过使用SchemeHandler相关API实现对Web组件发出的请求进行拦截，并为被拦截的请求提供自定义的响应头以及响应体。
-    * 为Web组件设置SchemeHandler：通过SchemeHandler拦截Web组件或者ServiceWorker发出的HTTP(s)或者自定义协议的请求。Ndk源码参考[hello.cpp](./entry/src/main/cpp/hello.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
-    * 获取被拦截请求的信息：在请求开始的回调中，应用可以获取请求的基本信息。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
-    * 拦截Web内核的请求，并为被拦截的请求提供自定义的响应体：网络拦截支持在worker线程以流方式为被拦截的请求提供自定义的响应体。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
+    * 为Web组件设置SchemeHandler：通过SchemeHandler拦截Web组件或者ServiceWorker发出的HTTP(s)或者自定义协议的请求。Ndk源码参考[hello.cpp](./entry/src/main/cpp/hello.cpp)，ArkTS源码参考[SchemeHandlerArkts.ats](./entry/src/main/ets/pages/SchemeHandlerArkts.ats)
+    * 获取被拦截请求的信息：在请求开始的回调中，应用可以获取请求的基本信息。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ats](./entry/src/main/ets/pages/SchemeHandlerArkts.ats)
+    * 拦截Web内核的请求，并为被拦截的请求提供自定义的响应体：网络拦截支持在worker线程以流方式为被拦截的请求提供自定义的响应体。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ats](./entry/src/main/ets/pages/SchemeHandlerArkts.ats)
 
 ### 相关权限
 

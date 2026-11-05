@@ -22,28 +22,28 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       ├── RememberBasicType.ets
-│   │       ├── RememberBuiltinType.ets
-│   │       ├── RememberInterfaceType.ets
-│   │       ├── RememberClassType.ets
-│   │       ├── RememberPassVariable.ets
-│   │       ├── RememberFunctionType.ets
-│   │       └── RememberInitFromState.ets
+│   │       ├── Index.ats
+│   │       ├── RememberBasicType.ats
+│   │       ├── RememberBuiltinType.ats
+│   │       ├── RememberInterfaceType.ats
+│   │       ├── RememberClassType.ats
+│   │       ├── RememberPassVariable.ats
+│   │       ├── RememberFunctionType.ats
+│   │       └── RememberInitFromState.ats
 │   └── resources
 │       ├── base
 │       ├── dark
 │       └── rawfile
 ├── ohosTest
 │   └── ets/test
-│       ├── Ability.test.ets
-│       ├── index.test.ets
-│       └── List.test.ets
+│       ├── Ability.test.ats
+│       ├── index.test.ats
+│       └── List.test.ats
 └── test
-    ├── RememberVariableUnit.test.ets
-    └── List.test.ets
+    ├── RememberVariableUnit.test.ats
+    └── List.test.ats
 ```
 
 ## 具体实现

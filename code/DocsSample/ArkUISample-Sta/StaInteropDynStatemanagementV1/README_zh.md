@@ -23,11 +23,11 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynStateV1State.ets
-│   │   │   ├── StaDynStateV1Prop.ets
-│   │   │   ├── StaDynStateV1Link.ets
-│   │   │   └── StaDynStateV1Provide.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynStateV1State.ats
+│   │   │   ├── StaDynStateV1Prop.ats
+│   │   │   ├── StaDynStateV1Link.ats
+│   │   │   └── StaDynStateV1Provide.ats
 │   └── resources
 │       ├── ...
 ├─── ...

@@ -17,12 +17,12 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── FreezePage1.ets
-│   │   │   ├── FreezePage2.ets
-│   │   │   ├── FreezeTabContent.ets
-│   │   │   ├── FreezeNavigation.ets
-│   │   │   └── FreezeMixNavigationTab.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── FreezePage1.ats
+│   │   │   ├── FreezePage2.ats
+│   │   │   ├── FreezeTabContent.ats
+│   │   │   ├── FreezeNavigation.ats
+│   │   │   └── FreezeMixNavigationTab.ats
 │   └── resources
 │       ├── ...
 ├─── ...

@@ -41,52 +41,52 @@
 ```
 entry/src/main/ets/
 |---entryability
-|---|---EntryAbility.ets
+|---|---EntryAbility.ats
 |---pages
-|---|---Index.ets                      // 应用侧调用前端页面函数入口
+|---|---Index.ats                      // 应用侧调用前端页面函数入口
 entry2/src/main/ets/
 |---entry2ability
-|---|---Entry2Ability.ets
+|---|---Entry2Ability.ats
 |---pages
-|---|---Index.ets                      // 前端页面调用应用侧函数入口
-|---|---JavaScriptProxy.ets            // javaScriptProxy()接口注册应用侧代码
-|---|---Promise_one.ets                // 应用侧new Promise场景
-|---|---Promise_two.ets                // 前端页面new Promise场景
-|---|---RegisterJavaScriptProxy.ets    // registerJavaScriptProxy()接口注册应用侧代码
-|---|---RegisterJavaScriptProxyOne.ets // 初始化时注册应用侧代码
-|---|---RegisterJavaScriptProxyTwo.ets // 页面加载完成后注册应用侧代码
-|---|---UsageOfComplexTypes_one.ets    // 应用侧和前端页面之间传递Array
-|---|---UsageOfComplexTypes_two.ets    // 传递基础类型等非Function复杂类型
-|---|---UsageOfComplexTypes_three.ets  // 应用侧调用前端页面的Callback
-|---|---UsageOfComplexTypes_four.ets   // 应用侧调用前端页面Object里的Function
-|---|---UsageOfComplexTypes_five.ets   // 前端页面调用应用侧Object里的Function
+|---|---Index.ats                      // 前端页面调用应用侧函数入口
+|---|---JavaScriptProxy.ats            // javaScriptProxy()接口注册应用侧代码
+|---|---Promise_one.ats                // 应用侧new Promise场景
+|---|---Promise_two.ats                // 前端页面new Promise场景
+|---|---RegisterJavaScriptProxy.ats    // registerJavaScriptProxy()接口注册应用侧代码
+|---|---RegisterJavaScriptProxyOne.ats // 初始化时注册应用侧代码
+|---|---RegisterJavaScriptProxyTwo.ats // 页面加载完成后注册应用侧代码
+|---|---UsageOfComplexTypes_one.ats    // 应用侧和前端页面之间传递Array
+|---|---UsageOfComplexTypes_two.ats    // 传递基础类型等非Function复杂类型
+|---|---UsageOfComplexTypes_three.ats  // 应用侧调用前端页面的Callback
+|---|---UsageOfComplexTypes_four.ats   // 应用侧调用前端页面Object里的Function
+|---|---UsageOfComplexTypes_five.ats   // 前端页面调用应用侧Object里的Function
 entry3/src/main/ets/
 |---entry3ability
-|---|---Entry3Ability.ets
+|---|---Entry3Ability.ats
 |---pages
-|---|---Index.ets                      // 建立应用侧与前端页面数据通道
+|---|---Index.ats                      // 建立应用侧与前端页面数据通道
 entry4/src/main/ets/
 |---entry4ability
-|---|---Entry4Ability.ets
+|---|---Entry4Ability.ats
 |---pages
-|---|---Index.ets                      // 应用侧与前端页面相互调用(C/C++)
+|---|---Index.ats                      // 应用侧与前端页面相互调用(C/C++)
 entry4/src/main/cpp/
 |---hello.cpp                         // Native侧应用侧与前端页面相互调用实现
 |---jsbridge_object.cpp               // JavaScript对象与前端交互实现
 |---napi_init.cpp                     // Node-API注册入口
 entry5/src/main/ets/
 |---entry5ability
-|---|---Entry5Ability.ets
+|---|---Entry5Ability.ats
 |---pages
-|---|---Index.ets                      // 建立应用侧与前端页面数据通道(C/C++)
+|---|---Index.ats                      // 建立应用侧与前端页面数据通道(C/C++)
 entry5/src/main/cpp/
 |---hello.cpp                         // Native侧数据通道实现
 |---napi_init.cpp                     // Node-API注册入口
 entry6/src/main/ets/
 |---entry6ability
-|---|---Entry6Ability.ets
+|---|---Entry6Ability.ats
 |---pages
-|---|---Index.ets                      // 应用侧与前端页面相互调用(C/C++)
+|---|---Index.ats                      // 应用侧与前端页面相互调用(C/C++)
 entry6/src/main/cpp/
 |---hello.cpp                         // Native侧应用侧与前端页面相互调用实现
 |---jsbridge_object.cpp               // JavaScript对象与前端交互实现
@@ -95,30 +95,30 @@ entry6/src/main/cpp/
 
 ### 具体实现
 
-* entry模块：应用侧调用前端页面函数，源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)、[index.html](./entry/src/main/resources/rawfile/index.html)
+* entry模块：应用侧调用前端页面函数，源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)、[index.html](./entry/src/main/resources/rawfile/index.html)
     * 使用[runJavaScript()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#runjavascript)调用前端页面无参函数htmlTest()；
     * 使用runJavaScript调用前端页面有参函数htmlTestParam(param)；
     * 使用runJavaScript向前端页面传递自定义JavaScript代码changeColor()。
 
-* entry2模块：前端页面调用应用侧函数，源码参考：[Index.ets](./entry2/src/main/ets/pages/Index.ets)
-    * 在Web组件初始化时通过[javaScriptProxy()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-basic-components-web-attributes.md#javascriptproxy)接口注册应用侧代码，源码参考：[JavaScriptProxy.ets](./entry2/src/main/ets/pages/JavaScriptProxy.ets)；
-    * 在Web组件初始化完成后通过[registerJavaScriptProxy()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#registerjavascriptproxy)接口注册应用侧代码，注册后在下次加载或者重新加载后生效，源码参考：[RegisterJavaScriptProxy.ets](./entry2/src/main/ets/pages/RegisterJavaScriptProxy.ets)；
+* entry2模块：前端页面调用应用侧函数，源码参考：[Index.ats](./entry2/src/main/ets/pages/Index.ats)
+    * 在Web组件初始化时通过[javaScriptProxy()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-basic-components-web-attributes.md#javascriptproxy)接口注册应用侧代码，源码参考：[JavaScriptProxy.ats](./entry2/src/main/ets/pages/JavaScriptProxy.ats)；
+    * 在Web组件初始化完成后通过[registerJavaScriptProxy()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#registerjavascriptproxy)接口注册应用侧代码，注册后在下次加载或者重新加载后生效，源码参考：[RegisterJavaScriptProxy.ats](./entry2/src/main/ets/pages/RegisterJavaScriptProxy.ats)；
     * 通过[deleteJavaScriptRegister](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#deletejavascriptregister)接口反注册JavaScript对象，防止内存泄漏；
-    * Promise使用场景分别在应用侧new Promise和前端页面new Promise，源码参考：[Promise_one.ets](./entry2/src/main/ets/pages/Promise_one.ets)、[Promise_two.ets](./entry2/src/main/ets/pages/Promise_two.ets)；
-    * 复杂类型使用场景覆盖Array、非Function复杂类型、Callback、Object里的Function的传递，源码参考：[UsageOfComplexTypes_one.ets](./entry2/src/main/ets/pages/UsageOfComplexTypes_one.ets)至[UsageOfComplexTypes_five.ets](./entry2/src/main/ets/pages/UsageOfComplexTypes_five.ets)。
+    * Promise使用场景分别在应用侧new Promise和前端页面new Promise，源码参考：[Promise_one.ats](./entry2/src/main/ets/pages/Promise_one.ats)、[Promise_two.ats](./entry2/src/main/ets/pages/Promise_two.ats)；
+    * 复杂类型使用场景覆盖Array、非Function复杂类型、Callback、Object里的Function的传递，源码参考：[UsageOfComplexTypes_one.ats](./entry2/src/main/ets/pages/UsageOfComplexTypes_one.ats)至[UsageOfComplexTypes_five.ats](./entry2/src/main/ets/pages/UsageOfComplexTypes_five.ats)。
 
-* entry3模块：建立应用侧与前端页面数据通道，源码参考：[Index.ets](./entry3/src/main/ets/pages/Index.ets)、[index.html](./entry3/src/main/resources/rawfile/index.html)
+* entry3模块：建立应用侧与前端页面数据通道，源码参考：[Index.ats](./entry3/src/main/ets/pages/Index.ats)、[index.html](./entry3/src/main/resources/rawfile/index.html)
     * 通过[createWebMessagePorts()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#createwebmessageports)方法创建两个消息端口，再把其中一个端口通过[postMessage()](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebviewController.md#postmessage)接口发送到前端页面，实现前端页面和应用侧之间互相发送消息；
     * 端口使用完毕后或Webview对象销毁前通过[close](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-arkweb/arkts-apis-webview-WebMessagePort.md#close)接口关闭端口。
 
-* entry4、entry6模块：应用侧与前端页面的相互调用(C/C++)，源码参考：[Index.ets](./entry4/src/main/ets/pages/Index.ets)、[hello.cpp](./entry4/src/main/cpp/hello.cpp)
+* entry4、entry6模块：应用侧与前端页面的相互调用(C/C++)，源码参考：[Index.ats](./entry4/src/main/ets/pages/Index.ats)、[hello.cpp](./entry4/src/main/cpp/hello.cpp)
     * 在ArkTS侧自定义一个标识webTag，并将webTag通过Node-API传至应用Native侧；
     * 在Native侧，通过函数[OH_ArkWeb_GetNativeAPI](https://docs.openharmony.cn/pages/v6.0/zh-cn/application-dev/reference/apis-arkweb/capi-arkweb-interface-h.md#oh_arkweb_getnativeapi)先获取API结构体，调用结构体里的Native API；
     * Native侧，通过ArkWeb_ComponentAPI注册组件生命周期回调；
     * 前端页面通过registerJavaScriptProxyEx将应用侧函数注册至前端页面，注册后在下次加载或者重新加载后生效；
     * 应用侧使用runJavaScript调用前端页面函数。
 
-* entry5模块：建立应用侧与前端页面数据通道(C/C++)，源码参考：[Index.ets](./entry5/src/main/ets/pages/Index.ets)、[hello.cpp](./entry5/src/main/cpp/hello.cpp)、[index.html](./entry5/src/main/resources/rawfile/index.html)
+* entry5模块：建立应用侧与前端页面数据通道(C/C++)，源码参考：[Index.ats](./entry5/src/main/ets/pages/Index.ats)、[hello.cpp](./entry5/src/main/cpp/hello.cpp)、[index.html](./entry5/src/main/resources/rawfile/index.html)
     * 调用ArkWeb在Native侧接口实现环境初始化、创建端口、发送接收消息等功能，并暴露给ArkTS侧；
     * 在ArkTS侧通过import引入testNapi模块调用Native接口；
     * H5侧消息端口交互与数据编解码功能封装在前端页面。

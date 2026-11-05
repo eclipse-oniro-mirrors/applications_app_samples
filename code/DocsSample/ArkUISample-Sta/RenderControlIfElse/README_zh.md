@@ -18,14 +18,14 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                     // 程序入口类 
+│   |   |   └── EntryAbility.ats                     // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-│   |   |   |   ├── IfElseSample01.ets               // 基础条件渲染
-│   |   |   |   ├── IfElseSample02.ets               // 条件渲染切换
-│   |   |   |   ├── IfElseSample03.ets               // 保留状态的@Link条件渲染
-│   |   |   |   └── IfElseSample04.ets               // 嵌套条件渲染
-│   │   │   └── Index.ets                            // 主界面
+│   |   |   |   ├── IfElseSample01.ats               // 基础条件渲染
+│   |   |   |   ├── IfElseSample02.ats               // 条件渲染切换
+│   |   |   |   ├── IfElseSample03.ats               // 保留状态的@Link条件渲染
+│   |   |   |   └── IfElseSample04.ats               // 嵌套条件渲染
+│   │   │   └── Index.ats                            // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

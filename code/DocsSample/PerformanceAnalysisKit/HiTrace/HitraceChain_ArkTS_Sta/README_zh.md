@@ -6,7 +6,7 @@
 
 HiTraceChain是基于云计算分布式跟踪调用链思想，在端侧业务流程（涉及跨线程、跨进程、跨设备）中的一种轻量级实现。hiTraceChain在业务控制面流程中，生成和传递唯一跟踪标识，在业务流程中输出的各类信息中（包括应用事件、系统时间、日志等）记录该跟踪标识。在调试、问题定位过程中，开发者可以通过该唯一跟踪标识将本次业务流程端到端的各类信息快速关联起来。
 
-本样例展示了在静态模式（'use static'）下使用HiTraceChain，包括HiTraceId自动传递和手动传递两种场景。
+本样例展示了在静态模式（.ats后缀）下使用HiTraceChain，包括HiTraceId自动传递和手动传递两种场景。
 
 该工程中的展示的代码详细描述可查如下链接：
 
@@ -53,14 +53,14 @@ HiTraceChain是基于云计算分布式跟踪调用链思想，在端侧业务�
         └── main
             └── ets
                 ├── entryability
-                │   └── EntryAbility.ets
+                │   └── EntryAbility.ats
                 └── pages
-                    └── Index.ets     		//主页
+                    └── Index.ats     		//主页
 ```
 
 ###  具体实现
 
-1. 本示例在静态模式（'use static'）下使用HiTraceChain和HiTraceMeter接口，通过`import { hiTraceChain, hiTraceMeter } from '@kit.PerformanceAnalysisKit'`导入模块。
+1. 本示例在静态模式（.ats后缀）下使用HiTraceChain和HiTraceMeter接口，通过`import { hiTraceChain, hiTraceMeter } from '@kit.PerformanceAnalysisKit'`导入模块。
 2. 示例展示了以下接口的使用：
    - `hiTraceChain.begin`：开始HiTraceChain跟踪
    - `hiTraceChain.getId`：获取当前HiTraceId

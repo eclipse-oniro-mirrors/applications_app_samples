@@ -29,14 +29,14 @@ UIAbilityLaunchType/
 ├── entry/src/main
 │   ├── ets
 │   │   ├── context
-│   │   │   ├── BasicUsage.ets
+│   │   │   ├── BasicUsage.ats
 │   │   ├── entryability
-│   │   │   ├── EntryAbility.ets
-│   │   │   ├── UIAbilityB.ets
+│   │   │   ├── EntryAbility.ats
+│   │   │   ├── UIAbilityB.ats
 │   │   ├── entrybackupability
-│   │   │   ├── EntryBackupAbility.ets
+│   │   │   ├── EntryBackupAbility.ats
 │   │   ├── pages
-│   │   │   ├── Index.ets               // 首页
+│   │   │   ├── Index.ats               // 首页
 │   ├── module.json5                    // 模块级配置文件
 │   └── resources
 ├── entry/src/ohosTest
@@ -49,9 +49,9 @@ UIAbilityLaunchType/
 
 * UIAbility组件的基本用法包括：指定UIAbility的启动页面以及获取UIAbility的上下文UIAbilityContext。
     * UIAbility类拥有自身的上下文信息，该信息为UIAbilityContext类的实例，UIAbilityContext类拥有abilityInfo、currentHapModuleInfo等属性。
-    * 在UIAbility的onCreate()回调函数中可以通过this.context获取UIAbility实例的上下文信息，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ets)。
-    * 也可以在页面中获取到UIAbility的上下文信息context，然后调用context的startAbility()方法启动一个UIAbility，源码参考[Index](/entry/src/main/ets/pages/Index.ets)。
-    * 当业务完成后，开发者如果想要终止当前UIAbility实例，可以通过调用terminateSelf()方法实现，源码参考[Index](/entry/src/main/ets/pages/Index.ets)。
+    * 在UIAbility的onCreate()回调函数中可以通过this.context获取UIAbility实例的上下文信息，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ats)。
+    * 也可以在页面中获取到UIAbility的上下文信息context，然后调用context的startAbility()方法启动一个UIAbility，源码参考[Index](/entry/src/main/ets/pages/Index.ats)。
+    * 当业务完成后，开发者如果想要终止当前UIAbility实例，可以通过调用terminateSelf()方法实现，源码参考[Index](/entry/src/main/ets/pages/Index.ats)。
 
 ### 相关权限
 不涉及

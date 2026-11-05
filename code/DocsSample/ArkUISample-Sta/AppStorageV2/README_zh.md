@@ -23,10 +23,10 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── AppStorageV2Basic.ets
-│   │   │   ├── AppStorageV2TwoPages.ets
-│   │   │   ├── Sample.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── AppStorageV2Basic.ats
+│   │   │   ├── AppStorageV2TwoPages.ats
+│   │   │   ├── Sample.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

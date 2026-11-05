@@ -17,31 +17,31 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       ├── MixCommonV1ToV2.ets
-│   │       ├── MixCommonV2ToV1.ets
-│   │       ├── MixObservedV1ToV2.ets
-│   │       ├── MixObservedV2ToV1.ets
-│   │       ├── MixArrayV1ToV2.ets
-│   │       ├── MixArrayV2ToV1.ets
-│   │       ├── MixTwoDimV1ToV2.ets
-│   │       ├── MixTwoDimV2ToV1.ets
-│   │       ├── MixNestedV1ToV2.ets
-│   │       └── MixNestedV2ToV1.ets
+│   │       ├── Index.ats
+│   │       ├── MixCommonV1ToV2.ats
+│   │       ├── MixCommonV2ToV1.ats
+│   │       ├── MixObservedV1ToV2.ats
+│   │       ├── MixObservedV2ToV1.ats
+│   │       ├── MixArrayV1ToV2.ats
+│   │       ├── MixArrayV2ToV1.ats
+│   │       ├── MixTwoDimV1ToV2.ats
+│   │       ├── MixTwoDimV2ToV1.ats
+│   │       ├── MixNestedV1ToV2.ats
+│   │       └── MixNestedV2ToV1.ats
 │   └── resources
 │       ├── base
 │       ├── dark
 │       └── rawfile
 ├── ohosTest
 │   └── ets/test
-│       ├── Ability.test.ets
-│       ├── index.test.ets
-│       └── List.test.ets
+│       ├── Ability.test.ats
+│       ├── index.test.ats
+│       └── List.test.ats
 └── test
-    ├── V1V2MixUsageUnit.test.ets
-    └── List.test.ets
+    ├── V1V2MixUsageUnit.test.ats
+    └── List.test.ats
 ```
 
 ## 具体实现

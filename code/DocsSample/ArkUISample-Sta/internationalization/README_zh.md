@@ -29,10 +29,10 @@
 entry/src/main/ets/
 |---entryability
 |---homePage
-|   |---CustomizeCanvasComponentDrawing.ets     //点击自定义绘制Canvas组件
-|   |---InterfaceLayoutBorderSettings.ets       //点击界面布局和边框设置
+|   |---CustomizeCanvasComponentDrawing.ats     //点击自定义绘制Canvas组件
+|   |---InterfaceLayoutBorderSettings.ats       //点击界面布局和边框设置
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                 // 示例代码测试代码

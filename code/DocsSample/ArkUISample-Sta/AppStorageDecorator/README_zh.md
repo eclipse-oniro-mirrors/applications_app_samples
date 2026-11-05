@@ -25,14 +25,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── AppStorageUI.ets
-│   │   ├── AppStoragePropRefDataRef.ets
-│   │   ├── AppStorageUnionType.ets
-│   │   ├── AppStorageDate.ets
-│   │   ├── AppStorageMap.ets
-│   │   ├── AppStorageSet.ets
-│   │   ├── EnvironmentUI.ets
+│   │   ├── Index.ats
+│   │   ├── AppStorageUI.ats
+│   │   ├── AppStoragePropRefDataRef.ats
+│   │   ├── AppStorageUnionType.ats
+│   │   ├── AppStorageDate.ats
+│   │   ├── AppStorageMap.ats
+│   │   ├── AppStorageSet.ats
+│   │   ├── EnvironmentUI.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

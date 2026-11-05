@@ -17,11 +17,11 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── WrapBuilderVariable.ets
-│   │   │   ├── WrapBuilderForEach.ets
-│   │   │   ├── WrapBuilderReference.ets
-│   │   │   └── WrapBuilderDynamicSwitch.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── WrapBuilderVariable.ats
+│   │   │   ├── WrapBuilderForEach.ats
+│   │   │   ├── WrapBuilderReference.ats
+│   │   │   └── WrapBuilderDynamicSwitch.ats
 │   └── resources
 │       ├── ...
 ├─── ...

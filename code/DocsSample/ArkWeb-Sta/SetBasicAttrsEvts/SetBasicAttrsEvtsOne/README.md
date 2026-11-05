@@ -19,7 +19,7 @@
 #### 具体实现
 
 1. 将可选参数incognitoMode设置为true，来开启Web组件的隐私模式
-2. 点击按钮通过allowGeolocation设置隐私模式下的Web组件允许指定来源使用地理位置，参考源码：[AllowGeolocation.ets](./entry/src/main/ets/pages/AllowGeolocation.ets)。
+2. 点击按钮通过allowGeolocation设置隐私模式下的Web组件允许指定来源使用地理位置，参考源码：[AllowGeolocation.ats](./entry/src/main/ets/pages/AllowGeolocation.ats)。
 
 ### ClearAllCookiesSync
 
@@ -88,7 +88,7 @@
 #### 具体实现
 
 1. 将可选参数incognitoMode设置为true，来开启Web组件的隐私模式。
-2. 点击按钮通过deleteGeolocation清除隐私模式下指定来源的地理位置权限状态，参考源码：[DeleteGeolocation.ets](./entry/src/main/ets/pages/DeleteGeolocation.ets)。
+2. 点击按钮通过deleteGeolocation清除隐私模式下指定来源的地理位置权限状态，参考源码：[DeleteGeolocation.ats](./entry/src/main/ets/pages/DeleteGeolocation.ats)。
 
 ### ExistCookie
 
@@ -139,7 +139,7 @@
 #### 具体实现
 
 1. 将可选参数incognitoMode设置为true，来开启Web组件的隐私模式。
-2. 点击按钮通过getAccessibleGeolocation以回调方式异步获取隐私模式下指定源的地理位置权限状态，参考源码：[GetAccessibleGeolocation.ets](./entry/src/main/ets/pages/GetAccessibleGeolocation.ets)。
+2. 点击按钮通过getAccessibleGeolocation以回调方式异步获取隐私模式下指定源的地理位置权限状态，参考源码：[GetAccessibleGeolocation.ats](./entry/src/main/ets/pages/GetAccessibleGeolocation.ats)。
 
 ### IncognitoMode_one
 
@@ -200,7 +200,7 @@
 #### 具体实现
 
 1. 使能[multiWindowAccess()](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkweb/arkts-basic-components-web-attributes.md#multiwindowaccess9)情况下，通知用户新建窗口请求。
-2. 当有新窗口打开时，应用侧在[onWindowNew()](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkweb/arkts-basic-components-web-events.md#onwindownew9)接口。开发者需要在此接口事件中新建窗口来处理Web组件的窗口请求，参考源码：[OpenPageNewWin.ets](./entry/src/main/ets/pages/OpenPageNewWin.ets)
+2. 当有新窗口打开时，应用侧在[onWindowNew()](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkweb/arkts-basic-components-web-events.md#onwindownew9)接口。开发者需要在此接口事件中新建窗口来处理Web组件的窗口请求，参考源码：[OpenPageNewWin.ats](./entry/src/main/ets/pages/OpenPageNewWin.ats)
 
 #  管理位置权限
 
@@ -266,9 +266,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---|---|---DarkMode_one.ets
 |---|---|---DarkMode_two.ets
 |---|---|---AllowGeolocation
@@ -281,7 +281,7 @@ entry/src/main/
 |---|---|---GetAccessibleGeolocation
 |---|---|---IncognitoMode_one
 |---|---|---IncognitoMode_two
-|---|---|---OpenPageNewWin.ets
+|---|---|---OpenPageNewWin.ats
 |---|---|---ManageLocPerms.ets
 |---resources								// 静态资源
 |---ohosTest

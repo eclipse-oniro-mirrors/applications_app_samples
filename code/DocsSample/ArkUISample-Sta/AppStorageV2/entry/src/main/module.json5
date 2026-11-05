@@ -30,7 +30,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "label": "$string:EntryAbility_label",
         "exported": true,

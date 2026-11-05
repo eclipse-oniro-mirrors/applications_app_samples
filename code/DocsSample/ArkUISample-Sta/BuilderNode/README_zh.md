@@ -18,14 +18,14 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-|   |   |   └── EntryAbility.ets                         // 程序入口类 
+|   |   |   └── EntryAbility.ats                         // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-|   |   |   |   ├── BuilderNodeMakeNode.ets              // 构建节点（基础场景）
-|   |   |   |   ├── BuilderNodeRenderNode.ets            // 构建渲染节点
-|   |   |   |   ├── BuilderNodeUpdateConfiguration.ets   // 构建节点更新与配置
-|   |   |   |   └── BuilderNodeUpdateTree.ets            // 构建节点更新树
-│   │   │   └── Index.ets                               // 主界面
+|   |   |   |   ├── BuilderNodeMakeNode.ats              // 构建节点（基础场景）
+|   |   |   |   ├── BuilderNodeRenderNode.ats            // 构建渲染节点
+|   |   |   |   ├── BuilderNodeUpdateConfiguration.ats   // 构建节点更新与配置
+|   |   |   |   └── BuilderNodeUpdateTree.ats            // 构建节点更新树
+│   │   │   └── Index.ats                               // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

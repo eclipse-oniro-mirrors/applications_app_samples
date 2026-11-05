@@ -35,24 +35,24 @@
 ```
 entry/src/main/ets/
 ├── entryability
-│   └── EntryAbility.ets
+│   └── EntryAbility.ats
 ├── entrybackupability
 │   └── EntryBackupAbility.ets
 └── pages
-    ├── AntiAlias.ets             // 通过antiAlias设置是否开启抗锯齿
-    ├── CircleExample.ets         // 绘制圆和圆环
-    ├── Fill.ets                  // 通过fill可以设置组件填充区域颜色
-    ├── Index.ets
-    ├── Mesh.ets                  // 通过mesh设置网格效果
-    ├── Shape.ets                 // 形状视口viewPort
-    ├── ShapeExample.ets          // 绘制封闭路径
-    ├── Stroke.ets                // 通过stroke可以设置组件边框颜色
-    ├── StrokeLineJoin.ets        // 通过strokeLineJoin可以设置线条拐角绘制样式
-    ├── StrokeMiterLimit.ets      // 通过strokeMiterLimit设置斜接长度与边框宽度比值的极限值
-    ├── StrokeOpacity.ets         // 通过strokeOpacity可以设置边框透明度
-    ├── ViewPort1.ets             // 形状视口viewPort1
-    ├── ViewPort2.ets             // 形状视口viewPort2
-    └── ViewPort3.ets             // 形状视口viewPort3
+    ├── AntiAlias.ats             // 通过antiAlias设置是否开启抗锯齿
+    ├── CircleExample.ats         // 绘制圆和圆环
+    ├── Fill.ats                  // 通过fill可以设置组件填充区域颜色
+    ├── Index.ats
+    ├── Mesh.ats                  // 通过mesh设置网格效果
+    ├── Shape.ats                 // 形状视口viewPort
+    ├── ShapeExample.ats          // 绘制封闭路径
+    ├── Stroke.ats                // 通过stroke可以设置组件边框颜色
+    ├── StrokeLineJoin.ats        // 通过strokeLineJoin可以设置线条拐角绘制样式
+    ├── StrokeMiterLimit.ats      // 通过strokeMiterLimit设置斜接长度与边框宽度比值的极限值
+    ├── StrokeOpacity.ats         // 通过strokeOpacity可以设置边框透明度
+    ├── ViewPort1.ats             // 形状视口viewPort1
+    ├── ViewPort2.ats             // 形状视口viewPort2
+    └── ViewPort3.ats             // 形状视口viewPort3
 entry/src/ohosTest/
 ├── ets
 │   └── test

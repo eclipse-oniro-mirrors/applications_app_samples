@@ -1,4 +1,4 @@
-﻿/**
+/**
  *
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  *
@@ -26,10 +26,17 @@
 
 import { DataModel } from './DataModel';
 import { CardData } from './CardData';
-import { ResolverRegistrySta } from '../sta_dummy/ResolverRegistry';
 
 export interface ICardResolver {
   createData(data: DataModel): CardData;
+}
+
+export interface IStaticResolverRegistry {
+  registerCard(type: string, resolver: ICardResolver): void;
+}
+
+export class StaticResolverRegistryHolder {
+  static registry: IStaticResolverRegistry | undefined = undefined;
 }
 
 const TAG = 'ResolverRegistry';
@@ -41,7 +48,7 @@ class ResolverRegistryImpl {
     console.info('---', TAG, 'registerCard name: ' + type + '.');
     this.mCardRegistry.set(type, resolver);
 
-    ResolverRegistrySta.registerCard(type, undefined);
+    StaticResolverRegistryHolder.registry?.registerCard(type, resolver);
   }
 
   getCardResolver(type: string): ICardResolver | undefined {

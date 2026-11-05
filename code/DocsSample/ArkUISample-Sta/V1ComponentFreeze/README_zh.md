@@ -17,28 +17,28 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       ├── FreezePageRouter.ets
-│   │       ├── FreezePage2.ets
-│   │       ├── FreezeTabContent.ets
-│   │       ├── FreezeLazyForEach.ets
-│   │       ├── FreezeNavigation.ets
-│   │       ├── FreezeReuse.ets
-│   │       └── FreezeMixNavTab.ets
+│   │       ├── Index.ats
+│   │       ├── FreezePageRouter.ats
+│   │       ├── FreezePage2.ats
+│   │       ├── FreezeTabContent.ats
+│   │       ├── FreezeLazyForEach.ats
+│   │       ├── FreezeNavigation.ats
+│   │       ├── FreezeReuse.ats
+│   │       └── FreezeMixNavTab.ats
 │   └── resources
 │       ├── base
 │       ├── dark
 │       └── rawfile
 ├── ohosTest
 │   └── ets/test
-│       ├── Ability.test.ets
-│       ├── index.test.ets
-│       └── List.test.ets
+│       ├── Ability.test.ats
+│       ├── index.test.ats
+│       └── List.test.ats
 └── test
-    ├── V1ComponentFreezeUnitTest.ets
-    └── List.test.ets
+    ├── V1ComponentFreezeUnitTest.ats
+    └── List.test.ats
 ```
 
 ## 具体实现

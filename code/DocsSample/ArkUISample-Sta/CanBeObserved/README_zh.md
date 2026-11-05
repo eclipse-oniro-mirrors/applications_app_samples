@@ -23,14 +23,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── CanBeObservedObserved.ets
-│   │   ├── CanBeObservedTrack.ets
-│   │   ├── CanBeObservedObservedV2.ets
-│   │   ├── CanBeObservedObjectLiteral.ets
-│   │   ├── CanBeObservedBuiltIn.ets
-│   │   ├── CanBeObservedNotRefresh.ets
-│   │   ├── CanBeObservedAfterObserved.ets
+│   │   ├── Index.ats
+│   │   ├── CanBeObservedObserved.ats
+│   │   ├── CanBeObservedTrack.ats
+│   │   ├── CanBeObservedObservedV2.ats
+│   │   ├── CanBeObservedObjectLiteral.ats
+│   │   ├── CanBeObservedBuiltIn.ats
+│   │   ├── CanBeObservedNotRefresh.ats
+│   │   ├── CanBeObservedAfterObserved.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

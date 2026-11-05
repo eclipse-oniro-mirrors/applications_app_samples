@@ -17,17 +17,17 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── BuilderParamInitMethod.ets
-│   │   │   ├── BuilderParamThis.ets
-│   │   │   ├── BuilderParamSceneInit.ets
-│   │   │   ├── BuilderParamTrailingClosure01.ets
-│   │   │   ├── BuilderParamTrailingClosure02.ets
-│   │   │   ├── BuilderParamJumpLogic.ets
-│   │   │   ├── BuilderParamGlobalLocalInit.ets
-│   │   │   ├── BuilderParamInComponentV2.ets
-│   │   │   ├── BuilderParamRequirePositive.ets
-│   │   │   └── BuilderParamMustBuilderPositive.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── BuilderParamInitMethod.ats
+│   │   │   ├── BuilderParamThis.ats
+│   │   │   ├── BuilderParamSceneInit.ats
+│   │   │   ├── BuilderParamTrailingClosure01.ats
+│   │   │   ├── BuilderParamTrailingClosure02.ats
+│   │   │   ├── BuilderParamJumpLogic.ats
+│   │   │   ├── BuilderParamGlobalLocalInit.ats
+│   │   │   ├── BuilderParamInComponentV2.ats
+│   │   │   ├── BuilderParamRequirePositive.ats
+│   │   │   └── BuilderParamMustBuilderPositive.ats
 │   └── resources
 │       ├── ...
 ├─── ...

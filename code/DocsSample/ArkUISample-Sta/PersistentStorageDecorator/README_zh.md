@@ -23,13 +23,13 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── PersistentStorageBasic.ets
-│   │   ├── PersistentStorageUnionType.ets
-│   │   ├── PersistentStorageDate.ets
-│   │   ├── PersistentStorageMap.ets
-│   │   ├── PersistentStorageSet.ets
-│   │   └── PersistentStorageClass.ets
+│   │   ├── Index.ats
+│   │   ├── PersistentStorageBasic.ats
+│   │   ├── PersistentStorageUnionType.ats
+│   │   ├── PersistentStorageDate.ats
+│   │   ├── PersistentStorageMap.ats
+│   │   ├── PersistentStorageSet.ats
+│   │   └── PersistentStorageClass.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

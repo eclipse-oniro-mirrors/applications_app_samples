@@ -26,26 +26,26 @@ Builder能够灵活实现不同层级组件间的互相传值，同时可将UI�
 ```
 entry/src/main/ets/
 |---common
-|   |---Contants.ets
+|   |---Contants.ats
 |---components
-|   |---Bottom.ets
-|   |---Header.ets
-|   |---MainPage.ets
+|   |---Bottom.ats
+|   |---Header.ats
+|   |---MainPage.ats
 |---entryability
-|   |---EntryAbility.ets
+|   |---EntryAbility.ats
 |---model
-|   |---ResModel.ets
+|   |---ResModel.ats
 |---pages
-|   |---Index.ets
+|   |---Index.ats
 ```
 
 ## 具体实现
 
 * Builder中支持状态变量刷新，源码参考：
-[Bottom.ets](entry/src/main/ets/components/Bottom.ets);
-[Header.ets](entry/src/main/ets/components/Header.ets);
-[MainPage.ets](entry/src/main/ets/components/MainPage.ets);
-[Index.ets](entry/src/main/ets/pages/Index.ets);
+[Bottom.ats](entry/src/main/ets/components/Bottom.ats);
+[Header.ats](entry/src/main/ets/components/Header.ats);
+[MainPage.ats](entry/src/main/ets/components/MainPage.ats);
+[Index.ats](entry/src/main/ets/pages/Index.ats);
 
 ## 相关权限
 

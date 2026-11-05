@@ -23,20 +23,20 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── LocalStorageUI.ets
-│   │   │   ├── LocalStoragePropRef.ets
-│   │   │   ├── LocalStoragePropRefDataRef.ets
-│   │   │   ├── LocalStorageLinkSync.ets
-│   │   │   ├── LocalStorageLinkBrother.ets
-│   │   │   ├── LocalStorageSharedUIAbility.ets
-│   │   │   ├── LocalStorageComponent.ets
-│   │   │   ├── LocalStorageComponentNoProp.ets
-│   │   │   ├── LocalStorageUnionType.ets
-│   │   │   ├── LocalStorageDate.ets
-│   │   │   ├── LocalStorageMap.ets
-│   │   │   ├── LocalStorageSet.ets
-│   │   │   └── LocalStorageOutside.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── LocalStorageUI.ats
+│   │   │   ├── LocalStoragePropRef.ats
+│   │   │   ├── LocalStoragePropRefDataRef.ats
+│   │   │   ├── LocalStorageLinkSync.ats
+│   │   │   ├── LocalStorageLinkBrother.ats
+│   │   │   ├── LocalStorageSharedUIAbility.ats
+│   │   │   ├── LocalStorageComponent.ats
+│   │   │   ├── LocalStorageComponentNoProp.ats
+│   │   │   ├── LocalStorageUnionType.ats
+│   │   │   ├── LocalStorageDate.ats
+│   │   │   ├── LocalStorageMap.ats
+│   │   │   ├── LocalStorageSet.ats
+│   │   │   └── LocalStorageOutside.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

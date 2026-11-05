@@ -31,7 +31,7 @@
    ```
    entry/src/main/ets/
 |---entryformability
-|   |---EntryFormAbility.ets
+|   |---EntryFormAbility.ats
 |---widget
 |   |---pages
 |   |   |---WidgetCard.ets                            // 卡片接收Update刷新
@@ -44,12 +44,12 @@
 
 * 卡片组件
   * 使用卡片组件FormComponent （系统能力：SystemCapability.ArkUI.ArkUI.Full），展示卡片提供方提供的卡片内容。
-  * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+  * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
   * 参考：[FromComponent组件](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-formcomponent-sys.md)
 
 * formHost接口
   * 使用formHost接口（系统能力：SystemCapability.Ability.Form），对使用方同一用户下安装的卡片进行删除、更新、获取卡片信息、状态等操作。
-  * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+  * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
   * 接口参考：[@ohos.app.form.formHost](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-form-kit/js-apis-app-form-formHost-sys.md)
 
 

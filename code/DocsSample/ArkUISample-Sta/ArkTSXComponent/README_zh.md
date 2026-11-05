@@ -40,9 +40,9 @@ SurfaceId获取方法，Surface生命周期回调使用，NativeWindow创建等�
 │  │  │  └──plugin_render.h
 │  ├──ets                           // ets代码区
 │  │  ├──entryability
-│  │  │  └──EntryAbility.ets        // 程序入口类
+│  │  │  └──EntryAbility.ats        // 程序入口类
 │  │  └──pages                      // 页面文件
-│  │     └──Index.ets               // 主界面
+│  │     └──Index.ats               // 主界面
 |  ├──resources         			// 资源文件目录
 ```
 

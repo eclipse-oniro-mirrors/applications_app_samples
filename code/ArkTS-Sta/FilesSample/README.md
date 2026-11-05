@@ -30,13 +30,13 @@
    entry/src/main/ets/
 |---pages
 |   |---DecompressFile
-|   |   |---DecompressFileViewComponent.ets           // 视图层-文件解压缩页面
+|   |   |---DecompressFileViewComponent.ats           // 视图层-文件解压缩页面
 |   |---BigFileCopy
 |   |   |---BigFileCopyConstants                      // 常量                            
-|   |   |---BigFileCopyView.ets                       // 视图层-文件复制页面
+|   |   |---BigFileCopyView.ats                       // 视图层-文件复制页面
 |   |---CompressFile
-|   |   |---CompressFile.ets                          // 视图层-文件压缩页面
-|   |   |---CompressFileComponent.ets                 // 压缩组件
+|   |   |---CompressFile.ats                          // 视图层-文件压缩页面
+|   |   |---CompressFileComponent.ats                 // 压缩组件
 |   |---index.ets                                     // 首页
    ```
 

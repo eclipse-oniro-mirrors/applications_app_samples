@@ -26,26 +26,26 @@ entry/src/main/ets
 |   |---Mover.ts                   // 提供数据库数据迁移接口。
 |   |---Store.ts                   // 提供了获取数据库，在数据库中插入、删除、更新数据等接口。
 |   |---SecretKeyObserver.ts       // 提供了获取当前密钥状态的接口。
-|   |---EntryAbility.ets           // 提供了ECStoreManager类用于管理应用的E类数据库和C类数据库。
-|   |---EntryAbility.ets           // 模拟应用启动期间，注册公共事件的监听，并配置相应的数据库信息、密钥状态信息等。
+|   |---EntryAbility.ats           // 提供了ECStoreManager类用于管理应用的E类数据库和C类数据库。
+|   |---EntryAbility.ats           // 模拟应用启动期间，注册公共事件的监听，并配置相应的数据库信息、密钥状态信息等。
 |---pages
-|   |---Index.ets                  // UI界面布局，Index按键事件。
+|   |---Index.ats                  // UI界面布局，Index按键事件。
 ```
 
 ### 具体实现
 
-* 主UI界面，使用Button按钮，通过点击按钮来模拟应用操作数据库，如插入数据、删除数据、更新数据和获取数据数量的操作等，展示数据库基本的增删改查能力，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)。
+* 主UI界面，使用Button按钮，通过点击按钮来模拟应用操作数据库，如插入数据、删除数据、更新数据和获取数据数量的操作等，展示数据库基本的增删改查能力，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)。
     * 使用加锁/解锁模拟应用数据库密钥加锁和解锁状态。
     * 通过StoreType查询当前数据库类型estore或cstore。
     * 通过Put创建或打开数据库并且插入一条数据。
     * 通过Get创建或打开数据库并且查询当前数据库有多少条数据。
     * 通过Delete创建或打开数据库并且删除一条数据。
     * 通过Update创建或打开数据库并且修改一条数据。
-* Mover提供数据库数据迁移接口，在锁屏解锁后，若C类数据库中存在数据，使用该接口将数据迁移到E类数据库，源码参考：[Mover.ets](entry/src/main/ets/entryability/Mover.ts)。
-* Store提供了获取数据库，在数据库中插入数据、删除数据、更新数据和获取当前数据数量的接口，源码参考：[Store.ets](entry/src/main/ets/entryability/Store.ts)。
-* SecretKeyObserver该类提供了获取当前密钥状态的接口，在密钥销毁后，关闭E类数据库，源码参考：[SecretKeyObserver.ets](entry/src/main/ets/entryability/SecretKeyObserver.ts)。
-* ECStoreManager用于管理应用的E类数据库和C类数据库。支持配置数据库信息、配置迁移函数的信息，可根据密钥状态为应用提供相应的数据库句柄，并提供了关闭E类数据库、数据迁移完成后销毁C类数据库等接口，源码参考：[ECStoreManager.ets](entry/src/main/ets/entryability/ECStoreManager.ts)。
-* EntryAbility，模拟应用启动期间，注册对COMMON_EVENT_SCREEN_LOCK_FILE_ACCESS_STATE_CHANGED公共事件的监听，并配置相应的数据库信息、密钥状态信息等，源码参考：[EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)。
+* Mover提供数据库数据迁移接口，在锁屏解锁后，若C类数据库中存在数据，使用该接口将数据迁移到E类数据库，源码参考：[Mover.ats](entry/src/main/ets/entryability/Mover.ts)。
+* Store提供了获取数据库，在数据库中插入数据、删除数据、更新数据和获取当前数据数量的接口，源码参考：[Store.ats](entry/src/main/ets/entryability/Store.ts)。
+* SecretKeyObserver该类提供了获取当前密钥状态的接口，在密钥销毁后，关闭E类数据库，源码参考：[SecretKeyObserver.ats](entry/src/main/ets/entryability/SecretKeyObserver.ts)。
+* ECStoreManager用于管理应用的E类数据库和C类数据库。支持配置数据库信息、配置迁移函数的信息，可根据密钥状态为应用提供相应的数据库句柄，并提供了关闭E类数据库、数据迁移完成后销毁C类数据库等接口，源码参考：[ECStoreManager.ats](entry/src/main/ets/entryability/ECStoreManager.ts)。
+* EntryAbility，模拟应用启动期间，注册对COMMON_EVENT_SCREEN_LOCK_FILE_ACCESS_STATE_CHANGED公共事件的监听，并配置相应的数据库信息、密钥状态信息等，源码参考：[EntryAbility.ats](entry/src/main/ets/entryability/EntryAbility.ats)。
 
 ### 相关权限
 

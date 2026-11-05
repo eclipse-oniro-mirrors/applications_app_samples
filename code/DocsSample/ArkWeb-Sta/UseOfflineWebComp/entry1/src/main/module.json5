@@ -28,7 +28,7 @@
     "abilities": [
       {
         "name": "Entry1Ability",
-        "srcEntry": "./ets/entry1ability/Entry1Ability.ets",
+        "srcEntry": "./ets/entry1ability/Entry1Ability.ats",
         "description": "$string:Entry1Ability_desc",
         "icon": "$media:layered_image",
         "label": "$string:Entry1Ability_label",

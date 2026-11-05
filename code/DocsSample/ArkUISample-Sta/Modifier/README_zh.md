@@ -27,8 +27,8 @@
 entry/src/main/ets/
 |---entryability                      
 |---pages
-|   |---Index.ets                       // 应用主页面
-|   |---MyCheckboxStyle.ets             // 内容修改器 (ContentModifier)
+|   |---Index.ats                       // 应用主页面
+|   |---MyCheckboxStyle.ats             // 内容修改器 (ContentModifier)
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                       // 示例代码测试代码

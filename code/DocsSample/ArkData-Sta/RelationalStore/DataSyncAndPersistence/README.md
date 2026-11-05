@@ -30,7 +30,7 @@
             │       │   rdbDataPersistence.ets  // 数据持久化
             │       │─datasync
             │       │   rdbDataSync.ets         // 数据跨设备特性
-            │       │─Index.ets			        // 主页面，代码参考页面
+            │       │─Index.ats			        // 主页面，代码参考页面
             └─resources
                 ├─base						    // 资源文件,内容为英文
                 │  ├─element

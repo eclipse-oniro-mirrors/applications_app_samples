@@ -20,11 +20,11 @@ entry/src/
  │   │   ├── entryability
  │   │   ├── entrybackupability
  │   │   ├── explicitability
- │   │       ├── ExplicitAbility.ets   // 显式Want一般使用
+ │   │       ├── ExplicitAbility.ats   // 显式Want一般使用
  │   │   ├── implicitability
- │   │       ├── ImplicitAbility.ets            // 隐式Want一般使用
+ │   │       ├── ImplicitAbility.ats            // 隐式Want一般使用
  │   │   ├── pages
- │   │       ├── Index.ets                   // 首页
+ │   │       ├── Index.ats                   // 首页
  │   ├── module.json5
  │   └── resources
  ├── ohosTest
@@ -36,7 +36,7 @@ entry/src/
 
 1.通常用于应用内组件启动，通过在Want对象内指定本应用Bundle名称信息（bundleName）和abilityName来启动应用内目标组件。当有明确处理请求的对象时，显式Want是一种简单有效的启动目标应用组件的方式。
 
-entry/src/main/ets/explicitability/ExplicitAbility.ets
+entry/src/main/ets/explicitability/ExplicitAbility.ats
 ```ts
 import { Want } from '@kit.AbilityKit';
 
@@ -49,7 +49,7 @@ let wantInfo: Want = {
 
 2.隐式Want：在启动目标应用组件时，调用方传入的want参数中未指定abilityName，称为隐式Want
 
-entry/src/main/ets/implicitability/ImplicitAbility.ets
+entry/src/main/ets/implicitability/ImplicitAbility.ats
 ```ts
 import { Want } from '@kit.AbilityKit';
 

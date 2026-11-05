@@ -47,17 +47,17 @@
 |       |-- main
 |       |   |-- ets
 |       |   |   |-- entryability
-|       |   |   |   |-- EntryAbility.ets
+|       |   |   |   |-- EntryAbility.ats
 |       |   |   |-- pages
-|       |   |       |-- Index.ets
+|       |   |       |-- Index.ats
 |       |   |       |-- routerAndNavigation
-|       |   |       |   |-- navRouterExample.ets
-|       |   |       |   |-- navigationDep.ets
-|       |   |       |   |-- ohosRouter.ets
-|       |   |       |   |-- systemRouter.ets
+|       |   |       |   |-- navRouterExample.ats
+|       |   |       |   |-- navigationDep.ats
+|       |   |       |   |-- ohosRouter.ats
+|       |   |       |   |-- systemRouter.ats
 |       |   |       |-- swiper
-|       |   |           |-- SwiperAutoLinear.ets
-|       |   |           |-- SwiperDeprecated.ets
+|       |   |           |-- SwiperAutoLinear.ats
+|       |   |           |-- SwiperDeprecated.ats
 |       |   |-- module.json5
 |       |   |-- resources
 |       |       |-- base
@@ -94,17 +94,17 @@
 
 ### 具体实现
 
-1. **废弃Navigation组件（navigationDep.ets）**：演示废弃的Navigation组件用法，使用`NavPathStack`管理导航栈，通过`NavPathInfo`定义路由信息，结合`@Builder`和`NavDestination`实现页面导航。
+1. **废弃Navigation组件（navigationDep.ats）**：演示废弃的Navigation组件用法，使用`NavPathStack`管理导航栈，通过`NavPathInfo`定义路由信息，结合`@Builder`和`NavDestination`实现页面导航。
 
-2. **NavPathStack路由（navRouterExample.ets）**：演示使用`NavPathStack`进行动态页面创建和路由，通过`@Builder`映射页面名称到组件，配合`Navigation`和`NavDestination`实现导航。
+2. **NavPathStack路由（navRouterExample.ats）**：演示使用`NavPathStack`进行动态页面创建和路由，通过`@Builder`映射页面名称到组件，配合`Navigation`和`NavDestination`实现导航。
 
-3. **OHOS Router API（ohosRouter.ets）**：演示`@ohos.router`模块的完整API，包括`pushUrl()`、`replaceUrl()`、`back()`等导航方法，`pushNamedRoute()`和`replaceNamedRoute()`命名路由，以及`getParams()`、`getState()`、`getLength()`等状态管理接口，还有`showAlertBeforeBackPage()`返回拦截功能。
+3. **OHOS Router API（ohosRouter.ats）**：演示`@ohos.router`模块的完整API，包括`pushUrl()`、`replaceUrl()`、`back()`等导航方法，`pushNamedRoute()`和`replaceNamedRoute()`命名路由，以及`getParams()`、`getState()`、`getLength()`等状态管理接口，还有`showAlertBeforeBackPage()`返回拦截功能。
 
-4. **系统Router（systemRouter.ets）**：演示系统Router API的使用，包括`RouterOptions`和`RouterState`，展示路由参数传递和生命周期管理。
+4. **系统Router（systemRouter.ats）**：演示系统Router API的使用，包括`RouterOptions`和`RouterState`，展示路由参数传递和生命周期管理。
 
-5. **Swiper自动线性滚动（SwiperAutoLinear.ets）**：演示使用`Scroller`控制`Scroll`组件实现自动线性滚动动画，配合`ScrollAnimationOptions`和`Curve`定义滚动行为。
+5. **Swiper自动线性滚动（SwiperAutoLinear.ats）**：演示使用`Scroller`控制`Scroll`组件实现自动线性滚动动画，配合`ScrollAnimationOptions`和`Curve`定义滚动行为。
 
-6. **废弃Swiper接口（SwiperDeprecated.ets）**：演示废弃的Swiper组件接口，包括`SwiperController`控制、`DotIndicator`指示器配置、`LazyForEach`数据加载和`displayMode`显示模式等。
+6. **废弃Swiper接口（SwiperDeprecated.ats）**：演示废弃的Swiper组件接口，包括`SwiperController`控制、`DotIndicator`指示器配置、`LazyForEach`数据加载和`displayMode`显示模式等。
 
 ### 相关权限
 

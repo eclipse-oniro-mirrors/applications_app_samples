@@ -21,9 +21,9 @@
 entry/src/main/
 |---ets
 |---|---MyWebNativeMessageExtAbility
-|---|---|---MyWebNativeMessageExtAbility.ets	// WebNativeMessagingExtensionAbility实现
+|---|---|---MyWebNativeMessageExtAbility.ats	// WebNativeMessagingExtensionAbility实现
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---entrybackupability
 |---|---|---EntryBackupAbility.ets
 |---|---pages

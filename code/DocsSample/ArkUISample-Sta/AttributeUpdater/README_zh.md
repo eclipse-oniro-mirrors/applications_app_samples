@@ -19,12 +19,12 @@ ArkTSUserAttributeUpdater
 ├── entry/src/main
 │   ├── ets
 │   │  ├── entryability
-|   |  |   ├── EntryAbility.ets                 // 程序入口类 
+|   |  |   ├── EntryAbility.ats                 // 程序入口类 
 │   |  └── pages
-│   │      ├── AttModifier.ets                  // 通过modifier修改属性界面
-│   │      ├── AttributerUpdaterInterface.ets   // AttributerUpdater接口定义
-│   │      ├── AttUpdate.ets                    // 通过update更新属性界面
-│   │      └── Index.ets                        // 主界面
+│   │      ├── AttModifier.ats                  // 通过modifier修改属性界面
+│   │      ├── AttributerUpdaterInterface.ats   // AttributerUpdater接口定义
+│   │      ├── AttUpdate.ats                    // 通过update更新属性界面
+│   │      └── Index.ats                        // 主界面
 ```
 
 ## 具体实现

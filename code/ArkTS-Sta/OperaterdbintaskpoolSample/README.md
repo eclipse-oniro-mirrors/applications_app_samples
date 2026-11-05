@@ -33,17 +33,17 @@
 entry/src/main/ets/
 |---pages
 |   |---constant
-|   |   |---CommonConstant.ets                 // 使用数据定义
-|   |   |---RdbConstant.ets                    // 数据库代码定义        
+|   |   |---CommonConstant.ats                 // 使用数据定义
+|   |   |---RdbConstant.ats                    // 数据库代码定义        
 |   |---model
-|   |   |---Contact.ets                        // 数据类型定义         
+|   |   |---Contact.ats                        // 数据类型定义         
 |   |---view
-|   |   |---AddressBookDetail.ets              // 详情页
-|   |   |---AddressBookEdit.ets                // 编辑页
-|   |   |---AddressBookList.ets                // 主界面列表组件
-|   |   |---DatabaseConnection.ets             // 数据库接口定义
-|   |   |---OperateRDBInTaskPool.ets           // 主界面
-|   |   |---TaskPool.ets                       // 多线程接口定义
+|   |   |---AddressBookDetail.ats              // 详情页
+|   |   |---AddressBookEdit.ats                // 编辑页
+|   |   |---AddressBookList.ats                // 主界面列表组件
+|   |   |---DatabaseConnection.ats             // 数据库接口定义
+|   |   |---OperateRDBInTaskPool.ats           // 主界面
+|   |   |---TaskPool.ats                       // 多线程接口定义
 ```
 
 ### 具体实现

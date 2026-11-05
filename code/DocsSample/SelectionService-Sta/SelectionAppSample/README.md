@@ -27,18 +27,18 @@ entry/src/main
  │── ets
  │   ├── entryability
  │   ├── models
- │   │   └── SelectionModel.ets               // 划词内容管理
+ │   │   └── SelectionModel.ats               // 划词内容管理
  │   ├── pages
- │   │   ├── Index.ets          // UI页面
- │   │   ├── MainPanel.ets      // 主面板
- │   │   └── MenuPanel.ets      // 菜单面板
+ │   │   ├── Index.ats          // UI页面
+ │   │   ├── MainPanel.ats      // 主面板
+ │   │   └── MenuPanel.ats      // 菜单面板
  │   ├── selectionextability
- │       └── SelectionExtAbility.ets    // 划词ExtensionAbility
+ │       └── SelectionExtAbility.ats    // 划词ExtensionAbility
 ```
 
 ### 具体实现
 
-1. 在[SelectionExtAbility.ets](entry/src/main/ets/selectionextability/SelectionExtAbility.ets)实现了一个划词ExtensionAbility，通过监听划词事件来创建和弹出菜单面板。
+1. 在[SelectionExtAbility.ats](entry/src/main/ets/selectionextability/SelectionExtAbility.ats)实现了一个划词ExtensionAbility，通过监听划词事件来创建和弹出菜单面板。
 2. 在[Ability.test.ets](entry/src/ohosTest/ets/test/Ability.test.ets)文件中，提供了创建和移动面板的自动化测试用例。
 
 ## 相关权限

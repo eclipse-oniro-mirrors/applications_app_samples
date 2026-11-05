@@ -28,12 +28,12 @@ entry/src/main          # 录屏Sample业务代码
 ├─ets                       # 页面相关实现
 │  ├─common
 │  │  └─constants
-│  │       CommonConstants.ets
+│  │       CommonConstants.ats
 │  ├─entryability
 │  ├─model
-│  │       MyAVScreenCapture.ets    # 录屏存文件js接口
+│  │       MyAVScreenCapture.ats    # 录屏存文件js接口
 │  └─pages                      # ets页面实现
-│          Index.ets                # 录屏操作页面
+│          Index.ats                # 录屏操作页面
 │
 └─resources                 # 资源文件
 ```

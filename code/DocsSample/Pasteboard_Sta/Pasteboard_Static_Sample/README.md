@@ -32,8 +32,8 @@ entry/src/main
  │   ├── entryability
  │   ├── entrybackupability
  │   ├── pages
- │       ├── Index.ets            // UI页面
- │       ├── PasteboardModel.ets  // 开发步骤示例代码
+ │       ├── Index.ats            // UI页面
+ │       ├── PasteboardModel.ats  // 开发步骤示例代码
  ├── resources
  │   └── module.json5              // 声明所需的权限
 

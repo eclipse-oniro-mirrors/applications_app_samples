@@ -24,8 +24,8 @@
 entry/src/
 |   |--- main/
 |       |---ets/
-|           |---entryability/EntryAbility.ets   // 应用启动加载的入口ability
-|           |---entrybackupability/EntryBackupAbility.ets  // extensionAbility。
+|           |---entryability/EntryAbility.ats   // 应用启动加载的入口ability
+|           |---entrybackupability/EntryBackupAbility.ats  // extensionAbility。
 |           |---pages/index.ets                 // entry主应用入口页面及接口调用实现
 ```
 

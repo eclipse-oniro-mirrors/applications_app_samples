@@ -32,7 +32,7 @@ entry/src/main/
 |---|---entryability
 |---|---|---EntryAbility.ets
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -85,7 +85,7 @@ entry2/src/main/
 |---|---entry2ability
 |---|---|---Entry2Ability.ets
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -132,10 +132,10 @@ entry2/src/main/
 entry3/src/main/
 |---ets
 |---|---entry3ability
-|---|---|---Entry3Ability.ets
+|---|---|---Entry3Ability.ats
 |---|---pages
 |---|---|---common.ets						// 提供动态挂载Web组件能力
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -144,7 +144,7 @@ entry3/src/main/
 ```
 
 #### 具体实现
-通过[BuilderNode](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-user-defined-arktsNode-builderNode.md)，开发者可创建Web组件的离线节点，并结合[自定义占位节点](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev//ui/arkts-user-defined-place-holder.md)控制Web节点的挂载与移除。当从一个窗口上移除Web节点，并挂载到另一个窗口中，即完成Web组件在窗口间的迁移。参考源码：[Index.ets](./entry3/src/main/ets/pages/Index.ets)
+通过[BuilderNode](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-user-defined-arktsNode-builderNode.md)，开发者可创建Web组件的离线节点，并结合[自定义占位节点](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev//ui/arkts-user-defined-place-holder.md)控制Web节点的挂载与移除。当从一个窗口上移除Web节点，并挂载到另一个窗口中，即完成Web组件在窗口间的迁移。参考源码：[Index.ats](./entry3/src/main/ets/pages/Index.ats)
 
 ##### 相关权限
 

@@ -17,14 +17,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── LifecycleNest.ets
-│   │   │   ├── LifecycleReuse.ets
-│   │   │   ├── LifecycleObserver.ets
-│   │   │   ├── LifecycleActiveInactive.ets
-│   │   │   ├── LifecycleSwiper.ets
-│   │   │   ├── LifecycleReuseDiff.ets
-│   │   │   └── SwiperPage.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── LifecycleNest.ats
+│   │   │   ├── LifecycleReuse.ats
+│   │   │   ├── LifecycleObserver.ats
+│   │   │   ├── LifecycleActiveInactive.ats
+│   │   │   ├── LifecycleSwiper.ats
+│   │   │   ├── LifecycleReuseDiff.ats
+│   │   │   └── SwiperPage.ats
 │   └── resources
 │       ├── ...
 ├─── ...

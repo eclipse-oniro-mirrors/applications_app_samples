@@ -19,7 +19,7 @@
 AVPlayerArkTSStreamingMedia
 entry/src/main/ets/
 └── pages
-    └── Index.ets (播放界面)
+    └── Index.ats (播放界面)
 entry/src/main/resources/
 ├── base
 │   ├── element

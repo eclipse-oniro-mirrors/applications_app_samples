@@ -28,7 +28,7 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
+│   │   │   ├── Index.ats
 │   │   │   ├── StatemgmtV1.ets
 │   │   │   ├── StatemgmtV1AppStorage.ets
 │   │   │   ├── StatemgmtV1AppStorageData.ets

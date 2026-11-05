@@ -23,11 +23,11 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynObserved.ets
-│   │   │   ├── StaDynObjectLink.ets
-│   │   │   ├── StaDynObservedMap.ets
-│   │   │   └── StaDynObservedSet.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynObserved.ats
+│   │   │   ├── StaDynObjectLink.ats
+│   │   │   ├── StaDynObservedMap.ats
+│   │   │   └── StaDynObservedSet.ats
 │   └── resources
 │       ├── ...
 ├─── ...

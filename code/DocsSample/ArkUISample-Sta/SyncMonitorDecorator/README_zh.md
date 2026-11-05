@@ -23,23 +23,23 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── SyncMonitorArraySum.ets
-│   │   │   ├── SyncMonitorMultiVars.ets
-│   │   │   ├── SyncMonitorClassObject.ets
-│   │   │   ├── SyncMonitorObservedClass.ets
-│   │   │   ├── SyncMonitorDeepProperty.ets
-│   │   │   ├── SyncMonitorInheritance.ets
-│   │   │   ├── SyncMonitorArray.ets
-│   │   │   ├── SyncMonitorObjectAssign.ets
-│   │   │   ├── SyncMonitorFrequency.ets
-│   │   │   ├── SyncMonitorArrayMultiPath.ets
-│   │   │   ├── SyncMonitorWildcardClass.ets
-│   │   │   ├── SyncMonitorWildcardArray.ets
-│   │   │   ├── SyncMonitorArrayOfArrays.ets
-│   │   │   ├── SyncMonitorParamType.ets
-│   │   │   ├── SyncMonitorDeepValue.ets
-│   │   │   ├── SyncMonitorAccessibility.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── SyncMonitorArraySum.ats
+│   │   │   ├── SyncMonitorMultiVars.ats
+│   │   │   ├── SyncMonitorClassObject.ats
+│   │   │   ├── SyncMonitorObservedClass.ats
+│   │   │   ├── SyncMonitorDeepProperty.ats
+│   │   │   ├── SyncMonitorInheritance.ats
+│   │   │   ├── SyncMonitorArray.ats
+│   │   │   ├── SyncMonitorObjectAssign.ats
+│   │   │   ├── SyncMonitorFrequency.ats
+│   │   │   ├── SyncMonitorArrayMultiPath.ats
+│   │   │   ├── SyncMonitorWildcardClass.ats
+│   │   │   ├── SyncMonitorWildcardArray.ats
+│   │   │   ├── SyncMonitorArrayOfArrays.ats
+│   │   │   ├── SyncMonitorParamType.ats
+│   │   │   ├── SyncMonitorDeepValue.ats
+│   │   │   ├── SyncMonitorAccessibility.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

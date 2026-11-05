@@ -19,7 +19,7 @@
 ```
 entry/src/main/ets/
 |---pages
-|   |---Index.ets                          // 主页面
+|   |---Index.ats                          // 主页面
 
 ```
 

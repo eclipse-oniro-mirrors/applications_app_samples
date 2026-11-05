@@ -31,7 +31,7 @@
       // [StartExclude FormEditUIAbilitySta_modulejson5]
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -52,7 +52,7 @@
       // [EndExclude FormEditUIAbilitySta_modulejson5]
       {
         "name": "FormEditAbility",
-        "srcEntry": "./ets/entryability/EntryEditAbility.ets",
+        "srcEntry": "./ets/entryability/EntryEditAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -65,7 +65,7 @@
     "extensionAbilities": [
       {
         "name": "EntryFormAbility",
-        "srcEntry": "./ets/entryformability/EntryFormAbility.ets",
+        "srcEntry": "./ets/entryformability/EntryFormAbility.ats",
         "label": "$string:EntryFormAbility_label",
         "description": "$string:EntryFormAbility_desc",
         "type": "form",

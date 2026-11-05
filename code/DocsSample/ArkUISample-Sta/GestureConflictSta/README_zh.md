@@ -34,16 +34,16 @@
 ```
 entry/src/main/ets/
 └── pages
-    └── Index.ets (获取文本界面)
+    └── Index.ats (获取文本界面)
 └── Component/CustomGestures
-    └── CustomGestureDetermination.ets   // 自定义手势判定页面
-    └── CustomGestures.ets               // 自定义手势判定页面片段
+    └── CustomGestureDetermination.ats   // 自定义手势判定页面
+    └── CustomGestures.ats               // 自定义手势判定页面片段
 └── Component/GestureAndMotionControl
-    └── GestureAndMotionControl.ets      // 手势并行动态控制页面
-    └── GestureControl.ets               // 手势并行动态控制页面片段
+    └── GestureAndMotionControl.ats      // 手势并行动态控制页面
+    └── GestureControl.ats               // 手势并行动态控制页面片段
 └── Component/PreventGestureRecognition
-    └── PreventGestureRecognition.ets    //  阻止手势参与识别页面
-    └── PreventIdentification.ets        //  阻止手势参与识别页面片段
+    └── PreventGestureRecognition.ats    //  阻止手势参与识别页面
+    └── PreventIdentification.ats        //  阻止手势参与识别页面片段
 ```
 
 ### 具体实现

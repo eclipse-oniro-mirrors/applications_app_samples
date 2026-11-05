@@ -17,19 +17,19 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ComponentBasicUsage.ets
-│   │   │   ├── EntryDecorator.ets
-│   │   │   ├── ComponentParams.ets
-│   │   │   ├── BuildFunction.ets
-│   │   │   ├── BuildVariableDeclaration.ets
-│   │   │   ├── BuildLogPrint.ets
-│   │   │   ├── BuildSwitchCase.ets
-│   │   │   ├── BuildLocalScope.ets
-│   │   │   ├── BuildExpression.ets
-│   │   │   ├── BuildNotRecommended.ets
-│   │   │   ├── ComponentStyle.ets
-│   │   │   └── ComponentExtend.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ComponentBasicUsage.ats
+│   │   │   ├── EntryDecorator.ats
+│   │   │   ├── ComponentParams.ats
+│   │   │   ├── BuildFunction.ats
+│   │   │   ├── BuildVariableDeclaration.ats
+│   │   │   ├── BuildLogPrint.ats
+│   │   │   ├── BuildSwitchCase.ats
+│   │   │   ├── BuildLocalScope.ats
+│   │   │   ├── BuildExpression.ats
+│   │   │   ├── BuildNotRecommended.ats
+│   │   │   ├── ComponentStyle.ats
+│   │   │   └── ComponentExtend.ats
 │   └── resources
 │       ├── ...
 ├─── ...

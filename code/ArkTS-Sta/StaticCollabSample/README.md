@@ -25,17 +25,17 @@
 ```
 entry/src/main/ets/
 ├── entryability
-│   └── EntryAbility.ets         // 应用入口
+│   └── EntryAbility.ats         // 应用入口
 └── pages
-    └── Index.ets                // 主页面，实现分布式协作功能
+    └── Index.ats                // 主页面，实现分布式协作功能
 ```
 
 ### 具体实现
 
-* 设备连接：使用 `abilityConnectionManager.createAbilityConnectionSession` 创建会话，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
-* 消息发送：使用 `abilityConnectionManager.sendMessage` 发送文本消息，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
-* 数据传输：使用 `abilityConnectionManager.sendData` 发送二进制数据，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
-* 事件监听：注册连接、断开、消息接收等事件回调，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+* 设备连接：使用 `abilityConnectionManager.createAbilityConnectionSession` 创建会话，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
+* 消息发送：使用 `abilityConnectionManager.sendMessage` 发送文本消息，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
+* 数据传输：使用 `abilityConnectionManager.sendData` 发送二进制数据，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
+* 事件监听：注册连接、断开、消息接收等事件回调，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
 
 ### 相关权限
 

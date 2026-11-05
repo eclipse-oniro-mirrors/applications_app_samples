@@ -54,7 +54,7 @@ HiLog日志系统，提供给系统框架、服务、以及应用，用于打印
 entry/src/main
 └─ets
    └─pages
-     └─Index.ets     //主页
+     └─Index.ats     //主页
 
 ```
 

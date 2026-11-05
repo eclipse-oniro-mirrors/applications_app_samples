@@ -24,11 +24,11 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       ├── Index.ets                   // 主页
-│           │       ├── WebDebuggingWithWiFi.ets    // 无线调试
-│           │       └── WebDebuggingWithUSB.ets     // USB连接调试
+│           │       ├── Index.ats                   // 主页
+│           │       ├── WebDebuggingWithWiFi.ats    // 无线调试
+│           │       └── WebDebuggingWithUSB.ats     // USB连接调试
 │           └── resources                           // 应用资源文件
 ```
 

@@ -62,14 +62,14 @@ ClipShapeStatic
 │       ├── main
 │       │   ├── ets
 │       │   │   ├── View
-│       │   │   │   ├── ClipShapeExample1.ets          // 裁剪圆形
-│       │   │   │   ├── ClipShapeExample2.ets          // 裁剪椭圆形
-│       │   │   │   ├── ClipShapeExample3.ets          // 裁剪矩形
-│       │   │   │   └── ClipShapeExample4.ets          // 裁剪不规则形状
+│       │   │   │   ├── ClipShapeExample1.ats          // 裁剪圆形
+│       │   │   │   ├── ClipShapeExample2.ats          // 裁剪椭圆形
+│       │   │   │   ├── ClipShapeExample3.ats          // 裁剪矩形
+│       │   │   │   └── ClipShapeExample4.ats          // 裁剪不规则形状
 │       │   │   ├── entryability
-│       │   │   │   └── EntryAbility.ets
+│       │   │   │   └── EntryAbility.ats
 │       │   │   └── pages
-│       │   │       └── Index.ets                    // 启动页
+│       │   │       └── Index.ats                    // 启动页
 │       │   ├── module.json5
 │       │   └── resources
 │       │       └── base

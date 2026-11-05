@@ -1,6 +1,7 @@
 {
   "files": [
-    "**/*.ets"
+    "**/*.ets",
+    "**/*.ats"
   ],
   "ignore": [],
   "ruleSet": [],

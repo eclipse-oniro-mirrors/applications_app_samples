@@ -160,7 +160,7 @@ HiAppEvent eventInfo.params.bundle_name=com.samples.eventsub
 HiAppEvent eventInfo.params.pid=2579
 HiAppEvent eventInfo.params.uid=20010051
 HiAppEvent eventInfo.params.uuid=114e22cab85a934b58dca7442edb14bad4301a7fe9a4f5ee5c662c557ada08b1
-HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ets:65:13)\n"}
+HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ats:65:13)\n"}
 HiAppEvent eventInfo.params.hilog.size=100
 HiAppEvent eventInfo.params.external_log=["/data/storage/el2/log/hiappevent/APP_CRASH_1501890680961_2579.log"]
 HiAppEvent eventInfo.params.log_over_limit=0
@@ -177,7 +177,7 @@ HiAppEvent eventInfo.params.bundle_name=com.samples.eventsub
 HiAppEvent eventInfo.params.pid=2579
 HiAppEvent eventInfo.params.uid=20010051
 HiAppEvent eventInfo.params.uuid=114e22cab85a934b58dca7442edb14bad4301a7fe9a4f5ee5c662c557ada08b1
-HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ets:65:13)\n"}
+HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ats:65:13)\n"}
 HiAppEvent eventInfo.params.hilog.size=100
 HiAppEvent eventInfo.params.external_log=["/data/storage/el2/log/hiappevent/APP_CRASH_1501890680961_2579.log"]
 HiAppEvent eventInfo.params.log_over_limit=0
@@ -195,7 +195,7 @@ HiAppEvent eventInfo.params.bundle_name=com.samples.eventsub
 HiAppEvent eventInfo.params.pid=2579
 HiAppEvent eventInfo.params.uid=20010051
 HiAppEvent eventInfo.params.uuid=114e22cab85a934b58dca7442edb14bad4301a7fe9a4f5ee5c662c557ada08b1
-HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ets:65:13)\n"}
+HiAppEvent eventInfo.params.exception={"message":"Unexpected Text in JSON: Empty Text","name":"SyntaxError","stack":"    at anonymous entry (entry/src/main/ets/pages/Index.ats:65:13)\n"}
 HiAppEvent eventInfo.params.hilog.size=100
 HiAppEvent eventInfo.params.external_log=["/data/storage/el2/log/hiappevent/APP_CRASH_1501890680961_2579.log"]
 HiAppEvent eventInfo.params.log_over_limit=false
@@ -539,12 +539,12 @@ entry
     │   │           └── oh-package.json5
     │   ├── ets
     │   │   ├── entryability
-    │   │   │   └── EntryAbility.ets    // 新增接口调用
+    │   │   │   └── EntryAbility.ats    // 新增接口调用
     │   │   ├── entrybackupability
     │   │   │   └── EntryBackupAbility.ets
     │   │   └── pages
     │   │       ├── ArkWebPage.ets
-    │   │       └── Index.ets        // 主页
+    │   │       └── Index.ats        // 主页
 ```
 
 ###  具体实现
@@ -553,8 +553,8 @@ entry
 2.编辑"CMakeLists.txt"文件，添加源文件及动态库；
 3.编辑"napi_init.cpp"文件，导入依赖的文件，定义onReceive和onTrigger类型观察者相关方法，注册为ArkTS接口；
 4.编辑"index.d.ts"文件，定义ArkTS接口；
-5.编辑"EntryAbility.ets"文件，在onCreate()函数中新增观察者调用（包括ArkTS添加观察者和调用C++接口从而调用观察者）；
-6.编辑"Index.ets"文件，新增按钮触发各种事件。
+5.编辑"EntryAbility.ats"文件，在onCreate()函数中新增观察者调用（包括ArkTS添加观察者和调用C++接口从而调用观察者）；
+6.编辑"Index.ats"文件，新增按钮触发各种事件。
 
 ###  相关权限
 

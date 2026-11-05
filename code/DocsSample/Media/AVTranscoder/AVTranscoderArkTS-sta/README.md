@@ -25,7 +25,7 @@ entry/src/main/ets/
 │    └── Index.ets (转码界面)
 │
 └── transcoder
-    └── AVTranscoderManager.ets (转码功能)
+    └── AVTranscoderManager.ats (转码功能)
 
 entry/src/main/resources/
 ├── base

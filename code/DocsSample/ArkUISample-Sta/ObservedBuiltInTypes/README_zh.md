@@ -23,14 +23,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ObservedArrayUsage.ets
-│   │   │   ├── ObservedMapUsage.ets
-│   │   │   ├── ObservedSetUsage.ets
-│   │   │   ├── ObservedDateUsage.ets
-│   │   │   ├── ObservedBuiltInTypesMakeObserved.ets
-│   │   │   ├── ObservedBuiltInTypesFAQ1.ets
-│   │   │   └── ObservedBuiltInTypesFAQ2.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ObservedArrayUsage.ats
+│   │   │   ├── ObservedMapUsage.ats
+│   │   │   ├── ObservedSetUsage.ats
+│   │   │   ├── ObservedDateUsage.ats
+│   │   │   ├── ObservedBuiltInTypesMakeObserved.ats
+│   │   │   ├── ObservedBuiltInTypesFAQ1.ats
+│   │   │   └── ObservedBuiltInTypesFAQ2.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

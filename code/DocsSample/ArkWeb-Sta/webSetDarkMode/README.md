@@ -26,12 +26,12 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---DarkMode_two.ets
-|---|---|---DarkMode_three.ets
-|---|---|---DarkMode_four.ets
+|---|---|---Index.ats						// 首页
+|---|---|---DarkMode_two.ats
+|---|---|---DarkMode_three.ats
+|---|---|---DarkMode_four.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -40,7 +40,7 @@ entry/src/main/
 ```
 
 ## 具体实现
-* 通过darkMode接口配置Web深色模式。参考源码：[DarkMode_two.ets](./entry/src/main/ets/pages/DarkMode_two.ets)
+* 通过darkMode接口配置Web深色模式。参考源码：[DarkMode_two.ats](./entry/src/main/ets/pages/DarkMode_two.ats)
 
 ## 相关权限
 

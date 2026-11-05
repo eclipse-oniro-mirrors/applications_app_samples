@@ -26,10 +26,10 @@ UIAbilityDemo/
 ├── entry/src/main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   ├── EntryAbility.ets        // UIAbility生命周期函数所在文件
+│   │   │   ├── EntryAbility.ats        // UIAbility生命周期函数所在文件
 │   │   ├── entrybackupability
 │   │   ├── pages
-│   │   │   ├── Index.ets               // 首页
+│   │   │   ├── Index.ats               // 首页
 │   ├── module.json5                    // 模块级配置文件
 │   └── resources
 ├── entry/src/ohosTest
@@ -40,7 +40,7 @@ UIAbilityDemo/
 ```
 ### 具体实现
 
-* 本示例主要介绍UIAbility的生命周期方法，源码参考:[EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)。
+* 本示例主要介绍UIAbility的生命周期方法，源码参考:[EntryAbility.ats](entry/src/main/ets/entryability/EntryAbility.ats)。
     * onCreate()：创建UIAbility实例时，系统触发onCreate()回调。
     * onWindowStageCreate()：UIAbility实例创建完成之后，在进入前台之前，系统会创建一个WindowStage。
     * onForeground()：在UIAbility切换至前台时且UIAbility的UI可见之前，系统触发onForeground回调。

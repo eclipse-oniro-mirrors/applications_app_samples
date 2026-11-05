@@ -23,8 +23,8 @@
 entry/src/main/ets/
 |---entryability          
 |---pages
-|   |---Index.ets                      // 应用主页面
-|   |---ProgressCase1.ets              // 进度条更新进度示例页面
+|   |---Index.ats                      // 应用主页面
+|   |---ProgressCase1.ats              // 进度条更新进度示例页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                 // 示例代码测试代码
@@ -32,7 +32,7 @@ entry/src/ohosTest/
 
 ## 具体实现
 * 进度条
-    * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+    * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
     * type属性设置不同的ProgressType创建不同样式的进度条组件：线性、环形无刻度、环形有刻度、圆形、胶囊
     * 设置属性value值更新进度条的进度
 

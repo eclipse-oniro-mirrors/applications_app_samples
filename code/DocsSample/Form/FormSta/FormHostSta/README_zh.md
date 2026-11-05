@@ -44,9 +44,9 @@
 ```
 entry/src/main/ets/
 ├── entryability
-│   └── EntryAbility.ets
+│   └── EntryAbility.ats
 └── pages
-    └── Index.ets             //卡片使用方页面
+    └── Index.ats             //卡片使用方页面
 
 ```
 
@@ -54,17 +54,17 @@ entry/src/main/ets/
 
 * 卡片组件
   * 使用卡片组件FormComponent （系统能力：SystemCapability.ArkUI.ArkUI.Full），展示卡片提供方提供的卡片内容。
-  * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+  * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
   * 参考：[FromComponent组件](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-basic-components-formcomponent-sys.md)
 
 * formHost接口
   * 使用formHost接口（系统能力：SystemCapability.Ability.Form），对使用方同一用户下安装的卡片进行删除、更新、获取卡片信息、状态等操作。
-  * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+  * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
   * 接口参考：[@ohos.app.form.formHost](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-form-kit/js-apis-app-form-formHost-sys.md)
   
 * 应用事件监听
   * 使用bundle模块的bundleMonitor.on监听到应用的安装，卸载，更新（系统能力：SystemCapability.BundleManager.BundleFramework.Core），应用的安装、卸载、更新时重新获取全部卡片信息。
-  * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+  * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
   * 接口参考：[@ohos.bundle.bundleMonitor](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-ability-kit/js-apis-bundleMonitor-sys.md)
   
 ## 依赖

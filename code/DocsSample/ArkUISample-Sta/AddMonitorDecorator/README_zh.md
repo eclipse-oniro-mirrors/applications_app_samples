@@ -23,19 +23,19 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── AddMonitorBasic.ets
-│   │   │   ├── AddMonitorDuplicated.ets
-│   │   │   ├── AddMonitorSyncMode.ets
-│   │   │   ├── AddMonitorOwner.ets
-│   │   │   ├── AddMonitorPath.ets
-│   │   │   ├── AddMonitorFreeze.ets
-│   │   │   ├── AddMonitorObservedV2Local.ets
-│   │   │   ├── AddMonitorArray.ets
-│   │   │   ├── AddMonitorSyncCallback.ets
-│   │   │   ├── AddMonitorConstructor.ets
-│   │   │   ├── AddMonitorDynamicCancel.ets
-│   │   │   └── AddMonitorObjectProperty.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── AddMonitorBasic.ats
+│   │   │   ├── AddMonitorDuplicated.ats
+│   │   │   ├── AddMonitorSyncMode.ats
+│   │   │   ├── AddMonitorOwner.ats
+│   │   │   ├── AddMonitorPath.ats
+│   │   │   ├── AddMonitorFreeze.ats
+│   │   │   ├── AddMonitorObservedV2Local.ats
+│   │   │   ├── AddMonitorArray.ats
+│   │   │   ├── AddMonitorSyncCallback.ats
+│   │   │   ├── AddMonitorConstructor.ats
+│   │   │   ├── AddMonitorDynamicCancel.ats
+│   │   │   └── AddMonitorObjectProperty.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -44,12 +44,12 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---DistinguishTwoGesture.ets
-|---|---|---Index.ets					// 首页
-|---|---|---ReturnLastWebPage.ets
-|---|---|---SetUserAgent.ets
+|---|---|---DistinguishTwoGesture.ats
+|---|---|---Index.ats					// 首页
+|---|---|---ReturnLastWebPage.ats
+|---|---|---SetUserAgent.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

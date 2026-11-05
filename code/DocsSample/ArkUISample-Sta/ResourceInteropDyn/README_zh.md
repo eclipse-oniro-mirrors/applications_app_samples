@@ -48,7 +48,7 @@
 |       |   |   |-- entryability
 |       |   |   |   |-- EntryAbility.ets
 |       |   |   |-- pages
-|       |   |       |-- Index.ets
+|       |   |       |-- Index.ats
 |       |   |       |-- NavigationPage.ets
 |       |   |       |-- ResourcePage.ets
 |       |   |-- module.json5
@@ -85,7 +85,7 @@
 |-- hvigorfile.ts
 |-- library
 |   |-- BuildProfile.ets
-|   |-- Index.ets
+|   |-- Index.ats
 |   |-- build-profile.json5
 |   |-- consumer-rules.txt
 |   |-- hvigorfile.ts
@@ -95,8 +95,8 @@
 |       |-- main
 |       |   |-- ets
 |       |   |   |-- components
-|       |   |       |-- MainPage.ets
-|       |   |       |-- PageOne.ets
+|       |   |       |-- MainPage.ats
+|       |   |       |-- PageOne.ats
 |       |   |-- module.json5
 |       |   |-- resources
 |       |       |-- base

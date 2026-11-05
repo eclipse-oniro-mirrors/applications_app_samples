@@ -33,32 +33,32 @@ entry/src/main/ets/
 |---entryability
 |---pages
 |   |---FocusOnclickExample                            //热区事件     
-|   |       |---FocusOnclickExample.ets
+|   |       |---FocusOnclickExample.ats
 |   |---MouseButton                              //鼠标按键事件
-|   |       |---MouseButton.ets
+|   |       |---MouseButton.ats
 |   |---mouseMove                                //鼠标移动事件
 |   |       |---mouseMove.ets
 |   |---MouseWheel                        //鼠标滚轮事件
-|   |       |---ListDataSource.ets  
-|   |       |---MouseWheel.ets
+|   |       |---ListDataSource.ats  
+|   |       |---MouseWheel.ats
 |   |---MultipleFingerInformation                       //多指信息
-|   |       |---MultipleFingerInformation.ets
+|   |       |---MultipleFingerInformation.ats
 |   |---onHover                                //鼠标移入移出事件
-|   |       |---OnHover.ets 
+|   |       |---OnHover.ats 
 |   |---PreventBubbling                          //阻止冒泡事件
-|   |       |---PreventBubbling.ets      
+|   |       |---PreventBubbling.ats      
 |   |---sampling                          //采样和历史点
-|   |       |---Sampling.ets        
+|   |       |---Sampling.ats        
 |   |---stopPropagation                          //阻止鼠标冒泡事件
-|   |       |---StopPropagation.ets                    
+|   |       |---StopPropagation.ats                    
 |   |---gamepad                          //游戏手柄操作
-|   |       |---CommonKey.ets                    
-|   |       |---DirectionKey.ets                    
-|   |       |---GamepadSample.ets                    
-|   |       |---Joystick.ets                    
-|   |       |---NewJoystick.ets                    
+|   |       |---CommonKey.ats                    
+|   |       |---DirectionKey.ats                    
+|   |       |---GamepadSample.ats                    
+|   |       |---Joystick.ats                    
+|   |       |---NewJoystick.ats                    
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                       // 示例代码测试代码

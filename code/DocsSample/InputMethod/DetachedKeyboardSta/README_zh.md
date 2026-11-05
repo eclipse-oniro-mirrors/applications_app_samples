@@ -21,14 +21,14 @@ KikaInput
 │   ├── ets
 │   │   ├── Application
 │   │   ├── common
-│   │   │   ├── StyleConfiguration.ets         //适配不同设备下的键盘布局
+│   │   │   ├── StyleConfiguration.ats         //适配不同设备下的键盘布局
 │   │   ├── components                         //输入法软键盘自定义组件
 │   │   ├── InputMethodExtensionAbility
 │   │       ├── model
 │   │       │   ├── HardKeyUtils.ets                //外接键盘KeyCode数据
-│   │       │   ├── KeyboardController.ets          //输入法键盘控制
-│   │       │   ├── KeyboardKeyData.ets             //输入法键盘数据
-│   │   │   ├── InputMethodService.ets          //输入法Ability
+│   │       │   ├── KeyboardController.ats          //输入法键盘控制
+│   │       │   ├── KeyboardKeyData.ats             //输入法键盘数据
+│   │   │   ├── InputMethodService.ats          //输入法Ability
 │   └── module.json5
 ```
  
@@ -37,10 +37,10 @@ KikaInput
 * 该示例分为两个模块：
   * 键盘布局
     * 在Index中完成键盘的总体布局。在components中自定不同的按键组件。
-    * 源码链接：[Index.ets](./entry/src/main/ets/pages/Index.ets)，[components](./entry/src/main/ets/components)
+    * 源码链接：[Index.ats](./entry/src/main/ets/pages/Index.ats)，[components](./entry/src/main/ets/components)
     * 参考接口：[ArkTs声明式开发范式](https://gitee.com/openharmony/docs/tree/master/zh-cn/application-dev/reference/apis-arkui)
   * 输入法控制
-    * 源码链接：[KeyboardController.ets](entry/src/main/ets/model/KeyboardController.ets)
+    * 源码链接：[KeyboardController.ats](entry/src/main/ets/model/KeyboardController.ats)
     * 参考接口：[@ohos.inputMethodEngine](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-ime-kit/js-apis-inputmethodengine.md)
  
 ### 相关权限

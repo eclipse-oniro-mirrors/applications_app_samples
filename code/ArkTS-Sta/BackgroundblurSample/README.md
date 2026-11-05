@@ -21,20 +21,20 @@
 ```
 entry/src/main/ets/
 |---entryability
-|   |---EntryAbility.ets
+|   |---EntryAbility.ats
 |---model
 |   |---backgroundblur
-|   |   |---TabInfo.ets
+|   |   |---TabInfo.ats
 |---pages
 |   |---backgroundblur
-|   |   |---CustomTabsComponent.ets
-|   |   |---TabsSample.ets
-|   |---Index.ets
+|   |   |---CustomTabsComponent.ats
+|   |   |---TabsSample.ats
+|   |---Index.ats
 ```
 
 ### 具体实现
 
-* 背景模糊，源码参考：[CustomTabsComponent.ets](entry/src/main/ets/pages/CustomTabsComponent.ets)
+* 背景模糊，源码参考：[CustomTabsComponent.ats](entry/src/main/ets/pages/CustomTabsComponent.ats)
 
 ### 相关权限
 

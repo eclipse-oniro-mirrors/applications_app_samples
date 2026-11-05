@@ -52,29 +52,29 @@ entry/src/main/
 |
 |—— ets
 |    |—— containerPicker
-|         |—— PageContainerPickerCanLoopIndex.ets   // 循环、音振使能开关页面
-|         |—— PageContainerPickerEventsIndex.ets    // 回调事件页面
-|         |—— PageContainerPickerIndexIndex.ets     // 设置选中项属性页面
-|         |—— PageContainerPickerIndicatorIndex.ets // 设置选择指示器样式页面
-|         |—— PageContainerPickerMonthIndex.ets     // 月份页面
-|         |—— PageContainerPickerRegionIndex.ets    // 省、市、区联动页面
-|         |—— PageContainerPickerTimeIndex.ets      // 时间选择器页面
-|         |—— PageContainerPickerTypesIndex.ets     // 图文混排页面
+|         |—— PageContainerPickerCanLoopIndex.ats   // 循环、音振使能开关页面
+|         |—— PageContainerPickerEventsIndex.ats    // 回调事件页面
+|         |—— PageContainerPickerIndexIndex.ats     // 设置选中项属性页面
+|         |—— PageContainerPickerIndicatorIndex.ats // 设置选择指示器样式页面
+|         |—— PageContainerPickerMonthIndex.ats     // 月份页面
+|         |—— PageContainerPickerRegionIndex.ats    // 省、市、区联动页面
+|         |—— PageContainerPickerTimeIndex.ats      // 时间选择器页面
+|         |—— PageContainerPickerTypesIndex.ats     // 图文混排页面
 |    |—— pages
-|         |—— Index.ets                             // 应用主页面，列出各个效果展示入口
-|         |—— NativeClass.ets                       // ANI native 方法声明类
+|         |—— Index.ats                             // 应用主页面，列出各个效果展示入口
+|         |—— NativeClass.ats                       // ANI native 方法声明类
 |    |—— entryability
-|         |—— EntryAbility.ets                      // 应用入口 Ability
+|         |—— EntryAbility.ats                      // 应用入口 Ability
 ```
 ### 具体实现
 
 以下示例展示了如何通过C API创建滑动选择器组件并实现多样化的交互效果。
 
 #### 在ArkTS页面上声明占位组件
-在ArkTS页面上声明 `ContentSlot` 占位组件用于Native页面挂载，并在页面创建时（`aboutToAppear`）通知Native侧创建Picker界面，[源码参考](entry/src/main/ets/pages/containerPicker/PageContainerPickerCanLoopIndex.ets)。
+在ArkTS页面上声明 `ContentSlot` 占位组件用于Native页面挂载，并在页面创建时（`aboutToAppear`）通知Native侧创建Picker界面，[源码参考](entry/src/main/ets/pages/containerPicker/PageContainerPickerCanLoopIndex.ats)。
 
 #### 通过 ANI 桥接 C++ 与 ArkTS
-1、在 ArkTS 中声明 `NativeClass` 类和 `native` 方法，包含 `createCanLoopNode`、`createEventsNode`、`createIndexNode`、`createIndicatorNode`、`createMonthNode`、`createRegionNode`、`createTimePickerNode`、`createTypesNode` 八个native方法，[源码参考](entry/src/main/ets/pages/NativeClass.ets)。
+1、在 ArkTS 中声明 `NativeClass` 类和 `native` 方法，包含 `createCanLoopNode`、`createEventsNode`、`createIndexNode`、`createIndicatorNode`、`createMonthNode`、`createRegionNode`、`createTimePickerNode`、`createTypesNode` 八个native方法，[源码参考](entry/src/main/ets/pages/NativeClass.ats)。
 
 2、在 `ANI_Constructor` 入口中通过 `FindClass` + `Class_BindNativeMethods` 将 C++ native 方法与 ArkTS 类绑定，每个native方法接收 `NodeContent` 对象并在Native侧创建对应的Picker界面，[源码参考](entry/src/main/cpp/ani_init.cpp)。
 

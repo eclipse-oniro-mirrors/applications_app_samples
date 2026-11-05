@@ -26,54 +26,54 @@ entry/src/main/ets/
 |---pages
 |   |---navigation                      // Navigation
 |   |   |---animation
-|   |   |   |---BasicNavDestination.ets
-|   |   |   |---DialogNavDestination.ets
-|   |   |   |---NavigationPage.ets
-|   |   |   |---PageTwoNavDes.ets
+|   |   |   |---BasicNavDestination.ats
+|   |   |   |---DialogNavDestination.ats
+|   |   |   |---NavigationPage.ats
+|   |   |   |---PageTwoNavDes.ats
 |   |   |---splitmode
-|   |   |   |---NewsDetail.ets
-|   |   |   |---SplitNavigation.ets
+|   |   |   |---NewsDetail.ats
+|   |   |   |---SplitNavigation.ats
 |   |   |---template1
 |   |   |   |---image
-|   |   |   |---CustomRoutingTable.ets
-|   |   |   |---GeometryTransition.ets
-|   |   |   |---MenusFour.ets
-|   |   |   |---MenusThreeImage.ets
-|   |   |   |---MenusThreeResource.ets
-|   |   |   |---NavigationExample.ets
-|   |   |   |---NavigationExampleOne.ets
-|   |   |   |---NavigationExampleTwo.ets
-|   |   |   |---PageDisplayModeAuto.ets
-|   |   |   |---PageDisplayModeSplit.ets
-|   |   |   |---PageDisplayModeStack.ets
-|   |   |   |---PageDisplayType.ets
-|   |   |   |---PageOnceClose.ets
-|   |   |   |---PageOne.ets
-|   |   |   |---TitleModeFull.ets
-|   |   |   |---TitleModeMini.ets
-|   |   |   |---ToolBar.ets
+|   |   |   |---CustomRoutingTable.ats
+|   |   |   |---GeometryTransition.ats
+|   |   |   |---MenusFour.ats
+|   |   |   |---MenusThreeImage.ats
+|   |   |   |---MenusThreeResource.ats
+|   |   |   |---NavigationExample.ats
+|   |   |   |---NavigationExampleOne.ats
+|   |   |   |---NavigationExampleTwo.ats
+|   |   |   |---PageDisplayModeAuto.ats
+|   |   |   |---PageDisplayModeSplit.ats
+|   |   |   |---PageDisplayModeStack.ats
+|   |   |   |---PageDisplayType.ats
+|   |   |   |---PageOnceClose.ats
+|   |   |   |---PageOne.ats
+|   |   |   |---TitleModeFull.ats
+|   |   |   |---TitleModeMini.ats
+|   |   |   |---ToolBar.ats
 |   |   |---template2
-|   |   |   |---Index.ets    
-|   |   |   |---PageOne.ets    
-|   |   |   |---PageTwo.ets      
+|   |   |   |---Index.ats    
+|   |   |   |---PageOne.ats    
+|   |   |   |---PageTwo.ats      
 |   |   |---template4
-|   |   |   |---Common.ets
-|   |   |   |---HapPageA.ets
-|   |   |   |---Index.ets    
-|   |   |   |---PageOne.ets    
-|   |   |   |---PageTwo.ets      
+|   |   |   |---Common.ats
+|   |   |   |---HapPageA.ats
+|   |   |   |---Index.ats    
+|   |   |   |---PageOne.ats    
+|   |   |   |---PageTwo.ats      
 |   |   |---template7
-|   |   |   |---PageOne.ets    
-|   |   |   |---PageTwo.ets      
+|   |   |   |---PageOne.ats    
+|   |   |   |---PageTwo.ats      
 |   |---observer              // 监听
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template3
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---test

@@ -47,13 +47,13 @@ Web组件内的H5页面加载完成后，自动识别并高亮标注页面内的
 │       └── main
 │           ├── ets                                     // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets                // 入口类
+│           │   │   └── EntryAbility.ats                // 入口类
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets          // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                       // 主页
-│           │       └── WebDataDetectorHighlighting.ets // 文本分词高亮
-│           │       └── WebDataDetectorLongPress.ets    // 分词长按预览
+│           │       └── Index.ats                       // 主页
+│           │       └── WebDataDetectorHighlighting.ats // 文本分词高亮
+│           │       └── WebDataDetectorLongPress.ats    // 分词长按预览
 │           └── resources                               // 应用资源文件
 ```
 

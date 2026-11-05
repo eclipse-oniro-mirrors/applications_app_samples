@@ -22,7 +22,7 @@
 
 ### 具体实现
 
-* 通过调用getPageHeight可获取当前网页内容的实际高度。参考源码：[getPageHeight.ets](./entry/src/main/ets/pages/getPageHeight.ets)
+* 通过调用getPageHeight可获取当前网页内容的实际高度。参考源码：[getPageHeight.ats](./entry/src/main/ets/pages/getPageHeight.ats)
 
 ## JSBridgePageHeight
 
@@ -32,7 +32,7 @@
 
 ### 具体实现
 
-* 动态网页可以通过JSBridge传递特定回调，通知到应用侧调用。参考源码：[JSBridgePageHeight.ets](./entry/src/main/ets/pages/JSBridgePageHeight.ets)
+* 动态网页可以通过JSBridge传递特定回调，通知到应用侧调用。参考源码：[JSBridgePageHeight.ats](./entry/src/main/ets/pages/JSBridgePageHeight.ats)
 
 ### 效果预览
 
@@ -52,7 +52,7 @@
 
 ### 具体实现
 
-* 在无法使用JSBridge的场景下，可以通过添加setTimeout等函数来延迟获取当前页面的高度。具体的延迟时间可以根据网页的复杂度来确定。参考源码：[setTimeoutPageHeight.ets](./entry/src/main/ets/pages/setTimeoutPageHeight.ets)
+* 在无法使用JSBridge的场景下，可以通过添加setTimeout等函数来延迟获取当前页面的高度。具体的延迟时间可以根据网页的复杂度来确定。参考源码：[setTimeoutPageHeight.ats](./entry/src/main/ets/pages/setTimeoutPageHeight.ats)
 
 ### 效果预览
 
@@ -70,12 +70,12 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---getPageHeight.ets
-|---|---|---JSBridgePageHeight.ets
-|---|---|---setTimeoutPageHeight.ets
+|---|---|---Index.ats						// 首页
+|---|---|---getPageHeight.ats
+|---|---|---JSBridgePageHeight.ats
+|---|---|---setTimeoutPageHeight.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

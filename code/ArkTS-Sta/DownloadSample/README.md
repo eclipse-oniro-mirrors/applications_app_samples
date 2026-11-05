@@ -25,9 +25,9 @@
 entry/src/main/ets/
 |---pages
 |   |   |---model 
-|   |   |   |---dataType.ets                   // 数据类型定义
+|   |   |   |---dataType.ats                   // 数据类型定义
 |   |   |---view 
-|   |   |   |---HistoryItem.ets                // 下载历史组件
+|   |   |   |---HistoryItem.ats                // 下载历史组件
 |   |   |   |---MultipleFilesDownload.ets      // 下载列表组件
 |   |---index.ets                              // 首页
 ```
@@ -35,8 +35,8 @@ entry/src/main/ets/
 ### 具体实现
 
 * 多文件下载监听案例源码参考:
-    * 下载历史组件。源码参考[HistoryItem.ets](entry/src/main/ets/pages/view/HistoryItem.ets)
-    * 下载列表组件。源码参考[MultipleFilesDownload.ets](entry/src/main/ets/pages/view/MultipeFilesDownload.ets)
+    * 下载历史组件。源码参考[HistoryItem.ats](entry/src/main/ets/pages/view/HistoryItem.ats)
+    * 下载列表组件。源码参考[MultipleFilesDownload.ets](entry/src/main/ets/pages/view/MultipeFilesDownload.ats)
 
 ### 相关权限
 

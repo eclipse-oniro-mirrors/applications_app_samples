@@ -22,30 +22,30 @@ ComplexTextDrawing
 ├──entry/src/main
 │  ├──ets  // ets代码区
 │  │  ├──entryability
-|  |  |  └──EntryAbility.ets        // 程序入口类
+|  |  |  └──EntryAbility.ats        // 程序入口类
 |  |  ├──entrybackupability
 │  │  │  └──EntryBackupAbility.ets   
 │  │  └──pages                      // 页面文件
 │  │     ├─ complexStyle
-│  │     │  ├─ ComplexStyleExample1.ets
-│  │     │  ├─ ComplexStyleExample2.ets
-│  │     │  ├─ ComplexStyleExample3.ets
-│  │     │  ├─ ComplexStyleExample4.ets
-│  │     │  ├─ ComplexStyleExample5.ets
-│  │     │  ├─ ComplexStyleExample6.ets
-│  │     │  ├─ ComplexStyleExample7.ets
-│  │     │  ├─ ComplexStyleExample8.ets
-│  │     │  ├─ ComplexStyleExample9.ets
-│  │     │  ├─ ComplexStyleExample10.ets
-│  │     │  ├─ ComplexStyleExample11.ets
-│  │     │  └─ ComplexStyleText.ets
-│  │     ├─ Index.ets               // 主界面
+│  │     │  ├─ ComplexStyleExample1.ats
+│  │     │  ├─ ComplexStyleExample2.ats
+│  │     │  ├─ ComplexStyleExample3.ats
+│  │     │  ├─ ComplexStyleExample4.ats
+│  │     │  ├─ ComplexStyleExample5.ats
+│  │     │  ├─ ComplexStyleExample6.ats
+│  │     │  ├─ ComplexStyleExample7.ats
+│  │     │  ├─ ComplexStyleExample8.ats
+│  │     │  ├─ ComplexStyleExample9.ats
+│  │     │  ├─ ComplexStyleExample10.ats
+│  │     │  ├─ ComplexStyleExample11.ats
+│  │     │  └─ ComplexStyleText.ats
+│  │     ├─ Index.ats               // 主界面
 │  │     ├─ multilanguage
-│  │     │  └─ MultilanguageText.ets
+│  │     │  └─ MultilanguageText.ats
 │  │     ├─ multiline
-│  │     │  └─ MultilineText.ets
+│  │     │  └─ MultilineText.ats
 │  │     └─ shape
-│  │        └─ IndependentShaping.ets
+│  │        └─ IndependentShaping.ats
 |  └─resources                     // 资源文件目录
 
 ```

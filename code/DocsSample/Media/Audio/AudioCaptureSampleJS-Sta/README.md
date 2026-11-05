@@ -48,18 +48,18 @@
 ```
 ├───entry/src/main/ets
 │   ├───pages                               
-│   │   └───Index.ets                       // 首页。
-│   │   └───AudioCapture.ets                // 使用AudioCapturer开发音频录制功能页。
-│   │   └───AudioLoopback.ets               // 实现音频低时延耳返页。
-│   │   └───MacManager.ets                  // 音频录制流管理页。
-│   │   └───AudioStreamManager.ets          // 管理麦克风页。
+│   │   └───Index.ats                       // 首页。
+│   │   └───AudioCapture.ats                // 使用AudioCapturer开发音频录制功能页。
+│   │   └───AudioLoopback.ats               // 实现音频低时延耳返页。
+│   │   └───MacManager.ats                  // 音频录制流管理页。
+│   │   └───AudioStreamManager.ats          // 管理麦克风页。
 └───entry/src/main/resources                // 资源目录。
 ```
 
 ## 具体实现
 
 ### 使用AudioCapturer开发音频录制功能
-- 源码参考：[AudioCapture.ets](entry/src/main/ets/pages/AudioCapture.ets)  
+- 源码参考：[AudioCapture.ats](entry/src/main/ets/pages/AudioCapture.ats)  
 - 使用流程：
   - 需申请`ohos.permission.MICROPHONE`权限来获取麦克风权限保证录音可以正常起流。当获取权限成功后，后续再使用麦克风权限的接口时不需要重复申请该权限。
   - 点击'初始化'按钮，开始配置`AudioCapturerOptions`内容，包括采样率、通道数、采样格式、编码格式、音源类型以及采集器标志，接着配置读入数据回调并订阅监听，然后注册录制状态变化回调来监听流事件信息，最后调用`audio.createAudioCapturer`创建录制实例。
@@ -73,13 +73,13 @@
   - 点击'释放资源'按钮，调用`audioRenderer.release`，销毁实例，释放资源。
 
 ### 管理麦克风状态
-- 源码参考：[MacManager.ets](entry/src/main/ets/pages/MacManager.ets)  
+- 源码参考：[MacManager.ats](entry/src/main/ets/pages/MacManager.ats)  
 - 使用流程：
   - 点击'创建音量组管理器'按钮，调用`audio.getAudioManager().getVolumeManager().getVolumeGroupManager()`创建`AudioVolumeGroupManager`实例并设置监听，对麦克风静音状态变化进行响应。
   - 点击'查询麦克风是否静音'按钮，调用`audioVolumeGroupManager.isMicrophoneMute`查询当前麦克风是否静音。
 
 ### 音频录制流管理
-- 源码参考：[AudioStreamManager.ets](entry/src/main/ets/pages/AudioStreamManager.ets)  
+- 源码参考：[AudioStreamManager.ats](entry/src/main/ets/pages/AudioStreamManager.ats)  
 - 使用流程：
   点击'获取当前录制流信息'按钮，处理流程如下。
   - 通过`audioManager.getStreamManager`创建`audioStreamManager`实例，再通过`on('audioCapturerChange')`监听音频录制流变更时间相应流状态以及设备变化事件。
@@ -87,7 +87,7 @@
   - 通过`off('audioCapturerChange')`注销监听音频录制流变化。
 
 ### 实现音频低时延耳返
-- 源码参考：[AudioLoopback.ets](entry/src/main/ets/pages/AudioLoopback.ets)  
+- 源码参考：[AudioLoopback.ats](entry/src/main/ets/pages/AudioLoopback.ats)  
 - 使用流程：
   - 需要申请`ohos.permission.MICROPHONE`权限，如果前面使用过录音功能则这里无需再次申请麦克风权限。
   - 点击'创建音频低时延耳返实例'按钮，先调用`audio.getAudioManager().getStreamManager().isAudioLoopbackSupported(mode)`查询当前录制流是否支持低时延耳返，若支持低时延耳返功能，则接着调用`audio.createAudioLoopback`创建实例。

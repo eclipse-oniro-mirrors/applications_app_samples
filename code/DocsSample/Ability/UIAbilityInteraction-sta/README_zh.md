@@ -35,17 +35,17 @@ UIAbilityLaunchType/
 ├── entry/src/main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   ├── EntryAbility.ets 
+│   │   │   ├── EntryAbility.ats 
 │   │   ├── entrybackupability
-│   │   │   ├── EntryBackupAbility.ets
+│   │   │   ├── EntryBackupAbility.ats
 │   │   ├── innerability
-│   │   │   ├── FuncAbilityA.ets
-│   │   │   ├── FuncAbilityAPage.ets
+│   │   │   ├── FuncAbilityA.ats
+│   │   │   ├── FuncAbilityAPage.ats
 │   │   ├── pages
-│   │   │   ├── Index.ets               // HotAbility首页
-│   │   │   ├── ColdPage.ets            // ColdAbility首页
-│   │   │   ├── MainPage.ets            // 应用首页
-│   │   │   ├── PageOne.ets             // HotAbility子页面
+│   │   │   ├── Index.ats               // HotAbility首页
+│   │   │   ├── ColdPage.ats            // ColdAbility首页
+│   │   │   ├── MainPage.ats            // 应用首页
+│   │   │   ├── PageOne.ats             // HotAbility子页面
 │   │   ├── specifiedability
 │   │   │   ├── ColdAbility.ets
 │   │   │   ├── HotAbility.ets
@@ -60,12 +60,12 @@ UIAbilityLaunchType/
 ### 具体实现
 UIAbility是系统调度的基本单元。在设备内的功能模块之间跳转时，会涉及到启动特定的UIAbility，包括应用内的UIAbility、或者其它应用的UIAbility（例如启动第三方支付UIAbility）。
 1. 启动应用内的UIAbility
-    * 在EntryAbility中，通过调用startAbility()方法启动UIAbility，want为UIAbility实例启动的入口参数。源码参考[MainPage](/entry/src/main/ets/pages/MainPage.ets)。
-    * 在FuncAbilityA的onCreate()或者onNewWant()生命周期回调文件中接收EntryAbility传递过来的参数。。源码参考[FuncAbilityA](/entry/src/main/ets/innerability/FuncAbilityA.ets)。
-    * 在FuncAbilityA业务完成之后，如需要停止当前UIAbility实例，在FuncAbility中通过调用terminateSelf()方法实现。源码参考[FuncAbilityAPage](/entry/src/main/ets/innerability/FuncAbilityAPage.ets)。
+    * 在EntryAbility中，通过调用startAbility()方法启动UIAbility，want为UIAbility实例启动的入口参数。源码参考[MainPage](/entry/src/main/ets/pages/MainPage.ats)。
+    * 在FuncAbilityA的onCreate()或者onNewWant()生命周期回调文件中接收EntryAbility传递过来的参数。。源码参考[FuncAbilityA](/entry/src/main/ets/innerability/FuncAbilityA.ats)。
+    * 在FuncAbilityA业务完成之后，如需要停止当前UIAbility实例，在FuncAbility中通过调用terminateSelf()方法实现。源码参考[FuncAbilityAPage](/entry/src/main/ets/innerability/FuncAbilityAPage.ats)。
 2. UIAbility指定启动页面
-    * 调用方UIAbility启动另外一个UIAbility时，在传入的want参数中配置指定的页面路径信息。源码参考[冷启动指定页面](entry/src/main/ets/pages/MainPage.ets)。
-    * 在目标UIAbility的onCreate()生命周期回调中，接收调用方传过来的参数。然后在onWindowStageCreate()生命周期回调中，解析调用方传递过来的want参数。源码参考[ColdStartAbility](/entry/src/main/ets/specifiedability/ColdStartAbility.ets)。
+    * 调用方UIAbility启动另外一个UIAbility时，在传入的want参数中配置指定的页面路径信息。源码参考[冷启动指定页面](entry/src/main/ets/pages/MainPage.ats)。
+    * 在目标UIAbility的onCreate()生命周期回调中，接收调用方传过来的参数。然后在onWindowStageCreate()生命周期回调中，解析调用方传递过来的want参数。源码参考[ColdStartAbility](/entry/src/main/ets/specifiedability/ColdStartAbility.ats)。
 
 ### 相关权限
 不涉及

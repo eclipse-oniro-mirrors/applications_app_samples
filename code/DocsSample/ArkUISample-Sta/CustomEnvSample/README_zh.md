@@ -21,23 +21,23 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── CEDecorateArray.ets
-│   │   │   ├── CEDecorateDate.ets
-│   │   │   ├── CEDecorateMap.ets
-│   │   │   ├── CEDecorateSet.ets
-│   │   │   ├── CEFollowSearchClosestValue.ets
-│   │   │   ├── CEObserveChange.ets
-│   │   │   ├── CESupportAddMonitor.ets
-│   │   │   ├── CESupportComponentFreeze.ets
-│   │   │   ├── CESupportCustomKeyValue.ets
-│   │   │   ├── CESupportInitialDefaultValue.ets
-│   │   │   ├── CESupportMixV1ToV2.ets
-│   │   │   ├── CESupportMixV2ToV1.ets
-│   │   │   ├── CESupportMonitor.ets
-│   │   │   ├── CESupportMultipleTypes.ets
-│   │   │   ├── CESupportResponseCapability.ets
-│   │   │   └── CESupportUseWatchDecorator.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── CEDecorateArray.ats
+│   │   │   ├── CEDecorateDate.ats
+│   │   │   ├── CEDecorateMap.ats
+│   │   │   ├── CEDecorateSet.ats
+│   │   │   ├── CEFollowSearchClosestValue.ats
+│   │   │   ├── CEObserveChange.ats
+│   │   │   ├── CESupportAddMonitor.ats
+│   │   │   ├── CESupportComponentFreeze.ats
+│   │   │   ├── CESupportCustomKeyValue.ats
+│   │   │   ├── CESupportInitialDefaultValue.ats
+│   │   │   ├── CESupportMixV1ToV2.ats
+│   │   │   ├── CESupportMixV2ToV1.ats
+│   │   │   ├── CESupportMonitor.ats
+│   │   │   ├── CESupportMultipleTypes.ats
+│   │   │   ├── CESupportResponseCapability.ats
+│   │   │   └── CESupportUseWatchDecorator.ats
 │   └── resources
 │       ├── ...
 ├─── ... 
@@ -46,7 +46,7 @@ entry/src/
 ## 具体实现
 
 * 本示例主要讲解如何在不入侵自定义组件的情况下，修改自定义组件的初始设定，源码参考：
-  [Index.ets](entry/src/main/ets/pages/Index.ets)。
+  [Index.ats](entry/src/main/ets/pages/Index.ats)。
 
 ## 相关权限
 

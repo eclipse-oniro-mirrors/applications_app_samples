@@ -21,12 +21,12 @@ Tab组件实现增删Tab标签
 ```
 entry/src/main/ets/
 |---pages
-|   |---Index.ets
+|   |---Index.ats
 ```
 
 ### 具体实现
 
-* Tab组件实现增删Tab标签案例，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+* Tab组件实现增删Tab标签案例，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
 * 添加按钮添加TabBar的页面，自定义TabBar加入删除按钮实现TabBar的删除。
 
 ### 相关权限

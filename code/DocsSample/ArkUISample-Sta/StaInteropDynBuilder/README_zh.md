@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaBuilderRef.ets
-│   │   │   └── StaBuilderValue.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaBuilderRef.ats
+│   │   │   └── StaBuilderValue.ats
 │   └── resources
 │       ├── ...
 ├─── ...
@@ -33,7 +33,7 @@ dynamic_module/src/
 ├── main
 │   ├── ets
 │   │   ├── components
-│   │   │   └── MainPage.ets
+│   │   │   └── MainPage.ats
 │   │   └── module.json5
 │   └── resources
 │       ├── ...
@@ -42,7 +42,7 @@ static_module/src/
 ├── main
 │   ├── ets
 │   │   ├── components
-│   │   │   └── MainPage.ets
+│   │   │   └── MainPage.ats
 │   │   └── module.json5
 │   └── resources
 │       ├── ...

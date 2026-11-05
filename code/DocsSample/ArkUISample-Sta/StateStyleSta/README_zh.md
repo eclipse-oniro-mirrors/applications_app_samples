@@ -31,11 +31,11 @@ entry/src/main/ets/
 |---entryability
 |---pages
 |   |---FocusStyle                            //多态样式    
-|   |       |---CompWithInlineStateStyles.ets   
+|   |       |---CompWithInlineStateStyles.ats   
 |   |---StateStyle                              
-|   |       |---StateStylesSample.ets            
+|   |       |---StateStylesSample.ats            
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                       // 示例代码测试代码

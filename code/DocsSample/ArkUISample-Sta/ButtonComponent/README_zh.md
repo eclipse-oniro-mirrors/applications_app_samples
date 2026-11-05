@@ -22,13 +22,13 @@
 entry/src/main/ets/
 |---entryability
 |---pages
-|   |---ButtonAlignBottom.ets
-|   |---ButtonAlignTop.ets
-|   |---ButtonBcgColor.ets
-|   |---ButtonBrightness.ets
-|   |---ButtonFontColor.ets
-|   |---ButtonShadow.ets 
-|   |---Index.ets                      // 应用主页面
+|   |---ButtonAlignBottom.ats
+|   |---ButtonAlignTop.ats
+|   |---ButtonBcgColor.ats
+|   |---ButtonBrightness.ats
+|   |---ButtonFontColor.ats
+|   |---ButtonShadow.ats 
+|   |---Index.ats                      // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                 // 示例代码测试代码

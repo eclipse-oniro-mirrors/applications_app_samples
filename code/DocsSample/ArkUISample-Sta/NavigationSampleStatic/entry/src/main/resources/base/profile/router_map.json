@@ -2,7 +2,7 @@
   "routerMap": [
     {
       "name": "pageOne",
-      "pageSourceFile": "src/main/ets/pages/navigation/template2/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template2/PageOne.ats",
       "buildFunction": "PageOneBuilder",
       "data": {
         "description": "this is pageOne"
@@ -10,7 +10,7 @@
     },
     {
       "name": "PageOne",
-      "pageSourceFile": "src/main/ets/pages/navigation/template1/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template1/PageOne.ats",
       "buildFunction": "PageOneBuilder",
       "data": {
         "description" : "this is PageOne"
@@ -18,12 +18,12 @@
     },
     {
       "name": "pageTwo",
-      "pageSourceFile": "src/main/ets/pages/navigation/template2/PageTwo.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template2/PageTwo.ats",
       "buildFunction": "PageTwoBuilder"
     },
     {
       "name": "temp4-pageOne",
-      "pageSourceFile": "src/main/ets/pages/navigation/template4/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template4/PageOne.ats",
       "buildFunction": "PageOneBuilder",
       "data": {
         "description": "this is pageOne"
@@ -31,82 +31,82 @@
     },
     {
       "name": "temp4-pageTwo",
-      "pageSourceFile": "src/main/ets/pages/navigation/template4/PageTwo.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template4/PageTwo.ats",
       "buildFunction": "PageTwoBuilder"
     },
     {
       "name": "temp7-pageOne",
-      "pageSourceFile": "src/main/ets/pages/navigation/template7/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template7/PageOne.ats",
       "buildFunction": "PageOneBuilder"
     },
     {
       "name": "temp7-pageTwo",
-      "pageSourceFile": "src/main/ets/pages/navigation/template7/PageTwo.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/template7/PageTwo.ats",
       "buildFunction": "PageTwoBuilder"
     },
     {
       "name" : "WLAN",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "Bluetooth",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "Personal Hotspot",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "Connect & Share",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleTwo.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleTwo.ats",
       "buildFunction" : "PageTwoBuilder"
     },
     {
       "name" : "Projection",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "Print",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "VPN",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "Private DNS",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "NFC",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/template1/NavigationExampleOne.ats",
       "buildFunction" : "PageOneBuilder"
     },
     {
       "name" : "animation-BasicNavDestination",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/BasicNavDestination.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/BasicNavDestination.ats",
       "buildFunction" : "BasicNavDestinationBuilder"
     },
     {
       "name" : "animation-DialogNavDestination",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/DialogNavDestination.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/DialogNavDestination.ats",
       "buildFunction" : "DialogNavDestinationBuilder"
     },
     {
       "name" : "animation-PageTwoNavDes",
-      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/PageTwoNavDes.ets",
+      "pageSourceFile"  : "src/main/ets/pages/navigation/animation/PageTwoNavDes.ats",
       "buildFunction" : "PageTwoNavDesBuilder"
     },
     {
       "name": "NewsDetail",
-      "pageSourceFile": "src/main/ets/pages/navigation/splitmode/NewsDetail.ets",
+      "pageSourceFile": "src/main/ets/pages/navigation/splitmode/NewsDetail.ats",
       "buildFunction": "NewsDetailPageBuilder",
       "data": {
         "description": "this is DetailPageA"

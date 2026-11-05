@@ -22,7 +22,7 @@
 
 ### 具体实现
 
-* 使用expandSafeArea设置Web组件自定义扩展安全区域，本次实现设置扩展安全区域类型为系统默认非安全区域(包括状态栏、导航栏)，扩展安全区域边缘为上方区域与下方区域。参考源码：[expandSafeArea.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/ProcessWebPageCont/entry/src/main/ets/pages/CalcAdjustSafeArea.ets)
+* 使用expandSafeArea设置Web组件自定义扩展安全区域，本次实现设置扩展安全区域类型为系统默认非安全区域(包括状态栏、导航栏)，扩展安全区域边缘为上方区域与下方区域。参考源码：[expandSafeArea.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/ProcessWebPageCont/entry/src/main/ets/pages/CalcAdjustSafeArea.ets)
 
 ## 工程目录
 
@@ -30,9 +30,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---|---|---expandSafeArea
 |---|---|---setWindowLayoutFullScreen
 |---resources								// 静态资源

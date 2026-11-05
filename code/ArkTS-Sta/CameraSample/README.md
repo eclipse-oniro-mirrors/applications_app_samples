@@ -98,13 +98,13 @@ ForEach(this.commentList, (item: Comment) => {
    ```
   cameraMainAbility
   |---constants
-  |   |---Constants.ets                       // 常量类
+  |   |---Constants.ats                       // 常量类
   |---model
-  |   |---CommentModel.ets                    // 评论数据类
+  |   |---CommentModel.ats                    // 评论数据类
   |---components
-  |   |---CommentItemView.ets                 // 单个评论组件
-  |   |---ImageListView.ets                   // 评论图片List组件
-  |   |---CommentInputAndCameraCapture.ets    // 输入框和相机拍照组件
+  |   |---CommentItemView.ats                 // 单个评论组件
+  |   |---ImageListView.ats                   // 评论图片List组件
+  |   |---CommentInputAndCameraCapture.ats    // 输入框和相机拍照组件
    ```
 ### 参考资料
 

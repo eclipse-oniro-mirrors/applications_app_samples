@@ -27,7 +27,7 @@
 |
 |—— ets
 |    |—— pages
-|         |—— Index.ets                  // 应用启动页，加载承载Native的容器
+|         |—— Index.ats                  // 应用启动页，加载承载Native的容器
 |
 |—— resources
 |    |—— rawfile
@@ -38,13 +38,13 @@
 ### 具体实现
 以下示例展示了如何创建一个包含多种图片属性的完整UI界面
 #### 在ArkTS页面上声明占位组件
-在ArkTS页面上声明用于Native页面挂载的占位组件，并在页面创建时通知Native侧创建图片界面，[源码参考](entry/src/main/ets/pages/Index.ets)。
+在ArkTS页面上声明用于Native页面挂载的占位组件，并在页面创建时通知Native侧创建图片界面，[源码参考](entry/src/main/ets/pages/Index.ats)。
 #### 提供NAPI桥接方法
 1、声明Native模块的ArkTS接口，[源码参考](entry/src/main/cpp/types/libentry/Index.d.ts)。
 
 2、在NAPI层实现与Native侧的桥接，使ArkTS层能够调用Native代码创建和管理图片组件，[源码参考](entry/src/main/cpp/ani_init.cpp)。
 #### 通过 ANI 桥接 C++ 与 ArkTS
-1、在 ArkTS 中声明 `native` 方法，[源码参考](entry/src/main/ets/pages/Index.ets)。
+1、在 ArkTS 中声明 `native` 方法，[源码参考](entry/src/main/ets/pages/Index.ats)。
 
 2、在 `ANI_Constructor` 入口中通过 `FindClass` + `Class_BindNativeMethods` 将 C++ native 方法与 ArkTS 类绑定，[源码参考](entry/src/main/cpp/ani_init.cpp)。
 #### 实现Native入口

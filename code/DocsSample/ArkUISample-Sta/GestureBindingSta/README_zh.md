@@ -35,10 +35,10 @@
 ```
 entry/src/main/ets/
 └── pages
-    └── Index.ets (获取文本界面)
-    └── Gesture.ets            //  常规手势绑定方法
-    └── ParallelGesture.ets    //  并行手势绑定方法
-    └── PriorityGesture.ets    //  带优先级的手势绑定方法
+    └── Index.ats (获取文本界面)
+    └── Gesture.ats            //  常规手势绑定方法
+    └── ParallelGesture.ats    //  并行手势绑定方法
+    └── PriorityGesture.ats    //  带优先级的手势绑定方法
 ```
 
 ### 具体实现

@@ -81,12 +81,12 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---AchieveAlertDialogPage1.ets
-|---|---|---AchieveAlertDialogPage2.ets
+|---|---|---AchieveAlertDialogPage1.ats
+|---|---|---AchieveAlertDialogPage2.ats
 |---|---|---AchievePromptDialogPage1.ets
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -96,11 +96,11 @@ entry/src/main/
 entry2/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---AchieveConfirmDialogPage1.ets
-|---|---|---AchieveConfirmDialogPage2.ets
-|---|---|---Index.ets						// 首页
+|---|---|---AchieveConfirmDialogPage1.ats
+|---|---|---AchieveConfirmDialogPage2.ats
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

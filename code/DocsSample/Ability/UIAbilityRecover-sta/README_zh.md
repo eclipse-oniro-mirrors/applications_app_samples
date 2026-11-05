@@ -29,11 +29,11 @@ UIAbilityLaunchType/
 ├── entry/src/main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   ├── EntryAbility.ets
+│   │   │   ├── EntryAbility.ats
 │   │   ├── entrybackupability
-│   │   │   ├── EntryBackupAbility.ets
+│   │   │   ├── EntryBackupAbility.ats
 │   │   ├── pages
-│   │   │   ├── Index.ets               // 首页
+│   │   │   ├── Index.ats               // 首页
 │   ├── module.json5                    // 模块级配置文件
 │   └── resources
 ├── entry/src/ohosTest
@@ -45,8 +45,8 @@ UIAbilityLaunchType/
 ### 具体实现
 
 * UIAbility备份恢复接口由UIAbilityContext模块提供，开发者可以通过在UIAbility中通过this.context直接调用。
-    * 在应用模块初始化时，在UIAbility的onCreate()回调函数中启用UIAbility的备份恢复功能，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ets)。
-    * 开发者需要主动保存数据，调用onSaveState保存数据，以在UIAbility启动时恢复，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ets)。
+    * 在应用模块初始化时，在UIAbility的onCreate()回调函数中启用UIAbility的备份恢复功能，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ats)。
+    * 开发者需要主动保存数据，调用onSaveState保存数据，以在UIAbility启动时恢复，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ats)。
 
 ### 相关权限
 不涉及

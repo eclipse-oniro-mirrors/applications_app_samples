@@ -6,7 +6,7 @@
 
 ## 自动化场景
 
-在 DevEco Studio 中运行 `entry/src/ohosTest/ets/test/Ability.test.ets`，使用工程中的 `OpenHarmonyTestRunner`。用例按当前语言资源识别控件，不依赖固定中文文字。
+在 DevEco Studio 中运行 `entry/src/ohosTest/ets/test/Ability.test.ats`，使用工程中的 `OpenHarmonyTestRunner`。用例按当前语言资源识别控件，不依赖固定中文文字。
 
 | 用例编号/名称 | 步骤 | 预期现象 | 设备执行结果 |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | VirtualFileDrag_Directory_002 | 选择目录 | 显示嵌套目录的拖起提示 | 待执行 |
 | VirtualFileDrag_Archive_003 | 选择按需解压 | 显示解压文件的拖起提示 | 待执行 |
 
-场景切换用例仅验证界面。`Provider.test.ets` 直接调用示例提供方，额外覆盖以下合同；两类测试均不等价于跨应用 FUSE 读取通过。
+场景切换用例仅验证界面。`Provider.test.ats` 直接调用示例提供方，额外覆盖以下合同；两类测试均不等价于跨应用 FUSE 读取通过。
 
 | 用例编号/名称 | 步骤 | 预期现象 | 设备执行结果 |
 | --- | --- | --- | --- |

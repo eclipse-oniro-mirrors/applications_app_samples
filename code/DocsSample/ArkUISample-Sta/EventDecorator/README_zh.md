@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── EventChangeParent.ets
-│   │   │   └── EventAsyncSync.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── EventChangeParent.ats
+│   │   │   └── EventAsyncSync.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

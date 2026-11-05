@@ -18,7 +18,7 @@
 
 ### 具体实现
 
-1. 使用Web组件的src参数传入不同来源的PDF文件，以加载PDF文档，参考源码：[PreviewPDF.ets](./entry/src/main/ets/pages/PreviewPDF.ets)
+1. 使用Web组件的src参数传入不同来源的PDF文件，以加载PDF文档，参考源码：[PreviewPDF.ats](./entry/src/main/ets/pages/PreviewPDF.ats)
 
 ## LoadNetworkPdf
 
@@ -38,7 +38,7 @@
 
 ### 具体实现
 
-1. 使用Web组件的src参数传入网络PDF地址，以加载网络PDF文档，参考源码：[LoadNetworkPdf.ets](./entry/src/main/ets/pages/LoadNetworkPdf.ets)
+1. 使用Web组件的src参数传入网络PDF地址，以加载网络PDF文档，参考源码：[LoadNetworkPdf.ats](./entry/src/main/ets/pages/LoadNetworkPdf.ats)
 
 ## LoadSandboxPdf
 
@@ -58,7 +58,7 @@
 
 ### 具体实现
 
-1. 使用Web组件的src参数传入应用沙箱路径，并开启fileAccess访问本地文件，参考源码：[LoadSandboxPdf.ets](./entry/src/main/ets/pages/LoadSandboxPdf.ets)
+1. 使用Web组件的src参数传入应用沙箱路径，并开启fileAccess访问本地文件，参考源码：[LoadSandboxPdf.ats](./entry/src/main/ets/pages/LoadSandboxPdf.ats)
 
 ## LoadRawfilePdf
 
@@ -78,7 +78,7 @@
 
 ### 具体实现
 
-1. 使用Web组件的src参数传入`resource://rawfile/test.pdf`资源路径，以加载本地PDF文档，参考源码：[LoadRawfilePdf.ets](./entry/src/main/ets/pages/LoadRawfilePdf.ets)
+1. 使用Web组件的src参数传入`resource://rawfile/test.pdf`资源路径，以加载本地PDF文档，参考源码：[LoadRawfilePdf.ats](./entry/src/main/ets/pages/LoadRawfilePdf.ats)
 
 ## PdfEvent
 
@@ -98,7 +98,7 @@
 
 ### 具体实现
 
-1. 使用Web组件的onPdfLoadEvent接口监听PDF加载事件，使用onPdfScrollAtBottom接口监听PDF滚动到底部事件，参考源码：[PdfEvent.ets](./entry/src/main/ets/pages/PdfEvent.ets)
+1. 使用Web组件的onPdfLoadEvent接口监听PDF加载事件，使用onPdfScrollAtBottom接口监听PDF滚动到底部事件，参考源码：[PdfEvent.ats](./entry/src/main/ets/pages/PdfEvent.ats)
 
 ## 工程目录
 
@@ -106,14 +106,14 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets                       // 首页
-|---|---|---PreviewPDF.ets
-|---|---|---LoadNetworkPdf.ets
-|---|---|---LoadSandboxPdf.ets
-|---|---|---LoadRawfilePdf.ets
-|---|---|---PdfEvent.ets
+|---|---|---Index.ats                       // 首页
+|---|---|---PreviewPDF.ats
+|---|---|---LoadNetworkPdf.ats
+|---|---|---LoadSandboxPdf.ats
+|---|---|---LoadRawfilePdf.ats
+|---|---|---PdfEvent.ats
 |---resources                              // 静态资源
 |---ohosTest
 |---|---ets

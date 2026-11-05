@@ -45,7 +45,7 @@
 │       │   │   ├── entryformability
 │       │   │   │   └── EntryFormAbility.ts
 │       │   │   ├── pages
-│       │   │   │   └── Index.ets
+│       │   │   │   └── Index.ats
 │       │   ├── module.json5
 │       │   └── resources
 │       │       ├── base
@@ -75,7 +75,7 @@
 │   ├── build-profile.json5
 │   ├── hvigorfile.ts
 │   ├── oh-package.json5
-│   ├── Index.ets
+│   ├── Index.ats
 │   └── src
 │       ├── main
 │       │   ├── ets

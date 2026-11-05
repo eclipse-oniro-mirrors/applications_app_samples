@@ -25,13 +25,13 @@
 entry/src/main/ets/
 |---entryability
 |---pages
-|   |---CustomEvent.ets                // hitTestBehavior对手势和事件的控制页面
-|   |---GesturesEvents.ets             // 手势与事件页面
-|   |---OverlayManager.ets             // OverlayManager的事件透传页面
-|   |---TouchEvent.ets                 // 触摸事件页面    
+|   |---CustomEvent.ats                // hitTestBehavior对手势和事件的控制页面
+|   |---GesturesEvents.ats             // 手势与事件页面
+|   |---OverlayManager.ats             // OverlayManager的事件透传页面
+|   |---TouchEvent.ats                 // 触摸事件页面    
             
 |---pages
-|   |---Index.ets                      // 应用主页面
+|   |---Index.ats                      // 应用主页面
 ```
 
 ### 具体实现

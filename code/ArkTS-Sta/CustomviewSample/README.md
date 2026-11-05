@@ -21,12 +21,12 @@
 ```
 entry/src/main/ets/
 |---pages
-|   |---Index.ets
+|   |---Index.ats
 ```
 
 ### 具体实现
 
-* 自定义视图实现Tab效果案例，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+* 自定义视图实现Tab效果案例，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
     * 使用ForEach和List组件循环渲染构造Tabs。
     * List添加滑动手势来进行页面的切换，手势响应后，使用scrollToIndex方法来实现平滑的滑动到相应index。
 

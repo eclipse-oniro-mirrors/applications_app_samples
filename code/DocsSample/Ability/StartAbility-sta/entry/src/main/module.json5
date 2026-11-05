@@ -59,7 +59,7 @@
       // [StartExclude navitation_config]
       {
         "name": "StartAbilityEntry",
-        "srcEntry": "./ets/entryability/StartAbilityEntry.ets",
+        "srcEntry": "./ets/entryability/StartAbilityEntry.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -81,7 +81,7 @@
       {
         // [StartExclude navitation_config]
         "name": "NavigationAbility",
-        "srcEntry": "./ets/entryability/NavigationAbility.ets",
+        "srcEntry": "./ets/entryability/NavigationAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:Navigation_label",
@@ -125,7 +125,7 @@
       {
         // [StartExclude mail_config]
         "name": "MailAbility",
-        "srcEntry": "./ets/entryability/MailAbility.ets",
+        "srcEntry": "./ets/entryability/MailAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:Mail_label",
@@ -153,7 +153,7 @@
       {
         // [StartExclude mailto_config]
         "name": "MailtoAbility",
-        "srcEntry": "./ets/entryability/MailtoAbility.ets",
+        "srcEntry": "./ets/entryability/MailtoAbility.ats",
         "description": "$string:MailtoAbility_label",
         "icon": "$media:layered_image",
         "label": "$string:MailtoAbility_label",
@@ -183,7 +183,7 @@
       {
         // [StartExclude finance_config]
         "name": "FinanceAbility",
-        "srcEntry": "./ets/entryability/FinanceAbility.ets",
+        "srcEntry": "./ets/entryability/FinanceAbility.ats",
         "description": "$string:FinanceAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:FinanceAbility_label",
@@ -218,7 +218,7 @@
       {
         // [StartExclude flight_config]
         "name": "FlightAbility",
-        "srcEntry": "./ets/entryability/FlightAbility.ets",
+        "srcEntry": "./ets/entryability/FlightAbility.ats",
         "description": "$string:FlightAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:FlightAbility_label",
@@ -251,7 +251,7 @@
       {
         // [StartExclude express_config]
         "name": "ExpressAbility",
-        "srcEntry": "./ets/entryability/ExpressAbility.ets",
+        "srcEntry": "./ets/entryability/ExpressAbility.ats",
         "description": "$string:ExpressAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:ExpressAbility_label",
@@ -278,7 +278,7 @@
       // [StartExclude express_config]
       {
         "name": "FileCallerAbility",
-        "srcEntry": "./ets/entryability/FileCallerAbility.ets",
+        "srcEntry": "./ets/entryability/FileCallerAbility.ats",
         "description": "$string:FileAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:FileAbility_label",
@@ -296,7 +296,7 @@
       {
 		// [StartExclude file_config]
         "name": "FileHandlerAbility",
-        "srcEntry": "./ets/entryability/FileHandlerAbility.ets",
+        "srcEntry": "./ets/entryability/FileHandlerAbility.ats",
         "description": "$string:FileAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:FileAbility_label",
@@ -350,7 +350,7 @@
         "description": "PhotoEditorAbility",
         "type": "photoEditor",
         "exported": true,
-        "srcEntry": "./ets/entryability/PhotoEditorAbility.ets",
+        "srcEntry": "./ets/entryability/PhotoEditorAbility.ats",
         "label": "$string:photo_label",
         "extensionProcessMode": "bundle"
       }

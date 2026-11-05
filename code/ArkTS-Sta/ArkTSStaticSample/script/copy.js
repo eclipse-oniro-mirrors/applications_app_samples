@@ -30,7 +30,7 @@ const fs = require('fs');
 
 function fixFile(input, output) {
     const fileText = fs.readFileSync(input).toString();
-    fs.writeFileSync(output, "'use static'\n\n" + fileText);
+    fs.writeFileSync(output, fileText);
     console.log('---', input, '->', output);
 }
 

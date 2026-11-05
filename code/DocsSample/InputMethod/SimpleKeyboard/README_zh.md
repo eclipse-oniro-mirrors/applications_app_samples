@@ -24,21 +24,21 @@ SimpleKeyboard
 ├── entry/src/main                              //应用首页
 │   ├── ets
 │   │   ├── common
-│   │   │   ├── StyleConfiguration.ets         //适配不同设备下的键盘布局
+│   │   │   ├── StyleConfiguration.ats         //适配不同设备下的键盘布局
 │   │   ├── components                         //输入法软键盘自定义组件
 │   │   ├── entryability                       //应用入口
-│   │   │   ├── EntryAbility.ets               //应用入口Ability
+│   │   │   ├── EntryAbility.ats               //应用入口Ability
 │   │   ├── pages
-│   │   │   ├── PrivatePreview.ets             //预上屏主页
+│   │   │   ├── PrivatePreview.ats             //预上屏主页
 │   │   ├── model
-│   │   │   ├── HardKeyUtils.ets               //外接键盘KeyCode数据
+│   │   │   ├── HardKeyUtils.ats               //外接键盘KeyCode数据
 │   │   ├── InputMethodExtensionAbility
-│   │   │   ├── InputMethodService.ets         //输入法Ability
+│   │   │   ├── InputMethodService.ats         //输入法Ability
 │   │   │   |── model                           
-│   │   │   |   ├── KeyboardController.ets     //输入法键盘控制
+│   │   │   |   ├── KeyboardController.ats     //输入法键盘控制
 │   │   │   |── pages                           
-│   │   │   |   ├── Index.ets                  //输入法主页
-│   │   │   |   ├── KeyboardKeyData.ets        //输入法键盘数据
+│   │   │   |   ├── Index.ats                  //输入法主页
+│   │   │   |   ├── KeyboardKeyData.ats        //输入法键盘数据
 │   └── module.json5
 ```
 

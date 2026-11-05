@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynStorageV2App.ets
-│   │   │   └── StaDynStorageV2Persistence.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynStorageV2App.ats
+│   │   │   └── StaDynStorageV2Persistence.ats
 │   └── resources
 │       ├── ...
 ├─── ...
@@ -43,7 +43,7 @@ static_module/src/
 ├── main
 │   ├── ets
 │   │   ├── components
-│   │   │   └── MainPage.ets
+│   │   │   └── MainPage.ats
 │   │   └── module.json5
 │   └── resources
 │       ├── ...

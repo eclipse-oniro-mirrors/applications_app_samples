@@ -43,14 +43,14 @@
 PixelMap
 entry/src/main/ets/
 ├── common 
-│   ├── Decode.ets (图片解码)
-│   ├── EditingEXIF.ets (编辑EXIF信息)
-│   ├── Encode.ets (图片编码)
+│   ├── Decode.ats (图片解码)
+│   ├── EditingEXIF.ats (编辑EXIF信息)
+│   ├── Encode.ats (图片编码)
 │   └── Logger.ets (logger日志)
 ├── pages
-│   └── Index.ets (图片编辑界面)
+│   └── Index.ats (图片编辑界面)
 ├── utils 
-│   └── DisplayInfoUtil.ets (获取图片的长宽信息，用于适配不同的屏幕大小)
+│   └── DisplayInfoUtil.ats (获取图片的长宽信息，用于适配不同的屏幕大小)
 entry/src/main/resources/
 └── base
     └── rawfile
@@ -65,13 +65,13 @@ entry/src/ohosTest/ets/
 
 ## 具体实现
 
-+ 图片解码功能在Decode模块中实现，源码参考Decode.ets：
++ 图片解码功能在Decode模块中实现，源码参考Decode.ats：
     + 获取图片源：使用createImage接口创建ImageSource实例，该接口支持四种参数类型：沙箱路径文件路径、文件描述符、资源文件的ArrayBuffer和资源文件的RawFileDescriptor。
     + 创建位图：createPixelMap接口创建PixelMap对象，可自定义解码参数DecodingOptions。
 + 图片编辑在Index模块中实现，源码参考index.ets:
     + 编辑图片：先调用解码接口获取PixelMap，随后利用crop、scale、rotate进行裁剪、缩放、旋转等操作。处理后，调用getImageInfo，以刷新图片显示。
     + 位图操作：使用pixelMap的readPixels接口读取像素信息，修改像素后，使用writePixels接口修改pixelMap，完成位图操作。
-+ 图片编码功能在Encode模块中实现源码参考Encode.ets:
++ 图片编码功能在Encode模块中实现源码参考Encode.ats:
     + 图片编码：接收imageSource或pixelMap参数，通过imagePackerApi接口打包图片为ArrayBuffer，再使用fs.write将ArrayBuffer写入文件。
 
 ## 相关权限

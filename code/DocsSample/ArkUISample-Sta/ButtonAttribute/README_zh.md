@@ -27,18 +27,18 @@
 ```
 entry/src/main/ets/
 |---Common
-|   |---ButtonModifier01.ets                   //定义ButtonModifier
-|   |---ButtonModifier02.ets                   //定义ButtonModifier
-|   |---ButtonModifier03.ets                   //定义ButtonModifier
-|   |---ButtonModifier04.ets                   //定义ButtonModifier
+|   |---ButtonModifier01.ats                   //定义ButtonModifier
+|   |---ButtonModifier02.ats                   //定义ButtonModifier
+|   |---ButtonModifier03.ats                   //定义ButtonModifier
+|   |---ButtonModifier04.ats                   //定义ButtonModifier
 |---entryability
 |---pages
-|   |---Button1.ets                         // 按钮主题切换与多态样式
-|   |---Button2.ets                         // 按钮主题切换与多态样式
-|   |---Button3.ets                         // 按钮主题切换与多态样式
-|   |---Button4.ets                         // 按钮主题切换与多态样式
-|   |---ButtonModifierFAQ.ets               // AttributeModifier字体属性FAQ
-|   |---ButtonTypeFAQ.ets                   // ButtonType枚举与数字值对应关系FAQ
+|   |---Button1.ats                         // 按钮主题切换与多态样式
+|   |---Button2.ats                         // 按钮主题切换与多态样式
+|   |---Button3.ats                         // 按钮主题切换与多态样式
+|   |---Button4.ats                         // 按钮主题切换与多态样式
+|   |---ButtonModifierFAQ.ats               // AttributeModifier字体属性FAQ
+|   |---ButtonTypeFAQ.ats                   // ButtonType枚举与数字值对应关系FAQ
 entry/src/ohosTest/ets
 |---test
 |   |---Button1.test.ets                       // 对应页面测试代码

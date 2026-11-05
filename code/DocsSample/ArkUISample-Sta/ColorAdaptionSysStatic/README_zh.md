@@ -26,14 +26,14 @@
 ```
 entry/src/main/ets/
 ├── entryability
-│   └── EntryAbility.ets
+│   └── EntryAbility.ats
 ├── entrybackupability
 │   └── EntryBackupAbility.ets
 └── pages
-    ├── BuilderNodeAdaptation.ets         // 自定义节点适配
-    ├── ImageAdaptation.ets               // 图片资源适配
-    ├── Index.ets
-    └── SwitchColorMode.ets               // 切换颜色模式
+    ├── BuilderNodeAdaptation.ats         // 自定义节点适配
+    ├── ImageAdaptation.ats               // 图片资源适配
+    ├── Index.ats
+    └── SwitchColorMode.ats               // 切换颜色模式
 entry/src/ohosTest/
 ├── ets
 │   └── test

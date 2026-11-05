@@ -23,8 +23,8 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   └── StaWrappedBuilder.ets
+│   │   │   ├── Index.ats
+│   │   │   └── StaWrappedBuilder.ats
 │   └── resources
 │       ├── ...
 ├─── ...

@@ -34,42 +34,42 @@ entry/src/main/ets/
 |   |---constants.ets
 |---model
 |   |---collapsemenu
-|   |   |---ArticleNode.ets
-|   |   |---BasicDataSource.ets
-|   |   |---MockData.ets
-|   |   |---MockXrData.ets
-|   |   |---TreeNode.ets
+|   |   |---ArticleNode.ats
+|   |   |---BasicDataSource.ats
+|   |   |---MockData.ats
+|   |   |---MockXrData.ats
+|   |   |---TreeNode.ats
 |   |---functionalScenes
-|   |   |---SceneModuleDatas.ets
-|   |   |---SceneModuleInfo.ets
-|   |   |---TabsData.ets
-|   |   |---WaterFlowDataSource.ets
-|   |---constantsData.ets
+|   |   |---SceneModuleDatas.ats
+|   |   |---SceneModuleInfo.ats
+|   |   |---TabsData.ats
+|   |   |---WaterFlowDataSource.ats
+|   |---constantsData.ats
 |---pages
 |   |---collapsemenu
-|   |   |---CollapseMenuSection.ets
-|   |   |---Concent.ets
+|   |   |---CollapseMenuSection.ats
+|   |   |---Concent.ats
 |   |---functionalScenes
-|   |   |---FunctionalScenes.ets
+|   |   |---FunctionalScenes.ats
 |   |---tabBar
-|   |   |---TabBar.ets
+|   |   |---TabBar.ats
 |   |---tabContentOverFlow
-|   |   |---TabContentOverFlow.ets
-|   |---Index.ets
+|   |   |---TabContentOverFlow.ats
+|   |---Index.ats
 ```
 
 ### 具体实现
 
-* 主页瀑布流案例，源码参考：entry/src/main/ets/pages/functionalScenes/FunctionalScenes.ets
+* 主页瀑布流案例，源码参考：entry/src/main/ets/pages/functionalScenes/FunctionalScenes.ats
   * 构造懒加载数据源类型。
   * 通过LazyForEach循环构造列表数据。
-* 折叠面板案例，源码参考：entry/src/main/ets/pages/collapsemenu/CollapseMenuSection.ets
+* 折叠面板案例，源码参考：entry/src/main/ets/pages/collapsemenu/CollapseMenuSection.ats
   * 构造懒加载数据源类型。
   * 使用LazyForEach构造列表数据。
   * 通过点击事件更改expand的值，调用updateData方法通知监听器重新渲染页面，从而实现展开与折叠效果。
-* 自定义TabBar页签案例，源码参考：entry/src/main/ets/pages/tabBar/TabBar.ets
+* 自定义TabBar页签案例，源码参考：entry/src/main/ets/pages/tabBar/TabBar.ats
   * 创建自定义组件做为TabBar的内容区。
-* TabContent内容可以在TabBar上显示并响应滑动事件案例，源码参考：entry/src/main/ets/pages/tabContentOverFlow/TabContentOverFlow.ets
+* TabContent内容可以在TabBar上显示并响应滑动事件案例，源码参考：entry/src/main/ets/pages/tabContentOverFlow/TabContentOverFlow.ats
   * TabContent加载Video组件。
   * 使用自定义进度条并添加PanGesture手势，实现在自定义TabBar上拖动进度条更改视频播放进度的功能。
 

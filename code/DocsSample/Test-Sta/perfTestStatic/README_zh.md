@@ -29,7 +29,7 @@ uitest
 
 #### PerfTest测试框架示例内容
 * 1）测试函数执行期间的应用性能。
-* 2）在ohosTest的test/PerfTest.test.ets中it()定义一条测试用例，支持三个参数：用例名称，过滤参数和用例函数。用例操作的行为以异步的形式编写。
+* 2）在ohosTest的test/PerfTest.test.ats中it()定义一条测试用例，支持三个参数：用例名称，过滤参数和用例函数。用例操作的行为以异步的形式编写。
 * 3）指定唯一的ability即entry：通过want()中指定bundleName和abilityName：EntryAbility。
 * 4）启动指定ability(相当于手动运行hap)：通过abilityDelegatorRegistry.getAbilityDelegator.startAbility(want)。
 * 5）获取当前应用最顶层的ability对象：通过abilityDelegatorRegistry.getAbilityDelegator.getCurrentTopAbility().then((ability)=>{}) 。

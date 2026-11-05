@@ -15,16 +15,16 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability
-│   │   └───EntryAbility.ets                      // 程序入口。
+│   │   └───EntryAbility.ats                      // 程序入口。
 │   ├───pages
-│   │   └───renderer.ets                          // 音频渲染功能页面。
+│   │   └───renderer.ats                          // 音频渲染功能页面。
 └───entry/src/main/resources                      // 资源目录。
 ```
 
 ### 具体实现
 
 ### 音频渲染
-- 源码参考：[renderer.ets](entry/src/main/ets/pages/renderer.ets)
+- 源码参考：[renderer.ats](entry/src/main/ets/pages/renderer.ats)
 - 使用流程：
   - 点击'Init'按钮，调用`audio.createAudioRenderer`创建音频渲染对象，并设置写入数据回调`onWriteData`。
   - 点击'Start Play'按钮，调用`audioRenderer.start`开始播放。
@@ -33,14 +33,14 @@
   - 点击'Release'按钮，调用`audioRenderer.release`释放资源。
 
 ### 音量管理
-- 源码参考：[renderer.ets](entry/src/main/ets/pages/renderer.ets)
+- 源码参考：[renderer.ats](entry/src/main/ets/pages/renderer.ats)
 - 使用流程：
   - 点击'Get Stream Volume'按钮，调用`audioVolumeManager.getVolumeByStream`获取指定音频流的音量。
   - 点击'Set App Volume'按钮，调用`audioVolumeManager.setAppVolumePercentage`设置应用音量。
   - 点击'Set Stream Volume'按钮，调用`audioRenderer.setVolume`设置音频流音量。
 
 ### 空间音频
-- 源码参考：[renderer.ets](entry/src/main/ets/pages/renderer.ets)
+- 源码参考：[renderer.ats](entry/src/main/ets/pages/renderer.ats)
 - 使用流程：
   - 点击'Spatial Audio Supported'按钮，调用`audioRoutingManager.getDevicesSync`查询是否支持空间音频。
   - 点击'Query Spatial Audio Status'按钮，调用`audioSpatializationManager.isSpatializationEnabledForCurrentDevice`查询空间音频开关状态。
@@ -48,7 +48,7 @@
   - 点击'Unsubscribe'按钮，调用`audioSpatializationManager.offSpatializationEnabledChangeForCurrentDevice`取消订阅。
 
 ### 状态监听
-- 源码参考：[renderer.ets](entry/src/main/ets/pages/renderer.ets)
+- 源码参考：[renderer.ats](entry/src/main/ets/pages/renderer.ats)
 - 使用流程：
   - 点击'Check Play State'按钮，调用`audioRenderer.state`查询当前播放状态。
   - 点击'Get All Stream Info'按钮，调用`audioStreamManager.getCurrentAudioRendererInfoArray`获取所有流信息。

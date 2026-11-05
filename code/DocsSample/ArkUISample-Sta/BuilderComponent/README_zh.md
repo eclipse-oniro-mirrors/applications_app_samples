@@ -17,30 +17,30 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── BuilderPrivate.ets
-│   │   │   ├── BuilderGlobal.ets
-│   │   │   ├── BuilderMakeBinding.ets
-│   │   │   ├── BuilderByReference.ets
-│   │   │   ├── BuilderByValue.ets
-│   │   │   ├── BuilderInCustomComponent.ets
-│   │   │   ├── BuilderGlobalScene.ets
-│   │   │   ├── BuilderDecoratorRefresh.ets
-│   │   │   ├── BuilderAsCustomBuilder.ets
-│   │   │   ├── BuilderNested.ets
-│   │   │   ├── BuilderCombinedV2.ets
-│   │   │   ├── BuilderCombinedLocal.ets
-│   │   │   ├── BuilderAcrossComponents.ets
-│   │   │   ├── BuilderVariable.ets
-│   │   │   ├── BuilderGeneric.ets
-│   │   │   ├── BuilderStateRefresh.ets
-│   │   │   ├── BuilderOneParam.ets
-│   │   │   ├── BuilderComponentV2Refresh.ets
-│   │   │   ├── BuilderModifyParamPositive.ets
-│   │   │   └── BuilderComponentParam.ets
-│   │   │   ├── BuilderMutableBindingNoSetter.ets
-│   │   │   ├── BuilderChangeVariableRight.ets
-│   │   │   └── BuilderCallInWatch.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── BuilderPrivate.ats
+│   │   │   ├── BuilderGlobal.ats
+│   │   │   ├── BuilderMakeBinding.ats
+│   │   │   ├── BuilderByReference.ats
+│   │   │   ├── BuilderByValue.ats
+│   │   │   ├── BuilderInCustomComponent.ats
+│   │   │   ├── BuilderGlobalScene.ats
+│   │   │   ├── BuilderDecoratorRefresh.ats
+│   │   │   ├── BuilderAsCustomBuilder.ats
+│   │   │   ├── BuilderNested.ats
+│   │   │   ├── BuilderCombinedV2.ats
+│   │   │   ├── BuilderCombinedLocal.ats
+│   │   │   ├── BuilderAcrossComponents.ats
+│   │   │   ├── BuilderVariable.ats
+│   │   │   ├── BuilderGeneric.ats
+│   │   │   ├── BuilderStateRefresh.ats
+│   │   │   ├── BuilderOneParam.ats
+│   │   │   ├── BuilderComponentV2Refresh.ats
+│   │   │   ├── BuilderModifyParamPositive.ats
+│   │   │   └── BuilderComponentParam.ats
+│   │   │   ├── BuilderMutableBindingNoSetter.ats
+│   │   │   ├── BuilderChangeVariableRight.ats
+│   │   │   └── BuilderCallInWatch.ats
 │   └── resources
 │       ├── ...
 ├─── ...

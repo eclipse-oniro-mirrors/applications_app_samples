@@ -23,19 +23,19 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── LocalBasicTypes.ets
-│   │   │   ├── LocalClassObject.ets
-│   │   │   ├── LocalArray.ets
-│   │   │   ├── LocalInterface.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── LocalBasicTypes.ats
+│   │   │   ├── LocalClassObject.ats
+│   │   │   ├── LocalArray.ats
+│   │   │   ├── LocalInterface.ats
 │   │   │   ├── LocalComponentV2.ets
 │   │   │   ├── LocalNoParentInit.ets
-│   │   │   ├── LocalObservedObject.ets
-│   │   │   ├── LocalArrayVariable.ets
-│   │   │   ├── LocalDateVariable.ets
-│   │   │   ├── LocalMapVariable.ets
-│   │   │   ├── LocalSetVariable.ets
-│   │   │   └── LocalUnionType.ets
+│   │   │   ├── LocalObservedObject.ats
+│   │   │   ├── LocalArrayVariable.ats
+│   │   │   ├── LocalDateVariable.ats
+│   │   │   ├── LocalMapVariable.ats
+│   │   │   ├── LocalSetVariable.ats
+│   │   │   └── LocalUnionType.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -23,14 +23,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── PropRefBasicTypes.ets
-│   │   ├── PropRefParentChild.ets
-│   │   ├── PropRefDataSourceRef.ets
-│   │   ├── PropRefArray.ets
-│   │   ├── PropRefMap.ets
-│   │   ├── PropRefSet.ets
-│   │   ├── PropRefDate.ets
+│   │   ├── Index.ats
+│   │   ├── PropRefBasicTypes.ats
+│   │   ├── PropRefParentChild.ats
+│   │   ├── PropRefDataSourceRef.ats
+│   │   ├── PropRefArray.ats
+│   │   ├── PropRefMap.ats
+│   │   ├── PropRefSet.ats
+│   │   ├── PropRefDate.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

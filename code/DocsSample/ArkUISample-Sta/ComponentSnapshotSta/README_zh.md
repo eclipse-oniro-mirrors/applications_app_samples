@@ -31,30 +31,30 @@
 ```
 ├──entry/src/main/ets/
 │  ├──common
-│  │  ├──CommonUtils.ets                  // 通用工具类
-│  │  ├──ImageUtils.ets                   // 图片处理工具类
-│  │  ├──LazyDataSource.ets               // 懒加载数据源管类
-│  │  ├──Logger.ets                       // 日志打印工具类
-│  │  └──PopupUtils.ets                   // 弹窗位置计算工具类
+│  │  ├──CommonUtils.ats                  // 通用工具类
+│  │  ├──ImageUtils.ats                   // 图片处理工具类
+│  │  ├──LazyDataSource.ats               // 懒加载数据源管类
+│  │  ├──Logger.ats                       // 日志打印工具类
+│  │  └──PopupUtils.ats                   // 弹窗位置计算工具类
 │  ├──entryability
-│  │  └──EntryAbility.ets                 // 程序入口类
+│  │  └──EntryAbility.ats                 // 程序入口类
 │  ├──entrybackupability
 │  │  └──EntryBackupAbility.ets           // 数据备份恢复类
 │  ├──pages
-│  │  └──Index.ets                        // 应用入口页
-│  │  └──GlobalSnapshot.ets               // 封装全局截图接口测试页
-│  │  └──ScrollSnapshot.ets               // 滚动截图测试页
+│  │  └──Index.ats                        // 应用入口页
+│  │  └──GlobalSnapshot.ats               // 封装全局截图接口测试页
+│  │  └──ScrollSnapshot.ats               // 滚动截图测试页
 │  └──view
-│     ├──NewsItem.ets                     // List列表项视图
-│     ├──ScrollSnapshot.ets               // 滚动组件长截图视图
-│     ├──SnapshotPreview.ets              // 长截图预览弹窗
-│     └──GlobalScreenshot.ets             // 封装全局截图接口
+│     ├──NewsItem.ats                     // List列表项视图
+│     ├──ScrollSnapshot.ats               // 滚动组件长截图视图
+│     ├──SnapshotPreview.ats              // 长截图预览弹窗
+│     └──GlobalScreenshot.ats             // 封装全局截图接口
 └──entry/src/main/resources               // 应用静态资源目录
 ```
 
 ### 具体实现
 
-1. 实现长内容滚动截图（滚动 + 拼接）。源码参考[ScrollSnapshot.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/ComponentSnapshotSta/entry/src/main/ets/view/ScrollSnapshot.ets)
+1. 实现长内容滚动截图（滚动 + 拼接）。源码参考[ScrollSnapshot.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/ComponentSnapshotSta/entry/src/main/ets/view/ScrollSnapshot.ets)
 
     * 添加滚动控制器及事件监听，为了能够模拟滚动，以及监听组件滚动的具体offset，需要为List（此处以列表为例）组件添加滚动控制器以及滚动监听。
 

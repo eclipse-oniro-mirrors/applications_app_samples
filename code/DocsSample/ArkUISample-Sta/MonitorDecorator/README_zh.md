@@ -19,21 +19,21 @@
 
 | 示例名称 | 描述 | 文件路径 |
 |---------|------|---------|
-| MonitorComponentV2 | 在@ComponentV2中使用@Monitor监听message、name变化 | pages/MonitorComponentV2.ets |
-| MonitorClassObject | @Monitor监听类对象 | pages/MonitorClassObject.ets |
-| MonitorObservedV2Class | 在@ObservedV2类中使用@Monitor | pages/MonitorObservedV2Class.ets |
-| MonitorDeepProperty | @Monitor监听深层属性 | pages/MonitorDeepProperty.ets |
-| MonitorInheritClass | @Monitor继承类场景 | pages/MonitorInheritClass.ets |
-| MonitorArrayChange | @Monitor监听数组变化 | pages/MonitorArrayChange.ets |
-| MonitorObjectWholeChange | @Monitor对象整体改变 | pages/MonitorObjectWholeChange.ets |
-| MonitorFrequency | @Monitor多次改变场景 | pages/MonitorFrequency.ets |
-| MonitorWildcardObject | 通配符监听对象属性 | pages/MonitorWildcardObject.ets |
-| MonitorWildcardNested | 通配符监听嵌套对象 | pages/MonitorWildcardNested.ets |
-| MonitorWildcardArray | 通配符监听数组对象 | pages/MonitorWildcardArray.ets |
-| MonitorWildcardDate | 通配符监听Date对象 | pages/MonitorWildcardDate.ets |
-| MonitorWildcardMap | 通配符监听Map对象 | pages/MonitorWildcardMap.ets |
-| MonitorWildcardSet | 通配符监听Set对象 | pages/MonitorWildcardSet.ets |
-| MonitorDeepStyle | 监听深层属性变化-UIStyle示例 | pages/MonitorDeepStyle.ets |
+| MonitorComponentV2 | 在@ComponentV2中使用@Monitor监听message、name变化 | pages/MonitorComponentV2.ats |
+| MonitorClassObject | @Monitor监听类对象 | pages/MonitorClassObject.ats |
+| MonitorObservedV2Class | 在@ObservedV2类中使用@Monitor | pages/MonitorObservedV2Class.ats |
+| MonitorDeepProperty | @Monitor监听深层属性 | pages/MonitorDeepProperty.ats |
+| MonitorInheritClass | @Monitor继承类场景 | pages/MonitorInheritClass.ats |
+| MonitorArrayChange | @Monitor监听数组变化 | pages/MonitorArrayChange.ats |
+| MonitorObjectWholeChange | @Monitor对象整体改变 | pages/MonitorObjectWholeChange.ats |
+| MonitorFrequency | @Monitor多次改变场景 | pages/MonitorFrequency.ats |
+| MonitorWildcardObject | 通配符监听对象属性 | pages/MonitorWildcardObject.ats |
+| MonitorWildcardNested | 通配符监听嵌套对象 | pages/MonitorWildcardNested.ats |
+| MonitorWildcardArray | 通配符监听数组对象 | pages/MonitorWildcardArray.ats |
+| MonitorWildcardDate | 通配符监听Date对象 | pages/MonitorWildcardDate.ats |
+| MonitorWildcardMap | 通配符监听Map对象 | pages/MonitorWildcardMap.ats |
+| MonitorWildcardSet | 通配符监听Set对象 | pages/MonitorWildcardSet.ats |
+| MonitorDeepStyle | 监听深层属性变化-UIStyle示例 | pages/MonitorDeepStyle.ats |
 
 ## 使用说明
 
@@ -44,7 +44,7 @@
 
 - @Monitor装饰器从API version 23开始支持
 - 从API版本26.0.0开始，支持通配符能力
-- 需要使用静态模式：'use static'
+- 需要使用静态模式：.ats后缀
 
 ## 权限要求
 
@@ -69,24 +69,24 @@ MonitorDecorator/
 │   │   ├── main/
 │   │   │   ├── ets/
 │   │   │   │   ├── entryability/
-│   │   │   │   │   └── EntryAbility.ets
+│   │   │   │   │   └── EntryAbility.ats
 │   │   │   │   └── pages/
-│   │   │   │       ├── Index.ets
-│   │   │   │       ├── MonitorComponentV2.ets
-│   │   │   │       ├── MonitorClassObject.ets
-│   │   │   │       ├── MonitorObservedV2Class.ets
-│   │   │   │       ├── MonitorDeepProperty.ets
-│   │   │   │       ├── MonitorInheritClass.ets
-│   │   │   │       ├── MonitorArrayChange.ets
-│   │   │   │       ├── MonitorObjectWholeChange.ets
-│   │   │   │       ├── MonitorFrequency.ets
-│   │   │   │       ├── MonitorWildcardObject.ets
-│   │   │   │       ├── MonitorWildcardNested.ets
-│   │   │   │       ├── MonitorWildcardArray.ets
-│   │   │   │       ├── MonitorWildcardDate.ets
-│   │   │   │       ├── MonitorWildcardMap.ets
-│   │   │   │       ├── MonitorWildcardSet.ets
-│   │   │   │       └── MonitorDeepStyle.ets
+│   │   │   │       ├── Index.ats
+│   │   │   │       ├── MonitorComponentV2.ats
+│   │   │   │       ├── MonitorClassObject.ats
+│   │   │   │       ├── MonitorObservedV2Class.ats
+│   │   │   │       ├── MonitorDeepProperty.ats
+│   │   │   │       ├── MonitorInheritClass.ats
+│   │   │   │       ├── MonitorArrayChange.ats
+│   │   │   │       ├── MonitorObjectWholeChange.ats
+│   │   │   │       ├── MonitorFrequency.ats
+│   │   │   │       ├── MonitorWildcardObject.ats
+│   │   │   │       ├── MonitorWildcardNested.ats
+│   │   │   │       ├── MonitorWildcardArray.ats
+│   │   │   │       ├── MonitorWildcardDate.ats
+│   │   │   │       ├── MonitorWildcardMap.ats
+│   │   │   │       ├── MonitorWildcardSet.ats
+│   │   │   │       └── MonitorDeepStyle.ats
 │   │   │   ├── resources/
 │   │   │   │   ├── base/
 │   │   │   │   │   ├── element/

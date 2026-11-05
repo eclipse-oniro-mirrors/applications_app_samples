@@ -42,7 +42,7 @@
 │       │   │   ├── entryformability
 │       │   │   │   └── EntryFormAbility.ts
 │       │   │   ├── pages
-│       │   │   │   └── Index.ets
+│       │   │   │   └── Index.ats
 │       │   │   └── widget
 │       │   │       └── pages
 │       │   │           └── WidgetCard.ets    // 画布绘制自定义图形卡片

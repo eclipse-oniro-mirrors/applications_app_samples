@@ -25,7 +25,7 @@
             ├─ets
             │  ├─entryability
             │  └─pages
-            │      └─Index.ets			    // 主页面，开发指南实际代码
+            │      └─Index.ats			    // 主页面，开发指南实际代码
             └─resources
                 ├─base						// 资源文件,内容为英文
                 │  ├─element
