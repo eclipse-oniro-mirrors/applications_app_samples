@@ -4,7 +4,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
 const DOMAIN = 0xF811;
-const TAG = 'menuuiabilitydemo_EntryAbility';
+const TAG = '[menuuiabilitydemo_EntryAbility]';
 
 export default class EntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {

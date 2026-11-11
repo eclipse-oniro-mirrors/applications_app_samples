@@ -3,7 +3,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 
 const DOMAIN = 0xF811;
-const TAG = 'menuuiabilitydemo_Index';
+const TAG = '[menuuiabilitydemo_Index]';
 
 @Entry
 @Component
