@@ -1368,6 +1368,10 @@ Note:If the text contains special characters, please escape them according to th
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/AppScope/resources/base/media/background.png" desc="auto menu uiability sample icon backgroud"/>
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/AppScope/resources/base/media/foreground.png" desc="auto menu uiability sample icon foreground"/>
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/entry/src/main/resources/base/media/startIcon.png" desc="auto menu uiextensionability sample startIcon"/>
+				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/screenshots/spc_uec_access_item.png" desc="auto menu uiextensionability access item"/>
+				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/screenshots/spc_uec_page.png" desc="auto menu uiextensionability page"/>
+				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUIAbilityDemo/screenshots/spc_ui_access.png" desc="auto menu uiability access item"/>
+				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUIAbilityDemo/screenshots/spc_ui_page.png" desc="auto menu uiability page"/>
 
 	        <filteritem type="filepath" name="code/BasicFeature/ApplicationModels/BundleManager/BundleManagement/libraryOverlay/src/main/resources/base/media/icon.png" desc="Provided by code/BasicFeature/ApplicationModels/BundleManager/BundleManagement"/>
                 <filteritem type="filepath" name="code/BasicFeature/ApplicationModels/BundleManager/BundleManagement/sceenshots/device/snapshot_directory.png" desc="Provided by code/BasicFeature/ApplicationModels/BundleManager/BundleManagement"/>
