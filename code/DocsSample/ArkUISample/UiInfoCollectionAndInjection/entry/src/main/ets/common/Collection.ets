@@ -55,7 +55,7 @@ export const OUTPUT_LIMIT = 2000;
 
 // [Start ui_tree_parse_find]
 export function parseTree(value: string): TreeEnvelope {
-  const tree = JSON.parse(value) as TreeEnvelope;
+  const tree: TreeEnvelope = JSON.parse(value) as TreeEnvelope;
   if (tree.schemaVersion !== 1) {
     throw new Error('Unsupported tree schema');
   }
@@ -68,7 +68,7 @@ export function findNode(tree: TreeEnvelope, componentId: string): TreeNode | un
   }
   const nodes: TreeNode[] = [tree.treeInfo];
   while (nodes.length > 0) {
-    const node = nodes.pop();
+    const node: TreeNode | undefined = nodes.pop();
     if (node === undefined) {
       continue;
     }
@@ -87,7 +87,7 @@ export function findNode(tree: TreeEnvelope, componentId: string): TreeNode | un
 
 export function countNodes(tree: TreeEnvelope): number {
   let total: number = 0;
-  const visit = (node: TreeNode): void => {
+  const visit: (node: TreeNode) => void = (node: TreeNode): void => {
     total += 1;
     if (node.$children !== undefined) {
       for (const child of node.$children) {
@@ -104,7 +104,7 @@ export function countNodes(tree: TreeEnvelope): number {
 // Returns the integer node id of a component; the collected id is only valid for the current
 // result and is not a long-term reference to the component.
 export function requireNodeId(tree: TreeEnvelope, componentId: string): number {
-  const node = findNode(tree, componentId);
+  const node: TreeNode | undefined = findNode(tree, componentId);
   if (node === undefined || node.$ID === undefined) {
     throw new Error(`Node ${componentId} is missing from the collected tree`);
   }

@@ -76,3 +76,36 @@ export const attachImageAnchor: (content: NodeContent) => void;
 
 export const detachImageAnchor: () => void;
 // [End ndk_image_anchor_type]
+
+// [Start ui_change_event_bridge_type]
+export interface ContentChangeOptions {
+  withStart: boolean;
+  watchPage: boolean;
+  watchScroll: boolean;
+  watchOverlay: boolean;
+  ignoreScrollBy: boolean;
+  ignoreScrollTo: boolean;
+  ignoreToast: boolean;
+}
+
+export interface ContentChangeEvent {
+  type: number;
+  typeName: string;
+  timestamp: string;
+  durationNs: number;
+  json: string;
+  jsonSize: number;
+}
+
+export interface RegistrationResult {
+  code: number;
+  id: number;
+  eventMask: number;
+  ignoreMask: number;
+}
+
+export const registerContentChange: (context: UIContext, options: ContentChangeOptions,
+  callback: (event: ContentChangeEvent) => void) => RegistrationResult;
+
+export const unregisterContentChange: (context: UIContext, id: number) => number;
+// [End ui_change_event_bridge_type]

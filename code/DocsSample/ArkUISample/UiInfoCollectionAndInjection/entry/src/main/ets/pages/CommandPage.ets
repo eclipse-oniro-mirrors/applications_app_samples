@@ -13,19 +13,23 @@
  * limitations under the License.
  */
 
-import nativeUi from 'libentry.so';
-import { LengthMetrics } from '@kit.ArkUI';
-import { parseTree, requireNodeId, failure, FULL_TREE } from '../common/Collection';
+import { collectTree, injectCommand } from 'libentry.so';
+import type { CommandResult } from 'libentry.so';
+import { LengthMetrics, UIContext } from '@kit.ArkUI';
+import { parseTree, requireNodeId, failure, FULL_TREE, TreeEnvelope } from '../common/Collection';
 
-const PRESET_SET_TEXT = '{"schemaVersion":1,"cmd":{"type":"setText","action_info":{"value":"hello"}}}';
-const PRESET_ADD_TEXT = '{"schemaVersion":1,"cmd":{"type":"addText","action_info":{"value":" world"}}}';
-const PRESET_DELETE_TEXT = '{"schemaVersion":1,"cmd":{"type":"deleteText","action_info":{"start":0,"end":5}}}';
-const PRESET_SELECT_TEXT =
+const PRESET_SET_TEXT: string =
+  '{"schemaVersion":1,"cmd":{"type":"setText","action_info":{"value":"hello"}}}';
+const PRESET_ADD_TEXT: string =
+  '{"schemaVersion":1,"cmd":{"type":"addText","action_info":{"value":" world"}}}';
+const PRESET_DELETE_TEXT: string =
+  '{"schemaVersion":1,"cmd":{"type":"deleteText","action_info":{"start":0,"end":5}}}';
+const PRESET_SELECT_TEXT: string =
   '{"schemaVersion":1,"cmd":{"type":"selectText","action_info":{"selectionStart":0,"selectionEnd":5}}}';
-const PRESET_COPY = '{"schemaVersion":1,"cmd":{"type":"copy","action_info":{}}}';
-const PRESET_SWIPER_SWITCH =
+const PRESET_COPY: string = '{"schemaVersion":1,"cmd":{"type":"copy","action_info":{}}}';
+const PRESET_SWIPER_SWITCH: string =
   '{"schemaVersion":1,"cmd":{"type":"swiperSwitch","action_info":{"direction":"forward"}}}';
-const PRESET_TABS_SWITCH = '{"schemaVersion":1,"cmd":{"type":"tabsSwitch","action_info":{"index":1}}}';
+const PRESET_TABS_SWITCH: string = '{"schemaVersion":1,"cmd":{"type":"tabsSwitch","action_info":{"index":1}}}';
 
 @Entry
 @Component
@@ -53,10 +57,10 @@ struct CommandPage {
     this.busy = true;
     this.status = 'pending';
     try {
-      const context = this.getUIContext();
-      const tree = parseTree(nativeUi.collectTree(context, FULL_TREE));
-      const id = requireNodeId(tree, 'commandTarget');
-      const value = await nativeUi.injectCommand(context, id, this.command);
+      const context: UIContext = this.getUIContext();
+      const tree: TreeEnvelope = parseTree(collectTree(context, FULL_TREE));
+      const id: number = requireNodeId(tree, 'commandTarget');
+      const value: CommandResult = await injectCommand(context, id, this.command);
       if (this.active) { this.status = `result=${value.result}; node=${id}`; }
     } catch (error) {
       if (this.active) { this.status = failure(error); }
@@ -106,17 +110,17 @@ struct CommandPage {
               .width('100%')
               .height(80)
               .textAlign(TextAlign.Center)
-              .backgroundColor('#F1F3F5')
+              .backgroundColor($r('app.color.swiper_item_background'))
             Text($r('app.string.swiper_item_1'))
               .width('100%')
               .height(80)
               .textAlign(TextAlign.Center)
-              .backgroundColor('#E8EAED')
+              .backgroundColor($r('app.color.swiper_item_background_alt'))
             Text($r('app.string.swiper_item_2'))
               .width('100%')
               .height(80)
               .textAlign(TextAlign.Center)
-              .backgroundColor('#F1F3F5')
+              .backgroundColor($r('app.color.swiper_item_background'))
           }
           .id('commandTarget')
           .loop(false)

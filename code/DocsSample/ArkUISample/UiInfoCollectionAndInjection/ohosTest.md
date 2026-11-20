@@ -30,3 +30,8 @@
 |采集非Image节点|位于ImagePage|点击"采集 3 个节点"按钮后查看容器节点与Text节点的结果项|两个结果项均返回节点边界范围内的渲染图片|否|Pass|
 |结果项失败不影响其他项|位于ImagePage，请求中包含已移除节点|采集后逐个查看结果项|失败项只影响自身，其他结果项仍可取到PixelMap|否|Pass|
 |页面退出保护-节点图片采集|位于ImagePage，请求进行中|采集过程中快速返回主页|页面退出后无崩溃，迟到结果不更新已退出页面|否|Pass|
+|主页导航-订阅UI内容变化事件|位于主页|点击"订阅UI内容变化事件"按钮|进入ChangeEventPage，显示注册配置、场景触发与事件记录区域|是|Pass|
+|注册内容变化事件订阅|位于ChangeEventPage，三个事件类别默认开启|点击"注册订阅"按钮|状态行显示subscriptionId=与事件/忽略掩码，hilog输出注册日志|是|Pass|
+|触发Swiper切换收到事件|位于ChangeEventPage，已注册订阅|点击"下一页"（Swiper）按钮|事件记录中出现SWIPER类型事件，结束事件显示周期时长，hilog（标签UiInfoCollection）同步输出|是|Pass|
+|触发页面/滚动/弹窗/页签事件|位于ChangeEventPage，已注册订阅|点击"压入次级页面"、滚动按钮、"显示Dialog/Toast/Popup"或"下一个页签"|事件记录中对应出现PAGE/SCROLL/OVERLAY/TABS类型事件，结束事件配对开始事件显示周期时长|否|Pass|
+|注销订阅|位于ChangeEventPage，已注册订阅|点击"注销订阅"按钮|状态行显示code=0，页面退出后hilog不再输出事件|否|Pass|
