@@ -27,7 +27,7 @@ entry/src/main/ets/
 
 1. 在目标组件上设置agentControlMode属性，取值AgentControlMode.ALLOW（允许Agent输入，默认）或AgentControlMode.DENY（阻止Agent输入）；传入undefined或不设置该属性时，组件默认允许Agent生成事件。
 
-2. 通过UIContext的getUIObserver()获取UIObserver，调用onNodeSensitiveInput为指定节点注册敏感输入监听，在事件分发前收到回调；回调的NodeSensitiveInputInfo中，isAgent区分Agent输入与其他输入，type区分触摸、鼠标、按键事件。
+2. 通过UIContext的getUIObserver()获取UIObserver，调用onNodeSensitiveInput为指定节点注册敏感输入监听，在事件分发前收到回调；回调的NodeSensitiveInputInfo中，isAgent区分Agent输入与其余输入，type区分触摸、鼠标、按键事件。
 
 3. 调用offNodeSensitiveInput注销监听：传入原回调移除指定回调，不传回调移除该节点全部敏感输入监听。
 
