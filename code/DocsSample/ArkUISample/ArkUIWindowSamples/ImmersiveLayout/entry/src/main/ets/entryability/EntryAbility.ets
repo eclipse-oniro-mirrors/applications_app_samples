@@ -66,22 +66,30 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
       this.initSafeArea(this.mainWindow);
+      // 精确避让方案：按避让区域类型逐类监听，回调携带类型和该类型的完整Rect（含left/top/width/height），
+      // 可精确感知避让区的位置、尺寸及来源类型，便于按来源分别处理。
       this.mainWindow.on('avoidAreaChange', (option) => {
         switch (option.type) {
-          // 监听状态栏避让区域
+          // 状态栏避让区域：完整存储其topRect，保留位置(top)与尺寸(height)
           case window.AvoidAreaType.TYPE_SYSTEM: {
-            const topHeight = Math.max(option.area.topRect.height, AppStorage.get<number>('topAvoidHeight') ?? 0);
+            const topRect = option.area.topRect;
+            AppStorage.setOrCreate('systemTopRect', topRect);
+            const topHeight = Math.max(topRect.height, AppStorage.get<number>('topAvoidHeight') ?? 0);
             AppStorage.setOrCreate('topAvoidHeight', topHeight);
             break;
           }
-          // 监听挖孔区避让区域
+          // 挖孔区避让区域：完整存储其leftRect/rightRect，保留挖孔的精确位置与尺寸
           case window.AvoidAreaType.TYPE_CUTOUT: {
+            AppStorage.setOrCreate('cutoutLeftRect', option.area.leftRect);
+            AppStorage.setOrCreate('cutoutRightRect', option.area.rightRect);
             this.handleCutoutAvoidArea(option.area);
             break;
           }
-          // 监听底部导航区避让区域
+          // 底部导航区避让区域：完整存储其bottomRect，保留位置(top)与尺寸(height)
           case window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR: {
-            const bottomHeight = Math.max(option.area.bottomRect.height, AppStorage.get<number>('bottomAvoidHeight') ?? 0);
+            const bottomRect = option.area.bottomRect;
+            AppStorage.setOrCreate('navigationBottomRect', bottomRect);
+            const bottomHeight = Math.max(bottomRect.height, AppStorage.get<number>('bottomAvoidHeight') ?? 0);
             AppStorage.setOrCreate('bottomAvoidHeight', bottomHeight);
             break;
           }
@@ -97,12 +105,19 @@ export default class EntryAbility extends UIAbility {
 
   private initSafeArea(win: window.Window): void {
     try {
+      // 精确避让方案：按避让区域类型分别获取，每个类型返回完整Rect，可精确感知避让区的位置与尺寸
       // 获取状态栏避让区域
       const systemAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
       // 获取底部导航区避让区域
       const navigationAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
       // 获取挖孔区避让区域
       const cutoutAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+
+      // 完整存储各类型避让区的Rect，保留位置(left/top)与尺寸(width/height)
+      AppStorage.setOrCreate('systemTopRect', systemAvoidArea.topRect);
+      AppStorage.setOrCreate('navigationBottomRect', navigationAvoidArea.bottomRect);
+      AppStorage.setOrCreate('cutoutLeftRect', cutoutAvoidArea.leftRect);
+      AppStorage.setOrCreate('cutoutRightRect', cutoutAvoidArea.rightRect);
 
       AppStorage.setOrCreate('topAvoidHeight', systemAvoidArea.topRect.height);
       AppStorage.setOrCreate('bottomAvoidHeight', navigationAvoidArea.bottomRect.height);

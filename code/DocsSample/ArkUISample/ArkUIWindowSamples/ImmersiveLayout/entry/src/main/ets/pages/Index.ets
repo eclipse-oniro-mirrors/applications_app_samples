@@ -30,6 +30,15 @@ struct Index {
   leftAvoidWidth: number = 0;
   @StorageProp('rightAvoidWidth')
   rightAvoidWidth: number = 0;
+  // 精确避让方案：按类型存储完整Rect，可精确感知避让区的位置(left/top)与尺寸(width/height)
+  @StorageProp('systemTopRect')
+  systemTopRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+  @StorageProp('navigationBottomRect')
+  navigationBottomRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+  @StorageProp('cutoutLeftRect')
+  cutoutLeftRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+  @StorageProp('cutoutRightRect')
+  cutoutRightRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
 
@@ -103,6 +112,15 @@ struct Index {
           Text(`bottomAvoidHeight: ${this.bottomAvoidHeight}`)
           Text(`leftAvoidWidth: ${this.leftAvoidWidth}`)
           Text(`rightAvoidWidth: ${this.rightAvoidWidth}`)
+
+          Divider()
+
+          // 精确避让方案：按类型展示各避让区完整Rect的位置(left/top)与尺寸(width/height)
+          Text(`systemTopRect: left=${this.systemTopRect.left}, top=${this.systemTopRect.top}, width=${this.systemTopRect.width}, height=${this.systemTopRect.height}`)
+          Text(`navigationBottomRect: left=${this.navigationBottomRect.left}, top=${this.navigationBottomRect.top}, width=${this.navigationBottomRect.width}, height=${this.navigationBottomRect.height}`)
+          Text(`cutoutLeftRect: left=${this.cutoutLeftRect.left}, top=${this.cutoutLeftRect.top}, width=${this.cutoutLeftRect.width}, height=${this.cutoutLeftRect.height}`)
+          Text(`cutoutRightRect: left=${this.cutoutRightRect.left}, top=${this.cutoutRightRect.top}, width=${this.cutoutRightRect.width}, height=${this.cutoutRightRect.height}`)
+
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
             .fontColor('#666666')
