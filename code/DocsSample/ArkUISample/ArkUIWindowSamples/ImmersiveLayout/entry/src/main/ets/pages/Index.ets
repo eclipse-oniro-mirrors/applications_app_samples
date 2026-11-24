@@ -17,35 +17,42 @@ import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0x0000;
+const EMPTY_RECT: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+const EMPTY_AVOID_AREA: window.AvoidArea = {
+  topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
+};
 
 @Entry
 @Component
 struct Index {
   // [StartExclude ImmersiveLayout_start]
-  @StorageProp('topAvoidHeight')
-  topAvoidHeight: number = 0;
-  @StorageProp('bottomAvoidHeight')
-  bottomAvoidHeight: number = 0;
-  @StorageProp('leftAvoidWidth')
-  leftAvoidWidth: number = 0;
-  @StorageProp('rightAvoidWidth')
-  rightAvoidWidth: number = 0;
-  // 精确避让方案：按类型存储完整Rect，可精确感知避让区的位置(left/top)与尺寸(width/height)
-  @StorageProp('systemTopRect')
-  systemTopRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
-  @StorageProp('navigationBottomRect')
-  navigationBottomRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
-  @StorageProp('cutoutLeftRect')
-  cutoutLeftRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
-  @StorageProp('cutoutRightRect')
-  cutoutRightRect: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+  // 精确避让方案：按避让区域类型独立存储完整AvoidArea，保留各类型Rect的位置与尺寸
+  @StorageProp('systemAvoidArea')
+  systemAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
+  @StorageProp('cutoutAvoidArea')
+  cutoutAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
+  @StorageProp('navigationAvoidArea')
+  navigationAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
 
   @State orientationText: string = 'Unknown';
-  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas and cutout handling.';
-
+  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
   private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
+
+  // 同方向存在多类型避让时取较大值，体现"按类型独立持有、按需聚合"
+  private topAvoid(): number {
+    return Math.max(this.systemAvoidArea.topRect.height, this.cutoutAvoidArea.topRect.height);
+  }
+  private bottomAvoid(): number {
+    return Math.max(this.navigationAvoidArea.bottomRect.height, this.cutoutAvoidArea.bottomRect.height);
+  }
+  private leftAvoid(): number {
+    return Math.max(this.systemAvoidArea.leftRect.width, this.cutoutAvoidArea.leftRect.width);
+  }
+  private rightAvoid(): number {
+    return Math.max(this.systemAvoidArea.rightRect.width, this.cutoutAvoidArea.rightRect.width);
+  }
 
   aboutToAppear(): void {
     this.refreshOrientationText();
@@ -56,7 +63,6 @@ struct Index {
       this.orientationText = 'Window unavailable';
       return;
     }
-
     try {
       this.orientationText = `${this.mainWindow.getPreferredOrientation()}`;
     } catch (err) {
@@ -69,7 +75,6 @@ struct Index {
       this.statusText = 'Main window is unavailable.';
       return;
     }
-
     try {
       await this.mainWindow.setPreferredOrientation(orientation);
       this.statusText = `setPreferredOrientation(${label}) success`;
@@ -83,7 +88,6 @@ struct Index {
   // [EndExclude ImmersiveLayout_start]
   build() {
     Column() {
-      // 避让顶部和挖孔区域
       Row() {
         Text('Top Container')
           .fontSize(40)
@@ -92,11 +96,10 @@ struct Index {
       }
       .backgroundColor('#2786d9')
       .padding({
-        top: this.getUIContext().px2vp(this.topAvoidHeight) + 10,
+        top: this.getUIContext().px2vp(this.topAvoid()) + 10,
         bottom: 10,
-        // 避让挖孔区域
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
+        left: this.getUIContext().px2vp(this.leftAvoid()),
+        right: this.getUIContext().px2vp(this.rightAvoid())
       })
 
       Scroll() {
@@ -108,18 +111,10 @@ struct Index {
 
           Divider()
 
-          Text(`topAvoidHeight: ${this.topAvoidHeight}`)
-          Text(`bottomAvoidHeight: ${this.bottomAvoidHeight}`)
-          Text(`leftAvoidWidth: ${this.leftAvoidWidth}`)
-          Text(`rightAvoidWidth: ${this.rightAvoidWidth}`)
-
-          Divider()
-
-          // 精确避让方案：按类型展示各避让区完整Rect的位置(left/top)与尺寸(width/height)
-          Text(`systemTopRect: left=${this.systemTopRect.left}, top=${this.systemTopRect.top}, width=${this.systemTopRect.width}, height=${this.systemTopRect.height}`)
-          Text(`navigationBottomRect: left=${this.navigationBottomRect.left}, top=${this.navigationBottomRect.top}, width=${this.navigationBottomRect.width}, height=${this.navigationBottomRect.height}`)
-          Text(`cutoutLeftRect: left=${this.cutoutLeftRect.left}, top=${this.cutoutLeftRect.top}, width=${this.cutoutLeftRect.width}, height=${this.cutoutLeftRect.height}`)
-          Text(`cutoutRightRect: left=${this.cutoutRightRect.left}, top=${this.cutoutRightRect.top}, width=${this.cutoutRightRect.width}, height=${this.cutoutRightRect.height}`)
+          // 按类型独立展示各避让区Rect，可精确感知来源类型及其位置与尺寸
+          Text(`SYSTEM  top=${this.systemAvoidArea.topRect.height} left=${this.systemAvoidArea.leftRect.width}`)
+          Text(`CUTOUT  top=${this.cutoutAvoidArea.topRect.height} left=${this.cutoutAvoidArea.leftRect.width} right=${this.cutoutAvoidArea.rightRect.width}`)
+          Text(`NAV     bottom=${this.navigationAvoidArea.bottomRect.height}`)
 
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
@@ -147,9 +142,6 @@ struct Index {
               })
           }
           .width('100%')
-
-          Text('Cutout test: rotate the app and observe whether leftAvoidWidth / rightAvoidWidth change on a cutout device.')
-            .fontColor('#666666')
         }
         .width('100%')
       }
@@ -158,11 +150,11 @@ struct Index {
       .borderRadius(15)
       .width('80%')
       .margin({
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
+        left: this.getUIContext().px2vp(this.leftAvoid()),
+        right: this.getUIContext().px2vp(this.rightAvoid())
       })
       .layoutWeight(1)
-      // 避让底部和挖孔区域
+
       Row() {
         Text('Bottom Container')
           .fontSize(40)
@@ -172,17 +164,16 @@ struct Index {
       .backgroundColor('#96dffa')
       .padding({
         top: 10,
-        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight) + 10,
-        // 避让挖孔区域
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
+        bottom: this.getUIContext().px2vp(this.bottomAvoid()) + 10,
+        left: this.getUIContext().px2vp(this.leftAvoid()),
+        right: this.getUIContext().px2vp(this.rightAvoid())
       })
     }
     .width('100%')
     .height('100%')
     .padding({
-      left: this.getUIContext().px2vp(this.leftAvoidWidth),
-      right: this.getUIContext().px2vp(this.rightAvoidWidth)
+      left: this.getUIContext().px2vp(this.leftAvoid()),
+      right: this.getUIContext().px2vp(this.rightAvoid())
     })
     .alignItems(HorizontalAlign.Center)
     .backgroundColor('#d5d5d5')

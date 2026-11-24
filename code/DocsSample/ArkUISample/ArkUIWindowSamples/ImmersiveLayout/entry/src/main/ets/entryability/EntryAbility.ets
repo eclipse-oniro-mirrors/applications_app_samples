@@ -66,36 +66,20 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
       this.initSafeArea(this.mainWindow);
-      // 精确避让方案：按避让区域类型逐类监听，回调携带类型和该类型的完整Rect（含left/top/width/height），
-      // 可精确感知避让区的位置、尺寸及来源类型，便于按来源分别处理。
+      // 精确避让方案：按避让区域类型逐类监听，回调携带类型和该类型的完整Rect，可精确感知避让区的位置与尺寸
       this.mainWindow.on('avoidAreaChange', (option) => {
         switch (option.type) {
-          // 状态栏避让区域：完整存储其topRect，保留位置(top)与尺寸(height)
-          case window.AvoidAreaType.TYPE_SYSTEM: {
-            const topRect = option.area.topRect;
-            AppStorage.setOrCreate('systemTopRect', topRect);
-            const topHeight = Math.max(topRect.height, AppStorage.get<number>('topAvoidHeight') ?? 0);
-            AppStorage.setOrCreate('topAvoidHeight', topHeight);
+          case window.AvoidAreaType.TYPE_SYSTEM:
+            AppStorage.setOrCreate('systemAvoidArea', option.area);
             break;
-          }
-          // 挖孔区避让区域：完整存储其leftRect/rightRect，保留挖孔的精确位置与尺寸
-          case window.AvoidAreaType.TYPE_CUTOUT: {
-            AppStorage.setOrCreate('cutoutLeftRect', option.area.leftRect);
-            AppStorage.setOrCreate('cutoutRightRect', option.area.rightRect);
-            this.handleCutoutAvoidArea(option.area);
+          case window.AvoidAreaType.TYPE_CUTOUT:
+            AppStorage.setOrCreate('cutoutAvoidArea', option.area);
             break;
-          }
-          // 底部导航区避让区域：完整存储其bottomRect，保留位置(top)与尺寸(height)
-          case window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR: {
-            const bottomRect = option.area.bottomRect;
-            AppStorage.setOrCreate('navigationBottomRect', bottomRect);
-            const bottomHeight = Math.max(bottomRect.height, AppStorage.get<number>('bottomAvoidHeight') ?? 0);
-            AppStorage.setOrCreate('bottomAvoidHeight', bottomHeight);
+          case window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR:
+            AppStorage.setOrCreate('navigationAvoidArea', option.area);
             break;
-          }
-          default: {
+          default:
             break;
-          }
         }
       });
     } catch (err) {
@@ -105,44 +89,12 @@ export default class EntryAbility extends UIAbility {
 
   private initSafeArea(win: window.Window): void {
     try {
-      // 精确避让方案：按避让区域类型分别获取，每个类型返回完整Rect，可精确感知避让区的位置与尺寸
-      // 获取状态栏避让区域
-      const systemAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
-      // 获取底部导航区避让区域
-      const navigationAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
-      // 获取挖孔区避让区域
-      const cutoutAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
-
-      // 完整存储各类型避让区的Rect，保留位置(left/top)与尺寸(width/height)
-      AppStorage.setOrCreate('systemTopRect', systemAvoidArea.topRect);
-      AppStorage.setOrCreate('navigationBottomRect', navigationAvoidArea.bottomRect);
-      AppStorage.setOrCreate('cutoutLeftRect', cutoutAvoidArea.leftRect);
-      AppStorage.setOrCreate('cutoutRightRect', cutoutAvoidArea.rightRect);
-
-      AppStorage.setOrCreate('topAvoidHeight', systemAvoidArea.topRect.height);
-      AppStorage.setOrCreate('bottomAvoidHeight', navigationAvoidArea.bottomRect.height);
-      AppStorage.setOrCreate('leftAvoidWidth', 0);
-      AppStorage.setOrCreate('rightAvoidWidth', 0);
-      this.handleCutoutAvoidArea(cutoutAvoidArea);
+      // 按避让区域类型分别获取，每个类型返回完整Rect，保留位置与尺寸
+      AppStorage.setOrCreate('systemAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
+      AppStorage.setOrCreate('cutoutAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
+      AppStorage.setOrCreate('navigationAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR));
     } catch (err) {
       hilog.error(DOMAIN, 'testTag', 'Failed to init safe area. Cause: %{public}s', JSON.stringify(err));
-    }
-  }
-
-  private handleCutoutAvoidArea(cutoutAvoidArea: window.AvoidArea): void {
-    if (cutoutAvoidArea.topRect.height > 0) {
-      const topHeight = Math.max(AppStorage.get<number>('topAvoidHeight') ?? 0, cutoutAvoidArea.topRect.height);
-      AppStorage.setOrCreate('topAvoidHeight', topHeight);
-    }
-    if (cutoutAvoidArea.bottomRect.height > 0) {
-      const bottomHeight = Math.max(AppStorage.get<number>('bottomAvoidHeight') ?? 0, cutoutAvoidArea.bottomRect.height);
-      AppStorage.setOrCreate('bottomAvoidHeight', bottomHeight);
-    }
-    if (cutoutAvoidArea.leftRect.width > 0) {
-      AppStorage.setOrCreate('leftAvoidWidth', cutoutAvoidArea.leftRect.width);
-    }
-    if (cutoutAvoidArea.rightRect.width > 0) {
-      AppStorage.setOrCreate('rightAvoidWidth', cutoutAvoidArea.rightRect.width);
     }
   }
 }
