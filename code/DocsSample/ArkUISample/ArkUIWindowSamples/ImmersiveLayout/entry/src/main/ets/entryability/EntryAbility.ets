@@ -66,7 +66,7 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
       this.initSafeArea(this.mainWindow);
-      // 精确避让方案：按避让区域类型逐类监听，回调携带类型和该类型的完整Rect，可精确感知避让区的位置与尺寸
+      // 精确避让方案：按避让区域类型监听，回调携带类型和该类型的完整AvoidArea，可精确感知避让区的位置与尺寸
       this.mainWindow.on('avoidAreaChange', (option) => {
         switch (option.type) {
           case window.AvoidAreaType.TYPE_SYSTEM:
@@ -89,7 +89,7 @@ export default class EntryAbility extends UIAbility {
 
   private initSafeArea(win: window.Window): void {
     try {
-      // 按避让区域类型分别获取，每个类型返回完整Rect，保留位置与尺寸
+      // 按避让区域类型分别获取，每个类型返回完整AvoidArea，保留位置与尺寸
       AppStorage.setOrCreate('systemAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
       AppStorage.setOrCreate('cutoutAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
       AppStorage.setOrCreate('navigationAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR));

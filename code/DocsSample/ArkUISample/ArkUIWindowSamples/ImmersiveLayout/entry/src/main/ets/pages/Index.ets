@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 // [Start ImmersiveLayout_start]
-import { window } from '@kit.ArkUI';
+import { window, display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0x0000;
@@ -22,11 +22,23 @@ const EMPTY_AVOID_AREA: window.AvoidArea = {
   topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
 };
 
+// 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段（top/left）精确计算
+// 屏幕边缘到避让区内边缘的距离，区别于避让区边衬方案仅取height/width
+const extractPadding = (area: window.AvoidArea): window.AvoidAreaInsets => {
+  const w = display.getDefaultDisplaySync().width;
+  const h = display.getDefaultDisplaySync().height;
+  return {
+    top: area.topRect.height > 0 ? area.topRect.height + area.topRect.top : 0,
+    bottom: area.bottomRect.height > 0 ? h - area.bottomRect.top : 0,
+    left: area.leftRect.width > 0 ? area.leftRect.left + area.leftRect.width : 0,
+    right: area.rightRect.width > 0 ? w - area.rightRect.left : 0,
+  };
+};
+
 @Entry
 @Component
 struct Index {
   // [StartExclude ImmersiveLayout_start]
-  // 精确避让方案：按避让区域类型独立存储完整AvoidArea，保留各类型Rect的位置与尺寸
   @StorageProp('systemAvoidArea')
   systemAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
   @StorageProp('cutoutAvoidArea')
@@ -40,18 +52,18 @@ struct Index {
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
   private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
-  // 同方向存在多类型避让时取较大值，体现"按类型独立持有、按需聚合"
+  // 各类型避让区按方位精确计算padding，同方向多类型取较大值合并
   private topAvoid(): number {
-    return Math.max(this.systemAvoidArea.topRect.height, this.cutoutAvoidArea.topRect.height);
+    return Math.max(extractPadding(this.systemAvoidArea).top, extractPadding(this.cutoutAvoidArea).top);
   }
   private bottomAvoid(): number {
-    return Math.max(this.navigationAvoidArea.bottomRect.height, this.cutoutAvoidArea.bottomRect.height);
+    return Math.max(extractPadding(this.navigationAvoidArea).bottom, extractPadding(this.cutoutAvoidArea).bottom);
   }
   private leftAvoid(): number {
-    return Math.max(this.systemAvoidArea.leftRect.width, this.cutoutAvoidArea.leftRect.width);
+    return Math.max(extractPadding(this.systemAvoidArea).left, extractPadding(this.cutoutAvoidArea).left);
   }
   private rightAvoid(): number {
-    return Math.max(this.systemAvoidArea.rightRect.width, this.cutoutAvoidArea.rightRect.width);
+    return Math.max(extractPadding(this.systemAvoidArea).right, extractPadding(this.cutoutAvoidArea).right);
   }
 
   aboutToAppear(): void {
@@ -111,10 +123,9 @@ struct Index {
 
           Divider()
 
-          // 按类型独立展示各避让区Rect，可精确感知来源类型及其位置与尺寸
-          Text(`SYSTEM  top=${this.systemAvoidArea.topRect.height} left=${this.systemAvoidArea.leftRect.width}`)
-          Text(`CUTOUT  top=${this.cutoutAvoidArea.topRect.height} left=${this.cutoutAvoidArea.leftRect.width} right=${this.cutoutAvoidArea.rightRect.width}`)
-          Text(`NAV     bottom=${this.navigationAvoidArea.bottomRect.height}`)
+          // 精确感知挖孔区域的位置与尺寸
+          Text(`CUTOUT leftRect: left=${this.cutoutAvoidArea.leftRect.left}, top=${this.cutoutAvoidArea.leftRect.top}, width=${this.cutoutAvoidArea.leftRect.width}, height=${this.cutoutAvoidArea.leftRect.height}`)
+          Text(`CUTOUT rightRect: left=${this.cutoutAvoidArea.rightRect.left}, top=${this.cutoutAvoidArea.rightRect.top}, width=${this.cutoutAvoidArea.rightRect.width}, height=${this.cutoutAvoidArea.rightRect.height}`)
 
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
