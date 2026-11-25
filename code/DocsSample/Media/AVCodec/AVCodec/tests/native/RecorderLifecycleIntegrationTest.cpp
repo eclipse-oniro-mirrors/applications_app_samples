@@ -48,6 +48,7 @@ constexpr int32_t AUDIO_INPUT_FRAMES = 960;
 constexpr int32_t AUDIO_INPUT_BYTES = AUDIO_INPUT_FRAMES * AUDIO_SAMPLE_FRAME_BYTES;
 constexpr size_t AAC_FRAME_BYTES = 1024 * AUDIO_SAMPLE_FRAME_BYTES;
 constexpr size_t AUDIO_TAIL_BYTES = AAC_FRAME_BYTES + AUDIO_SAMPLE_FRAME_BYTES;
+constexpr size_t PADDED_AUDIO_TAIL_BYTES = (AUDIO_TAIL_BYTES + AAC_FRAME_BYTES - 1) / AAC_FRAME_BYTES * AAC_FRAME_BYTES;
 constexpr int64_t US_PER_SECOND = 1'000'000;
 constexpr int64_t AUDIO_INPUT_POLL_US = 100'000;
 constexpr uint8_t AUDIO_UNWRITTEN_BYTE = 0xAB;
@@ -915,7 +916,7 @@ int main()
         TestVideoEosPayload(synchronous);
         TestStopDrainsCapturedAudio(synchronous, 0, 0);
         TestStopDrainsCapturedAudio(synchronous, AUDIO_SAMPLE_FRAME_BYTES, AAC_FRAME_BYTES);
-        TestStopDrainsCapturedAudio(synchronous, AUDIO_TAIL_BYTES, 2 * AAC_FRAME_BYTES);
+        TestStopDrainsCapturedAudio(synchronous, AUDIO_TAIL_BYTES, PADDED_AUDIO_TAIL_BYTES);
         TestStopDrainsCapturedAudio(synchronous, AAC_FRAME_BYTES, AAC_FRAME_BYTES);
     }
     TestVideoOutputFailure(true, false);

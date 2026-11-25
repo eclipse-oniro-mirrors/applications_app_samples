@@ -82,10 +82,11 @@ uint32_t ReadBits(const uint8_t *bytes, size_t offset, size_t count)
 
 bool ParseSequenceHeader(const uint8_t *bytes, SequenceParameters &sequence)
 {
-    constexpr size_t FRAME_RATE_CODE_OFFSET = 28;
-    constexpr size_t BIT_RATE_MARKER_OFFSET = 50;
-    const uint32_t rateCode = ReadBits(bytes, FRAME_RATE_CODE_OFFSET, 4);
-    if (rateCode == 0 || rateCode >= FRAME_RATES.size() || ReadBits(bytes, BIT_RATE_MARKER_OFFSET, 1) != 1) {
+    constexpr size_t frameRateCodeOffset = 28;
+    constexpr size_t frameRateCodeBits = 4;
+    constexpr size_t bitRateMarkerOffset = 50;
+    const uint32_t rateCode = ReadBits(bytes, frameRateCodeOffset, frameRateCodeBits);
+    if (rateCode == 0 || rateCode >= FRAME_RATES.size() || ReadBits(bytes, bitRateMarkerOffset, 1) != 1) {
         return false;
     }
     sequence = {};
@@ -97,22 +98,28 @@ bool ParseSequenceHeader(const uint8_t *bytes, SequenceParameters &sequence)
 
 bool ParseSequenceExtension(const uint8_t *bytes, SequenceParameters &sequence)
 {
-    constexpr size_t PROGRESSIVE_SEQUENCE_OFFSET = 12;
-    constexpr size_t CHROMA_FORMAT_OFFSET = 13;
-    constexpr size_t HORIZONTAL_SIZE_EXTENSION_OFFSET = 15;
-    constexpr size_t VERTICAL_SIZE_EXTENSION_OFFSET = 17;
-    constexpr size_t EXTENSION_MARKER_OFFSET = 31;
-    constexpr size_t FRAME_RATE_NUMERATOR_OFFSET = 41;
-    constexpr size_t FRAME_RATE_DENOMINATOR_OFFSET = 43;
-    if (ReadBits(bytes, EXTENSION_MARKER_OFFSET, 1) != 1) {
+    constexpr size_t progressiveSequenceOffset = 12;
+    constexpr size_t chromaFormatOffset = 13;
+    constexpr size_t chromaFormatBits = 2;
+    constexpr size_t horizontalSizeExtensionOffset = 15;
+    constexpr size_t verticalSizeExtensionOffset = 17;
+    constexpr size_t sizeExtensionBits = 2;
+    constexpr size_t extensionMarkerOffset = 31;
+    constexpr size_t frameRateNumeratorOffset = 41;
+    constexpr size_t frameRateNumeratorBits = 2;
+    constexpr size_t frameRateDenominatorOffset = 43;
+    constexpr size_t frameRateDenominatorBits = 5;
+    if (ReadBits(bytes, extensionMarkerOffset, 1) != 1) {
         return false;
     }
-    sequence.progressive = ReadBits(bytes, PROGRESSIVE_SEQUENCE_OFFSET, 1) != 0;
-    sequence.chromaFormat = ReadBits(bytes, CHROMA_FORMAT_OFFSET, 2);
-    sequence.width |= static_cast<int32_t>(ReadBits(bytes, HORIZONTAL_SIZE_EXTENSION_OFFSET, 2) << SIZE_FIELD_BITS);
-    sequence.height |= static_cast<int32_t>(ReadBits(bytes, VERTICAL_SIZE_EXTENSION_OFFSET, 2) << SIZE_FIELD_BITS);
-    sequence.rate.numerator *= ReadBits(bytes, FRAME_RATE_NUMERATOR_OFFSET, 2) + 1;
-    sequence.rate.denominator *= ReadBits(bytes, FRAME_RATE_DENOMINATOR_OFFSET, 5) + 1;
+    sequence.progressive = ReadBits(bytes, progressiveSequenceOffset, 1) != 0;
+    sequence.chromaFormat = ReadBits(bytes, chromaFormatOffset, chromaFormatBits);
+    sequence.width |= static_cast<int32_t>(
+        ReadBits(bytes, horizontalSizeExtensionOffset, sizeExtensionBits) << SIZE_FIELD_BITS);
+    sequence.height |= static_cast<int32_t>(
+        ReadBits(bytes, verticalSizeExtensionOffset, sizeExtensionBits) << SIZE_FIELD_BITS);
+    sequence.rate.numerator *= ReadBits(bytes, frameRateNumeratorOffset, frameRateNumeratorBits) + 1;
+    sequence.rate.denominator *= ReadBits(bytes, frameRateDenominatorOffset, frameRateDenominatorBits) + 1;
     return sequence.width > 0 && sequence.height > 0 && sequence.chromaFormat != 0;
 }
 
@@ -140,6 +147,7 @@ public:
 
 private:
     bool Scan();
+    bool ValidateFirstStart(int64_t position, uint8_t code) const;
     bool HandleStart(int64_t position, uint8_t code, int64_t nextPosition);
     bool BeginSequence(int64_t position, int64_t nextPosition);
     bool BeginGroup(int64_t position, int64_t nextPosition);
@@ -203,15 +211,9 @@ bool Mpeg2ElementaryStream::IndexBuilder::Scan()
                 continue;
             }
             const int64_t position = begin + static_cast<int64_t>(i) - (START_CODE_SIZE - 1);
-            if (previous < 0) {
-                std::array<uint8_t, MAX_LEADING_ZERO_BYTES> leading;
-                const size_t prefix = static_cast<size_t>(position - start_);
-                if (chunk[i] != SEQUENCE_HEADER || prefix > leading.size() ||
-                    !ReadRange(fd_, start_, leading.data(), prefix) ||
-                    !std::all_of(leading.begin(), leading.begin() + prefix, [](uint8_t byte) { return byte == 0; })) {
-                    return false;
-                }
-            } else if (!HandleStart(previous, previousCode, position)) {
+            const bool valid = previous < 0 ?
+                ValidateFirstStart(position, chunk[i]) : HandleStart(previous, previousCode, position);
+            if (!valid) {
                 return false;
             }
             previous = position;
@@ -223,6 +225,14 @@ bool Mpeg2ElementaryStream::IndexBuilder::Scan()
         begin += static_cast<int64_t>(count);
     }
     return previous >= 0 && HandleStart(previous, previousCode, end_) && FinishPicture(end_);
+}
+
+bool Mpeg2ElementaryStream::IndexBuilder::ValidateFirstStart(int64_t position, uint8_t code) const
+{
+    std::array<uint8_t, MAX_LEADING_ZERO_BYTES> leading;
+    const size_t prefix = static_cast<size_t>(position - start_);
+    return code == SEQUENCE_HEADER && prefix <= leading.size() && ReadRange(fd_, start_, leading.data(), prefix) &&
+        std::all_of(leading.begin(), leading.begin() + prefix, [](uint8_t byte) { return byte == 0; });
 }
 
 bool Mpeg2ElementaryStream::IndexBuilder::Build()
@@ -327,10 +337,12 @@ bool Mpeg2ElementaryStream::IndexBuilder::SetSequence(const uint8_t *bytes)
 
 bool Mpeg2ElementaryStream::IndexBuilder::ReadPictureExtension(const uint8_t *bytes)
 {
-    constexpr size_t PICTURE_STRUCTURE_OFFSET = 22;
-    constexpr size_t REPEAT_FIRST_FIELD_OFFSET = 30;
-    if (!hasPicture_ || hasPictureExtension_ || ReadBits(bytes, PICTURE_STRUCTURE_OFFSET, 2) != FRAME_PICTURE ||
-        ReadBits(bytes, REPEAT_FIRST_FIELD_OFFSET, 1) != 0) {
+    constexpr size_t pictureStructureOffset = 22;
+    constexpr size_t pictureStructureBits = 2;
+    constexpr size_t repeatFirstFieldOffset = 30;
+    if (!hasPicture_ || hasPictureExtension_ ||
+        ReadBits(bytes, pictureStructureOffset, pictureStructureBits) != FRAME_PICTURE ||
+        ReadBits(bytes, repeatFirstFieldOffset, 1) != 0) {
         return false;
     }
     hasPictureExtension_ = true;

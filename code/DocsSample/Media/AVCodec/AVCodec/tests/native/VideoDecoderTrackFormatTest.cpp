@@ -109,6 +109,7 @@ constexpr int32_t ELEMENTARY_HEIGHT = 192;
 constexpr double ELEMENTARY_FRAME_RATE = 25.0;
 constexpr int64_t PICTURE_INTERVAL_US = 40'000;
 constexpr int64_t PICTURE_COUNT = 3;
+constexpr int64_t LAST_PICTURE_PTS_US = (PICTURE_COUNT - 1) * PICTURE_INTERVAL_US;
 constexpr int64_t SEEK_TARGET_MS = 40;
 constexpr int32_t UNDERSIZED_CAPACITY = 1;
 
@@ -336,7 +337,7 @@ void TestElementaryFallback()
     CheckElementarySample(demuxer, buffer, 0, AVCODEC_BUFFER_FLAGS_SYNC_FRAME);
     CheckElementarySample(demuxer, buffer, PICTURE_INTERVAL_US, AVCODEC_BUFFER_FLAGS_NONE);
     Require(demuxer.Seek(SEEK_TARGET_MS, SEEK_MODE_NEXT_SYNC) == AVCODEC_SAMPLE_ERR_OK, "Seek to the next sync sample");
-    CheckElementarySample(demuxer, buffer, 2 * PICTURE_INTERVAL_US, AVCODEC_BUFFER_FLAGS_SYNC_FRAME);
+    CheckElementarySample(demuxer, buffer, LAST_PICTURE_PTS_US, AVCODEC_BUFFER_FLAGS_SYNC_FRAME);
     CheckElementarySample(demuxer, buffer, 0, AVCODEC_BUFFER_FLAGS_EOS);
     Require(demuxer.Seek(0) == AVCODEC_SAMPLE_ERR_OK, "Return to the start after EOS");
     CheckElementarySample(demuxer, buffer, 0, AVCODEC_BUFFER_FLAGS_SYNC_FRAME);

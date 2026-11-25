@@ -24,6 +24,7 @@ constexpr int32_t MICROSECONDS_PER_SECOND = 1'000'000;
 constexpr size_t SCAN_CHUNK_SIZE = 64 * 1024;
 constexpr int64_t MAX_CONFIG_SIZE = 64 * 1024;
 constexpr int64_t START_CODE_SIZE = 4;
+constexpr uint32_t BITS_PER_BYTE = std::numeric_limits<uint8_t>::digits;
 constexpr int64_t MAX_LEADING_ZERO_BYTES = 32;
 constexpr uint32_t START_CODE_PREFIX = 0x000001;
 constexpr uint8_t VIDEO_OBJECT_LAYER_MIN = 0x20;
@@ -42,26 +43,37 @@ constexpr uint32_t BIDIRECTIONAL_VOP = 2;
 constexpr uint32_t SECONDS_PER_MINUTE = 60;
 constexpr uint32_t MINUTES_PER_HOUR = 60;
 constexpr uint32_t HOURS_PER_DAY = 24;
+constexpr uint32_t VOL_ACCESS_AND_TYPE_BITS = 9;
+constexpr uint32_t VOL_LAYER_IDENTIFIER_BITS = 7;
+constexpr uint32_t VOL_ASPECT_RATIO_BITS = 4;
+constexpr uint32_t VOL_EXTENDED_ASPECT_RATIO_BITS = 16;
+constexpr uint32_t VOL_CHROMA_FORMAT_BITS = 2;
 constexpr uint32_t VOL_VBV_PARAMETER_BITS = 79;
+constexpr uint32_t VOL_SHAPE_BITS = 2;
+constexpr uint32_t VOL_TIME_RESOLUTION_BITS = 16;
+constexpr uint32_t VOL_DIMENSION_BITS = 13;
+constexpr uint32_t GOV_HOUR_BITS = 5;
+constexpr uint32_t GOV_MINUTE_BITS = 6;
+constexpr uint32_t GOV_SECOND_BITS = 6;
+constexpr uint32_t GOV_FLAGS_BITS = 2;
+constexpr uint32_t VOP_CODING_TYPE_BITS = 2;
 constexpr uint32_t MAX_VOP_TIME_BASE_INCREMENT = 64;
 constexpr size_t MAX_HEADER_BYTES = 32;
+constexpr double DURATION_ROUNDING_OFFSET_US = 0.5;
+
+static_assert(SCAN_CHUNK_SIZE >= MAX_LEADING_ZERO_BYTES + START_CODE_SIZE);
+
+bool CheckLeadingBytes(const uint8_t *chunk, int64_t count)
+{
+    return count <= MAX_LEADING_ZERO_BYTES &&
+        std::all_of(chunk, chunk + count, [](uint8_t byte) { return byte == 0; });
+}
 
 class BitReader {
 public:
-    BitReader(const uint8_t *data, size_t size) : data_(data), sizeBits_(size * 8) {}
+    BitReader(const uint8_t *data, size_t size) : data_(data), sizeBits_(size * BITS_PER_BYTE) {}
 
-    uint32_t Read(uint32_t bits)
-    {
-        if (bits > 32 || !Skip(bits)) {
-            valid_ = false;
-            return 0;
-        }
-        uint32_t result = 0;
-        for (size_t i = position_ - bits; i < position_; ++i) {
-            result = (result << 1) | ((data_[i / 8] >> (7 - i % 8)) & 1U);
-        }
-        return result;
-    }
+    uint32_t Read(uint32_t bits);
 
     bool Skip(uint32_t bits)
     {
@@ -82,6 +94,20 @@ private:
     bool valid_ = true;
 };
 
+uint32_t BitReader::Read(uint32_t bits)
+{
+    if (bits > std::numeric_limits<uint32_t>::digits || !Skip(bits)) {
+        valid_ = false;
+        return 0;
+    }
+    uint32_t result = 0;
+    for (size_t i = position_ - bits; i < position_; ++i) {
+        const size_t shift = BITS_PER_BYTE - 1 - i % BITS_PER_BYTE;
+        result = (result << 1) | ((data_[i / BITS_PER_BYTE] >> shift) & 1U);
+    }
+    return result;
+}
+
 struct VolHeader {
     int32_t width = 0;
     int32_t height = 0;
@@ -101,11 +127,12 @@ uint32_t TimeIncrementBits(uint32_t resolution)
 
 bool SkipVolAspectAndControl(BitReader &bits)
 {
-    if (bits.Read(4) == EXTENDED_PIXEL_ASPECT_RATIO && !bits.Skip(16)) {
+    if (bits.Read(VOL_ASPECT_RATIO_BITS) == EXTENDED_PIXEL_ASPECT_RATIO &&
+        !bits.Skip(VOL_EXTENDED_ASPECT_RATIO_BITS)) {
         return false;
     }
     if (bits.Read(1) != 0) {
-        if (bits.Read(2) != CHROMA_FORMAT_420 || !bits.Skip(1)) {
+        if (bits.Read(VOL_CHROMA_FORMAT_BITS) != CHROMA_FORMAT_420 || !bits.Skip(1)) {
             return false;
         }
         if (bits.Read(1) != 0 && !bits.Skip(VOL_VBV_PARAMETER_BITS)) {
@@ -118,13 +145,14 @@ bool SkipVolAspectAndControl(BitReader &bits)
 bool ReadVol(BitReader &bits, VolHeader &vol)
 {
     // 跳过random_accessible_vol、video_object_type_indication和可选的层版本。
-    if (!bits.Skip(9) || (bits.Read(1) != 0 && !bits.Skip(7)) || !SkipVolAspectAndControl(bits)) {
+    if (!bits.Skip(VOL_ACCESS_AND_TYPE_BITS) || (bits.Read(1) != 0 && !bits.Skip(VOL_LAYER_IDENTIFIER_BITS)) ||
+        !SkipVolAspectAndControl(bits)) {
         return false;
     }
-    if (bits.Read(2) != RECTANGULAR_SHAPE || bits.Read(1) == 0) {
+    if (bits.Read(VOL_SHAPE_BITS) != RECTANGULAR_SHAPE || bits.Read(1) == 0) {
         return false;
     }
-    vol.timeResolution = static_cast<int32_t>(bits.Read(16));
+    vol.timeResolution = static_cast<int32_t>(bits.Read(VOL_TIME_RESOLUTION_BITS));
     if (vol.timeResolution == 0 || bits.Read(1) == 0) {
         return false;
     }
@@ -138,24 +166,24 @@ bool ReadVol(BitReader &bits, VolHeader &vol)
     if (bits.Read(1) == 0) {
         return false;
     }
-    vol.width = static_cast<int32_t>(bits.Read(13));
+    vol.width = static_cast<int32_t>(bits.Read(VOL_DIMENSION_BITS));
     if (bits.Read(1) == 0) {
         return false;
     }
-    vol.height = static_cast<int32_t>(bits.Read(13));
+    vol.height = static_cast<int32_t>(bits.Read(VOL_DIMENSION_BITS));
     return vol.width > 0 && vol.height > 0 && bits.Read(1) != 0;
 }
 
 bool ReadGov(BitReader &bits, int64_t &secondsSinceMidnight)
 {
-    const uint32_t hours = bits.Read(5);
-    const uint32_t minutes = bits.Read(6);
+    const uint32_t hours = bits.Read(GOV_HOUR_BITS);
+    const uint32_t minutes = bits.Read(GOV_MINUTE_BITS);
     if (bits.Read(1) == 0) {
         return false;
     }
-    const uint32_t seconds = bits.Read(6);
+    const uint32_t seconds = bits.Read(GOV_SECOND_BITS);
     if (hours >= HOURS_PER_DAY || minutes >= MINUTES_PER_HOUR || seconds >= SECONDS_PER_MINUTE ||
-        !bits.Skip(2)) {
+        !bits.Skip(GOV_FLAGS_BITS)) {
         return false;
     }
     secondsSinceMidnight = ((hours * MINUTES_PER_HOUR) + minutes) * SECONDS_PER_MINUTE + seconds;
@@ -170,7 +198,7 @@ struct VopHeader {
 
 bool ReadVop(BitReader &bits, const VolHeader &vol, VopHeader &vop)
 {
-    vop.type = bits.Read(2);
+    vop.type = bits.Read(VOP_CODING_TYPE_BITS);
     if (vop.type > BIDIRECTIONAL_VOP) {
         return false;
     }
@@ -192,46 +220,10 @@ public:
     IndexBuilder(Mpeg4ElementaryStream &stream, int32_t fd, int64_t start, int64_t end)
         : stream_(stream), fd_(fd), start_(start), end_(end) {}
 
-    bool Build()
-    {
-        std::array<uint8_t, SCAN_CHUNK_SIZE> chunk;
-        uint32_t rollingCode = std::numeric_limits<uint32_t>::max();
-        int64_t previousStart = -1;
-        uint8_t previousCode = 0;
-        for (int64_t offset = start_; offset < end_;) {
-            const size_t count = static_cast<size_t>(std::min<int64_t>(end_ - offset, chunk.size()));
-            if (!ReadRange(fd_, offset, chunk.data(), count)) {
-                return false;
-            }
-            for (size_t i = 0; i < count; ++i) {
-                rollingCode = (rollingCode << 8) | chunk[i];
-                if ((rollingCode >> 8) != START_CODE_PREFIX) {
-                    if (previousStart < 0 && offset + static_cast<int64_t>(i) - start_ >=
-                        MAX_LEADING_ZERO_BYTES + START_CODE_SIZE) {
-                        return false;
-                    }
-                    continue;
-                }
-                const int64_t position = offset + static_cast<int64_t>(i) - (START_CODE_SIZE - 1);
-                if (previousStart < 0) {
-                    if (position - start_ > MAX_LEADING_ZERO_BYTES ||
-                        std::any_of(chunk.begin(), chunk.begin() + (position - start_),
-                            [](uint8_t byte) { return byte != 0; })) {
-                        return false;
-                    }
-                } else if (!HandleStart(previousStart, previousCode, position)) {
-                    return false;
-                }
-                previousStart = position;
-                previousCode = static_cast<uint8_t>(rollingCode);
-            }
-            offset += static_cast<int64_t>(count);
-        }
-        return previousStart >= 0 && HandleStart(previousStart, previousCode, end_) &&
-            CloseSample(end_) && FinishMetadata();
-    }
+    bool Build();
 
 private:
+    bool UpdateSamplePrefix(int64_t position, uint8_t code);
     bool HandleStart(int64_t position, uint8_t code, int64_t nextPosition);
     bool OpenPicture(int64_t position, BitReader &bits);
     bool CloseSample(int64_t end);
@@ -259,33 +251,71 @@ private:
     int64_t maxTicks_ = -1;
 };
 
+bool Mpeg4ElementaryStream::IndexBuilder::Build()
+{
+    std::array<uint8_t, SCAN_CHUNK_SIZE> chunk;
+    uint32_t rollingCode = std::numeric_limits<uint32_t>::max();
+    int64_t previousStart = -1;
+    uint8_t previousCode = 0;
+    for (int64_t offset = start_; offset < end_;) {
+        const size_t count = static_cast<size_t>(std::min<int64_t>(end_ - offset, chunk.size()));
+        if (!ReadRange(fd_, offset, chunk.data(), count)) {
+            return false;
+        }
+        for (size_t i = 0; i < count; ++i) {
+            rollingCode = (rollingCode << BITS_PER_BYTE) | chunk[i];
+            const int64_t byteOffset = offset + static_cast<int64_t>(i);
+            const bool hasStartCode = (rollingCode >> BITS_PER_BYTE) == START_CODE_PREFIX;
+            if (!hasStartCode && previousStart < 0 && byteOffset - start_ >=
+                MAX_LEADING_ZERO_BYTES + START_CODE_SIZE) {
+                return false;
+            }
+            if (!hasStartCode) {
+                continue;
+            }
+            const int64_t position = byteOffset - (START_CODE_SIZE - 1);
+            const bool validStart = previousStart < 0 ? CheckLeadingBytes(chunk.data(), position - start_) :
+                HandleStart(previousStart, previousCode, position);
+            if (!validStart) {
+                return false;
+            }
+            previousStart = position;
+            previousCode = static_cast<uint8_t>(rollingCode);
+        }
+        offset += static_cast<int64_t>(count);
+    }
+    return previousStart >= 0 && HandleStart(previousStart, previousCode, end_) &&
+        CloseSample(end_) && FinishMetadata();
+}
+
+bool Mpeg4ElementaryStream::IndexBuilder::UpdateSamplePrefix(int64_t position, uint8_t code)
+{
+    const bool isVolumePrefix = code <= VIDEO_OBJECT_LAYER_MAX || code == VISUAL_OBJECT_SEQUENCE ||
+        code == VISUAL_OBJECT;
+    const bool isGroupPrefix = code == GROUP_OF_VIDEO_OBJECT_PLANES;
+    if (!isVolumePrefix && !isGroupPrefix) {
+        return code == VIDEO_OBJECT_PLANE || code == USER_DATA || code == VISUAL_OBJECT_SEQUENCE_END;
+    }
+    if (!CloseSample(position)) {
+        return false;
+    }
+    if (sampleStart_ < 0) {
+        sampleStart_ = position;
+    }
+    if (isGroupPrefix) {
+        groupPrefix_ = position;
+    } else if (volumePrefix_ < 0) {
+        volumePrefix_ = position;
+    }
+    return true;
+}
+
 bool Mpeg4ElementaryStream::IndexBuilder::HandleStart(int64_t position, uint8_t code, int64_t nextPosition)
 {
-    if (nextPosition - position < START_CODE_SIZE) {
+    if (nextPosition - position < START_CODE_SIZE || !UpdateSamplePrefix(position, code)) {
         return false;
     }
     const bool isVol = code >= VIDEO_OBJECT_LAYER_MIN && code <= VIDEO_OBJECT_LAYER_MAX;
-    if (code <= VIDEO_OBJECT_LAYER_MAX || code == VISUAL_OBJECT_SEQUENCE || code == VISUAL_OBJECT) {
-        if (!CloseSample(position)) {
-            return false;
-        }
-        if (sampleStart_ < 0) {
-            sampleStart_ = position;
-        }
-        if (volumePrefix_ < 0) {
-            volumePrefix_ = position;
-        }
-    } else if (code == GROUP_OF_VIDEO_OBJECT_PLANES) {
-        if (!CloseSample(position)) {
-            return false;
-        }
-        if (sampleStart_ < 0) {
-            sampleStart_ = position;
-        }
-        groupPrefix_ = position;
-    } else if (code != VIDEO_OBJECT_PLANE && code != USER_DATA && code != VISUAL_OBJECT_SEQUENCE_END) {
-        return false;
-    }
     if (!isVol && code != GROUP_OF_VIDEO_OBJECT_PLANES && code != VIDEO_OBJECT_PLANE) {
         return true;
     }
@@ -419,7 +449,7 @@ bool Mpeg4ElementaryStream::IndexBuilder::FinishMetadata()
     stream_.metadata_.frameRate = vol_.timeResolution / frameTicks;
     stream_.metadata_.durationUs =
         static_cast<int64_t>((static_cast<double>(spanTicks) + frameTicks) * MICROSECONDS_PER_SECOND /
-        vol_.timeResolution + 0.5);
+        vol_.timeResolution + DURATION_ROUNDING_OFFSET_US);
     return true;
 }
 

@@ -38,6 +38,7 @@ constexpr uint8_t SEQUENCE_END = 0xB7;
 constexpr uint8_t GOP_START = 0xB8;
 constexpr uint32_t SEQUENCE_EXTENSION = 1;
 constexpr uint32_t PICTURE_CODING_EXTENSION = 8;
+constexpr size_t EXTENSION_ID_BITS = 4;
 constexpr uint32_t FRAME_PICTURE = 3;
 constexpr uint32_t TOP_FIELD = 1;
 constexpr uint32_t INTRA_PICTURE = 1;
@@ -53,6 +54,9 @@ constexpr size_t BITS_PER_BYTE = 8;
 constexpr size_t FILE_PREFIX_BYTES = 11;
 constexpr size_t SCAN_CHUNK_BYTES = 64 * 1024;
 constexpr size_t START_PREFIX_SPLIT_BYTES = 2;
+constexpr uint32_t FIRST_GOP_PICTURE_COUNT = 4;
+constexpr uint32_t SECOND_GOP_INTRA_REFERENCE = 2;
+constexpr uint32_t SECOND_GOP_PREDICTED_REFERENCE = 3;
 
 class BitWriter {
 public:
@@ -83,59 +87,84 @@ void AppendStart(Bytes &stream, uint8_t startCode)
 
 void AppendSequenceHeader(Bytes &stream)
 {
+    constexpr size_t sizeBits = 12;
+    constexpr uint32_t squarePixelAspectRatio = 1;
+    constexpr size_t aspectRatioBits = 4;
+    constexpr size_t frameRateCodeBits = 4;
+    constexpr uint32_t bitRateValue = 2500;
+    constexpr size_t bitRateBits = 18;
+    constexpr uint32_t vbvBufferSize = 112;
+    constexpr size_t vbvBufferSizeBits = 10;
+    constexpr size_t quantiserMatrixFlagBits = 2;
     AppendStart(stream, SEQUENCE_HEADER);
     BitWriter bits;
-    bits.Put(WIDTH, 12, stream); // horizontal_size_value
-    bits.Put(HEIGHT, 12, stream); // vertical_size_value
-    bits.Put(1, 4, stream); // aspect_ratio_information
-    bits.Put(PAL_RATE_CODE, 4, stream); // frame_rate_code
-    bits.Put(2500, 18, stream); // bit_rate_value
+    bits.Put(WIDTH, sizeBits, stream); // horizontal_size_value
+    bits.Put(HEIGHT, sizeBits, stream); // vertical_size_value
+    bits.Put(squarePixelAspectRatio, aspectRatioBits, stream);
+    bits.Put(PAL_RATE_CODE, frameRateCodeBits, stream);
+    bits.Put(bitRateValue, bitRateBits, stream);
     bits.Put(1, 1, stream); // marker_bit
-    bits.Put(112, 10, stream); // vbv_buffer_size_value
+    bits.Put(vbvBufferSize, vbvBufferSizeBits, stream);
     bits.Put(0, 1, stream); // constrained_parameters_flag
-    bits.Put(0, 2, stream); // load_intra_quantiser_matrix和load_non_intra_quantiser_matrix
+    bits.Put(0, quantiserMatrixFlagBits, stream); // load_intra_quantiser_matrix和load_non_intra_quantiser_matrix
 }
 
 void AppendSequenceExtension(Bytes &stream)
 {
+    constexpr uint32_t mainProfileMainLevel = 0x48;
+    constexpr size_t profileAndLevelBits = 8;
+    constexpr uint32_t chroma420 = 1;
+    constexpr size_t chromaFormatBits = 2;
+    constexpr size_t dimensionsExtensionBits = 4;
+    constexpr size_t bitRateExtensionBits = 12;
+    constexpr size_t vbvBufferSizeExtensionBits = 8;
+    constexpr size_t frameRateExtensionBits = 7;
     AppendStart(stream, EXTENSION_START);
     BitWriter bits;
-    bits.Put(SEQUENCE_EXTENSION, 4, stream);
-    bits.Put(0x48, 8, stream); // Main Profile at Main Level
+    bits.Put(SEQUENCE_EXTENSION, EXTENSION_ID_BITS, stream);
+    bits.Put(mainProfileMainLevel, profileAndLevelBits, stream);
     bits.Put(1, 1, stream); // progressive_sequence
-    bits.Put(1, 2, stream); // chroma_format，4:2:0
-    bits.Put(0, 4, stream); // horizontal_size_extension和vertical_size_extension
-    bits.Put(0, 12, stream); // bit_rate_extension
+    bits.Put(chroma420, chromaFormatBits, stream);
+    bits.Put(0, dimensionsExtensionBits, stream); // horizontal_size_extension和vertical_size_extension
+    bits.Put(0, bitRateExtensionBits, stream);
     bits.Put(1, 1, stream); // marker_bit
-    bits.Put(0, 8, stream); // vbv_buffer_size_extension
+    bits.Put(0, vbvBufferSizeExtensionBits, stream);
     bits.Put(0, 1, stream); // low_delay
-    bits.Put(0, 7, stream); // frame_rate_extension_n和frame_rate_extension_d
+    bits.Put(0, frameRateExtensionBits, stream); // frame_rate_extension_n和frame_rate_extension_d
 }
 
 void AppendGop(Bytes &stream, uint32_t startFrame, bool closed)
 {
+    constexpr size_t timeCodeHoursAndMinutesBits = 11;
+    constexpr size_t timeCodeSecondsBits = 6;
+    constexpr size_t timeCodePicturesBits = 6;
     AppendStart(stream, GOP_START);
     BitWriter bits;
     bits.Put(0, 1, stream); // drop_frame_flag
-    bits.Put(0, 11, stream); // time_code_hours和time_code_minutes
+    bits.Put(0, timeCodeHoursAndMinutesBits, stream);
     bits.Put(1, 1, stream); // marker_bit
-    bits.Put(0, 6, stream); // time_code_seconds
-    bits.Put(startFrame, 6, stream); // time_code_pictures
+    bits.Put(0, timeCodeSecondsBits, stream);
+    bits.Put(startFrame, timeCodePicturesBits, stream);
     bits.Put(closed, 1, stream); // closed_gop
     bits.Put(0, 1, stream); // broken_link
 }
 
 void AppendPictureCodingExtension(Bytes &stream, uint32_t structure)
 {
+    constexpr uint32_t fCodes = 0x1111;
+    constexpr size_t fCodeBits = 16;
+    constexpr size_t intraDcPrecisionBits = 2;
+    constexpr size_t pictureStructureBits = 2;
+    constexpr size_t codingFlagBits = 5;
     AppendStart(stream, EXTENSION_START);
     BitWriter bits;
-    bits.Put(PICTURE_CODING_EXTENSION, 4, stream);
-    bits.Put(0x1111, 16, stream); // f_code
-    bits.Put(0, 2, stream); // intra_dc_precision
-    bits.Put(structure, 2, stream); // picture_structure
+    bits.Put(PICTURE_CODING_EXTENSION, EXTENSION_ID_BITS, stream);
+    bits.Put(fCodes, fCodeBits, stream);
+    bits.Put(0, intraDcPrecisionBits, stream);
+    bits.Put(structure, pictureStructureBits, stream);
     bits.Put(0, 1, stream); // top_field_first
     bits.Put(1, 1, stream); // frame_pred_frame_dct
-    bits.Put(0, 5, stream); // concealment_motion_vectors至repeat_first_field
+    bits.Put(0, codingFlagBits, stream); // concealment_motion_vectors至repeat_first_field
     bits.Put(1, 1, stream); // chroma_420_type
     bits.Put(1, 1, stream); // progressive_frame
     bits.Put(0, 1, stream); // composite_display_flag
@@ -144,18 +173,24 @@ void AppendPictureCodingExtension(Bytes &stream, uint32_t structure)
 // 构造分帧所需的图像头和片起始码。
 void AppendPicture(Bytes &stream, uint32_t type, uint32_t temporalReference, uint32_t structure = FRAME_PICTURE)
 {
+    constexpr size_t temporalReferenceBits = 10;
+    constexpr size_t pictureTypeBits = 3;
+    constexpr uint32_t vbvDelay = 0xFFFF;
+    constexpr size_t vbvDelayBits = 16;
+    constexpr uint32_t motionVectorFCode = 7;
+    constexpr size_t motionVectorFCodeBits = 3;
     AppendStart(stream, PICTURE_START);
     BitWriter bits;
-    bits.Put(temporalReference, 10, stream);
-    bits.Put(type, 3, stream);
-    bits.Put(0xFFFF, 16, stream); // vbv_delay
+    bits.Put(temporalReference, temporalReferenceBits, stream);
+    bits.Put(type, pictureTypeBits, stream);
+    bits.Put(vbvDelay, vbvDelayBits, stream);
     if (type == PREDICTED_PICTURE || type == BIDIRECTIONAL_PICTURE) {
         bits.Put(0, 1, stream); // full_pel_forward_vector
-        bits.Put(7, 3, stream); // forward_f_code
+        bits.Put(motionVectorFCode, motionVectorFCodeBits, stream); // forward_f_code
     }
     if (type == BIDIRECTIONAL_PICTURE) {
         bits.Put(0, 1, stream); // full_pel_backward_vector
-        bits.Put(7, 3, stream); // backward_f_code
+        bits.Put(motionVectorFCode, motionVectorFCodeBits, stream); // backward_f_code
     }
     bits.Put(0, 1, stream); // extra_bit_picture
     AppendPictureCodingExtension(stream, structure);
@@ -173,13 +208,15 @@ Bytes MakeSequence()
 
 void AppendClosedGopWithBFrames(Bytes &stream)
 {
+    constexpr uint32_t predictedReference = FIRST_GOP_PICTURE_COUNT - 1;
+    constexpr uint32_t secondBReference = predictedReference - 1;
     AppendGop(stream, 0, true);
     AppendPicture(stream, INTRA_PICTURE, 0);
     // 让下一图像起始码跨越扫描块边界。
     stream.resize(SCAN_CHUNK_BYTES - START_PREFIX_SPLIT_BYTES, PADDING);
-    AppendPicture(stream, PREDICTED_PICTURE, 3);
+    AppendPicture(stream, PREDICTED_PICTURE, predictedReference);
     AppendPicture(stream, BIDIRECTIONAL_PICTURE, 1);
-    AppendPicture(stream, BIDIRECTIONAL_PICTURE, 2);
+    AppendPicture(stream, BIDIRECTIONAL_PICTURE, secondBReference);
 }
 
 TempFile WriteFile(const Bytes &bytes)
@@ -203,7 +240,8 @@ void CheckDisplayTimes(Mpeg2ElementaryStream &reader, const std::array<int64_t, 
     for (size_t index = 0; index < displayFrames.size(); ++index) {
         const auto &sample = Current(reader);
         Require(sample.ptsUs == displayFrames[index] * FRAME_US, "Keep decode order and presentation timestamps");
-        Require(sample.keyFrame == (index == 0 || index == 4), "Mark each group's I picture as a sync frame");
+        Require(sample.keyFrame == (index == 0 || index == FIRST_GOP_PICTURE_COUNT),
+            "Mark each group's I picture as a sync frame");
         reader.Advance();
     }
     Require(reader.Peek() == nullptr, "Read every indexed picture before EOS");
@@ -216,16 +254,16 @@ void TestTimingAndSeek()
     const size_t configSize = stream.size();
     AppendClosedGopWithBFrames(stream);
     const size_t secondGopOffset = stream.size();
-    AppendGop(stream, 4, false);
-    AppendPicture(stream, INTRA_PICTURE, 2);
+    AppendGop(stream, FIRST_GOP_PICTURE_COUNT, false);
+    AppendPicture(stream, INTRA_PICTURE, SECOND_GOP_INTRA_REFERENCE);
     AppendPicture(stream, BIDIRECTIONAL_PICTURE, 0);
     AppendPicture(stream, BIDIRECTIONAL_PICTURE, 1);
-    AppendPicture(stream, PREDICTED_PICTURE, 3);
+    AppendPicture(stream, PREDICTED_PICTURE, SECOND_GOP_PREDICTED_REFERENCE);
     AppendStart(stream, SEQUENCE_END);
 
     Bytes input(FILE_PREFIX_BYTES, PADDING);
     input.insert(input.end(), stream.begin(), stream.end());
-    AppendPicture(input, PREDICTED_PICTURE, 4);
+    AppendPicture(input, PREDICTED_PICTURE, SECOND_GOP_PREDICTED_REFERENCE + 1);
     const auto file = WriteFile(input);
     const int32_t fd = fileno(file.get());
     Mpeg2ElementaryStream reader;
@@ -240,10 +278,12 @@ void TestTimingAndSeek()
     Require(Current(reader).offset == FILE_PREFIX_BYTES, "Use file-relative sample offsets");
     CheckDisplayTimes(reader, displayFrames);
 
-    constexpr int64_t secondGopSync = 6 * FRAME_US;
-    Require(reader.Seek(5 * FRAME_US, SeekMode::NEXT_SYNC), "Find the next I picture");
+    constexpr int64_t seekTargetUs = (FIRST_GOP_PICTURE_COUNT + 1) * FRAME_US;
+    constexpr int64_t secondGopSyncUs = (FIRST_GOP_PICTURE_COUNT + SECOND_GOP_INTRA_REFERENCE) * FRAME_US;
+    constexpr int64_t secondGopPredictedUs = (FIRST_GOP_PICTURE_COUNT + SECOND_GOP_PREDICTED_REFERENCE) * FRAME_US;
+    Require(reader.Seek(seekTargetUs, SeekMode::NEXT_SYNC), "Find the next I picture");
     const auto &sync = Current(reader);
-    Require(sync.ptsUs == secondGopSync && sync.keyFrame, "Find the open GOP restart timestamp");
+    Require(sync.ptsUs == secondGopSyncUs && sync.keyFrame, "Find the open GOP restart timestamp");
     Require(sync.offset == static_cast<int64_t>(FILE_PREFIX_BYTES + secondGopOffset), "Preserve the GOP header");
     Bytes output(static_cast<size_t>(sync.size));
     Require(!reader.ReadSample(output.data(), sync.size - 1), "Reject a buffer smaller than the restart sample");
@@ -252,13 +292,14 @@ void TestTimingAndSeek()
         std::equal(stream.cbegin(), stream.cbegin() + configSize, output.cbegin()),
         "Prepend the sequence header and extension on seek");
     reader.Advance();
-    Require(Current(reader).ptsUs == 7 * FRAME_US, "Skip leading B pictures whose references are before the seek");
+    Require(Current(reader).ptsUs == secondGopPredictedUs,
+        "Skip leading B pictures whose references are before the seek");
 
     Mpeg2ElementaryStream::Sample preview;
-    Require(reader.ReadClosestSyncSample(fd, 5 * FRAME_US, output.data(), static_cast<int32_t>(output.size()), preview),
-        "Read the nearest I picture with an independent FD position");
-    Require(preview.ptsUs == secondGopSync && Current(reader).ptsUs == 7 * FRAME_US,
-        "Keep the playback cursor when reading a preview");
+    Require(reader.ReadClosestSyncSample(fd, seekTargetUs, output.data(), static_cast<int32_t>(output.size()),
+        preview), "Read the nearest I picture with an independent FD position");
+    Require(preview.ptsUs == secondGopSyncUs && Current(reader).ptsUs == secondGopPredictedUs,
+        "Keep the playback position when reading a preview");
 }
 
 void CheckRejected(Mpeg2ElementaryStream &reader, const Bytes &stream, const char *message)

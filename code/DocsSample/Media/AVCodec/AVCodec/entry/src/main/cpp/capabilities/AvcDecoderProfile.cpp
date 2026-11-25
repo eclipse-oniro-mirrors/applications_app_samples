@@ -72,7 +72,7 @@ bool HasExtendedAvcConfigSps(const std::vector<uint8_t> &config)
 
 bool IsStartCodeAt(const std::vector<uint8_t> &config, size_t offset)
 {
-    return config[offset] == 0 && config[offset + 1] == 0 && config[offset + 2] == 1;
+    return config[offset] == 0 && config[offset + 1] == 0 && config[offset + NAL_START_CODE_BYTES - 1] == 1;
 }
 
 bool HasExtendedAnnexBSps(const std::vector<uint8_t> &config)

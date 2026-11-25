@@ -27,7 +27,11 @@
 namespace {
 constexpr size_t FOURCC_BYTES = 4;
 constexpr size_t CHUNK_HEADER_BYTES = 8;
+constexpr uint32_t RIFF_CHUNK_ALIGNMENT = 2;
+constexpr size_t RIFF_HEADER_BYTES = CHUNK_HEADER_BYTES + FOURCC_BYTES;
 constexpr size_t LIST_HEADER_BYTES = CHUNK_HEADER_BYTES + FOURCC_BYTES;
+constexpr size_t AVI_HEADER_PREFIX_BYTES = RIFF_HEADER_BYTES + LIST_HEADER_BYTES;
+constexpr size_t STREAM_ID_BYTES = 2;
 constexpr size_t MAX_HEADER_BYTES = 1024 * 1024;
 constexpr size_t MAX_MEDIA_CHUNKS = 8'192;
 constexpr size_t STREAM_TIME_SCALE_OFFSET = 20;
@@ -66,14 +70,14 @@ bool MatchesFourCc(const uint8_t *data, const char *fourCc)
 
 uint32_t ReadLe16(const uint8_t *data)
 {
-    constexpr uint32_t BITS_PER_BYTE = 8;
-    return data[0] | (static_cast<uint32_t>(data[1]) << BITS_PER_BYTE);
+    constexpr uint32_t bitsPerByte = 8;
+    return data[0] | (static_cast<uint32_t>(data[1]) << bitsPerByte);
 }
 
 uint32_t ReadLe32(const uint8_t *data)
 {
-    constexpr uint32_t BITS_PER_HALF_WORD = 16;
-    return ReadLe16(data) | (ReadLe16(data + sizeof(uint16_t)) << BITS_PER_HALF_WORD);
+    constexpr uint32_t bitsPerHalfWord = 16;
+    return ReadLe16(data) | (ReadLe16(data + sizeof(uint16_t)) << bitsPerHalfWord);
 }
 
 struct AviChunk {
@@ -96,7 +100,7 @@ bool ReadFileChunk(int32_t fd, int64_t &position, int64_t end, FileChunk &chunk)
     }
     chunk.data = position + static_cast<int64_t>(chunk.header.size());
     chunk.size = ReadLe32(chunk.header.data() + FOURCC_BYTES);
-    const int64_t paddedSize = chunk.size + chunk.size % 2;
+    const int64_t paddedSize = chunk.size + chunk.size % RIFF_CHUNK_ALIGNMENT;
     if (paddedSize > end - chunk.data) {
         return false;
     }
@@ -108,7 +112,8 @@ bool MatchesAudioChunk(const FileChunk &chunk, int32_t trackIndex)
 {
     constexpr int32_t decimalBase = 10;
     return chunk.header[0] == '0' + trackIndex / decimalBase &&
-        chunk.header[1] == '0' + trackIndex % decimalBase && chunk.header[2] == 'w' && chunk.header[3] == 'b';
+        chunk.header[1] == '0' + trackIndex % decimalBase &&
+        chunk.header[STREAM_ID_BYTES] == 'w' && chunk.header[STREAM_ID_BYTES + 1] == 'b';
 }
 
 uint32_t FindAmrPacketSize(int32_t fd, int64_t position, int64_t end, int32_t trackIndex)
@@ -159,11 +164,12 @@ bool ReadChunk(const uint8_t *&cursor, size_t &remaining, AviChunk &chunk)
         return false;
     }
     const size_t size = ReadLe32(cursor + FOURCC_BYTES);
-    if (size > remaining - CHUNK_HEADER_BYTES || size % 2 > remaining - CHUNK_HEADER_BYTES - size) {
+    const size_t padding = size % RIFF_CHUNK_ALIGNMENT;
+    if (size > remaining - CHUNK_HEADER_BYTES || padding > remaining - CHUNK_HEADER_BYTES - size) {
         return false;
     }
     chunk = {cursor, cursor + CHUNK_HEADER_BYTES, size};
-    const size_t bytes = CHUNK_HEADER_BYTES + size + size % 2;
+    const size_t bytes = CHUNK_HEADER_BYTES + size + padding;
     cursor += bytes;
     remaining -= bytes;
     return true;
@@ -219,27 +225,32 @@ bool UsesAmrFrameClock(const std::vector<uint8_t> &header, int32_t trackIndex, i
     }
     return false;
 }
+
+bool ReadAviHeaderPrefix(int32_t fd, int64_t offset, std::array<uint8_t, AVI_HEADER_PREFIX_BYTES> &prefix)
+{
+    return ReadAt(fd, offset, prefix.data(), prefix.size()) && MatchesFourCc(prefix.data(), "RIFF") &&
+        MatchesFourCc(prefix.data() + CHUNK_HEADER_BYTES, "AVI ") &&
+        MatchesFourCc(prefix.data() + RIFF_HEADER_BYTES, "LIST") &&
+        MatchesFourCc(prefix.data() + RIFF_HEADER_BYTES + CHUNK_HEADER_BYTES, "hdrl");
+}
 } // 匿名命名空间
 
 uint32_t GetAviAmrTimestampDivisor(int32_t fd, int64_t offset, int64_t length, int32_t trackIndex,
     int32_t demuxerBlockAlign)
 {
-    constexpr size_t PREFIX_BYTES = LIST_HEADER_BYTES * 2;
-    const int64_t prefixBytes = static_cast<int64_t>(PREFIX_BYTES);
+    const int64_t prefixBytes = static_cast<int64_t>(AVI_HEADER_PREFIX_BYTES);
     if (fd < 0 || offset < 0 || length < prefixBytes || offset > std::numeric_limits<int64_t>::max() - length ||
         trackIndex < 0 || trackIndex > MAX_NUMERIC_TRACK_ID || demuxerBlockAlign <= 0) {
         return IDENTITY_DIVISOR;
     }
-    std::array<uint8_t, PREFIX_BYTES> prefix;
-    if (!ReadAt(fd, offset, prefix.data(), prefix.size()) || !MatchesFourCc(prefix.data(), "RIFF") ||
-        !MatchesFourCc(prefix.data() + CHUNK_HEADER_BYTES, "AVI ") ||
-        !MatchesFourCc(prefix.data() + LIST_HEADER_BYTES, "LIST") ||
-        !MatchesFourCc(prefix.data() + LIST_HEADER_BYTES + CHUNK_HEADER_BYTES, "hdrl")) {
+    std::array<uint8_t, AVI_HEADER_PREFIX_BYTES> prefix;
+    if (!ReadAviHeaderPrefix(fd, offset, prefix)) {
         return IDENTITY_DIVISOR;
     }
-    const uint32_t size = ReadLe32(prefix.data() + LIST_HEADER_BYTES + FOURCC_BYTES);
+    const uint32_t size = ReadLe32(prefix.data() + RIFF_HEADER_BYTES + FOURCC_BYTES);
     const int64_t containerBytes = ReadLe32(prefix.data() + FOURCC_BYTES) + static_cast<int64_t>(CHUNK_HEADER_BYTES);
-    const int64_t mediaStart = static_cast<int64_t>(LIST_HEADER_BYTES + CHUNK_HEADER_BYTES) + size + size % 2;
+    const int64_t mediaStart = static_cast<int64_t>(RIFF_HEADER_BYTES + CHUNK_HEADER_BYTES) + size +
+        size % RIFF_CHUNK_ALIGNMENT;
     if (size <= FOURCC_BYTES || size > MAX_HEADER_BYTES || containerBytes != length || mediaStart > containerBytes) {
         return IDENTITY_DIVISOR;
     }

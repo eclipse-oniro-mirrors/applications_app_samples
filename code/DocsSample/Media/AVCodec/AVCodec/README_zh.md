@@ -1262,7 +1262,7 @@ OH_AVBuffer_GetBufferAttr(buffer, &attr);
 
 视频解码由 `VideoDecoder` 封装，创建阶段依据 UI 选择的解码器类型执行不同策略：
 
-- 自动选择按轨道配置中的 AVC 序列参数集识别 High 4:2:2 等扩展档次。软件解码器支持当前配置时优先尝试它。其他码流先由系统选择解码器，初始化失败后再尝试一次软件解码。
+- 自动选择按轨道配置中的 AVC 序列参数集识别 High 4:2:2 等扩展档次。软件解码器支持当前配置时优先尝试软件解码。未识别到扩展档次时，先由系统选择解码器，初始化失败后再尝试一次软件解码。
 - 硬件解码：通过 `OH_AVCodec_GetCapabilityByCategory(..., HARDWARE)` 查询解码器名称，再调用 `OH_VideoDecoder_CreateByName()`；
 - 软件解码：使用 `SOFTWARE` 类别查询并创建软件解码器。
 

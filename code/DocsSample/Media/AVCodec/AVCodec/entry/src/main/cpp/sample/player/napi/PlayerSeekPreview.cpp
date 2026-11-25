@@ -15,9 +15,9 @@
 
 #include "NativePlayerContext.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstring>
 #include <fcntl.h>
 #include <limits>
 #include <new>
@@ -114,7 +114,7 @@ napi_value CreatePreviewResult(napi_env env, const SeekPreviewFrame &frame)
         napi_set_named_property(env, result, "rgba", rgba) != napi_ok) {
         return nullptr;
     }
-    std::memcpy(destination, frame.rgba.data(), frame.rgba.size());
+    std::copy(frame.rgba.begin(), frame.rgba.end(), static_cast<uint8_t *>(destination));
     return result;
 }
 

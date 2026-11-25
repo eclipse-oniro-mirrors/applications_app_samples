@@ -48,13 +48,28 @@ constexpr uint32_t PREDICTED_VOP = 1;
 constexpr uint32_t BIDIRECTIONAL_VOP = 2;
 constexpr uint32_t RECTANGULAR_SHAPE = 0;
 constexpr uint32_t UNSUPPORTED_SHAPE = 1;
+constexpr unsigned VOL_OBJECT_TYPE_BITS = 8;
+constexpr unsigned VOL_ASPECT_RATIO_BITS = 4;
+constexpr unsigned VOL_SHAPE_BITS = 2;
+constexpr unsigned VOL_TIME_RESOLUTION_BITS = 16;
+constexpr unsigned VOL_DIMENSION_BITS = 13;
+constexpr unsigned GOV_HOUR_BITS = 5;
+constexpr unsigned GOV_MINUTE_BITS = 6;
+constexpr unsigned GOV_SECOND_BITS = 6;
+constexpr unsigned VOP_CODING_TYPE_BITS = 2;
 constexpr uint32_t TICKS_PER_SECOND = 1000;
 constexpr unsigned TICK_BITS = 10;
 constexpr uint32_t FIRST_TICK = 73;
 constexpr uint32_t FRAME_TICKS = 16;
-constexpr uint32_t FIRST_TICK_NEAR_WRAP = TICKS_PER_SECOND - 2 * FRAME_TICKS;
+constexpr uint32_t THIRD_FRAME_INDEX = 2;
+constexpr uint32_t FOURTH_FRAME_INDEX = 3;
+constexpr uint32_t FIRST_GROUP_FRAME_COUNT = 2;
+constexpr uint32_t FIRST_TICK_NEAR_WRAP = TICKS_PER_SECOND - FIRST_GROUP_FRAME_COUNT * FRAME_TICKS;
 constexpr int64_t FRAME_US = 16000;
-constexpr size_t FRAME_COUNT = 4;
+constexpr int64_t THIRD_FRAME_PTS_US = THIRD_FRAME_INDEX * FRAME_US;
+constexpr int64_t FOURTH_FRAME_PTS_US = FOURTH_FRAME_INDEX * FRAME_US;
+constexpr size_t KEYFRAME_INTERVAL = 2;
+constexpr uint32_t FRAME_COUNT = 4;
 constexpr size_t SCAN_CHUNK_BYTES = 64 * 1024;
 constexpr size_t PREFIX_SPLIT_BYTES = 2;
 constexpr size_t SLICE_OFFSET_BYTES = 11;
@@ -99,22 +114,22 @@ void AppendVol(Bytes &stream, bool fixedRate, uint32_t shape, uint8_t objectType
     AppendStart(stream, VIDEO_OBJECT_LAYER);
     BitWriter bits;
     bits.Put(0, 1); // random_accessible_vol
-    bits.Put(objectType, 8); // video_object_type_indication
+    bits.Put(objectType, VOL_OBJECT_TYPE_BITS);
     bits.Put(0, 1); // is_object_layer_identifier
-    bits.Put(1, 4); // aspect_ratio_info，方形像素
+    bits.Put(1, VOL_ASPECT_RATIO_BITS); // 方形像素
     bits.Put(0, 1); // vol_control_parameters
-    bits.Put(shape, 2);
+    bits.Put(shape, VOL_SHAPE_BITS);
     bits.Put(1, 1); // marker_bit
-    bits.Put(TICKS_PER_SECOND, 16);
+    bits.Put(TICKS_PER_SECOND, VOL_TIME_RESOLUTION_BITS);
     bits.Put(1, 1); // marker_bit
     bits.Put(fixedRate ? 1 : 0, 1);
     if (fixedRate) {
         bits.Put(FRAME_TICKS, TICK_BITS);
     }
     bits.Put(1, 1); // marker_bit
-    bits.Put(WIDTH, 13);
+    bits.Put(WIDTH, VOL_DIMENSION_BITS);
     bits.Put(1, 1); // marker_bit
-    bits.Put(HEIGHT, 13);
+    bits.Put(HEIGHT, VOL_DIMENSION_BITS);
     bits.Put(1, 1); // marker_bit
     bits.Put(0, 1); // interlaced
     bits.Put(1, 1); // obmc_disable
@@ -132,10 +147,10 @@ void AppendGov(Bytes &stream, uint32_t seconds)
 {
     AppendStart(stream, GROUP_OF_VOPS);
     BitWriter bits;
-    bits.Put(0, 5); // time_code_hours
-    bits.Put(0, 6); // time_code_minutes
+    bits.Put(0, GOV_HOUR_BITS);
+    bits.Put(0, GOV_MINUTE_BITS);
     bits.Put(1, 1); // marker_bit
-    bits.Put(seconds, 6);
+    bits.Put(seconds, GOV_SECOND_BITS);
     bits.Put(1, 1); // closed_gov
     bits.Put(0, 1); // broken_link
     stream.insert(stream.end(), bits.bytes.begin(), bits.bytes.end());
@@ -145,7 +160,7 @@ void AppendVop(Bytes &stream, uint32_t codingType, uint32_t ticks)
 {
     AppendStart(stream, VIDEO_OBJECT_PLANE);
     BitWriter bits;
-    bits.Put(codingType, 2);
+    bits.Put(codingType, VOP_CODING_TYPE_BITS);
     bits.Put(0, 1); // modulo_time_base
     bits.Put(1, 1); // marker_bit
     bits.Put(ticks, TICK_BITS);
@@ -196,7 +211,7 @@ void CheckPlayback(Mpeg4ElementaryStream &reader, const Bytes &stream, const std
         Require(sample.offset == SLICE_OFFSET + static_cast<int64_t>(starts[index]), "Use absolute file offsets");
         Require(sample.size == static_cast<int32_t>(end - starts[index]), "Keep frame spans inside the FD slice");
         Require(sample.ptsUs == static_cast<int64_t>(index) * FRAME_US, "Normalize the presentation time");
-        Require(sample.keyFrame == (index % 2 == 0), "Distinguish I-VOP and P-VOP sync flags");
+        Require(sample.keyFrame == (index % KEYFRAME_INTERVAL == 0), "Distinguish I-VOP and P-VOP sync flags");
         Bytes destination(static_cast<size_t>(sample.size));
         Require(!reader.ReadSample(destination.data(), sample.size - 1), "Reject an undersized input buffer");
         Require(reader.ReadSample(destination.data(), sample.size), "Read the complete indexed frame");
@@ -228,13 +243,13 @@ void TestSliceAndSeek(bool fixedRate)
     AppendVop(stream, PREDICTED_VOP, FIRST_TICK + FRAME_TICKS);
     const size_t third = stream.size();
     AppendGov(stream, 0);
-    AppendVop(stream, INTRA_VOP, FIRST_TICK + 2 * FRAME_TICKS);
+    AppendVop(stream, INTRA_VOP, FIRST_TICK + THIRD_FRAME_INDEX * FRAME_TICKS);
     const size_t fourth = stream.size();
-    AppendVop(stream, PREDICTED_VOP, FIRST_TICK + 3 * FRAME_TICKS);
+    AppendVop(stream, PREDICTED_VOP, FIRST_TICK + FOURTH_FRAME_INDEX * FRAME_TICKS);
 
     Bytes input(SLICE_OFFSET_BYTES, PADDING_BYTE);
     input.insert(input.end(), stream.begin(), stream.end());
-    AppendVop(input, PREDICTED_VOP, FIRST_TICK + 4 * FRAME_TICKS);
+    AppendVop(input, PREDICTED_VOP, FIRST_TICK + FRAME_COUNT * FRAME_TICKS);
     const auto file = WriteFile(input);
     Mpeg4ElementaryStream reader;
     Require(OpenStream(reader, file, stream, SLICE_OFFSET), "Identify a rectangular stream by bytes");
@@ -246,8 +261,8 @@ void TestSliceAndSeek(bool fixedRate)
     CheckPlayback(reader, stream, {0, second, third, fourth});
 
     CheckSeek(reader, FRAME_US, SeekMode::PREVIOUS_SYNC, 0);
-    CheckSeek(reader, FRAME_US, SeekMode::NEXT_SYNC, 2 * FRAME_US);
-    CheckSeek(reader, FRAME_US + 1, SeekMode::CLOSEST_SYNC, 2 * FRAME_US);
+    CheckSeek(reader, FRAME_US, SeekMode::NEXT_SYNC, THIRD_FRAME_PTS_US);
+    CheckSeek(reader, FRAME_US + 1, SeekMode::CLOSEST_SYNC, THIRD_FRAME_PTS_US);
     CheckSeek(reader, 0, SeekMode::NEXT_SYNC, 0);
 }
 
@@ -284,7 +299,7 @@ void TestPreviewKeepsPlaybackCursor()
     Bytes stream = MakeHeaders(false);
     AppendVop(stream, INTRA_VOP, FIRST_TICK);
     AppendVop(stream, PREDICTED_VOP, FIRST_TICK + FRAME_TICKS);
-    AppendVop(stream, INTRA_VOP, FIRST_TICK + 2 * FRAME_TICKS);
+    AppendVop(stream, INTRA_VOP, FIRST_TICK + THIRD_FRAME_INDEX * FRAME_TICKS);
     const auto file = WriteFile(stream);
     Mpeg4ElementaryStream reader;
     Require(OpenStream(reader, file, stream), "Index the playback source");
@@ -293,11 +308,12 @@ void TestPreviewKeepsPlaybackCursor()
     const int32_t capacity = static_cast<int32_t>(output.size());
     const int fd = fileno(file.get());
     Mpeg4ElementaryStream::Sample preview;
-    Require(!reader.ReadClosestSyncSample(fd, 2 * FRAME_US, output.data(), 0, preview),
+    Require(!reader.ReadClosestSyncSample(fd, THIRD_FRAME_PTS_US, output.data(), 0, preview),
         "Reject a preview buffer that cannot hold the keyframe and its headers");
-    Require(reader.ReadClosestSyncSample(fd, 2 * FRAME_US, output.data(), capacity, preview),
+    Require(reader.ReadClosestSyncSample(fd, THIRD_FRAME_PTS_US, output.data(), capacity, preview),
         "Read the nearest keyframe using an independent position");
-    Require(preview.ptsUs == 2 * FRAME_US && preview.keyFrame, "Report the source timestamp of the chosen keyframe");
+    Require(preview.ptsUs == THIRD_FRAME_PTS_US && preview.keyFrame,
+        "Report the source timestamp of the chosen keyframe");
     Require(output[START_CODE_TYPE_INDEX] == VISUAL_OBJECT_SEQUENCE, "Supply the header before the keyframe");
     Require(CurrentSample(reader).ptsUs == FRAME_US, "Keep the playback cursor at the same sample");
 }
@@ -345,13 +361,13 @@ void TestBPictureTiming()
 {
     Bytes stream = MakeHeaders(false, true);
     AppendVop(stream, INTRA_VOP, FIRST_TICK);
-    AppendVop(stream, PREDICTED_VOP, FIRST_TICK + 3 * FRAME_TICKS);
+    AppendVop(stream, PREDICTED_VOP, FIRST_TICK + FOURTH_FRAME_INDEX * FRAME_TICKS);
     AppendVop(stream, BIDIRECTIONAL_VOP, FIRST_TICK + FRAME_TICKS);
-    AppendVop(stream, BIDIRECTIONAL_VOP, FIRST_TICK + 2 * FRAME_TICKS);
+    AppendVop(stream, BIDIRECTIONAL_VOP, FIRST_TICK + THIRD_FRAME_INDEX * FRAME_TICKS);
     const auto file = WriteFile(stream);
     Mpeg4ElementaryStream reader;
     Require(OpenStream(reader, file, stream), "Read a stream with bidirectional prediction");
-    const std::array<int64_t, FRAME_COUNT> decodeOrderPts {0, 3 * FRAME_US, FRAME_US, 2 * FRAME_US};
+    const std::array<int64_t, FRAME_COUNT> decodeOrderPts {0, FOURTH_FRAME_PTS_US, FRAME_US, THIRD_FRAME_PTS_US};
     for (const int64_t ptsUs : decodeOrderPts) {
         Require(CurrentSample(reader).ptsUs == ptsUs, "Preserve decoder input order and presentation timestamps");
         reader.Advance();
