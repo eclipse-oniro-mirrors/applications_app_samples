@@ -77,7 +77,7 @@ export struct GeocodePage {
       this.addLog(`isGeocoderAvailable: ${isAvailable}`);
       // [EndExclude geocode_is_available]
     } catch (err) {
-      console.error('errCode:' + JSON.stringify(err));
+      console.error("errCode:" + err.code + ", message:"  + err.message);
       // [StartExclude geocode_is_available]
       this.addLog(`isGeocoderAvailable failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_is_available]
@@ -99,7 +99,7 @@ export struct GeocodePage {
       if (geoLocationManager.isGeocoderAvailable()) {
         geoLocationManager.getAddressesFromLocation(reverseGeocodeRequest, (err, data) => {
           if (err) {
-            console.error('getAddressesFromLocation err: ' + JSON.stringify(err));
+            console.error("getAddressesFromLocation errCode:" + err.code + ", message:"  + err.message);
           } else {
             console.info('getAddressesFromLocation data: ' + JSON.stringify(data));
           }
@@ -114,7 +114,7 @@ export struct GeocodePage {
         });
       }
     } catch (err) {
-      console.error('errCode:' + JSON.stringify(err));
+      console.error("errCode:" + err.code + ", message:"  + err.message);
       // [StartExclude geocode_reverse_geocode]
       this.addLog(`getAddressesFromLocation failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_reverse_geocode]
@@ -124,30 +124,33 @@ export struct GeocodePage {
 
   // Forward geocoding: convert a geographic description to coordinates
   forwardGeocode() {
-    if (!this.forwardDescription) {
+    let description: string = this.forwardDescription;
+    if (!description) {
       this.addLog('Empty address description');
       return;
     }
     // [Start geocode_forward_geocode]
-    let geocodeRequest: geoLocationManager.GeoCodeRequest = { 'description': this.forwardDescription, 'maxItems': 1 };
+    let geocodeRequest: geoLocationManager.GeoCodeRequest = { 'description': description, 'maxItems': 1 };
     try {
-      geoLocationManager.getAddressesFromLocationName(geocodeRequest, (err, data) => {
-        if (err) {
-          console.error('getAddressesFromLocationName err: ' + JSON.stringify(err));
-        } else {
-          console.info('getAddressesFromLocationName data: ' + JSON.stringify(data));
-        }
-        // [StartExclude geocode_forward_geocode]
-        if (err) {
-          this.addLog(`getAddressesFromLocationName err: ${JSON.stringify(err)}`);
-        } else {
-          this.forwardResults = data;
-          this.addLog(`getAddressesFromLocationName got ${data.length} result(s)`);
-        }
-        // [EndExclude geocode_forward_geocode]
-      });
+      if (geoLocationManager.isGeocoderAvailable()) {
+        geoLocationManager.getAddressesFromLocationName(geocodeRequest, (err, data) => {
+          if (err) {
+            console.error("getAddressesFromLocationName errCode:" + err.code + ", message:"  + err.message);
+          } else {
+            console.info('getAddressesFromLocationName data: ' + JSON.stringify(data));
+          }
+          // [StartExclude geocode_forward_geocode]
+          if (err) {
+            this.addLog(`getAddressesFromLocationName err: ${JSON.stringify(err)}`);
+          } else {
+            this.forwardResults = data;
+            this.addLog(`getAddressesFromLocationName got ${data.length} result(s)`);
+          }
+          // [EndExclude geocode_forward_geocode]
+        });
+      }
     } catch (err) {
-      console.error('errCode:' + JSON.stringify(err));
+      console.error("errCode:" + err.code + ", message:"  + err.message);
       // [StartExclude geocode_forward_geocode]
       this.addLog(`getAddressesFromLocationName failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_forward_geocode]
