@@ -136,12 +136,15 @@ export struct LocationPage {
       'interval': 1,
       'locationScenario': geoLocationManager.UserActivityScenario.NAVIGATION
     }
-    this.locationCallback = (location: geoLocationManager.Location): void => {
+    let locationCallback = (location: geoLocationManager.Location): void => {
       console.info('locationCallback: data: ' + JSON.stringify(location));
       // [StartExclude location_on_location_change]
       this.applyContinuousUpdate(location);
       // [EndExclude location_on_location_change]
     };
+    // [StartExclude location_on_location_change]
+    this.locationCallback = locationCallback;
+    // [EndExclude location_on_location_change]
     try {
       geoLocationManager.on('locationChange', request, this.locationCallback);
       // [StartExclude location_on_location_change]
@@ -162,9 +165,10 @@ export struct LocationPage {
     if (!this.isContinuousOn) {
       return;
     }
+    let locationCallback = this.locationCallback;
     // [Start location_off_location_change]
     // 该回调函数需要与on接口传入的回调函数保持一致。
-    geoLocationManager.off('locationChange', this.locationCallback);
+    geoLocationManager.off('locationChange', locationCallback);
     // [StartExclude location_off_location_change]
     this.isContinuousOn = false;
     this.addLog('off locationChange done');
