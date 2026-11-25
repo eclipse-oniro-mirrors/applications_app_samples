@@ -15,7 +15,6 @@
 // [Start use_scrypt_for_key_derivation_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { buffer } from '@kit.ArkTS';
 
 function kdfSync() {
   try {

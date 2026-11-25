@@ -21,7 +21,7 @@
 #include <cstdio>
 #include <cstring>
 
-static OH_Crypto_ErrCode GenerateSecret(OH_CryptoKeyAgreement *dhKeyAgreement, OH_CryptoKeyPair *keyPairA,
+static OH_Crypto_ErrCode generateSecret(OH_CryptoKeyAgreement *dhKeyAgreement, OH_CryptoKeyPair *keyPairA,
     OH_CryptoKeyPair *keyPairB, Crypto_DataBlob *secret)
 {
     OH_CryptoPrivKey *privKey = OH_CryptoKeyPair_GetPrivKey(keyPairA);
@@ -68,13 +68,13 @@ OH_Crypto_ErrCode doTestDHKeyAgreement()
     }
 
     // 使用A的公钥和B的私钥进行密钥协商。
-    ret = GenerateSecret(dhKeyAgreement, keyPairB, keyPairA, &secret1);
+    ret = generateSecret(dhKeyAgreement, keyPairB, keyPairA, &secret1);
     if (ret != CRYPTO_SUCCESS) {
         goto goto_cleanup;
     }
 
     // 使用B的公钥和A的私钥进行密钥协商。
-    ret = GenerateSecret(dhKeyAgreement, keyPairA, keyPairB, &secret2);
+    ret = generateSecret(dhKeyAgreement, keyPairA, keyPairB, &secret2);
     if (ret != CRYPTO_SUCCESS) {
         goto goto_cleanup;
     }
