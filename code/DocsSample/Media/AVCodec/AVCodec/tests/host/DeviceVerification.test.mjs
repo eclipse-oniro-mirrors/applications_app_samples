@@ -81,7 +81,9 @@ async function testFreshReportOwnership() {
   await assert.rejects(verifyDeviceRun({ ...options, execute: async () => {
     writeFileSync(reportPath, passing); throw new Error('device timed out');
   } }), /timed out/);
-  assert.equal(JSON.parse(readFileSync(resultPath, 'utf8')).status, 'failed');
+  const failed = JSON.parse(readFileSync(resultPath, 'utf8'));
+  assert.equal(failed.status, 'failed');
+  assert.equal(readFileSync(failed.reportPath, 'utf8'), passing);
 }
 
 async function testSuccessfulProcessWithFailedAssertions() {
@@ -94,8 +96,38 @@ async function testSuccessfulProcessWithFailedAssertions() {
   assert.equal(JSON.parse(readFileSync(resultPath, 'utf8')).status, 'failed');
 }
 
+async function testOverlappingRuns() {
+  const options = { reportPath, resultPath, expectedCount: 1 };
+  let finish;
+  const waiting = new Promise(resolve => { finish = resolve; });
+  const first = verifyDeviceRun({ ...options, execute: async runDirectory => {
+    await waiting;
+    assert.ok(existsSync(runDirectory));
+    return {};
+  } });
+  let secondStarted = false;
+  try {
+    await assert.rejects(verifyDeviceRun({ ...options, execute: async () => {
+      secondStarted = true;
+      writeFileSync(reportPath, passing);
+      return {};
+    } }), /already owns the report/);
+    assert.equal(secondStarted, false);
+  } finally {
+    finish();
+    await assert.rejects(first, /ENOENT/);
+  }
+  const result = await verifyDeviceRun({ ...options, execute: async () => {
+    writeFileSync(reportPath, passing);
+    return {};
+  } });
+  assert.notEqual(result.reportPath, reportPath);
+  assert.equal(readFileSync(result.reportPath, 'utf8'), passing);
+}
+
 testReportValidation();
 testDefaultCaseIdentities();
 await testFreshReportOwnership();
 await testSuccessfulProcessWithFailedAssertions();
+await testOverlappingRuns();
 console.info('Device verification: fresh reports, exact counts, case scope, failed assertions and timeout passed');

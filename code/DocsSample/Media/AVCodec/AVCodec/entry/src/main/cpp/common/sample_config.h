@@ -18,6 +18,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -27,6 +28,8 @@
 constexpr int32_t BITRATE_10M = 10 * 1024 * 1024;
 constexpr int32_t BITRATE_20M = 20 * 1024 * 1024;
 constexpr int32_t BITRATE_30M = 30 * 1024 * 1024;
+inline constexpr char RAW_VIDEO_MIME[] = "video/rawvideo";
+inline constexpr char RAW_VIDEO_INPUT_PIXEL_FORMAT[] = "rawvideo_input_pix_fmt";
 
 inline const std::unordered_map<OH_AVPixelFormat, std::string> PIXEL_FORMAT_TO_STRING = {
     {AV_PIXEL_FORMAT_YUVI420, "YUVI420"},
@@ -81,6 +84,9 @@ struct VideoSampleInfo {
     int64_t bitrate = BITRATE_10M;
     int64_t frameInterval = 0;
     OH_AVPixelFormat pixelFormat = AV_PIXEL_FORMAT_NV12;
+    // RAWVIDEO轨道的输入像素格式，取值沿用解封装器，输出格式仍由pixelFormat指定。
+    std::optional<int32_t> rawVideoInputPixelFormat;
+    std::vector<uint8_t> codecConfig;
     uint32_t bitrateMode = CBR;
     int32_t iFrameInterval = 100;
     int32_t rangFlag = 1;
@@ -122,6 +128,7 @@ struct AudioSampleInfo {
     int64_t audioChannelLayout = 0;
     int64_t audioBitRate = 0;
     int32_t audioMaxInputSize = 0;
+    int32_t audioBlockAlign = 0;
     std::vector<uint8_t> codecConfig;
     size_t codecConfigLen = 0;
     int32_t aacAdts = -1;

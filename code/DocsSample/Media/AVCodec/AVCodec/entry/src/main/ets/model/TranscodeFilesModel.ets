@@ -53,6 +53,11 @@ export interface TranscodeHistoryPage {
   hasMore: boolean;
 }
 
+export interface TranscodeHistoryFiles {
+  entry: TranscodeHistoryEntry | undefined;
+  hasOutput: boolean;
+}
+
 export class TranscodeFilesModel {
   public static readonly HISTORY_PAGE_SIZE: number = 100;
 
@@ -139,14 +144,38 @@ export class TranscodeFilesModel {
         reports.has(id) ? await TranscodeFilesModel.readHistory(directory, id) : undefined;
       const output: fileIo.Stat | undefined =
         mediaIds.has(id) ? await TranscodeFilesModel.statOutput(directory, id) : undefined;
-      if (report !== undefined) {
-        report.hasFile = output !== undefined && report.status.state === 2;
-        entries.push(report);
-      } else if (output !== undefined) {
-        entries.push(TranscodeFilesModel.recoveredEntry(id, output.size));
+      const entry: TranscodeHistoryEntry | undefined = TranscodeFilesModel.historyEntry(id, report, output);
+      if (entry !== undefined) {
+        entries.push(entry);
       }
     }
     return { entries: entries, nextOffset: end, hasMore: end < ids.length };
+  }
+
+  // 删除中途失败时，从磁盘重新读取该条记录和视频的状态。
+  static async readEntryFiles(directory: string, id: string): Promise<TranscodeHistoryFiles> {
+    if (!TranscodeFilesModel.validId(id)) {
+      throw new Error('Invalid transcode id');
+    }
+    if (!await fileIo.access(directory)) {
+      return { entry: undefined, hasOutput: false };
+    }
+    const directoryStat: fileIo.Stat = await fileIo.lstat(directory);
+    if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) {
+      throw new Error('Unsafe output directory');
+    }
+    const report: TranscodeHistoryEntry | undefined = await TranscodeFilesModel.readHistory(directory, id);
+    const output: fileIo.Stat | undefined = await TranscodeFilesModel.statOutput(directory, id);
+    return { entry: TranscodeFilesModel.historyEntry(id, report, output), hasOutput: output !== undefined };
+  }
+
+  private static historyEntry(id: string, report: TranscodeHistoryEntry | undefined,
+    output: fileIo.Stat | undefined): TranscodeHistoryEntry | undefined {
+    if (report !== undefined) {
+      report.hasFile = output !== undefined && report.status.state === 2;
+      return report;
+    }
+    return output === undefined ? undefined : TranscodeFilesModel.recoveredEntry(id, output.size);
   }
 
   private static async readHistory(directory: string, id: string): Promise<TranscodeHistoryEntry | undefined> {
@@ -192,7 +221,9 @@ export class TranscodeFilesModel {
     const directoryStat: fileIo.Stat = await fileIo.lstat(directory);
     if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) { return false; }
     const candidate: fileIo.Stat | undefined = await TranscodeFilesModel.statOutput(directory, id);
-    if (candidate === undefined) { return false; }
+    if (candidate === undefined || MediaFileActivity.isCleanupUnconfirmed()) {
+      return false;
+    }
     const path: string = directory + '/' + id + '.mp4';
     const file: fileIo.File = await fileIo.open(path, fileIo.OpenMode.READ_ONLY | fileIo.OpenMode.NOFOLLOW);
     let extractor: media.AVMetadataExtractor | undefined = undefined;
@@ -217,7 +248,7 @@ export class TranscodeFilesModel {
       } catch (_error) { verified = false; }
       closed = await TranscodeFileCloser.close(file);
     }
-    return verified && closed;
+    return verified && closed && !MediaFileActivity.isCleanupUnconfirmed();
   }
 
   static async clear(directory: string): Promise<void> {
@@ -248,7 +279,8 @@ export class TranscodeFilesModel {
     return summary;
   }
 
-  static async deleteEntry(directory: string, id: string): Promise<void> {
+  // 记下已确认不存在的文件，便于删除中途失败时更新状态。
+  static async deleteEntry(directory: string, id: string, absentPaths?: Set<string>): Promise<void> {
     if (!TranscodeFilesModel.validId(id)) { throw new Error('Invalid transcode id'); }
     if (!await fileIo.access(directory)) { return; }
     const directoryStat: fileIo.Stat = await fileIo.lstat(directory);
@@ -256,12 +288,18 @@ export class TranscodeFilesModel {
     const paths: string[] = [];
     for (const suffix of ['.mp4', '.json', '.mp4.part', '.json.pending']) {
       const path: string = directory + '/' + id + suffix;
-      if (!await fileIo.access(path)) { continue; }
+      if (!await fileIo.access(path)) {
+        absentPaths?.add(path);
+        continue;
+      }
       const stat: fileIo.Stat = await fileIo.lstat(path);
       if (stat.isSymbolicLink() || !stat.isFile()) { throw new Error('Unsafe transcode file'); }
       paths.push(path);
     }
-    for (const path of paths) { await fileIo.unlink(path); }
+    for (const path of paths) {
+      await fileIo.unlink(path);
+      absentPaths?.add(path);
+    }
   }
 
   static async cleanupOrphans(directory: string): Promise<void> {
@@ -282,6 +320,9 @@ export class TranscodeFilesModel {
     }
     const paths: string[] = await new picker.DocumentViewPicker(context).save({ newFileNames: [entry.id + '.txt'] });
     if (paths.length === 0) { return false; }
+    if (MediaFileActivity.isCleanupUnconfirmed()) {
+      throw new Error(LocalizedText.get($r('app.string.transcode_close_unconfirmed')));
+    }
     const target: fileIo.File = await fileIo.open(paths[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
     let closed: boolean = true;
     try {

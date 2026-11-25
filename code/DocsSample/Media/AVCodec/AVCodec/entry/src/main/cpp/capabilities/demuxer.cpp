@@ -14,8 +14,14 @@
  */
 
 #include "demuxer.h"
+#include "avi_audio_timing.h"
+#include "Mpeg2ElementaryStream.h"
+#include "Mpeg4ElementaryStream.h"
 #include <cstdint>
 #include <cstring>
+#include <limits>
+#include <new>
+#include <utility>
 // [Start Demuxer::IncludeHeaders]
 #include <multimedia/player_framework/native_avdemuxer.h>
 #include <multimedia/player_framework/native_avsource.h>
@@ -35,6 +41,12 @@ namespace {
 constexpr size_t CODEC_CONFIG_LOG_BYTES = 2;
 using namespace std;
 constexpr size_t MAX_CODEC_CONFIG_SIZE = 1024 * 1024;
+constexpr int32_t ELEMENTARY_VIDEO_TRACK_ID = 0;
+constexpr int32_t ELEMENTARY_TRACK_COUNT = 1;
+constexpr int64_t US_PER_MILLISECOND = 1000;
+constexpr char MJPEG_IMAGE_MIME[] = "image/mjpeg";
+constexpr int64_t IDENTITY_TIMESTAMP_DIVISOR = 1;
+constexpr int64_t AMR_FRAME_DURATION_US = 20'000;
 // DRM uuid十六进制文本：每字节2个字符，另加结尾空字符。
 constexpr size_t UUID_HEX_LEN_PER_BYTE = 2;
 constexpr size_t UUID_TEXT_LEN = DRM_UUID_LEN * UUID_HEX_LEN_PER_BYTE + 1;
@@ -48,6 +60,64 @@ string CopyFormatDump(OH_AVFormat *format)
 {
     const char *dump = OH_AVFormat_DumpInfo(format);
     return dump == nullptr ? "" : dump;
+}
+
+std::vector<uint8_t> ReadCodecConfig(OH_AVFormat *trackFormat)
+{
+    uint8_t *data = nullptr;
+    size_t size = 0;
+    if (!OH_AVFormat_GetBuffer(trackFormat, OH_MD_KEY_CODEC_CONFIG, &data, &size) || data == nullptr || size == 0) {
+        return {};
+    }
+    if (size > MAX_CODEC_CONFIG_SIZE) {
+        AVCODEC_SAMPLE_LOGW("Codec config is too large, skip it, size: %{public}zu, limit: %{public}zu",
+            size, MAX_CODEC_CONFIG_SIZE);
+        return {};
+    }
+    return std::vector<uint8_t>(data, data + size);
+}
+
+void ReadVideoColorInfo(OH_AVFormat *trackFormat, VideoSampleInfo &video)
+{
+    int32_t colorPrimary = static_cast<int32_t>(video.primary);
+    if (OH_AVFormat_GetIntValue(trackFormat, OH_MD_KEY_COLOR_PRIMARIES, &colorPrimary)) {
+        video.primary = static_cast<OH_ColorPrimary>(colorPrimary);
+    }
+    int32_t transfer = static_cast<int32_t>(video.transfer);
+    if (OH_AVFormat_GetIntValue(trackFormat, OH_MD_KEY_TRANSFER_CHARACTERISTICS, &transfer)) {
+        video.transfer = static_cast<OH_TransferCharacteristic>(transfer);
+    }
+    int32_t matrix = static_cast<int32_t>(video.matrix);
+    if (OH_AVFormat_GetIntValue(trackFormat, OH_MD_KEY_MATRIX_COEFFICIENTS, &matrix)) {
+        video.matrix = static_cast<OH_MatrixCoefficient>(matrix);
+    }
+    OH_AVFormat_GetIntValue(trackFormat, OH_MD_KEY_RANGE_FLAG, &video.rangFlag);
+    int32_t hdrVividContainerSignaled = 0;
+    if (OH_AVFormat_GetIntValue(trackFormat, OH_MD_KEY_VIDEO_IS_HDR_VIVID, &hdrVividContainerSignaled)) {
+        video.hdrVividContainerSignaled = hdrVividContainerSignaled == 1;
+    }
+}
+
+int64_t ResolveAudioTimestampDivisor(const SampleInfo &info)
+{
+    const auto &source = info.source;
+    if (info.audio.audioCodecMime != OH_AVCODEC_MIMETYPE_AUDIO_AMR_NB || !source.inputUri.empty() ||
+        !source.inputFilePath.empty()) {
+        return IDENTITY_TIMESTAMP_DIVISOR;
+    }
+    return GetAviAmrTimestampDivisor(source.inputFd, source.inputFileOffset, source.inputFileSize,
+        info.audio.trackIndex, info.audio.audioBlockAlign);
+}
+
+ElementaryVideoStream::SeekMode ToElementarySeekMode(OH_AVSeekMode mode)
+{
+    if (mode == SEEK_MODE_NEXT_SYNC) {
+        return ElementaryVideoStream::SeekMode::NEXT_SYNC;
+    }
+    if (mode == SEEK_MODE_CLOSEST_SYNC) {
+        return ElementaryVideoStream::SeekMode::CLOSEST_SYNC;
+    }
+    return ElementaryVideoStream::SeekMode::PREVIOUS_SYNC;
 }
 }
 
@@ -154,11 +224,76 @@ int32_t Demuxer::CreateSource(SampleInfo &info)
         // fd指向多个连续拼接的资源文件时（如多个mp3二进制拼接），offset、fileSize按实际偏移和大小设置。
         source_ = OH_AVSource_CreateWithFD(info.source.inputFd, info.source.inputFileOffset,
             info.source.inputFileSize);
-        CHECK_AND_RETURN_RET_LOG(source_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-            "Create demuxer source failed, fd: %{public}d, offset: %{public}" PRId64", file size: %{public}" PRId64,
-            info.source.inputFd, info.source.inputFileOffset, info.source.inputFileSize);
         // [End Demuxer::CreateSourceWithFD]
+        if (source_ == nullptr) {
+            try {
+                return OpenElementaryStream(info);
+            } catch (const std::bad_alloc &) {
+                AVCODEC_SAMPLE_LOGE("Allocate elementary video index or track information failed");
+                return AVCODEC_SAMPLE_ERR_ERROR;
+            }
+        }
     }
+    return AVCODEC_SAMPLE_ERR_OK;
+}
+
+namespace {
+std::shared_ptr<ElementaryVideoStream> OpenElementaryVideo(const SampleInfo &info)
+{
+    const auto &source = info.source;
+    auto mpeg4 = std::make_shared<Mpeg4ElementaryStream>();
+    if (mpeg4->Open(source.inputFd, source.inputFileOffset, source.inputFileSize)) {
+        return mpeg4;
+    }
+    auto mpeg2 = std::make_shared<Mpeg2ElementaryStream>();
+    if (mpeg2->Open(source.inputFd, source.inputFileOffset, source.inputFileSize)) {
+        return mpeg2;
+    }
+    return nullptr;
+}
+} // 匿名命名空间
+
+const char *GetElementaryVideoMime(ElementaryVideoStream::Codec codec)
+{
+    if (codec == ElementaryVideoStream::Codec::MPEG2) {
+        return OH_AVCODEC_MIMETYPE_VIDEO_MPEG2;
+    }
+    return OH_AVCODEC_MIMETYPE_VIDEO_MPEG4_PART2;
+}
+
+int32_t Demuxer::OpenElementaryStream(SampleInfo &info)
+{
+    auto stream = OpenElementaryVideo(info);
+    CHECK_AND_RETURN_RET_LOG(stream != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
+        "Unrecognized media source or invalid elementary stream");
+
+    const auto &metadata = stream->GetMetadata();
+    std::string mime = GetElementaryVideoMime(stream->GetCodec());
+    MediaTrackFormatInfo track;
+    track.trackIndex = ELEMENTARY_VIDEO_TRACK_ID;
+    track.trackType = MEDIA_TYPE_VID;
+    track.codecMime = mime;
+    std::vector<MediaTrackFormatInfo> tracks;
+    tracks.push_back(std::move(track));
+    info.video.videoCodecMime = std::move(mime);
+    info.source.trackFormats = std::move(tracks);
+    info.source.durationUs = metadata.durationUs;
+    info.source.trackCount = ELEMENTARY_TRACK_COUNT;
+    info.source.sourceFormatDump.clear();
+    info.source.customMetadataDump.clear();
+    info.video.videoWidth = metadata.width;
+    info.video.videoHeight = metadata.height;
+    info.video.frameRate = metadata.frameRate;
+    info.video.bitrate = 0;
+    info.video.rotation = 0;
+    info.video.hevcProfile = -1;
+    info.video.hdrVividContainerSignaled = false;
+    info.video.rawVideoInputPixelFormat.reset();
+    info.video.codecConfig.clear();
+    info.audio = {};
+    videoTrackId_ = ELEMENTARY_VIDEO_TRACK_ID;
+    elementaryStream_ = std::move(stream);
+    LogVideoConfig(info, info.video.videoCodecMime.c_str());
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
@@ -166,9 +301,15 @@ int32_t Demuxer::Create(SampleInfo &info)
 {
     videoTrackId_ = -1;
     audioTrackId_ = -1;
+    audioTimestampDivisor_ = IDENTITY_TIMESTAMP_DIVISOR;
+    firstAudioTimestampUs_.reset();
+    audioTimestampDivisorVerified_ = false;
     info.audio.trackIndex = -1;
     int32_t ret = CreateSource(info);
     CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, ret, "Create demuxer source failed");
+    if (elementaryStream_ != nullptr) {
+        return AVCODEC_SAMPLE_ERR_OK;
+    }
 
     // [Start Demuxer::CreateDemuxer]
     // 为资源实例创建对应的解封装器。
@@ -215,7 +356,14 @@ int32_t Demuxer::Create(SampleInfo &info)
     ret = GetTrackInfo(sourceFormat, info);
     CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Get video track info failed");
 
+    audioTimestampDivisor_ = ResolveAudioTimestampDivisor(info);
     return AVCODEC_SAMPLE_ERR_OK;
+}
+
+std::shared_ptr<const ElementaryVideoStream> Demuxer::GetElementaryStream() const
+{
+    std::lock_guard<std::mutex> lock(demuxerMutex_);
+    return elementaryStream_;
 }
 
 // [Start Demuxer::ReadSample]
@@ -225,14 +373,65 @@ int32_t Demuxer::ReadSample(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBuff
     // 注意：在avi、mpg、wmv格式下，由于容器标准不支持封装时间戳信息，
     // demuxer解出的帧中不含pts信息，需要调用方根据帧率及解码出帧后的显示顺序自行计算显示时间戳信息。
     std::lock_guard<std::mutex> lock(demuxerMutex_);
+    if (elementaryStream_ != nullptr) {
+        return ReadElementarySample(trackId, buffer, attr);
+    }
     CHECK_AND_RETURN_RET_LOG(demuxer_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Demuxer is null");
     int32_t ret = OH_AVDemuxer_ReadSampleBuffer(demuxer_, trackId, buffer);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Read sample failed");
     ret = OH_AVBuffer_GetBufferAttr(buffer, &attr);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "GetBufferAttr failed");
-    return AVCODEC_SAMPLE_ERR_OK;
+    return CorrectAudioTimestamp(trackId, buffer, attr);
 }
 // [End Demuxer::ReadSample]
+
+int32_t Demuxer::CorrectAudioTimestamp(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr)
+{
+    if (trackId != audioTrackId_ || audioTimestampDivisor_ == IDENTITY_TIMESTAMP_DIVISOR ||
+        attr.pts < 0 || attr.size <= 0 || (attr.flags & AVCODEC_BUFFER_FLAGS_EOS)) {
+        return AVCODEC_SAMPLE_ERR_OK;
+    }
+    if (!audioTimestampDivisorVerified_) {
+        if (!firstAudioTimestampUs_.has_value()) {
+            if (attr.pts != 0) {
+                audioTimestampDivisor_ = IDENTITY_TIMESTAMP_DIVISOR;
+            }
+            firstAudioTimestampUs_ = attr.pts;
+            return AVCODEC_SAMPLE_ERR_OK;
+        }
+        // AVI头只提供候选除数，还需确认SDK的实际PTS间隔。
+        if (attr.pts - *firstAudioTimestampUs_ != AMR_FRAME_DURATION_US * audioTimestampDivisor_) {
+            audioTimestampDivisor_ = IDENTITY_TIMESTAMP_DIVISOR;
+            return AVCODEC_SAMPLE_ERR_OK;
+        }
+        audioTimestampDivisorVerified_ = true;
+    }
+    attr.pts /= audioTimestampDivisor_;
+    CHECK_AND_RETURN_RET_LOG(OH_AVBuffer_SetBufferAttr(buffer, &attr) == AV_ERR_OK,
+        AVCODEC_SAMPLE_ERR_ERROR, "Set corrected audio timestamp failed");
+    return AVCODEC_SAMPLE_ERR_OK;
+}
+
+int32_t Demuxer::ReadElementarySample(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr)
+{
+    CHECK_AND_RETURN_RET_LOG(trackId == ELEMENTARY_VIDEO_TRACK_ID && buffer != nullptr,
+        AVCODEC_SAMPLE_ERR_ERROR, "Invalid elementary video track or input buffer");
+    const auto *sample = elementaryStream_->Peek();
+    if (sample == nullptr) {
+        attr = {0, 0, 0, AVCODEC_BUFFER_FLAGS_EOS};
+    } else {
+        CHECK_AND_RETURN_RET_LOG(elementaryStream_->ReadSample(OH_AVBuffer_GetAddr(buffer),
+            OH_AVBuffer_GetCapacity(buffer)), AVCODEC_SAMPLE_ERR_ERROR, "Read elementary video sample failed");
+        const uint32_t flags = sample->keyFrame ? AVCODEC_BUFFER_FLAGS_SYNC_FRAME : AVCODEC_BUFFER_FLAGS_NONE;
+        attr = {sample->ptsUs, sample->size, 0, flags};
+    }
+    CHECK_AND_RETURN_RET_LOG(OH_AVBuffer_SetBufferAttr(buffer, &attr) == AV_ERR_OK,
+        AVCODEC_SAMPLE_ERR_ERROR, "Set elementary video sample attributes failed");
+    if (sample != nullptr) {
+        elementaryStream_->Advance();
+    }
+    return AVCODEC_SAMPLE_ERR_OK;
+}
 
 // [Start Demuxer::SelectAudioTrack]
 int32_t Demuxer::SelectAudioTrack(int32_t trackIndex, SampleInfo &info)
@@ -265,6 +464,9 @@ int32_t Demuxer::SelectAudioTrack(int32_t trackIndex, SampleInfo &info)
     info.audio = candidateInfo.audio;
     // 读取音频样本时使用此容器轨道ID，因此必须和上方选中的元数据同步。
     audioTrackId_ = trackIndex;
+    audioTimestampDivisor_ = ResolveAudioTimestampDivisor(info);
+    firstAudioTimestampUs_.reset();
+    audioTimestampDivisorVerified_ = false;
     LogAudioConfig(info, info.audio.audioCodecMime.c_str());
     return AVCODEC_SAMPLE_ERR_OK;
 }
@@ -303,6 +505,7 @@ int32_t Demuxer::Release()
     std::lock_guard<std::mutex> lock(demuxerMutex_);
     // 需要用户调用OH_AVDemuxer_Destroy接口成功后，手动将实例置为nullptr，对同一实例重复调用会导致程序错误。
     // Demuxer必须先于Source销毁；fd由应用侧管理，不由解封装模块关闭。
+    elementaryStream_.reset();
     if (demuxer_ != nullptr) {
         OH_AVDemuxer_Destroy(demuxer_);
         demuxer_ = nullptr;
@@ -401,8 +604,13 @@ void Demuxer::ProcessVideoTrack(std::shared_ptr<OH_AVFormat> trackFormat, int32_
 {
     OH_AVDemuxer_SelectTrackByID(demuxer_, index);
 
-    char *videoCodecMime = nullptr;
-    OH_AVFormat_GetStringValue(trackFormat.get(), OH_MD_KEY_CODEC_MIME, const_cast<char const **>(&videoCodecMime));
+    const char *videoCodecMime = nullptr;
+    OH_AVFormat_GetStringValue(trackFormat.get(), OH_MD_KEY_CODEC_MIME, &videoCodecMime);
+    // 此处已确认轨道类型为视频。解封装器可能用图片MIME标记Motion JPEG。
+    if (videoCodecMime != nullptr && (strcmp(videoCodecMime, OH_AVCODEC_MIMETYPE_IMAGE_JPG) == 0 ||
+        strcmp(videoCodecMime, MJPEG_IMAGE_MIME) == 0)) {
+        videoCodecMime = OH_AVCODEC_MIMETYPE_VIDEO_MJPEG;
+    }
     if (videoCodecMime == nullptr || strncmp(videoCodecMime, "video/", strlen("video/")) != 0) {
         AVCODEC_SAMPLE_LOGW("Not a video track, mime: %{public}s", videoCodecMime);
         return;
@@ -413,26 +621,16 @@ void Demuxer::ProcessVideoTrack(std::shared_ptr<OH_AVFormat> trackFormat, int32_
     OH_AVFormat_GetDoubleValue(trackFormat.get(), OH_MD_KEY_FRAME_RATE, &info.video.frameRate);
     OH_AVFormat_GetLongValue(trackFormat.get(), OH_MD_KEY_BITRATE, &info.video.bitrate);
     OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_ROTATION, &info.video.rotation);
-    int32_t colorPrimary = static_cast<int32_t>(info.video.primary);
-    if (OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_COLOR_PRIMARIES, &colorPrimary)) {
-        info.video.primary = static_cast<OH_ColorPrimary>(colorPrimary);
-    }
-    int32_t transfer = static_cast<int32_t>(info.video.transfer);
-    if (OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_TRANSFER_CHARACTERISTICS, &transfer)) {
-        info.video.transfer = static_cast<OH_TransferCharacteristic>(transfer);
-    }
-    int32_t matrix = static_cast<int32_t>(info.video.matrix);
-    if (OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_MATRIX_COEFFICIENTS, &matrix)) {
-        info.video.matrix = static_cast<OH_MatrixCoefficient>(matrix);
-    }
-    OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_RANGE_FLAG, &info.video.rangFlag);
-    int32_t hdrVividContainerSignaled = 0;
-    if (OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_VIDEO_IS_HDR_VIVID,
-        &hdrVividContainerSignaled)) {
-        info.video.hdrVividContainerSignaled = hdrVividContainerSignaled == 1;
-    }
+    ReadVideoColorInfo(trackFormat.get(), info.video);
 
     info.video.videoCodecMime = videoCodecMime;
+    info.video.codecConfig = ReadCodecConfig(trackFormat.get());
+    info.video.rawVideoInputPixelFormat.reset();
+    int32_t rawVideoInputPixelFormat = 0;
+    if (info.video.videoCodecMime == RAW_VIDEO_MIME &&
+        OH_AVFormat_GetIntValue(trackFormat.get(), RAW_VIDEO_INPUT_PIXEL_FORMAT, &rawVideoInputPixelFormat)) {
+        info.video.rawVideoInputPixelFormat = rawVideoInputPixelFormat;
+    }
     OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_PROFILE, &info.video.hevcProfile);
     videoTrackId_ = index;
 
@@ -471,6 +669,7 @@ int32_t Demuxer::PopulateAudioTrackInfo(std::shared_ptr<OH_AVFormat> trackFormat
     OH_AVFormat_GetLongValue(trackFormat.get(), OH_MD_KEY_CHANNEL_LAYOUT, &audioInfo.audioChannelLayout);
     OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_AUD_SAMPLE_RATE, &audioInfo.audioSampleRate);
     OH_AVFormat_GetLongValue(trackFormat.get(), OH_MD_KEY_BITRATE, &audioInfo.audioBitRate);
+    OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_BLOCK_ALIGN, &audioInfo.audioBlockAlign);
     info.audio = std::move(audioInfo);
     HandleCodecConfig(trackFormat, info);
     OH_AVFormat_GetIntValue(trackFormat.get(), OH_MD_KEY_AAC_IS_ADTS, &info.audio.aacAdts);
@@ -480,19 +679,10 @@ int32_t Demuxer::PopulateAudioTrackInfo(std::shared_ptr<OH_AVFormat> trackFormat
 
 void Demuxer::HandleCodecConfig(std::shared_ptr<OH_AVFormat> trackFormat, SampleInfo &info)
 {
-    uint8_t *sourceCodecConfig = nullptr;
-    size_t sourceLength = 0;
-    info.audio.codecConfigLen = 0;
-    info.audio.codecConfig.clear();
-    OH_AVFormat_GetBuffer(trackFormat.get(), OH_MD_KEY_CODEC_CONFIG, &sourceCodecConfig, &sourceLength);
-
-    if (sourceCodecConfig != nullptr && sourceLength > 0 && sourceLength <= MAX_CODEC_CONFIG_SIZE) {
-        info.audio.codecConfigLen = sourceLength;
-        info.audio.codecConfig.assign(sourceCodecConfig, sourceCodecConfig + sourceLength);
+    info.audio.codecConfig = ReadCodecConfig(trackFormat.get());
+    info.audio.codecConfigLen = info.audio.codecConfig.size();
+    if (info.audio.codecConfigLen > 0) {
         LogCodecConfigDetails(info);
-    } else if (sourceLength > MAX_CODEC_CONFIG_SIZE) {
-        AVCODEC_SAMPLE_LOGW("Codec config is too large, skip it, size: %{public}zu, limit: %{public}zu",
-            sourceLength, MAX_CODEC_CONFIG_SIZE);
     }
 }
 
@@ -534,6 +724,14 @@ int32_t Demuxer::GetAudioTrackId() { return audioTrackId_; }
 int32_t Demuxer::Seek(int64_t positionMs, OH_AVSeekMode mode)
 {
     std::lock_guard<std::mutex> lock(demuxerMutex_);
+    if (elementaryStream_ != nullptr) {
+        const int64_t maxPositionMs = std::numeric_limits<int64_t>::max() / US_PER_MILLISECOND;
+        CHECK_AND_RETURN_RET_LOG(positionMs >= 0 && positionMs <= maxPositionMs, AVCODEC_SAMPLE_ERR_ERROR,
+            "Invalid elementary stream seek position");
+        CHECK_AND_RETURN_RET_LOG(elementaryStream_->Seek(positionMs * US_PER_MILLISECOND,
+            ToElementarySeekMode(mode)), AVCODEC_SAMPLE_ERR_ERROR, "Seek elementary video sample failed");
+        return AVCODEC_SAMPLE_ERR_OK;
+    }
     CHECK_AND_RETURN_RET_LOG(demuxer_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Demuxer is null");
     int32_t ret = OH_AVDemuxer_SeekToTime(demuxer_, positionMs, mode);
     if (ret == AV_ERR_OK) {

@@ -66,6 +66,7 @@ AVCodecSample_VideoPlayer/
 
 - 应用采用 Stage 模型，面向支持 OpenHarmony SDK 26.0.0 所用接口的标准系统设备和平板。编译请使用支持该 SDK 的 DevEco Studio，例如 26.0.0.851。[构建配置](build-profile.json5) · [模块配置](entry/src/main/module.json5)
 - 系统解封装器须能识别输入容器，设备解码器须支持视频的编码规格及所选模式。验证 buffer模式时请使用 8 位 SDR 视频，此模式接收 NV12 和 NV21 解码帧。
+- 若提交下一帧前需要等待超过 10 秒，播放器结束本次播放并提示失败。可再次点击「播放」选片。
 - 示例一次从头到尾播放一个本地视频轨。两个按钮分别用于选择模式和开始播放。Native 模块依赖系统媒体与窗口库。[Native 构建配置](entry/src/main/cpp/CMakeLists.txt)
 
 ## 下载

@@ -133,8 +133,9 @@ private:
     bool InitSyncVideoInputContext();
     int32_t SendBufferVideoEndOfStream();
     int32_t SendAudioEndOfStream();
-    int32_t SendAudioEndOfStreamSync();
-    int32_t SendAudioEndOfStreamAsync();
+    int32_t FinishAudioInput();
+    int32_t GetDrainAudioInput(CodecBufferInfo &bufferInfo, std::chrono::steady_clock::time_point deadline);
+    int32_t GetDrainAudioInputAsync(CodecBufferInfo &bufferInfo, int32_t remainingMs);
     int32_t WaitForEncoderEndOfStream();
     int32_t WaitForVideoEndOfStream(std::chrono::steady_clock::time_point deadline);
     int32_t WaitForAudioEndOfStream(std::chrono::steady_clock::time_point deadline);
@@ -142,7 +143,7 @@ private:
     void FinishAudioOutputThread();
     int32_t AbortAndWait(int32_t errorCode, const char *reason);
     bool WaitForAudioInputFrame(std::chrono::milliseconds timeout);
-    bool SubmitAudioInputFrame(CodecBufferInfo &bufferInfo);
+    bool SubmitAudioInputFrame(CodecBufferInfo &bufferInfo, int32_t capturedBytes, int32_t paddingBytes = 0);
     int32_t WaitForDone();
 
     int32_t CreateAudioEncoder();
@@ -155,6 +156,8 @@ private:
     std::mutex videoInputMutex_;
     // 暂停切换与音视频输入提交共用边界；需要mutex_时必须先取得此锁。
     std::mutex mediaInputMutex_;
+    std::mutex stopMutex_;
+    std::mutex audioInputMutex_;
     std::atomic<bool> isPaused_{false};
     std::atomic<uint64_t> pauseRevision_{0};
     int64_t pauseStartedUs_ = 0;

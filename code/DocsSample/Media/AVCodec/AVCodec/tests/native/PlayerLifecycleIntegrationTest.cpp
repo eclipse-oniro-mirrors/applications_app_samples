@@ -20,6 +20,9 @@
 #include <system_error>
 #include <cstring>
 #include <algorithm>
+#include <iterator>
+#include <utility>
+#include "AvcDecoderProfile.h"
 #include "sample/player/core/Player.h"
 #include "sample/player/output/video/gpu/OpenGLVideoSink.h"
 #include "sample/player/output/video/gpu/VulkanVideoSink.h"
@@ -78,12 +81,30 @@ constexpr double VIDEO_FRAME_RATE = 30.0;
 constexpr int64_t FIRST_TAIL_PTS_US = 1'500'000;
 constexpr int64_t LAST_TAIL_PTS_US = FIRST_TAIL_PTS_US + 20'000;
 constexpr int64_t VIDEO_DURATION_US = 2'000'000;
+constexpr int32_t VIDEO_FRAME_SIZE = static_cast<int32_t>(BUFFER_CAPACITY);
 constexpr int64_t MILLISECOND_US = 1000;
 constexpr auto BEFORE_AUDIO_EOS = std::chrono::milliseconds(30);
 constexpr auto OUTPUT_TIMEOUT = std::chrono::milliseconds(650);
+// AVCDecoderConfigurationRecord包含High 4:2:2序列参数集。
+constexpr uint8_t AVC_HIGH_422_CONFIG[] = {
+    0x01, 0x7A, 0x00, 0x1E, 0xFF, 0xE1, 0x00, 0x18, 0x67, 0x7A, 0x00, 0x1E,
+    0xBC, 0xD9, 0x40, 0xD4, 0x3D, 0xA1, 0x00, 0x00, 0x03, 0x00, 0x01, 0x00,
+    0x00, 0x03, 0x00, 0x1E, 0x0F, 0x16, 0x2D, 0x96, 0x01, 0x00, 0x06, 0x68,
+    0xEB, 0xE3, 0xCB, 0x22, 0xC0, 0xFE, 0xF8, 0xF8, 0x00,
+};
+constexpr uint8_t AVC_HIGH_CONFIG[] = {
+    0x00, 0x00, 0x00, 0x01, 0x67, 0x64, 0x00, 0x1E, 0xBC, 0xD9,
+};
+constexpr uint8_t AVC_HIGH_422_ANNEX_B[] = {
+    0x00, 0x00, 0x01, 0x68, 0xEE, 0x3C, 0x80,
+    0x00, 0x00, 0x00, 0x01, 0x67, 0x7A, 0x00, 0x1E, 0xBC, 0xD9,
+};
+constexpr size_t TRUNCATED_AVC_CONFIG_SIZE = 25;
+constexpr int SOFTWARE_DECODER_CREATE_FAILURE = -37;
 std::atomic<int> g_rendererStarts { 0 };
 
 enum class BufferReturn { PENDING, FREED, FLUSHED, DESTROYED };
+enum class VideoOutput { FRAME, FRAME_WITH_EOS, EMPTY_EOS };
 
 struct VideoBoundary {
     std::mutex mutex;
@@ -101,16 +122,19 @@ struct VideoBoundary {
 
 struct OH_AudioStreamBuilderStruct { };
 struct OH_AudioRendererStruct { };
+struct NativeWindow { };
 struct OH_AVBuffer {
     uint8_t data[BUFFER_CAPACITY] {};
     OH_AVCodecBufferAttr attr {};
 };
 OH_AVBuffer g_videoBuffer;
+OHNativeWindow g_videoWindow;
 const char *OH_MD_KEY_VIDEO_PIC_WIDTH = "picture_width";
 const char *OH_MD_KEY_VIDEO_PIC_HEIGHT = "picture_height";
 const char *OH_MD_KEY_VIDEO_STRIDE = "stride";
 const char *OH_MD_KEY_VIDEO_SLICE_HEIGHT = "slice_height";
 const char *OH_MD_KEY_PIXEL_FORMAT = "pixel_format";
+const char *OH_AVCODEC_MIMETYPE_VIDEO_AVC = "video/avc";
 const char *OH_AVCODEC_MIMETYPE_VIDEO_HEVC = "video/hevc";
 extern "C" {
 int OH_LOG_Print(LogType, LogLevel, unsigned int, const char *, const char *, ...)
@@ -270,6 +294,9 @@ struct Boundary {
     int releases = 0;
     CodecUserData *audio = nullptr;
     bool natural = false;
+    bool softwareVideoSupported = true;
+    bool softwareVideoCreateFails = false;
+    std::vector<int32_t> videoDecoderTypes;
 } g_boundary;
 struct Completion {
     std::mutex mutex;
@@ -308,7 +335,7 @@ void ResetVideoBoundary()
     g_video.rendered.clear();
 }
 
-uint32_t QueueVideoFrame(int64_t ptsUs, bool eos = false)
+uint32_t QueueVideoFrame(int64_t ptsUs, VideoOutput outputKind = VideoOutput::FRAME)
 {
     std::lock_guard<std::mutex> lock(g_video.mutex);
     const auto index = static_cast<uint32_t>(g_video.returns.size());
@@ -316,7 +343,8 @@ uint32_t QueueVideoFrame(int64_t ptsUs, bool eos = false)
     output->bufferIndex = index;
     output->buffer = &g_videoBuffer;
     output->attr.pts = ptsUs;
-    output->attr.flags = eos ? AVCODEC_BUFFER_FLAGS_EOS : AVCODEC_BUFFER_FLAGS_NONE;
+    output->attr.flags = outputKind == VideoOutput::FRAME ? AVCODEC_BUFFER_FLAGS_NONE : AVCODEC_BUFFER_FLAGS_EOS;
+    output->attr.size = outputKind == VideoOutput::EMPTY_EOS ? 0 : VIDEO_FRAME_SIZE;
     g_video.returns.push_back(BufferReturn::PENDING);
     g_video.context->outputBufferQueue.Enqueue(output);
     return index;
@@ -356,20 +384,64 @@ SampleInfo Input(Completion &done)
     return info;
 }
 
-void StartVideoPlayback(Player &player, Completion &done, bool synchronous)
+void StartVideoPlayback(Player &player, Completion &done, bool synchronous, CodecRunMode runMode = BUFFER)
 {
     auto info = Input(done);
     info.codec.codecSyncMode = synchronous;
+    info.codec.codecRunMode = runMode;
     Require(player.Init(info) == 0, "Initialize audio and video playback");
     Require(player.Start() == 0, "Start the production audio and video workers");
 }
 
-void TestVideoTailAfterAudioEos(bool synchronous)
+void TestAvcProfileDetection()
+{
+    Require(HasExtendedAvcProfile({std::begin(AVC_HIGH_422_CONFIG), std::end(AVC_HIGH_422_CONFIG)}),
+        "Read High 4:2:2 from the AVC configuration SPS");
+    Require(HasExtendedAvcProfile({std::begin(AVC_HIGH_422_ANNEX_B), std::end(AVC_HIGH_422_ANNEX_B)}),
+        "Read High 4:2:2 from an Annex B configuration");
+    Require(!HasExtendedAvcProfile({std::begin(AVC_HIGH_CONFIG), std::end(AVC_HIGH_CONFIG)}),
+        "Keep normal High profile on the platform decoder");
+    Require(!HasExtendedAvcProfile({}), "Skip an absent configuration");
+    Require(!HasExtendedAvcProfile({AVC_HIGH_422_CONFIG, AVC_HIGH_422_CONFIG + TRUNCATED_AVC_CONFIG_SIZE}),
+        "Skip an incomplete SPS");
+}
+
+void CheckAvcDecoderSelection(int32_t requestedType, const std::vector<uint8_t> &config,
+    bool softwareSupported, bool softwareCreateFails, const std::vector<int32_t> &expectedTypes)
+{
+    ResetVideoBoundary();
+    g_boundary.softwareVideoSupported = softwareSupported;
+    g_boundary.softwareVideoCreateFails = softwareCreateFails;
+    Completion done;
+    Player player;
+    auto info = Input(done);
+    info.codec.codecType = requestedType;
+    info.video.codecConfig = config;
+    Require(player.Init(info) == 0, "Initialize playback with the selected AVC decoder");
+    Require(g_boundary.videoDecoderTypes == expectedTypes, "Observe the decoder attempts in order");
+    Require(player.Stop() == 0, "Release the initialized player");
+    done.Wait();
+    g_video.enabled = false;
+}
+
+void TestAvcDecoderSelection()
+{
+    const std::vector<uint8_t> extended(std::begin(AVC_HIGH_422_CONFIG), std::end(AVC_HIGH_422_CONFIG));
+    const std::vector<uint8_t> ordinary(std::begin(AVC_HIGH_CONFIG), std::end(AVC_HIGH_CONFIG));
+    CheckAvcDecoderSelection(AUTO, extended, true, false, {VIDEO_SW_DECODER});
+    CheckAvcDecoderSelection(AUTO, extended, false, false, {AUTO});
+    CheckAvcDecoderSelection(AUTO, extended, true, true, {VIDEO_SW_DECODER, AUTO});
+    CheckAvcDecoderSelection(AUTO, ordinary, true, false, {AUTO});
+    CheckAvcDecoderSelection(VIDEO_HW_DECODER, extended, true, false, {VIDEO_HW_DECODER});
+    CheckAvcDecoderSelection(VIDEO_SW_DECODER, extended, true, false, {VIDEO_SW_DECODER});
+}
+
+void TestVideoTailAfterAudioEos(bool synchronous, CodecRunMode runMode, bool payloadInEos)
 {
     ResetVideoBoundary();
     Completion done;
     Player player;
-    StartVideoPlayback(player, done, synchronous);
+    StartVideoPlayback(player, done, synchronous, runMode);
     const uint32_t first = QueueVideoFrame(FIRST_TAIL_PTS_US);
     WaitForAudioClock();
     VerifyWaitingVideoFrame(first);
@@ -377,14 +449,16 @@ void TestVideoTailAfterAudioEos(bool synchronous)
     eos->attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
     g_boundary.audio->outputBufferQueue.Enqueue(eos);
     WaitForVideoReturn(first);
-    const uint32_t last = QueueVideoFrame(LAST_TAIL_PTS_US);
-    const uint32_t videoEos = QueueVideoFrame(LAST_TAIL_PTS_US, true);
+    const auto lastKind = payloadInEos ? VideoOutput::FRAME_WITH_EOS : VideoOutput::FRAME;
+    const uint32_t last = QueueVideoFrame(LAST_TAIL_PTS_US, lastKind);
+    const uint32_t videoEos = payloadInEos ? last : QueueVideoFrame(VIDEO_DURATION_US, VideoOutput::EMPTY_EOS);
     done.Wait();
     Require(done.success && done.reason == PlaybackCompletionReason::COMPLETED, "Audio-first EOS completes playback");
     Require(g_video.rendered == std::vector<uint32_t> {first, last}, "Video tail is rendered in decode order");
     Require(g_video.returns[first] == BufferReturn::FREED && g_video.returns[last] == BufferReturn::FREED,
         "Both tail frames return their codec indices");
-    Require(g_video.returns[videoEos] == BufferReturn::DESTROYED, "Video EOS is reclaimed by decoder destruction");
+    const auto eosReturn = payloadInEos ? BufferReturn::FREED : BufferReturn::DESTROYED;
+    Require(g_video.returns[videoEos] == eosReturn, "Only an empty video EOS is reclaimed by decoder destruction");
     const auto report = player.GetCompletedPlaybackInfo();
     Require(report.positionUs == LAST_TAIL_PTS_US, "Video advances the position after audio ends");
 }
@@ -647,6 +721,25 @@ void TestCommandStopOwnership()
     session.Finish();
 }
 
+void TestSeekPreviewOwnership()
+{
+    NativePlayerSession session;
+    Require(session.TryBeginSeekPreview(), "Start the first seek preview");
+    Require(!session.TryBeginSeekPreview(), "Decline a second preview while the first is active");
+    Require(!session.seeking, "A seek preview leaves the playback command gate idle");
+    Require(session.Begin(NativePlayerSession::Operation::SEEK), "Begin playback seek during a preview");
+    session.Finish();
+    Require(!session.TryBeginSeekPreview(), "Finishing playback seek leaves the preview active");
+
+    session.FinishSeekPreview();
+    Require(session.Begin(NativePlayerSession::Operation::TRACK), "Begin a playback track change");
+    Require(session.TryBeginSeekPreview(), "Accept a new preview after the previous one finishes");
+    session.FinishSeekPreview();
+    Require(session.seeking, "Finishing a preview leaves the playback command active");
+    Require(!session.Begin(NativePlayerSession::Operation::SEEK), "Decline playback seek during a track change");
+    session.Finish();
+}
+
 // 排队期间的后台状态必须跨Init保留，后台起播不能提前启动renderer。
 void TestBackgroundQueuedStart()
 {
@@ -730,6 +823,12 @@ int32_t Demuxer::Create(SampleInfo &info)
     return g_boundary.create;
 }
 Demuxer::~Demuxer() = default;
+
+std::shared_ptr<const ElementaryVideoStream> Demuxer::GetElementaryStream() const
+{
+    return nullptr;
+}
+
 int32_t Demuxer::Release()
 {
     ++g_boundary.releases;
@@ -829,8 +928,12 @@ int32_t AudioDecoder::Release()
     return 0;
 }
 VideoDecoder::~VideoDecoder() = default;
-int32_t VideoDecoder::Create(const std::string &, int32_t)
+int32_t VideoDecoder::Create(const std::string &, int32_t type)
 {
+    g_boundary.videoDecoderTypes.push_back(type);
+    if (type == VIDEO_SW_DECODER && g_boundary.softwareVideoCreateFails) {
+        return SOFTWARE_DECODER_CREATE_FAILURE;
+    }
     return 0;
 }
 int32_t VideoDecoder::CreateByName(const std::string &)
@@ -898,12 +1001,15 @@ int32_t VideoDecoder::OnThermalWarningReceived(double)
 {
     return 0;
 }
-int32_t VideoDecoder::FreeOutputBuffer(const CodecBufferInfo &bufferInfo, bool)
+int32_t VideoDecoder::FreeOutputBuffer(const CodecBufferInfo &bufferInfo, bool render)
 {
     std::lock_guard<std::mutex> lock(g_video.mutex);
     Require(bufferInfo.bufferIndex < g_video.returns.size(), "Return a known video output index");
     auto &ownership = g_video.returns[bufferInfo.bufferIndex];
     Require(ownership == BufferReturn::PENDING, "Return each output index once");
+    if (render) {
+        g_video.rendered.push_back(bufferInfo.bufferIndex);
+    }
     ownership = BufferReturn::FREED;
     g_video.changed.notify_all();
     return 0;
@@ -912,9 +1018,9 @@ int32_t VideoDecoder::FreeOutputBuffer(const CodecBufferInfo &bufferInfo, bool r
 {
     return FreeOutputBuffer(bufferInfo, render);
 }
-bool CodecCapability::ValidateVideoConfiguration(const SampleInfo &, bool)
+bool CodecCapability::ValidateVideoConfiguration(const SampleInfo &info, bool)
 {
-    return true;
+    return info.codec.codecType != VIDEO_SW_DECODER || g_boundary.softwareVideoSupported;
 }
 bool CodecCapability::ValidateVideoFeatureConfiguration(const SampleInfo &)
 {
@@ -927,14 +1033,25 @@ OH_AVCapability *CodecCapability::GetCapability(const std::string &, bool, int32
 namespace NativeXComponentSample {
 PluginManager PluginManager::pluginManager_;
 PluginManager::~PluginManager() = default;
-PluginManager::PluginWindowLease::~PluginWindowLease() = default;
-PluginManager::PluginWindowLease &PluginManager::PluginWindowLease::operator=(PluginWindowLease &&) noexcept
+PluginManager::PluginWindowLease::PluginWindowLease(OHNativeWindow *window, int32_t width, int32_t height,
+    uint64_t generation)
+    : window_(window), width_(width), height_(height), generation_(generation)
 {
+}
+PluginManager::PluginWindowLease::~PluginWindowLease() = default;
+PluginManager::PluginWindowLease &PluginManager::PluginWindowLease::operator=(PluginWindowLease &&other) noexcept
+{
+    if (this != &other) {
+        window_ = std::exchange(other.window_, nullptr);
+        width_ = std::exchange(other.width_, 0);
+        height_ = std::exchange(other.height_, 0);
+        generation_ = std::exchange(other.generation_, 0);
+    }
     return *this;
 }
 PluginManager::PluginWindowLease PluginManager::AcquirePluginWindow()
 {
-    return {};
+    return PluginWindowLease(&g_videoWindow, FRAME_DIMENSION, FRAME_DIMENSION, 0);
 }
 }
 OpenGLVideoSink::~OpenGLVideoSink() = default;
@@ -990,6 +1107,8 @@ bool HdrMetadataHelper::IsLastFlushedBufferHdrVivid(OHNativeWindow *)
 }
 int main()
 {
+    TestAvcProfileDetection();
+    TestAvcDecoderSelection();
     TestInitializationFailure();
     TestStopReadyAndReplay();
     TestStartFailure();
@@ -1000,11 +1119,15 @@ int main()
     TestNaturalCompletionAndCleanupFailure();
     TestSeekAndTrackFailures();
     TestCommandStopOwnership();
+    TestSeekPreviewOwnership();
     TestBackgroundQueuedStart();
     TestBackgroundReadyAndReplay();
     TestAllowedBackgroundStart();
     for (bool synchronous : {false, true}) {
-        TestVideoTailAfterAudioEos(synchronous);
+        for (const CodecRunMode runMode : {BUFFER, SURFACE}) {
+            TestVideoTailAfterAudioEos(synchronous, runMode, false);
+            TestVideoTailAfterAudioEos(synchronous, runMode, true);
+        }
         TestVideoPauseAndSeek(synchronous);
         TestSeekAfterAudioEos(synchronous, true);
         TestSeekAfterAudioEos(synchronous, false);

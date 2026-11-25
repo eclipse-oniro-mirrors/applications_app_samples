@@ -85,7 +85,7 @@
 |---|---|---|
 | 文件选择与异常校验 | 支持从文件管理器或图库选择媒体；空文件和无效文件给出可识别提示 | [播放入口与结构化配置](#playback-entry) |
 | 解封装 | 解析媒体源、音视频轨、时长、码率、分辨率、帧率、Profile、Codec Config 等信息 | [解封装](#demuxer) |
-| 解码器选择 | 支持自动选择、硬件解码器和软件解码器；自动选择初始化失败时尝试软件解码回退 | [视频解码](#video-decoding) |
+| 解码器选择 | 支持自动选择、硬件解码器和软件解码器。自动选择可为扩展 AVC 档次优先尝试软件解码，系统默认解码器初始化失败时也可尝试软件解码 | [视频解码](#video-decoding) |
 | 同步/异步 Codec 模式 | 异步模式使用回调队列，Sync 模式由工作线程主动查询输入和输出 Buffer | [视频解码](#video-decoding) |
 | SurfaceMode 送显 | 解码器直接输出到 XComponent Surface，并按目标时间释放送显 | [SurfaceMode 送显](#surface-output) |
 | 停止时最后一帧处理 | 可选择停止/销毁 SurfaceMode 解码器时保留最后一帧或输出黑帧 | [SurfaceMode 送显](#surface-output) |
@@ -407,6 +407,8 @@ PQ/HLG、HDR10、HDR Vivid、BT.2020 10/12-bit 传递特性和 HEVC Main 10 重�
 
 成品 MP4 已保存但缺少可读取的任务报告时，转码历史会显示一条找回记录。打开记录后检查视频元数据，通过后可以播放或导出。成品保留在应用私有目录，同一成品编号只显示一次。导出时每个目标只关闭一次。关闭结果不明时，应用提示重启并暂停该批次，剩余文件显示为未尝试。
 
+如果前一条找回记录还在校验时选了另一条历史，结果区会保留最后一次选择。删除视频后，如果报告仍可读取，仍可导出 TXT，播放入口和已完成队列会移除该视频。TXT 导出在保存选择器返回后再次检查文件关闭状态。若关闭结果仍不明，应用保留目标文件原有内容并提示重启。
+
 结果区可以播放、导出视频和保存 TXT 诊断报告。最近转码从应用内任务报告恢复，重启后仍可查看；页面先加载最近 100 条，也可继续加载更早的记录，不自动删除旧视频。页面显示私有转码文件占用和未完成文件数；可逐条删除私有视频及其报告，也可只清理孤立的 `.part` 和 `.json.pending`。删除只接受应用管理的精确文件名，不影响源文件或已导出的副本。点击历史卡片加载对应状态；成功结果有播放按钮，失败和取消保留最终诊断。JSON 报告先写 pending 文件，刷新后改名。导出的 TXT 不含源 URI、源文件名和本地文件系统路径，本地历史保留文件名供查找。
 
 重编码启动前按时长、视频目标码率和音频预算估算大小，另加 15% 余量；AAC 预算至少覆盖所选码率。转封装在 Native 启动时按源文件大小加 15% 估算，预检页面暂将该估算显示为未知。估算不保证最终大小。Native 启动前检查空间，运行中每秒复查，保留 64 MiB；不足时失败并清理未完成文件。导出前检查本地空间能否再容纳一份结果。提供方或云盘 URI 不一定支持空间查询，复制仍可能失败，但不删除应用内副本。
@@ -637,7 +639,7 @@ Native目录沿用播放器按职责分层的方式。录制和转码的`core/`�
 
 音视频解封装、软硬件编解码、送显、权限、相机流和文件提供方需要结合目标设备验证。[测试指南](./ohosTest.md)记录了324条通过的手工用例，覆盖播放、时钟、录制与成品校验回归。结果适用于本轮测试环境，跨设备和跨系统版本的兼容性仍需分别验证。
 
-也可运行 `node scripts/verify.mjs --only device --studio <DevEco安装目录>`，完成构建、安装和默认设备测试。脚本对照清单检查 49 条用例的套件名和用例名，并列出缺失和多出的用例。报告缺失、过期或用例失败时，命令返回失败。结构化结果保存在 `.validation/device-result.json`。[默认用例清单](scripts/DefaultDeviceCases.mjs) · [验证说明](tests/README.md#设备报告校验)
+也可运行 `node scripts/verify.mjs --only device --studio <DevEco安装目录>`，完成构建、安装和默认设备测试。脚本对照清单检查 49 条用例的套件名和用例名，并列出缺失和多出的用例。报告缺失、过期或用例失败时，命令返回失败。单轮报告和日志保存在 `.validation/device-run-*/`。最近一次的结构化结果见 `.validation/device-result.json`。[默认用例清单](scripts/DefaultDeviceCases.mjs) · [验证说明](tests/README.md#设备报告校验)
 
 也可以连接设备后通过命令行构建并执行：
 
@@ -941,7 +943,7 @@ AVCodec/
 | 转码或原码流转封装 | 转码页选择源文件和参数，或执行队列项 | `TranscodeModel` → `TranscodeExecutionController` → `transcoder.start()` → `TranscodeJob::Run()`，按模式处理解码/编码或直接复制压缩样本 | 收齐输出并完成 MP4 校验后才将 `.part` 改名；取消等待 Native 清理，完整顺序见[转码调用链](#transcode-call-flow) |
 | 解封装与媒体信息 | Native 收到 fd、offset、size | `OH_AVSource` 读取源格式，`OH_AVDemuxer` 枚举轨道；常用字段写入结构化快照，原始 Format 文本复制后保存 | 信息面板读取冻结快照，不会在播放中重复读文件；没有可播放视频或音频轨时初始化失败，页面恢复操作按钮 |
 | 视频解码 | 选定视频轨和播放设置 | 根据自动/硬件/软件策略创建解码器，写入经过能力校验的格式字段，按 Sync/Async 路径持续推送压缩帧和取回输出帧 | 自动模式在创建、能力或配置失败时仅尝试一次软件回退；显式硬解失败直接反馈，避免用户以为正在使用硬解 |
-| 视频送显 | 解码器产生一帧输出 Buffer | `AvSyncController` 先给出等待、立即显示或丢帧决策；`VideoSink` 通过 Surface 直送、Buffer 拷贝、OpenGL 或 Vulkan 送显 | 普通帧在送显、丢弃或送显失败后完成 Buffer 交还。视频 EOS 和工作线程退出时留存的 Buffer 由随后的销毁或 Seek Flush 回收。Surface 销毁后清空借用的窗口引用 |
+| 视频送显 | 解码器产生一帧输出 Buffer | `AvSyncController` 先给出等待、立即显示或丢帧决策；`VideoSink` 通过 Surface 直送、Buffer 拷贝、OpenGL 或 Vulkan 送显 | 普通帧在送显、丢弃或送显失败后完成 Buffer 交还。带图像的 EOS 先走送显流程。空 EOS 和工作线程退出时留存的 Buffer 由随后的销毁或 Seek Flush 回收。Surface 销毁后清空借用的窗口引用 |
 | HDR Vivid 与 Dump | BufferMode 取得输出帧 | `HdrMetadataHelper` 检查动态元数据并透传色彩/HDR 信息；若开启 Dump，按有效行和像素格式写文件，再送显 | 元数据透传属于增强能力，单帧不支持只降级为普通像素显示；Dump 关闭时不创建文件，Dump 或送显均不会延长 codec Buffer 的持有期 |
 | 音频与音轨 | 解封装发现音频轨，或用户切换轨道 | AudioDecoder 输出 PCM，`AudioOutputPump` 写入受锁保护的队列，AudioRenderer 回调取数据；切轨前用临时解码器完成 Create + Configure 预检 | 预检失败不拆除旧解码器、Renderer 或时钟，当前声音和 Seek 继续可用；音视频文件的音频初始化失败时降级为纯视频，纯音频文件则明确失败；切换成功后只重建音频链路，视频位置与播放任务不从头开始 |
 | 字幕 | 用户选择外部 `.srt` / `.vtt` 文件或调整样式 | UI 解析 Cue 的起止时间和多行文本，轮询播放位置后按字幕偏移查找命中项；样式模型单独保存显示开关、字号、颜色、背景和上下位置 | 文件读取、格式或时间轴无效只提示，不改变 Native 播放；媒体切换、停止或无 Cue 时清空文本，防止旧字幕残留 |
@@ -971,11 +973,11 @@ PLAYING -> EOS、Stop或错误 -> ReleaseWorker -> 完成回调 -> IDLE
 
 **解码与队列。** Async 模式中，系统回调只负责把 buffer 索引和地址写入线程安全队列，避免在 codec 回调线程执行文件 I/O、睡眠或图形调用；Sync 模式由 worker 主动查询 buffer。两种模式最终都会走同一组输入、输出和释放函数。输入 worker 从 Demuxer 读取一个压缩样本，保留它的 PTS、flags 和 EOS 标志后推给 codec；输入侧 EOS 只表示不会再有压缩样本，codec 仍可能把内部缓存的帧继续输出，因此必须等输出 worker 也收到 EOS 后才能把对应轨道标记为完成。输出 worker 取得解码结果后先识别 EOS、Seek 预滚或普通帧，再进行音画同步与送显。队列结束、错误、Stop 和 Surface 销毁都会唤醒等待者，防止线程永久等待一个不可能到来的 Buffer。
 
-**图形与Buffer所有权。** SurfaceMode下，应用通过Render把解码输出交给Surface，或通过Free归还索引。BufferMode下，输出线程借用decoder Buffer直至归还索引。异步模式从回调队列取出索引和Buffer，同步模式主动查询解码器。`BufferRenderer`向NativeWindow申请单独的目标Buffer，等待fence、映射、逐行拷贝、解除映射、设置期望显示时间，再通过flush把目标Buffer交给图形系统。随后输出线程向解码器归还源索引。正常送显、同步丢帧、Seek预滚和布局或送显失败的普通输出索引都归还一次。视频EOS及输出线程停止时仍借用的Buffer由codec Destroy或Seek时的Flush回收。
+**图形与Buffer所有权。** SurfaceMode下，应用通过Render把解码输出交给Surface，或通过Free归还索引。BufferMode下，输出线程借用decoder Buffer直至归还索引。异步模式从回调队列取出索引和Buffer，同步模式主动查询解码器。`BufferRenderer`向NativeWindow申请单独的目标Buffer，等待fence、映射、逐行拷贝、解除映射、设置期望显示时间，再通过flush把目标Buffer交给图形系统。随后输出线程向解码器归还源索引。正常送显、同步丢帧、Seek预滚和布局或送显失败的普通输出索引都归还一次。EOS携带的图像走同一送显及归还流程。空EOS及输出线程停止时仍借用的Buffer由codec Destroy或Seek时的Flush回收。
 
 **音频主时钟。** PCM 被写入 `renderQueue` 并不代表已经播放。只有 AudioRenderer 的写回调实际从队列取走的完整采样帧才会累计到 `audioFramesWritten`。播放器同时读取 AudioRenderer 的时间戳、硬件已消费帧数和单调时钟锚点，估算真实播放位置；当时间戳刚启动、路由切换或 Flush 后尚不可靠时，临时退回名义视频间隔，避免用无效值大量丢帧。视频 PTS 相对音频落后过多会被丢弃，提前则等待到接近显示时刻；所有墙上等待时间都按目标倍速换算，避免 X2/X3 把媒体时间误当作真实时间。
 
-**控制操作。** 滑动条拖动期间，UI 显示独立的预览时间与缩略图，轮询到的真实位置不会覆盖手势；松手才提交一次 Native Seek。缩略图从单独 fd 和 `AVImageGenerator` 获取，与正在播放的 Demuxer/Decoder 完全分离，因此预览不会抢占播放 buffer。快进、快退、重播、上一帧和下一帧共用精确Seek入口。字幕、A-B、诊断、播放队列和断点记录都使用实际播放位置。
+**控制操作。** 滑动条拖动期间，UI 显示独立的预览时间与缩略图，轮询到的真实位置不会覆盖手势；松手才提交一次 Native Seek。缩略图通过单独的文件描述符读取，取帧独立于播放解码器和解封装游标。快进、快退、重播、上一帧和下一帧共用精确Seek入口。字幕、A-B、诊断、播放队列和断点记录都使用实际播放位置。
 
 ##### 从界面到 Native 的入口
 
@@ -991,7 +993,7 @@ PLAYING -> EOS、Stop或错误 -> ReleaseWorker -> 完成回调 -> IDLE
 
 4. **解码器创建和软件回退。** 自动选择先使用系统推荐 decoder，并用它自己的能力对象校验宽高、帧率和像素格式。创建失败、查询不到能力或 `Configure` 失败时，`Player` 才销毁这次失败实例，按 SOFTWARE 类别重新查询、创建和校验一次。回退结果会写入播放信息和媒体信息；它不是每帧重试，也不会覆盖用户明确选择的硬件/软件策略。低时延、按解码顺序输出、停止黑帧等可选 Key 在其适用模式和能力前提满足时才写入 Format，避免将某机型不支持的增强项变成全局播放失败。
 
-5. **Sync/Async 的统一输出。** Async 回调由 `SampleCallback` 把 `CodecBufferInfo` 放进 `inputBufferQueue` 或 `outputBufferQueue`；Sync worker 以可中断的超时主动查询。`VideoPipeline`、`AudioPipeline` 只封装线程创建、启动回滚和 join，不改变两种 codec 模式的处理策略。无论来源如何，视频帧都会进入 `ProcessVideoWithAudio()` 或 `ProcessVideoWithoutAudio()`，音频帧都会经 `AudioOutputPump`；普通帧、Seek预滚和送显错误共用普通输出Buffer归还路径。视频EOS在输出循环中明确结束线程；视频EOS及视频线程停止时仍持有的Buffer由后续codec Destroy或Seek时的Flush回收。音频保留原有输出Buffer归还逻辑。
+5. **Sync/Async 的统一输出。** Async 回调由 `SampleCallback` 把 `CodecBufferInfo` 放进 `inputBufferQueue` 或 `outputBufferQueue`；Sync worker 以可中断的超时主动查询。`VideoPipeline`、`AudioPipeline` 只封装线程创建、启动回滚和 join，不改变两种 codec 模式的处理策略。无论来源如何，视频帧都会进入 `ProcessVideoWithAudio()` 或 `ProcessVideoWithoutAudio()`，音频帧都会经 `AudioOutputPump`；普通帧、Seek预滚和送显错误共用普通输出Buffer归还路径。同步和异步视频输出循环分别判断EOS。带图像的EOS先处理尾帧，再结束线程。空EOS及视频线程停止时仍持有的Buffer由后续codec Destroy或Seek时的Flush回收。音频保留原有输出Buffer归还逻辑。
 
 6. **SurfaceMode、BufferMode 和画面变换。** SurfaceMode 在准备 decoder 前取得 `PluginManager` 中当前 XComponent window 并调用 `OH_VideoDecoder_SetSurface()`；输出帧使用 render/free 接口完成交接。BufferMode 故意不设置这个 Surface，`BufferVideoSink` 才能读取 `OH_AVBuffer` 的图像内容并委托 `BufferRenderer` 拷贝到 XComponent window。旋转与镜像不会重新编码或修改 Dump 文件，而是通过当前 window 的 `SET_TRANSFORM` hint 改变合成方式。模式切换只能在下一次播放前应用，避免在运行中改变 decoder 输出所有权。
 
@@ -1001,7 +1003,7 @@ PLAYING -> EOS、Stop或错误 -> ReleaseWorker -> 完成回调 -> IDLE
 
 9. **倍速、智能流畅与温控。** `setPlaybackSpeed()` 向音频输出和视频调度同时更新目标倍速。若本次 decoder 实际支持智能流畅，X2/X3 下发 ADAPTIVE 及速度 Key；普通 X1 回到 FULL。温控回调只在需要降载时使用 UNIFORM 与保帧比例，恢复后还原用户请求的速度策略。应用不会把“实际保留下来的帧数”当成音频速度，也不会为 240 fps 输入人为改写 PTS；渲染服务自己的刷新率限制仍由 `renderAtTime` 处理。
 
-10. **Seek、缩略图、单帧和 A-B。** Native Seek 从目标之前的同步帧开始，保证可解出目标帧所依赖的参考帧。它会停止并 Join 工作线程、等待 sink 送显完成、清理队列并 Flush 可复用的视频 Decoder；音频 Decoder 和 AudioRenderer 会重新创建。目标前的视频只归还、不送显，音频只丢弃或裁剪，不写 Dump。带旋转信息的 10-bit HEVC 前向 Seek 遇到不完整的前序同步索引时会改用后一个同步帧，确保从可解码位置恢复。UI 缩略图调用独立 `AVImageGenerator`，会依据媒体旋转信息调整预览方向和容器比例，生成失败只隐藏预览。上一帧/下一帧利用帧率推导目标并保持暂停态，A-B 到 B 时调用同一接口回到 A，因此诊断、字幕和进度显示不会出现两套位置。
+10. **Seek、缩略图、单帧和 A-B。** Native Seek 从目标之前的同步帧开始，保证可解出目标帧所依赖的参考帧。它会停止并 Join 工作线程、等待 sink 送显完成、清理队列并 Flush 可复用的视频 Decoder；音频 Decoder 和 AudioRenderer 会重新创建。目标前的视频只归还、不送显，音频只丢弃或裁剪，不写 Dump。带旋转信息的 10-bit HEVC 前向 Seek 遇到不完整的前序同步索引时会改用后一个同步帧，确保从可解码位置恢复。预览控制器按视频尺寸和旋转角度设置缩略图大小，松手或切换媒体后会释放迟到的图片。上一帧/下一帧利用帧率推导目标并保持暂停态，A-B 到 B 时调用同一接口回到 A，因此诊断、字幕和进度显示不会出现两套位置。
 
 11. **队列、历史、全屏、PiP 与自动隐藏。** `PlaybackHistoryModel` 以 URI 为键保存最近位置、时长和更新时间，并限制写入频率；再次播放时只有初始化成功后才恢复位置。全屏改变窗口布局和方向，但控制按钮仍复用同一套事件；PiP 的播放、暂停、快进和快退回调也映射到这些事件。播放窗口的单击手势仅在 `PLAYING` 和 `PAUSED` 间切换，不与长按倍速同时触发。控件自动隐藏只改变 ArkUI 可见性，不停止 Native worker；单击或长按 XComponent、拖动进度条和点击任意控制都会重新显示并重置 5 秒计时。
 
@@ -1252,17 +1254,23 @@ OH_AVBuffer_GetBufferAttr(buffer, &attr);
 
 `ReadSample()` 的输出就是压缩音视频帧和对应的 `OH_AVCodecBufferAttr`。应用随后调用 `OH_AVBuffer_SetBufferAttr()` 和 `OH_*Decoder_PushInputBuffer()` 将该帧送入对应解码器。读到 EOS 时，attr flags 会带有 `AVCODEC_BUFFER_FLAGS_EOS`，输入线程据此结束或在循环播放场景下 seek 到起点继续读取。
 
+系统无法从本地文件描述符创建媒体源时，播放器会按内容探测 MPEG-2 Video 和 MPEG-4 Part 2 裸码流。分帧器从码流头读取尺寸和时间信息，建立帧和关键帧索引，供播放、跳转及拖动缩略图取帧使用。两种分帧器均支持参数稳定的 I、P 和 B 帧。MPEG-2 支持帧图像，MPEG-4 Part 2 支持矩形图像。单份码流上限为 512 MiB、100 万帧，设备须具备相应的解码能力。[MPEG-2 分帧](entry/src/main/cpp/capabilities/Mpeg2ElementaryStream.cpp) · [MPEG-4 Part 2 分帧](entry/src/main/cpp/capabilities/Mpeg4ElementaryStream.cpp)
+
 <a id="video-decoding"></a>
 
 #### 视频解码
 
 视频解码由 `VideoDecoder` 封装，创建阶段依据 UI 选择的解码器类型执行不同策略：
 
-- 自动选择：先调用 `OH_VideoDecoder_CreateByMime()`，由系统选择可用解码器；若创建、能力校验或配置失败，则仅在用户选择“自动选择”时重新使用 `SOFTWARE` 类别创建和配置软件解码器。显式选择“硬件解码”时不会静默回退，以便保留明确的失败反馈；
+- 自动选择按轨道配置中的 AVC 序列参数集识别 High 4:2:2 等扩展档次。软件解码器支持当前配置时优先尝试它。其他码流先由系统选择解码器，初始化失败后再尝试一次软件解码。
 - 硬件解码：通过 `OH_AVCodec_GetCapabilityByCategory(..., HARDWARE)` 查询解码器名称，再调用 `OH_VideoDecoder_CreateByName()`；
 - 软件解码：使用 `SOFTWARE` 类别查询并创建软件解码器。
 
-`VideoDecoder::Configure()` 使用解封装结果设置宽高、帧率、像素格式和旋转角。Sync 模式额外配置 `OH_MD_KEY_ENABLE_SYNC_MODE`；SurfaceMode 随后调用 `OH_VideoDecoder_SetSurface()`，BufferMode 则保持 window 为空。配置完成后调用 `OH_VideoDecoder_Prepare()`。
+`VideoDecoder::Configure()` 使用解封装结果设置宽高、帧率、输出像素格式、旋转角和视频轨的编解码配置。轨道标注的帧率超出能力查询范围时，播放器记录日志，由解码器实际配置决定结果。送显按样本时间戳调度。Sync 模式额外配置 `OH_MD_KEY_ENABLE_SYNC_MODE`。SurfaceMode 调用 `OH_VideoDecoder_SetSurface()`，BufferMode 保持 window 为空。配置完成后调用 `OH_VideoDecoder_Prepare()`。
+
+视频轨使用 `image/jpeg` 或 `image/mjpeg` 标记时，播放器按 Motion JPEG 创建视频解码器。
+
+播放未压缩的 RAWVIDEO 时，`Demuxer` 从视频轨读取输入像素格式，`VideoDecoder` 将该值传给解码器。输出像素格式由送显链路决定。
 
 SurfaceMode 还支持“停止时保留最后一帧”设置。开启时下发 `OH_MD_KEY_VIDEO_DECODER_BLANK_FRAME_ON_SHUTDOWN=0`，停止或销毁解码器后窗口保留最后显示内容；关闭时下发 `1`，由解码器输出黑帧。该 Key 仅对 SurfaceMode 生效，BufferMode 不配置它。
 
@@ -1277,7 +1285,7 @@ SurfaceMode 还支持“停止时保留最后一帧”设置。开启时下发 `
 
 #### 音频解码与播放
 
-音频解码由 `AudioDecoder`、`AudioOutputPump` 和 `Player` 的音频线程配合完成。整体链路如下：
+音频解码由 `AudioDecoder`、`AudioOutputPump` 和 `Player` 的音频线程配合完成。解码器使用所选音轨提供的块对齐值。对于 AMR-NB 时间单位冲突的本地 AVI，解封装器核对轨道头后校正样本时间戳，用于进度更新和音画同步。
 
 ```text
 Demuxer 读取音频压缩帧
@@ -1404,7 +1412,11 @@ OH_NativeWindow_NativeWindowHandleOpt(window, SET_TRANSFORM, transformHint);
 
 #### 播放进度与 Seek
 
-播放窗口顶部显示当前位置、总时长和可拖动 `Slider`。页面每 250 ms 调用一次 `getPlaybackInfo()`，将 Native 返回的 `positionUs` 和 `durationUs` 更新到进度条。用户正在拖动时，定时刷新只更新底层状态文本，不覆盖 Slider 的预览位置；UI 使用独立文件描述符和 `AVImageGenerator.fetchFrameByTime()` 提取最新目标位置附近的同步帧缩略图。开始拖动时立即发起取帧，后续请求以不短于 100 ms 的间隔节流；上一轮取帧尚未完成时只记录最新位置，完成后继续处理最新请求，避免持续拖动导致预览请求一直被推迟。
+播放窗口顶部显示当前位置、总时长和可拖动 `Slider`。页面每 250 ms 调用一次 `getPlaybackInfo()`，将 Native 返回的 `positionUs` 和 `durationUs` 更新到进度条。拖动期间，Slider 使用独立的预览位置，定时刷新继续更新实际播放状态。
+
+预览控制器单独打开文件描述符。容器文件通过 `AVImageGenerator.fetchFrameByTime()` 取图。播放器识别出 MPEG-2 Video 或 MPEG-4 Part 2 裸码流时，Native 从帧索引里查找离拖动位置最近的同步帧，再用对应的独立 Buffer 模式解码器取图。ArkTS 将返回的 RGBA 像素转成 PixelMap。[预览控制器](entry/src/main/ets/controller/SeekPreviewController.ets) · [Native 取帧](entry/src/main/cpp/sample/player/output/video/SeekPreviewFrame.cpp)
+
+两次预览请求的启动间隔至少为 100 ms。取帧期间只保留最新的拖动位置，供下一次请求使用。请求结束后关闭预览文件。若用户已松手或切换文件，控制器释放迟到的图片。
 
 Codec Seek 不在 ArkTS 主线程同步执行。`seekToAsync()` 使用 NAPI async work 在 Native 工作线程中调用原有精确 Seek；`SeekRequestController` 有一个执行中的请求和一个待执行位置。用户继续拖动、点击进度条、快进/快退或触发 A-B 循环时，待执行位置替换为最新目标，已替换的 Promise 返回 `superseded`，不会逐个执行已经过时的目标。停止、切换媒体或页面离开时会使待执行位置失效；已经开始的 Seek 会安全完成时间线切换，再允许释放播放器，避免线程访问已销毁的 codec 或回调上下文。
 
@@ -2066,10 +2078,10 @@ Muxer 写入音频 track
 
 | 模式 | 输入线程 | 输出线程 | EOS 提交 |
 |---|---|---|---|
-| 同步 | `AudioEncInputSyncThread()` 主动调用 `AudioEncoder::GetInputBuffer()` | `AudioEncOutputSyncThread()` 主动调用 `GetOutputBuffer()` | `SendAudioEndOfStreamSync()` 主动取得输入 Buffer |
-| 异步 | `AudioEncInputAsyncThread()` 从 `inputBufferQueue` 取回调 Buffer | `AudioEncOutputAsyncThread()` 从 `outputBufferQueue` 取回调 Buffer | `SendAudioEndOfStreamAsync()` 从输入回调队列取 Buffer |
+| 同步 | `AudioEncInputSyncThread()` 主动调用 `AudioEncoder::GetInputBuffer()` | `AudioEncOutputSyncThread()` 主动调用 `GetOutputBuffer()` | `GetDrainAudioInput()` 主动查询输入 Buffer |
+| 异步 | `AudioEncInputAsyncThread()` 从 `inputBufferQueue` 取回调 Buffer | `AudioEncOutputAsyncThread()` 从 `outputBufferQueue` 取回调 Buffer | `GetDrainAudioInputAsync()` 从输入回调队列取 Buffer |
 
-`SubmitAudioInputFrame()` 只填充已经取得的 Buffer、设置 PCM 属性并提交；不再接收同步／异步标志。停止录制时，`SendAudioEndOfStream()` 先结束并 join 音频输入线程，再选择对应的 EOS 实现。两条实现分别取得 Buffer 后交给 `AudioEncoder::NotifyEndOfStream(bufferInfo)` 设置 `AVCODEC_BUFFER_FLAGS_EOS` 并提交，输出线程继续排空。单路时 AAC 写入主 Muxer；双路时同一个 AAC 输出先后写入主、副 Muxer，再按原索引归还给 AudioEncoder。
+正常停止时，`SendAudioEndOfStream()` 停收新的 PCM，等待音频输入线程退出。`FinishAudioInput()` 提交缓存中完整的采样帧。若累计采样数不足以凑齐最后一帧 AAC-LC，先补静音至下一个 1,024 采样边界，再提交空 EOS。获取尾部 PCM 和 EOS 对应的 Buffer 共用 5 秒截止时间。输出线程继续排空已编码的 AAC，写入主 Muxer 及已启用的副 Muxer，再按原索引归还普通输出 Buffer。
 
 `AudioEncoder`和`AudioDecoder`的同步取输入、输出接口返回`int32_t`状态码，借用的Buffer和索引保存在`CodecBufferInfo`中。只有查询超时返回`AVCODEC_SAMPLE_ERR_AGAIN`；查询、Get或读取属性失败都返回错误。编码输出EOS返回`OK`并保留flags，由输出线程识别并归还一次。同步音频解码EOS在`AudioDecoder::GetOutputBuffer()`内调用Free、清空`info.buffer`并返回`AVCODEC_SAMPLE_ERR_END`，输出线程正常结束且不重复归还；该分支保留现有写法，不检查Free返回值。异步解码EOS由输出线程归还。`PushInputBuffer(info)`提交输入，普通输出通过`FreeOutputBuffer(info)`按原索引归还。
 
@@ -2972,6 +2984,7 @@ PiP启动绑定播放代次，重复启动共用同一请求；停止先让旧�
 | 检查项 | 结果 |
 |---|---|
 | 324条功能、兼容性、稳定性及新增回归用例 | Pass |
+| 容器及裸码流播放、拖动缩略图和同步、异步视频 EOS | Pass。[测试记录](ohosTest.md#current-avcodec-regression) |
 | 19套Host回归与3组验证入口检查 | Pass |
 | 24项Native宿主测试（Debug、Release） | Pass |
 | 队列恢复、成品发布、停止诊断及文件关闭真机专项（5项） | Pass |

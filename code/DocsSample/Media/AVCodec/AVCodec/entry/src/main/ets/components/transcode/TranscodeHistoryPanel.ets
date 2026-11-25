@@ -69,7 +69,7 @@ export struct TranscodeHistoryPanel {
         .padding(HISTORY_CARD_PADDING)
         .backgroundColor('#F2F4F7')
         .borderRadius(HISTORY_CARD_RADIUS)
-      }, (entry: TranscodeHistoryEntry): string => entry.id + (entry.recovered === true ? '.recovered' : ''))
+      }, (entry: TranscodeHistoryEntry): string => `${entry.id}:${entry.recovered === true}:${entry.hasFile}`)
       if (this.history.hasMore || this.history.loading) {
         Button(this.history.loading ? $r('app.string.transcode_history_loading') :
           $r('app.string.transcode_history_more'))

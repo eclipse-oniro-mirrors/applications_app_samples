@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, renameSync, rmSync, statSync,
+  writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 function readCases(source) {
@@ -45,6 +46,16 @@ function checkExpectedCases(actual, expected) {
     throw new Error(`Device case identities differ. Missing: ${missing.join(', ') || 'none'}. ` +
       `Unexpected: ${unexpected.join(', ') || 'none'}.`);
   }
+}
+
+function archiveDeviceReport(reportPath, archive, started) {
+  const metadata = statSync(reportPath);
+  if (!metadata.isFile() || metadata.size === 0 || metadata.mtimeMs < started) {
+    throw new Error('Device report is empty or stale: ' + reportPath);
+  }
+  const report = readFileSync(reportPath, 'utf8');
+  writeFileSync(archive, report);
+  return report;
 }
 
 export function parseDeviceReport(source, expectedCount, scope = '', expectedCases) {
@@ -79,20 +90,57 @@ export function parseDeviceReport(source, expectedCount, scope = '', expectedCas
 
 // 删除旧报告后执行本次任务；进程成功仍须逐项校验断言和报告归属。
 export async function verifyDeviceRun(options) {
-  const { reportPath, resultPath, expectedCount, scope = '', expectedCases, execute } = options;
-  const started = Date.now();
+  const { resultPath } = options;
+  const lockPath = resultPath + '.lock';
   mkdirSync(path.dirname(resultPath), { recursive: true });
-  const result = { status: 'running', reportPath, expectedCount, scope };
-  writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');
+  let lock;
+  try {
+    lock = openSync(lockPath, 'wx');
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      throw new Error('Device verification already owns the report: ' + lockPath, { cause: error });
+    }
+    throw error;
+  }
+  try {
+    writeFileSync(lock, String(process.pid) + '\n');
+    return await runWithReport(options);
+  } finally {
+    closeSync(lock);
+    rmSync(lockPath);
+  }
+}
+
+async function runWithReport({ reportPath, resultPath, expectedCount, scope = '', expectedCases, execute }) {
+  const started = Date.now();
+  const resultDirectory = path.dirname(resultPath);
+  mkdirSync(resultDirectory, { recursive: true });
+  const runDirectory = mkdtempSync(path.join(resultDirectory, 'device-run-'));
+  const archive = path.join(runDirectory, path.basename(reportPath));
+  const result = { status: 'running', reportPath: archive, expectedCount, scope };
+  const writeResult = () => {
+    const data = JSON.stringify(result, null, 2) + '\n';
+    writeFileSync(path.join(runDirectory, 'device-result.json'), data);
+    const temporary = path.join(runDirectory, 'latest-result.tmp');
+    writeFileSync(temporary, data);
+    renameSync(temporary, resultPath);
+  };
+  writeResult();
   try {
     rmSync(reportPath, { force: true });
-    const execution = await execute();
-    result.logPath = execution.logPath;
-    const metadata = statSync(reportPath);
-    if (!metadata.isFile() || metadata.size === 0 || metadata.mtimeMs < started) {
-      throw new Error('Device report is empty or stale: ' + reportPath);
+    try {
+      const execution = await execute(runDirectory);
+      result.logPath = execution.logPath;
+    } catch (error) {
+      try {
+        archiveDeviceReport(reportPath, archive, started);
+      } catch (archiveError) {
+        result.archiveError = archiveError.message;
+      }
+      throw error;
     }
-    Object.assign(result, parseDeviceReport(readFileSync(reportPath, 'utf8'), expectedCount, scope, expectedCases),
+    const report = archiveDeviceReport(reportPath, archive, started);
+    Object.assign(result, parseDeviceReport(report, expectedCount, scope, expectedCases),
       { status: 'passed' });
     return result;
   } catch (error) {
@@ -100,6 +148,6 @@ export async function verifyDeviceRun(options) {
     result.message = error.message;
     throw error;
   } finally {
-    writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');
+    writeResult();
   }
 }

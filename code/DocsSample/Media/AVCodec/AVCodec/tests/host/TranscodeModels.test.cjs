@@ -1220,6 +1220,230 @@ async function testExternalExportClose(mode) {
   assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
 }
 
+async function testReportPickerCloseGate() {
+  const report = entry();
+  const model = new TranscodeModel();
+  const source = '/private/report-picker-source.mp4';
+  const target = 'file://report-picker-target';
+  files.set(source, { kind: 'file' });
+  files.set(target, { kind: 'file', text: 'Original report contents' });
+  await model.openHistory(ui, report);
+  model.sourceUri = source;
+  const entered = deferred();
+  const selection = deferred();
+  const picker = mocks['@kit.CoreFileKit'].picker.DocumentViewPicker;
+  picker.prototype.save = async () => {
+    entered.resolve();
+    return selection.promise;
+  };
+  const open = io.open;
+  let targetOpens = 0;
+  io.open = async (file, flags) => {
+    if (file === target) { targetOpens++; }
+    return open(file, flags);
+  };
+  const close = io.close;
+  const inspection = deferred();
+  const inspectionEntered = deferred();
+  inspect = async () => {
+    inspectionEntered.resolve();
+    return inspection.promise;
+  };
+  io.close = async file => {
+    if (file.fd === source) { throw Error('Close outcome uncertain'); }
+    return close(file);
+  };
+  const inspecting = model.inspect(ui);
+  await inspectionEntered.promise;
+  const exporting = model.exportReport(ui);
+  await entered.promise;
+  inspection.resolve(status());
+  await inspecting;
+  assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
+  selection.resolve([target]);
+  await exporting;
+  assert.equal(targetOpens, 0, 'An unresolved close blocks the target open after selection');
+  assert.equal(files.get(target).text, 'Original report contents');
+  assert.match(model.notice, /transcode_close_unconfirmed/);
+  assert.equal(model.exporting, false);
+}
+
+async function testHistorySelectionRaces() {
+  const directory = '/private/transcodes';
+  const source = '/private/history-preflight.mp4';
+  const recoveredId = 'transcoded_1000001';
+  const recoveredPath = `${directory}/${recoveredId}.mp4`;
+  files.set(directory, { kind: 'dir' });
+  files.set(source, { kind: 'file' });
+  files.set(recoveredPath, { kind: 'file' });
+  const recovered = (await TranscodeFilesModel.list(directory)).find(item => item.id === recoveredId);
+  const selected = entry('transcoded_1000002');
+  const model = new TranscodeModel();
+  const media = mocks['@kit.MediaKit'].media;
+  const create = media.createAVMetadataExtractor;
+  const close = io.close;
+  const originalInspect = inspect;
+  const calls = [];
+  try {
+    await checkLastHistorySelection(model, media, recovered, selected, source, recoveredPath, calls);
+    assert.deepEqual(calls, ['release', 'close', 'release', 'close']);
+    assert.equal(MediaFileActivity.beginCleanup(), true);
+    MediaFileActivity.endCleanup();
+  } finally {
+    media.createAVMetadataExtractor = create;
+    io.close = close;
+    inspect = originalInspect;
+    files.delete(source);
+    files.delete(recoveredPath);
+  }
+}
+
+async function checkLastHistorySelection(model, media, recovered, selected, source, recoveredPath, calls) {
+  const metadata = deferred();
+  const metadataEntered = deferred();
+  media.createAVMetadataExtractor = async () => ({
+    fetchMetadataWithTimeout: async () => {
+      metadataEntered.resolve();
+      return metadata.promise;
+    },
+    release: async () => { calls.push('release'); }
+  });
+  const close = io.close;
+  io.close = async file => {
+    if (file.fd === recoveredPath) { calls.push('close'); }
+    return close(file);
+  };
+  const opening = model.openHistory(ui, recovered);
+  await metadataEntered.promise;
+  assert.equal(model.inspecting, false, 'Recovered metadata uses its own request identity');
+  assert.equal(MediaFileActivity.beginCleanup(), false, 'Metadata borrows a file until release and close finish');
+  model.sourceUri = source;
+  inspect = async () => status({ frames: 88 });
+  await model.inspect(ui);
+  assert.equal(model.analysis.frames, 88);
+  await model.openHistory(ui, selected);
+  metadata.resolve({ videoWidth: '1280', videoHeight: '720' });
+  await opening;
+  assert.equal(model.resultPath, `/private/transcodes/${selected.id}.mp4`);
+  assert.equal(model.notice, selected.title);
+  assert.equal(model.analysis.frames, 88);
+  const stale = model.openHistory(ui, recovered);
+  model.dispose();
+  model.activate();
+  await stale;
+  assert.equal(model.resultPath, `/private/transcodes/${selected.id}.mp4`, 'A departed page cannot publish');
+}
+
+async function testPartialHistoryDeletion(failRecoveryRead = false) {
+  const model = new TranscodeModel();
+  const directory = '/private/transcodes';
+  const report = entry('transcoded_1000003');
+  const mp4 = `${directory}/${report.id}.mp4`;
+  const json = `${directory}/${report.id}.json`;
+  const txt = 'file://partial-history-report';
+  files.set(directory, { kind: 'dir' });
+  files.set(mp4, { kind: 'file' });
+  files.set(json, { kind: 'file', text: JSON.stringify(report) });
+  files.set(txt, { kind: 'file' });
+  await model.loadHistory(ui);
+  const stored = model.history.find(item => item.id === report.id);
+  await model.openHistory(ui, stored);
+  model.queue.add('/private/input.mp4', 'Input', model.queueSettings(), false);
+  model.queue.update(model.queue.items[0].id, 'completed', 100, mp4);
+  const unlink = io.unlink;
+  const lstat = io.lstat;
+  const listFile = io.listFile;
+  const originalPickerPaths = pickerPaths;
+  let unlinkFailed = false;
+  try {
+    io.unlink = async file => {
+      if (file === json) {
+        unlinkFailed = true;
+        throw Error('Could not delete report');
+      }
+      return unlink(file);
+    };
+    io.lstat = async file => {
+      if (failRecoveryRead && unlinkFailed && file === directory) { throw Error('Could not re-read directory'); }
+      return lstat(file);
+    };
+    io.listFile = async () => { throw Error('Could not refresh history page'); };
+    await model.deleteHistoryEntry(ui, stored);
+    assert.equal(files.has(mp4), false);
+    assert.equal(files.has(json), true);
+    assert.equal(model.resultPath, '');
+    assert.equal(model.history.find(item => item.id === report.id).hasFile, false);
+    assert.equal(model.queue.items.length, 0);
+    const queue = await MediaStateFiles.read(ui.getHostContext(), 'transcode_queue.json', '{}');
+    assert.deepEqual(JSON.parse(queue).items, []);
+    assert.match(model.notice, /Could not delete report/);
+    pickerPaths = [txt];
+    await model.exportReport(ui);
+    assert.match(files.get(txt).text, /AVCodec Transcode/);
+  } finally {
+    io.unlink = unlink;
+    io.lstat = lstat;
+    io.listFile = listFile;
+    pickerPaths = originalPickerPaths;
+    files.delete(mp4);
+    files.delete(json);
+    files.delete(txt);
+  }
+}
+
+async function testLateQueueRestoreDuringHistoryDeletion() {
+  const directory = '/private/transcodes';
+  const report = entry('transcoded_1000004');
+  const mp4 = `${directory}/${report.id}.mp4`;
+  const json = `${directory}/${report.id}.json`;
+  files.set(directory, { kind: 'dir' });
+  files.set(mp4, { kind: 'file' });
+  files.set(json, { kind: 'file', text: JSON.stringify(report) });
+  const donor = new TranscodeModel();
+  donor.queue.add('/private/input.mp4', 'Delete result', donor.queueSettings(), false);
+  donor.queue.update(donor.queue.items[0].id, 'completed', 100, mp4);
+  donor.queue.add('/private/other.mp4', 'Keep', donor.queueSettings(), false);
+  await donor.persistQueue(ui);
+  const model = new TranscodeModel();
+  const read = MediaStateFiles.read;
+  const unlink = io.unlink;
+  const started = deferred();
+  const finish = deferred();
+  try {
+    MediaStateFiles.read = async (context, name, fallback) => {
+      const snapshot = await read(context, name, fallback);
+      started.resolve();
+      await finish.promise;
+      return snapshot;
+    };
+    io.unlink = async file => {
+      if (file === json) { throw Error('Could not delete report'); }
+      return unlink(file);
+    };
+    const restore = model.restoreQueue(ui);
+    await started.promise;
+    await model.loadHistory(ui);
+    const stored = model.history.find(item => item.id === report.id);
+    const deletion = model.deleteHistoryEntry(ui, stored);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(files.has(mp4), true, 'Deletion waits for the existing queue restore');
+    finish.resolve();
+    await Promise.all([restore, deletion]);
+    assert.equal(files.has(mp4), false);
+    assert.equal(model.queue.items.length, 1);
+    assert.equal(model.queue.items[0].title, 'Keep');
+    const saved = await read(ui.getHostContext(), 'transcode_queue.json', '{}');
+    assert.equal(JSON.parse(saved).items[0].title, 'Keep');
+    assert.equal(JSON.parse(saved).items.length, 1);
+  } finally {
+    finish.resolve();
+    MediaStateFiles.read = read;
+    io.unlink = unlink;
+    files.delete(mp4);
+    files.delete(json);
+  }
+}
+
 function testAuxiliaryCloseFailures() {
   const { spawnSync } = require('node:child_process');
   const modes = ['state-write', 'state-sync', 'state-close', 'state-write-close', 'state-sync-close',
@@ -1227,7 +1451,7 @@ function testAuxiliaryCloseFailures() {
     'preview-close-bitmap', 'preview-close-stale-open', 'preview-close-stale-bitmap',
     'execution-close-complete', 'execution-close-failed', 'history-report-close', 'history-report-native-failed',
     'history-report-source-close', 'history-report-write-close', 'history-report-sync-close', 'history-report-success',
-    'video-export-close', 'video-export-copy-close', 'report-export-write-close'];
+    'video-export-close', 'video-export-copy-close', 'report-export-write-close', 'report-picker-close-gate'];
   for (const mode of modes) {
     const result = spawnSync(process.execPath, [__filename, process.argv[2], mode],
       { encoding: 'utf8', timeout: 20000 });
@@ -1767,6 +1991,11 @@ async function testReusedDescriptor(closer, fd) {
 
 function runFocusedTest(mode) {
   if (mode === 'video-recovery') { return testRecoveredVideo(); }
+  if (mode === 'history-selection-races') { return testHistorySelectionRaces(); }
+  if (mode === 'history-partial-deletion') { return testPartialHistoryDeletion(); }
+  if (mode === 'history-partial-deletion-unreadable') { return testPartialHistoryDeletion(true); }
+  if (mode === 'history-deletion-during-queue-restore') { return testLateQueueRestoreDuringHistoryDeletion(); }
+  if (mode === 'report-picker-close-gate') { return testReportPickerCloseGate(); }
   if (mode.startsWith('video-export-') || mode.startsWith('report-export-')) { return testExternalExportClose(mode); }
   if (mode === 'file-entity-after-close') { return testFileEntityAfterClose(); }
   if (mode === 'session-journal') { return testInterruptedSessionJournal(); }
@@ -1787,6 +2016,10 @@ function runFocusedTest(mode) {
   .then(testQualityProfiles)
   .then(testBatchOperations)
   .then(testRecoveredVideo)
+  .then(testHistorySelectionRaces)
+  .then(testPartialHistoryDeletion)
+  .then(() => testPartialHistoryDeletion(true))
+  .then(testLateQueueRestoreDuringHistoryDeletion)
   .then(testPreviewDisposal)
   .then(testPreviewLoadFailures)
   .then(testPreviewEarlyCancellation)
