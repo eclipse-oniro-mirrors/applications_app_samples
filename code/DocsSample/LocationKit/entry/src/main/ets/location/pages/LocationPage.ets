@@ -121,7 +121,7 @@ export struct LocationPage {
         // [EndExclude location_get_current_location]
       });
     } catch (err) {
-      console.error('errCode:' + err.code + '', message:''  + err.message);
+      console.error('errCode:' + err.code + ', message:'  + err.message);
       // [StartExclude location_get_current_location]
       this.addLog(`getCurrentLocation failed: ${JSON.stringify(err)}`);
       // [EndExclude location_get_current_location]
