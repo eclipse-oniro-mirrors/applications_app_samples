@@ -17,10 +17,10 @@
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 
-function prikeyEncoding() {
+async function prikeyEncoding() {
   try {
     let rsaGenerator = cryptoFramework.createAsyKeyGenerator('RSA1024');
-    let keyPair = rsaGenerator.generateKeyPairSync();
+    let keyPair = await rsaGenerator.generateKeyPair();
     let options: cryptoFramework.KeyEncodingConfig = {
         password: '123456',
         cipherName: 'AES-128-CBC'

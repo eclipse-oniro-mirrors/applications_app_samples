@@ -55,7 +55,7 @@ static OH_Crypto_ErrCode doScryptSetParams(OH_CryptoKdfParams **params)
     uint64_t n = 1024;  // CPU/内存开销参数。
     uint64_t r = 8;     // 块大小参数。
     uint64_t p = 16;    // 并行化参数。
-    uint64_t maxMem = 1067008;  // 最大内存限制（字节）。
+    uint64_t maxMem = 1024 * 16 * 8 * 10;  // 最大内存限制（字节）。
 
     Crypto_DataBlob nData = { .data = reinterpret_cast<uint8_t *>(&n), .len = sizeof(uint64_t) };
     Crypto_DataBlob rData = { .data = reinterpret_cast<uint8_t *>(&r), .len = sizeof(uint64_t) };

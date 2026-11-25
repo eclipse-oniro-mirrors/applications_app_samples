@@ -40,6 +40,7 @@ static OH_Crypto_ErrCode doChaCha20Encrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSym
     Crypto_DataBlob *msgBlob, Crypto_DataBlob *encData)
 {
     OH_CryptoSymCipher *encCtx = nullptr;
+    Crypto_DataBlob finalOut = {.data = nullptr, .len = 0};
     OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("ChaCha20", &encCtx);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
@@ -48,12 +49,18 @@ static OH_Crypto_ErrCode doChaCha20Encrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSym
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymCipher_Final(encCtx, msgBlob, encData);
+    ret = OH_CryptoSymCipher_Update(encCtx, msgBlob, encData);
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    // 加密数据已通过update传入，此处data传入null。
+    ret = OH_CryptoSymCipher_Final(encCtx, nullptr, &finalOut);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
 
 end:
+    OH_Crypto_FreeDataBlob(&finalOut);
     OH_CryptoSymCipher_Destroy(encCtx);
     return ret;
 }
@@ -63,6 +70,7 @@ static OH_Crypto_ErrCode doChaCha20Decrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSym
     Crypto_DataBlob *encData, Crypto_DataBlob *decData)
 {
     OH_CryptoSymCipher *decCtx = nullptr;
+    Crypto_DataBlob finalOut = {.data = nullptr, .len = 0};
     OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("ChaCha20", &decCtx);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
@@ -71,12 +79,18 @@ static OH_Crypto_ErrCode doChaCha20Decrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSym
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymCipher_Final(decCtx, encData, decData);
+    ret = OH_CryptoSymCipher_Update(decCtx, encData, decData);
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    // 解密数据已通过update传入，此处data传入null。
+    ret = OH_CryptoSymCipher_Final(decCtx, nullptr, &finalOut);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
 
 end:
+    OH_Crypto_FreeDataBlob(&finalOut);
     OH_CryptoSymCipher_Destroy(decCtx);
     return ret;
 }
