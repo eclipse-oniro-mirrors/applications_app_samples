@@ -21,7 +21,6 @@ const DOMAIN = 0x0000;
 @Entry
 @Component
 struct Index {
-  // [StartExclude ImmersiveLayoutInsets_start]
   @StorageProp('topAvoidHeight')
   topAvoidHeight: number = 0;
   @StorageProp('bottomAvoidHeight')
@@ -32,6 +31,7 @@ struct Index {
   rightAvoidWidth: number = 0;
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
+  // [StartExclude ImmersiveLayoutInsets_start]
 
   @State orientationText: string = 'Unknown';
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid area insets.';
