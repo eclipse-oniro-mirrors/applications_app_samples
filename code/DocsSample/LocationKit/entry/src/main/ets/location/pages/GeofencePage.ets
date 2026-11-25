@@ -135,7 +135,7 @@ export struct GeofencePage {
           console.error('geofenceTransitionCallback: err=' + JSON.stringify(err));
         }
         if (transition) {
-          console.info("GeofenceTransition: " + JSON.stringify(transition));
+          console.info('GeofenceTransition: ' + JSON.stringify(transition));
         }
         // [StartExclude geofence_add_fence]
         if (err) {

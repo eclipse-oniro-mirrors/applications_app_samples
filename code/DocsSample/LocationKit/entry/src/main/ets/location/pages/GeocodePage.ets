@@ -77,7 +77,7 @@ export struct GeocodePage {
       this.addLog(`isGeocoderAvailable: ${isAvailable}`);
       // [EndExclude geocode_is_available]
     } catch (err) {
-      console.error("errCode:" + err.code + ", message:"  + err.message);
+      console.error('errCode:' + err.code + ', message:'  + err.message);
       // [StartExclude geocode_is_available]
       this.addLog(`isGeocoderAvailable failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_is_available]
@@ -99,7 +99,7 @@ export struct GeocodePage {
       if (geoLocationManager.isGeocoderAvailable()) {
         geoLocationManager.getAddressesFromLocation(reverseGeocodeRequest, (err, data) => {
           if (err) {
-            console.error("getAddressesFromLocation errCode:" + err.code + ", message:"  + err.message);
+            console.error('getAddressesFromLocation errCode:' + err.code + ', message:'  + err.message);
           } else {
             console.info('getAddressesFromLocation data: ' + JSON.stringify(data));
           }
@@ -114,7 +114,7 @@ export struct GeocodePage {
         });
       }
     } catch (err) {
-      console.error("errCode:" + err.code + ", message:"  + err.message);
+      console.error('errCode:' + err.code + ', message:'  + err.message);
       // [StartExclude geocode_reverse_geocode]
       this.addLog(`getAddressesFromLocation failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_reverse_geocode]
@@ -135,7 +135,7 @@ export struct GeocodePage {
       if (geoLocationManager.isGeocoderAvailable()) {
         geoLocationManager.getAddressesFromLocationName(geocodeRequest, (err, data) => {
           if (err) {
-            console.error("getAddressesFromLocationName errCode:" + err.code + ", message:"  + err.message);
+            console.error('getAddressesFromLocationName errCode:' + err.code + ', message:'  + err.message);
           } else {
             console.info('getAddressesFromLocationName data: ' + JSON.stringify(data));
           }
@@ -150,7 +150,7 @@ export struct GeocodePage {
         });
       }
     } catch (err) {
-      console.error("errCode:" + err.code + ", message:"  + err.message);
+      console.error('errCode:' + err.code + ', message:'  + err.message);
       // [StartExclude geocode_forward_geocode]
       this.addLog(`getAddressesFromLocationName failed: ${JSON.stringify(err)}`);
       // [EndExclude geocode_forward_geocode]

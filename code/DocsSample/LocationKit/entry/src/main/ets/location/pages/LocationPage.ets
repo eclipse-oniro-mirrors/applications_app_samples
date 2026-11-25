@@ -121,7 +121,7 @@ export struct LocationPage {
         // [EndExclude location_get_current_location]
       });
     } catch (err) {
-      console.error("errCode:" + err.code + ", message:"  + err.message);
+      console.error('errCode:' + err.code + '', message:''  + err.message);
       // [StartExclude location_get_current_location]
       this.addLog(`getCurrentLocation failed: ${JSON.stringify(err)}`);
       // [EndExclude location_get_current_location]
@@ -149,7 +149,7 @@ export struct LocationPage {
       this.addLog('on locationChange started');
       // [EndExclude location_on_location_change]
     } catch (err) {
-      console.error("errCode:" + err.code + ", message:"  + err.message);
+      console.error('errCode:' + err.code + ', message:'  + err.message);
       // [StartExclude location_on_location_change]
       this.addLog(`on locationChange failed: ${JSON.stringify(err)}`);
       // [EndExclude location_on_location_change]
