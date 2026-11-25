@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 // [Start ImmersiveLayout_start]
-import { window, display } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0x0000;
@@ -22,16 +22,14 @@ const EMPTY_AVOID_AREA: window.AvoidArea = {
   topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
 };
 
-// 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段（top/left）精确计算
-// 屏幕边缘到避让区内边缘的距离，区别于避让区边衬方案仅取height/width
-const extractPadding = (area: window.AvoidArea): window.AvoidAreaInsets => {
-  const w = display.getDefaultDisplaySync().width;
-  const h = display.getDefaultDisplaySync().height;
+// 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段精确计算
+// 窗口边缘到避让区内边缘的距离，区别于避让区边衬方案仅取height/width
+const extractPadding = (area: window.AvoidArea, winWidth: number, winHeight: number): window.AvoidAreaInsets => {
   return {
     top: area.topRect.height > 0 ? area.topRect.height + area.topRect.top : 0,
-    bottom: area.bottomRect.height > 0 ? h - area.bottomRect.top : 0,
+    bottom: area.bottomRect.height > 0 ? winHeight - area.bottomRect.top : 0,
     left: area.leftRect.width > 0 ? area.leftRect.left + area.leftRect.width : 0,
-    right: area.rightRect.width > 0 ? w - area.rightRect.left : 0,
+    right: area.rightRect.width > 0 ? winWidth - area.rightRect.left : 0,
   };
 };
 
@@ -39,12 +37,8 @@ const extractPadding = (area: window.AvoidArea): window.AvoidAreaInsets => {
 @Component
 struct Index {
   // [StartExclude ImmersiveLayout_start]
-  @StorageProp('systemAvoidArea')
-  systemAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
   @StorageProp('cutoutAvoidArea')
   cutoutAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
-  @StorageProp('navigationAvoidArea')
-  navigationAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
 
@@ -52,18 +46,15 @@ struct Index {
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
   private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
-  // 各类型避让区按方位精确计算padding，同方向多类型取较大值合并
-  private topAvoid(): number {
-    return Math.max(extractPadding(this.systemAvoidArea).top, extractPadding(this.cutoutAvoidArea).top);
+  // 从挖孔避让区按方位精确计算padding
+  private winWidth(): number {
+    return this.mainWindow?.getWindowProperties().windowRect.width ?? 0;
   }
-  private bottomAvoid(): number {
-    return Math.max(extractPadding(this.navigationAvoidArea).bottom, extractPadding(this.cutoutAvoidArea).bottom);
+  private winHeight(): number {
+    return this.mainWindow?.getWindowProperties().windowRect.height ?? 0;
   }
-  private leftAvoid(): number {
-    return Math.max(extractPadding(this.systemAvoidArea).left, extractPadding(this.cutoutAvoidArea).left);
-  }
-  private rightAvoid(): number {
-    return Math.max(extractPadding(this.systemAvoidArea).right, extractPadding(this.cutoutAvoidArea).right);
+  private cutoutPadding(): window.AvoidAreaInsets {
+    return extractPadding(this.cutoutAvoidArea, this.winWidth(), this.winHeight());
   }
 
   aboutToAppear(): void {
@@ -108,10 +99,10 @@ struct Index {
       }
       .backgroundColor('#2786d9')
       .padding({
-        top: this.getUIContext().px2vp(this.topAvoid()) + 10,
+        top: this.getUIContext().px2vp(this.cutoutPadding().top) + 10,
         bottom: 10,
-        left: this.getUIContext().px2vp(this.leftAvoid()),
-        right: this.getUIContext().px2vp(this.rightAvoid())
+        left: this.getUIContext().px2vp(this.cutoutPadding().left),
+        right: this.getUIContext().px2vp(this.cutoutPadding().right)
       })
 
       Scroll() {
@@ -161,8 +152,8 @@ struct Index {
       .borderRadius(15)
       .width('80%')
       .margin({
-        left: this.getUIContext().px2vp(this.leftAvoid()),
-        right: this.getUIContext().px2vp(this.rightAvoid())
+        left: this.getUIContext().px2vp(this.cutoutPadding().left),
+        right: this.getUIContext().px2vp(this.cutoutPadding().right)
       })
       .layoutWeight(1)
 
@@ -175,16 +166,16 @@ struct Index {
       .backgroundColor('#96dffa')
       .padding({
         top: 10,
-        bottom: this.getUIContext().px2vp(this.bottomAvoid()) + 10,
-        left: this.getUIContext().px2vp(this.leftAvoid()),
-        right: this.getUIContext().px2vp(this.rightAvoid())
+        bottom: this.getUIContext().px2vp(this.cutoutPadding().bottom) + 10,
+        left: this.getUIContext().px2vp(this.cutoutPadding().left),
+        right: this.getUIContext().px2vp(this.cutoutPadding().right)
       })
     }
     .width('100%')
     .height('100%')
     .padding({
-      left: this.getUIContext().px2vp(this.leftAvoid()),
-      right: this.getUIContext().px2vp(this.rightAvoid())
+      left: this.getUIContext().px2vp(this.cutoutPadding().left),
+      right: this.getUIContext().px2vp(this.cutoutPadding().right)
     })
     .alignItems(HorizontalAlign.Center)
     .backgroundColor('#d5d5d5')
