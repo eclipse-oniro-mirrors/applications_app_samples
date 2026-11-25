@@ -58,7 +58,7 @@ export default function pageTextTest(): void {
       await input.click();
       await driver.delayMs(300);
       await driver.pressBack();
-      // 没有软键盘时，返回操作可能会使 Ability 离开前台；再次将其调回前台。
+      // 没有软键盘时，返回操作可能会使Ability离开前台；再次将其调回前台。
       await delegator.startAbility({ bundleName: bundleName, abilityName: 'EntryAbility' });
       await driver.delayMs(500);
 
@@ -84,7 +84,7 @@ export default function pageTextTest(): void {
       await click('collectText');
       const result: TestComponent = await driver.findComponent(ON.id('pageTextJson'));
       const json: string = await result.getText();
-      // 独立于 Library 解析器进行解析，以检查 API 返回结果。
+      // 独立于Library解析器进行解析，以检查API返回结果。
       const parsed: PageTextResult = JSON.parse(json) as PageTextResult;
       hilog.info(DOMAIN, TAG, 'schemaVersion=%{public}d expected=1', parsed.schemaVersion);
       expect(parsed.schemaVersion).assertEqual(1);
@@ -122,7 +122,7 @@ export default function pageTextTest(): void {
     });
 
     beforeEach(async (): Promise<void> => {
-      // 当运行器跳过 afterEach 钩子时，也恢复失败用例留下的状态。
+      // 当运行器跳过afterEach钩子时，也恢复失败用例留下的状态。
       await restoreSamplePage('beforeEach');
     });
 
@@ -130,7 +130,7 @@ export default function pageTextTest(): void {
       await restoreSamplePage('afterEach');
     });
 
-    // 验证初始文本、Unicode 文本和可见占位符。
+    // 验证初始文本、Unicode文本和可见占位符。
     it('UIAgentGetPageText_InitialTextAndUnicode_001', 0, async (): Promise<void> => {
       const caseName: string = 'UIAgentGetPageText_InitialTextAndUnicode_001';
       hilog.info(DOMAIN, TAG, '%{public}s begin', caseName);
