@@ -39,7 +39,7 @@ struct SetSplitRatioAbility {
               abilityName: 'SecondAbility',
               parameters: {
                 // 自定义信息
-                info: '从SetSplitRatioAbilityAbility启动SecondAbility'
+                info: '从SetSplitRatioAbility启动SecondAbility'
               }
             };
 
