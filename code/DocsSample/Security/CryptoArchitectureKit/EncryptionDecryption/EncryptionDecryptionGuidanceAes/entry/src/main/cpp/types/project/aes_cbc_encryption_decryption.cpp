@@ -19,7 +19,7 @@
 #include <cstring>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestAesCbc()
+OH_Crypto_ErrCode DoTestAesCbc()
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
     OH_CryptoSymCipher *encCtx = nullptr;

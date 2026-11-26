@@ -18,7 +18,7 @@
 #include <string>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestPriKeyPkcs1Decoded()
+OH_Crypto_ErrCode DoTestPriKeyPkcs1Decoded()
 {
     std::string priKeyPkcs1EncodingStr =
         "-----BEGIN RSA PRIVATE KEY-----\n"

@@ -223,7 +223,7 @@ void CleanupContext(CryptoContext *ctx)
 }
 } // namespace ECIES
 
-OH_Crypto_ErrCode doNativeTest()
+OH_Crypto_ErrCode DoNativeTest()
 {
     ECIES::CryptoContext ctxA = {};
     ECIES::CryptoContext ctxB = {};

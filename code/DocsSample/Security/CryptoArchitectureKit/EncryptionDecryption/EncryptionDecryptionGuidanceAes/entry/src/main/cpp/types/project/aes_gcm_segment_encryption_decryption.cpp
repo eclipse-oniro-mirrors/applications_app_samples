@@ -21,7 +21,7 @@
 
 #define OH_CRYPTO_GCM_TAG_LEN 16
 #define OH_CRYPTO_MAX_TEST_DATA_LEN 128
-OH_Crypto_ErrCode doTestAesGcmSeg()
+OH_Crypto_ErrCode DoTestAesGcmSeg()
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
     OH_CryptoSymCipher *encCtx = nullptr;

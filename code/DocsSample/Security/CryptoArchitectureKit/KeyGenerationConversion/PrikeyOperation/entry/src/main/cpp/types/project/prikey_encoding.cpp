@@ -33,7 +33,7 @@ static OH_Crypto_ErrCode SetParams(OH_CryptoPrivKeyEncodingParams *params)
     return CRYPTO_SUCCESS;
 }
 
-OH_Crypto_ErrCode doTestPriKeyPkcs1Encoded()
+OH_Crypto_ErrCode DoTestPriKeyPkcs1Encoded()
 {
     OH_CryptoAsymKeyGenerator *keyGen = nullptr;
     OH_Crypto_ErrCode ret = OH_CryptoAsymKeyGenerator_Create("RSA1024", &keyGen);

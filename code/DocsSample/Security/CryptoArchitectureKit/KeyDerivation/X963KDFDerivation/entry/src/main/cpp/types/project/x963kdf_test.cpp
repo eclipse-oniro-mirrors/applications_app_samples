@@ -19,7 +19,7 @@
 #include <cstring>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestX963Kdf()
+OH_Crypto_ErrCode DoTestX963Kdf()
 {
     // 创建X963KDF参数对象。
     OH_CryptoKdfParams *params = nullptr;

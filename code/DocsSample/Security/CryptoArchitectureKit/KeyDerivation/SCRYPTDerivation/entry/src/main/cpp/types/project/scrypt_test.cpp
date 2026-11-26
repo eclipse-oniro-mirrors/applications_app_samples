@@ -20,7 +20,7 @@
 #include <cstring>
 #include "file.h"
 
-static OH_Crypto_ErrCode doSetSaltAndPassword(OH_CryptoKdfParams **params)
+static OH_Crypto_ErrCode DoSetSaltAndPassword(OH_CryptoKdfParams **params)
 {
     const char *password = "123456";
     const char *salt = "saltstring";
@@ -45,7 +45,7 @@ static OH_Crypto_ErrCode doSetSaltAndPassword(OH_CryptoKdfParams **params)
 }
 
 // 设置参数函数
-static OH_Crypto_ErrCode doScryptSetParams(OH_CryptoKdfParams **params)
+static OH_Crypto_ErrCode DoScryptSetParams(OH_CryptoKdfParams **params)
 {
     OH_Crypto_ErrCode ret = OH_CryptoKdfParams_Create("SCRYPT", params);
     if (ret != CRYPTO_SUCCESS) {
@@ -62,7 +62,7 @@ static OH_Crypto_ErrCode doScryptSetParams(OH_CryptoKdfParams **params)
     Crypto_DataBlob pData = { .data = reinterpret_cast<uint8_t *>(&p), .len = sizeof(uint64_t) };
     Crypto_DataBlob maxMemData = { .data = reinterpret_cast<uint8_t *>(&maxMem), .len = sizeof(uint64_t) };
 
-    ret = doSetSaltAndPassword(params);
+    ret = DoSetSaltAndPassword(params);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
@@ -91,7 +91,7 @@ end:
     return ret;
 }
 
-static OH_Crypto_ErrCode doScryptDerive(OH_CryptoKdfParams *params, uint32_t keyLength, Crypto_DataBlob *out)
+static OH_Crypto_ErrCode DoScryptDerive(OH_CryptoKdfParams *params, uint32_t keyLength, Crypto_DataBlob *out)
 {
     // 创建密钥派生函数对象。
     OH_CryptoKdf *kdfCtx = nullptr;
@@ -113,20 +113,20 @@ static OH_Crypto_ErrCode doScryptDerive(OH_CryptoKdfParams *params, uint32_t key
     return ret;
 }
 
-OH_Crypto_ErrCode doTestScrypt()
+OH_Crypto_ErrCode DoTestScrypt()
 {
     OH_CryptoKdfParams *params = nullptr;
     Crypto_DataBlob out = {0};
     uint32_t keyLength = 32; // 生成32字节的密钥。
 
     // 设置参数。
-    OH_Crypto_ErrCode ret = doScryptSetParams(&params);
+    OH_Crypto_ErrCode ret = DoScryptSetParams(&params);
     if (ret != CRYPTO_SUCCESS) {
         return ret;
     }
 
     // 派生密钥。
-    ret = doScryptDerive(params, keyLength, &out);
+    ret = DoScryptDerive(params, keyLength, &out);
     if (ret != CRYPTO_SUCCESS) {
         OH_CryptoKdfParams_Destroy(params);
         return ret;

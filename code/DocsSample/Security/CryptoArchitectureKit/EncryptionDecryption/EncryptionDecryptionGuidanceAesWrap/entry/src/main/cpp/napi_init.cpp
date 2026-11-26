@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doTestAesWrap(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesWrap(), &ret);
+    napi_create_int32(env, DoTestAesWrap(), &ret);
     return ret;
 }
 
