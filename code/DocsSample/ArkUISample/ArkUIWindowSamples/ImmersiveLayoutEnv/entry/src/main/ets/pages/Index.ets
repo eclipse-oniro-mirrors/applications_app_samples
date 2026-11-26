@@ -33,6 +33,7 @@ struct Index {
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
 // [End ImmersiveLayoutEnv_start]
+// [StartExclude ImmersiveLayoutEnv3_start]
   @State orientationText: string = 'Unknown';
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas and cutout handling.';
 
@@ -71,6 +72,7 @@ struct Index {
       hilog.error(DOMAIN, 'ImmersiveLayout', this.statusText);
     }
   }
+// [EndExclude ImmersiveLayoutEnv3_start]
 // [Start ImmersiveLayoutEnv3_start]
   build() {
     Column() {
