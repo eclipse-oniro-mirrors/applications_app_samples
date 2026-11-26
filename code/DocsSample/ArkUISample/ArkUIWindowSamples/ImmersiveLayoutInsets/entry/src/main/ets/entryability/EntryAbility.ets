@@ -17,7 +17,7 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
-const DOMAIN = 0x0000;
+const DOMAIN = 0xF811;
 
 export default class EntryAbility extends UIAbility {
   // [StartExclude ImmersiveLayoutInsets_start]
@@ -27,13 +27,13 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onCreate');
   }
 
   onDestroy(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onDestroy');
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
@@ -48,15 +48,15 @@ export default class EntryAbility extends UIAbility {
   onWindowStageDestroy(): void {
     this.mainWindow?.offAvoidAreaInsetsChange();
     AppStorage.delete('mainWindow');
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onWindowStageDestroy');
   }
 
   onForeground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onForeground');
   }
 
   onBackground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onBackground');
   }
   // [EndExclude ImmersiveLayoutInsets_start]
 
@@ -66,16 +66,19 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
       this.initAvoidAreaInsets(this.mainWindow);
-      const insetsCallback = () => {
-        const insets = this.mainWindow!.getAvoidAreaInsets();
+      const insetsCallback = (): void => {
+        const insets: window.AvoidAreaInsets | undefined = this.mainWindow?.getAvoidAreaInsets();
+        if (!insets) {
+          return;
+        }
         AppStorage.setOrCreate('topAvoidHeight', insets.top);
         AppStorage.setOrCreate('bottomAvoidHeight', insets.bottom);
         AppStorage.setOrCreate('leftAvoidWidth', insets.left);
         AppStorage.setOrCreate('rightAvoidWidth', insets.right);
-      }
+      };
       this.mainWindow.onAvoidAreaInsetsChange(insetsCallback);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to initialize avoid area insets listener. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', 'Failed to initialize avoid area insets listener. Cause: %{public}s', JSON.stringify(err));
     }
   }
 
@@ -87,7 +90,7 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('leftAvoidWidth', insets.left);
       AppStorage.setOrCreate('rightAvoidWidth', insets.right);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to init avoid area insets. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', 'Failed to init avoid area insets. Cause: %{public}s', JSON.stringify(err));
     }
   }
 }

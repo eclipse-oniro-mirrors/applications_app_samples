@@ -17,7 +17,7 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
-const DOMAIN = 0x0000;
+const DOMAIN = 0xF811;
 
 export default class EntryAbility extends UIAbility {
   // [StartExclude ImmersiveLayout_start]
@@ -27,13 +27,13 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onCreate');
   }
 
   onDestroy(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onDestroy');
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
@@ -48,15 +48,15 @@ export default class EntryAbility extends UIAbility {
   onWindowStageDestroy(): void {
     this.mainWindow?.off('avoidAreaChange');
     AppStorage.delete('mainWindow');
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onWindowStageDestroy');
   }
 
   onForeground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onForeground');
   }
 
   onBackground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
+    hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onBackground');
   }
     // [EndExclude ImmersiveLayout_start]
 
@@ -73,7 +73,7 @@ export default class EntryAbility extends UIAbility {
         }
       });
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to initialize avoid area listener. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to initialize avoid area listener. Cause: %{public}s', JSON.stringify(err));
     }
   }
 
@@ -82,7 +82,7 @@ export default class EntryAbility extends UIAbility {
       // 按需只获取挖孔避让区，返回完整AvoidArea，保留位置与尺寸
       AppStorage.setOrCreate('cutoutAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to init safe area. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to init safe area. Cause: %{public}s', JSON.stringify(err));
     }
   }
 }

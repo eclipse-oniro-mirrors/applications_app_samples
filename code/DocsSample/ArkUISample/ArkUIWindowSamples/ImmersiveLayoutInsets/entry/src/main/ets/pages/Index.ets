@@ -16,7 +16,9 @@
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const DOMAIN = 0x0000;
+const DOMAIN = 0xF811;
+// 额外内边距：在避让区边衬基础上增加的安全间距
+const EXTRA_PADDING: number = 10;
 
 @Entry
 @Component
@@ -64,11 +66,11 @@ struct Index {
     try {
       await this.mainWindow.setPreferredOrientation(orientation);
       this.statusText = `setPreferredOrientation(${label}) success`;
-      hilog.info(DOMAIN, 'ImmersiveLayoutInsets', this.statusText);
+      hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', this.statusText);
       this.refreshOrientationText();
     } catch (err) {
       this.statusText = `setPreferredOrientation(${label}) failed: ${JSON.stringify(err)}`;
-      hilog.error(DOMAIN, 'ImmersiveLayoutInsets', this.statusText);
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', this.statusText);
     }
   }
   // [EndExclude ImmersiveLayoutInsets_start]
@@ -76,15 +78,15 @@ struct Index {
     Column() {
       // 避让顶部
       Row() {
-        Text('Top Container')
+        Text($r('app.string.top_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#2786d9')
+      .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.getUIContext().px2vp(this.topAvoidHeight) + 10,
-        bottom: 10,
+        top: this.getUIContext().px2vp(this.topAvoidHeight) + EXTRA_PADDING,
+        bottom: EXTRA_PADDING,
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })
@@ -104,33 +106,33 @@ struct Index {
           Text(`rightAvoidWidth: ${this.rightAvoidWidth}`)
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
-            .fontColor('#666666')
+            .fontColor($r('app.color.secondary_text_color'))
 
           Row({ space: 8 }) {
-            Button('Auto Rotation')
+            Button($r('app.string.auto_rotation'))
               .layoutWeight(1)
               .onClick(() => {
                 void this.setOrientation(window.Orientation.AUTO_ROTATION, 'AUTO_ROTATION');
               })
 
-            Button('Portrait')
+            Button($r('app.string.portrait'))
               .layoutWeight(1)
-              .backgroundColor('#0A7A5A')
+              .backgroundColor($r('app.color.portrait_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.PORTRAIT, 'PORTRAIT');
               })
 
-            Button('Landscape')
+            Button($r('app.string.landscape'))
               .layoutWeight(1)
-              .backgroundColor('#AD5C00')
+              .backgroundColor($r('app.color.landscape_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.LANDSCAPE, 'LANDSCAPE');
               })
           }
           .width('100%')
 
-          Text('Insets test: rotate the app and observe whether avoid area insets change.')
-            .fontColor('#666666')
+          Text($r('app.string.insets_test_hint'))
+            .fontColor($r('app.color.secondary_text_color'))
         }
         .width('100%')
       }
@@ -145,15 +147,15 @@ struct Index {
       .layoutWeight(1)
       // 避让底部
       Row() {
-        Text('Bottom Container')
+        Text($r('app.string.bottom_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#96dffa')
+      .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: 10,
-        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight) + 10,
+        top: EXTRA_PADDING,
+        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight) + EXTRA_PADDING,
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })
@@ -165,7 +167,7 @@ struct Index {
       right: this.getUIContext().px2vp(this.rightAvoidWidth)
     })
     .alignItems(HorizontalAlign.Center)
-    .backgroundColor('#d5d5d5')
+    .backgroundColor($r('app.color.page_background'))
     .justifyContent(FlexAlign.SpaceBetween)
   }
 }
