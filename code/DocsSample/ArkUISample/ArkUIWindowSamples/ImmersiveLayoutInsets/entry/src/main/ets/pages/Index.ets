@@ -91,6 +91,7 @@ struct Index {
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })
 
+      // [StartExclude ImmersiveLayoutInsets_start]
       Scroll() {
         Column({ space: 12 }) {
           Row() {
@@ -140,6 +141,7 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
+      // [EndExclude ImmersiveLayoutInsets_start]
       .margin({
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
