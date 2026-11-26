@@ -161,7 +161,7 @@ static OH_Crypto_ErrCode ValidateSm2KeyPair(OH_CryptoKeyPair *keyPair)
     return CRYPTO_SUCCESS;
 }
 
-OH_Crypto_ErrCode doTestSm2GenKeyPairBySpec()
+OH_Crypto_ErrCode DoTestSm2GenKeyPairBySpec()
 {
     Sm2Params params = {};
     PrepareSm2Params(&params);

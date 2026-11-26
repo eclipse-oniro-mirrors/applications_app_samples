@@ -141,7 +141,7 @@ static OH_Crypto_ErrCode ValidateRsaKeyPair(OH_CryptoKeyPair *keyPair)
     return CRYPTO_SUCCESS;
 }
 
-OH_Crypto_ErrCode doTestRsaGenKeyPairBySpec()
+OH_Crypto_ErrCode DoTestRsaGenKeyPairBySpec()
 {
     RsaParams params = {};
     PrepareRsaParams(&params);

@@ -17,8 +17,8 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestEccDataConvert();
-OH_Crypto_ErrCode doTestEccPointUncompressedToCompressed();
-OH_Crypto_ErrCode doTestEccPointCompressedToPoint();
+OH_Crypto_ErrCode DoTestEccDataConvert();
+OH_Crypto_ErrCode DoTestEccPointUncompressedToCompressed();
+OH_Crypto_ErrCode DoTestEccPointCompressedToPoint();
 
 #endif // FILE_H

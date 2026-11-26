@@ -20,7 +20,7 @@
 #include "file.h"
 
 // 参数赋值函数
-static OH_Crypto_ErrCode doChaCha20SetParams(Crypto_DataBlob *ivBlob, OH_CryptoSymCipherParams **params)
+static OH_Crypto_ErrCode DoChaCha20SetParams(Crypto_DataBlob *ivBlob, OH_CryptoSymCipherParams **params)
 {
     OH_Crypto_ErrCode ret = OH_CryptoSymCipherParams_Create(params);
     if (ret != CRYPTO_SUCCESS) {
@@ -36,7 +36,7 @@ static OH_Crypto_ErrCode doChaCha20SetParams(Crypto_DataBlob *ivBlob, OH_CryptoS
 }
 
 // 加密函数
-static OH_Crypto_ErrCode doChaCha20Encrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+static OH_Crypto_ErrCode DoChaCha20Encrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
     Crypto_DataBlob *msgBlob, Crypto_DataBlob *encData)
 {
     OH_CryptoSymCipher *encCtx = nullptr;
@@ -66,7 +66,7 @@ end:
 }
 
 // 解密函数
-static OH_Crypto_ErrCode doChaCha20Decrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+static OH_Crypto_ErrCode DoChaCha20Decrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
     Crypto_DataBlob *encData, Crypto_DataBlob *decData)
 {
     OH_CryptoSymCipher *decCtx = nullptr;
@@ -95,7 +95,7 @@ end:
     return ret;
 }
 
-OH_Crypto_ErrCode doTestChaCha20()
+OH_Crypto_ErrCode DoTestChaCha20()
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
     OH_CryptoSymKey *keyCtx = nullptr;
@@ -117,19 +117,19 @@ OH_Crypto_ErrCode doTestChaCha20()
     }
 
     // 参数赋值。
-    ret = doChaCha20SetParams(&ivBlob, &params);
+    ret = DoChaCha20SetParams(&ivBlob, &params);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
 
     // 加密。
-    ret = doChaCha20Encrypt(keyCtx, params, &msgBlob, &encData);
+    ret = DoChaCha20Encrypt(keyCtx, params, &msgBlob, &encData);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
 
     // 解密。
-    ret = doChaCha20Decrypt(keyCtx, params, &encData, &decData);
+    ret = DoChaCha20Decrypt(keyCtx, params, &encData, &decData);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }

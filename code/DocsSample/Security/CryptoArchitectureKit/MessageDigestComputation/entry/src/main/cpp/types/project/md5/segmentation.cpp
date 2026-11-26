@@ -21,7 +21,7 @@
 #define OH_CRYPTO_DIGEST_DATA_MAX (1024 * 1024 * 100)
 
 static constexpr int INT_640 = 640;
-OH_Crypto_ErrCode doLoopMd5Md()
+OH_Crypto_ErrCode DoLoopMd5Md()
 {
     OH_Crypto_ErrCode ret;
     OH_CryptoDigest *ctx = nullptr;

@@ -21,7 +21,7 @@
 #include "file.h"
 // [EndExclude crypt_decrypt_sm4_cbc]
 
-OH_Crypto_ErrCode doTestSm4Cbc()
+OH_Crypto_ErrCode DoTestSm4Cbc()
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
     OH_CryptoSymCipher *encCtx = nullptr;

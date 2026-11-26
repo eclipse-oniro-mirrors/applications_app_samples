@@ -19,21 +19,21 @@
 static napi_value NAPI_Global_doTestRsaGenKeyPairBySpec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestRsaGenKeyPairBySpec(), &ret);
+    napi_create_int32(env, DoTestRsaGenKeyPairBySpec(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestEccGenKeyPairBySpec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestEccGenKeyPairBySpec(), &ret);
+    napi_create_int32(env, DoTestEccGenKeyPairBySpec(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestSm2GenKeyPairBySpec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestSm2GenKeyPairBySpec(), &ret);
+    napi_create_int32(env, DoTestSm2GenKeyPairBySpec(), &ret);
     return ret;
 }
 

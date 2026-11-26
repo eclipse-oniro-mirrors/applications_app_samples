@@ -22,7 +22,7 @@
 
 static constexpr int INT_640 = 640;
 
-OH_Crypto_ErrCode doLoopSha256Md()
+OH_Crypto_ErrCode DoLoopSha256Md()
 {
     OH_Crypto_ErrCode ret;
     OH_CryptoDigest *ctx = nullptr;
