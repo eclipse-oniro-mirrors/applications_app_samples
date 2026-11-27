@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "udid_permission_reason",
+      "value": "获取设备序列号和UDID用于设备信息展示"
+    },
+    {
+      "name": "disk_sn_permission_reason",
+      "value": "获取磁盘序列号用于设备信息展示"
+    }
+  ]
+}
