@@ -1,0 +1,69 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// [Start safe_area_expand_video_area]
+// VideoArea.ets
+@Entry
+@Component
+struct VideoArea {
+  @State playing: boolean = false;
+  @State elapsed: number = 0;
+  private player: VideoController = new VideoController();
+
+  build() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Video({ src: $rawfile('coast.mp4'), previewUri: $r('app.media.coast'), controller: this.player })
+        .width(LayoutPolicy.matchParent)
+        .height(LayoutPolicy.matchParent)
+        .objectFit(ImageFit.Cover)
+        .muted(true)
+        .loop(true)
+        .controls(false)
+        .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM],
+          [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+        .onStart(() => {
+          this.playing = true;
+        })
+        .onPause(() => {
+          this.playing = false;
+        })
+        .onUpdate((event) => {
+          this.elapsed = event?.time ?? 0;
+        })
+
+      Row({ space: 12 }) {
+        Text($r('app.string.video_time', Math.floor(this.elapsed)))
+          .fontColor('#17364A')
+          .id('playback-time')
+        Button(this.playing ? $r('app.string.video_pause') : $r('app.string.video_play'))
+          .id('playback-toggle')
+          .onClick(() => {
+            if (this.playing) {
+              this.player.pause();
+            } else {
+              this.player.start();
+            }
+          })
+      }
+      .padding(12)
+      .backgroundColor('#EDF8FA')
+      .borderRadius(12)
+      .margin({ bottom: 16 })
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
+// [End safe_area_expand_video_area]
