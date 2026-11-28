@@ -339,6 +339,8 @@ ArkUI_NodeHandle CreateNodeHandle(const std::string &tag)
     }
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "GetNativeXComponent success");
     OH_NativeXComponent_RegisterCallback(nativeXComponent, &PluginManager::callback_);
+    // 保存XComponent实例，供enableSurfaceLifecycle按tag获取并启用Surface可见性生命周期
+    PluginManager::GetInstance()->SetNativeXComponent(tag, nativeXComponent);
     auto typeRet = nodeAPI->getAttribute(xc, NODE_XCOMPONENT_TYPE);
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "xcomponent type: %{public}d",
                  typeRet->value[0].i32);
@@ -658,7 +660,7 @@ void PluginManager::Export(napi_env env, napi_value exports)
 }
 // [End native_xcomponent_declarative_get_native_xcomponent]
 
-void PluginManager::SetNativeXComponent(std::string &id, OH_NativeXComponent *nativeXComponent)
+void PluginManager::SetNativeXComponent(const std::string &id, OH_NativeXComponent *nativeXComponent)
 {
     if (nativeXComponent == nullptr) {
         return;
@@ -1021,6 +1023,33 @@ napi_value PluginManager::UnregisterInspectorTreeGetter(napi_env env, napi_callb
     } else {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "UnregisterInspectorTreeGetter",
                      "unregister failed, error: %{public}d", ret);
+    }
+    napi_create_int32(env, ret, &result);
+    return result;
+}
+
+napi_value PluginManager::EnableSurfaceLifecycle(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value args[2] = {nullptr, nullptr};
+    napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+    napi_value result = nullptr;
+    std::string tag = value2String(env, args[0]);
+    auto *pluginManager = PluginManager::GetInstance();
+    if (pluginManager->nativeXComponentMap_.find(tag) == pluginManager->nativeXComponentMap_.end()) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "EnableSurfaceLifecycle", "XComponent not exist error");
+        napi_create_int32(env, ARKUI_ERROR_CODE_PARAM_INVALID, &result);
+        return result;
+    }
+    bool isVisibilityLifecycle = false;
+    napi_get_value_bool(env, args[1], &isVisibilityLifecycle);
+    // 启用后，Surface生命周期回调跟随组件可见性变化触发：组件不可见时触发onSurfaceDestroyed，
+    // 组件重新可见时触发onSurfaceCreated；关闭后恢复为跟随组件挂载与卸载触发。仅支持UI线程调用。
+    OH_NativeXComponent *component = pluginManager->nativeXComponentMap_[tag];
+    int32_t ret = OH_ArkUI_XComponent_EnableSurfaceVisibilityLifecycle(component, isVisibilityLifecycle);
+    if (ret != ARKUI_ERROR_CODE_NO_ERROR) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "EnableSurfaceLifecycle", "enable failed, error: %{public}d",
+                     ret);
     }
     napi_create_int32(env, ret, &result);
     return result;
