@@ -12,7 +12,7 @@
 | 横竖屏旋转 | 切换窗口方向并观察内容区尺寸 | 窗口为 720 × 1280 → 1280 × 720，内容区为 480 × 757 → 853 × 384 vp | 是 | Pass |
 | 系统边缘操作区 | 展开底部操作区的路线详情 | 操作区文案变化，Scroll 底边上移 | 是 | Pass |
 
-公开套件13/13，系统套件1/1。旋转用例实测约6.5秒，公开套件采用Hypium的15秒单用例时限。安装相应的应用和测试HAP后，参照[启动测试框架](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#启动测试框架命令test)，按下表传入测试参数。
+公开套件13/13，系统套件1/1。旋转用例实测约6.5秒，公开套件采用Hypium的15秒单用例时限。安装相应的应用和测试HAP后，参照[命令行执行测试脚本](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/application-test/unittest-guidelines.md#命令行执行测试脚本)，按下表传入测试参数。
 
 | 产品 | 应用包名（`-b`） | 测试模块（`-m`） | 运行参数 |
 | --- | --- | --- | --- |
