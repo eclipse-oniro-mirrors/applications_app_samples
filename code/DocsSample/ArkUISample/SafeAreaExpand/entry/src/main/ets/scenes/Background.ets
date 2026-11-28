@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_background]
+// 在同一页面切换纯色和图片背景，观察上下边缘的覆盖范围和前景按钮的位置。
 @Entry
 @Component
 struct Background {

@@ -291,6 +291,21 @@
       "description": "示例显示文本"
     },
     {
+      "name": "strategy_restart_on",
+      "value": "重启并启用安全区域裁剪",
+      "description": "启用列表默认裁剪策略"
+    },
+    {
+      "name": "strategy_restart_off",
+      "value": "重启并恢复默认裁剪",
+      "description": "恢复列表默认裁剪行为"
+    },
+    {
+      "name": "strategy_restart_failed",
+      "value": "重启失败，请稍后重试",
+      "description": "提示用户再次尝试重启"
+    },
+    {
       "name": "system_default",
       "value": "默认布局",
       "description": "示例显示文本"

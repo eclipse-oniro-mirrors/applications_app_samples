@@ -291,6 +291,21 @@
       "description": "Sample display text"
     },
     {
+      "name": "strategy_restart_on",
+      "value": "Restart with safe area clipping",
+      "description": "Enable the default list strategy"
+    },
+    {
+      "name": "strategy_restart_off",
+      "value": "Restart with default clipping",
+      "description": "Restore default list clipping"
+    },
+    {
+      "name": "strategy_restart_failed",
+      "value": "Restart failed. Try again shortly.",
+      "description": "Prompt the user to retry the restart"
+    },
+    {
       "name": "system_default",
       "value": "Default layout",
       "description": "Sample display text"

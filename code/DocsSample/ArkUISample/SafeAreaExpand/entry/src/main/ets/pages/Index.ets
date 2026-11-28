@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
 interface SamplePage {
   path: string;
   title: ResourceStr;
@@ -46,6 +49,23 @@ struct Index {
             })
         }
       }, (scene: SamplePage) => scene.path)
+      ListItem() {
+        Button($r('app.string.strategy_title'))
+          .id('strategy-launch')
+          .width('100%')
+          .onClick(() => {
+            const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+            if (!context) {
+              return;
+            }
+            context.startAbility({
+              bundleName: context.abilityInfo.bundleName,
+              abilityName: 'StrategyAbility'
+            }).catch((error: Error) => {
+              hilog.error(0xF811, '[Sample_SafeAreaExpand]', 'Unable to open strategy: %{public}s', error.message);
+            });
+          })
+      }
     }
     .id('scene-list')
     .width('100%')

@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_system_area]
+// 切换渐变装饰层的上下延伸，观察背景覆盖范围和居中按钮的位置。
 @Entry
 @Component
 struct SystemArea {

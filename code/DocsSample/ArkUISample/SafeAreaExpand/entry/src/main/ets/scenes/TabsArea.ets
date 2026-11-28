@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_tabs_area]
+// 用底部Tabs切换路线与收藏，观察页签栏背景如何延伸至系统导航区域。
 @Entry
 @Component
 struct TabsArea {

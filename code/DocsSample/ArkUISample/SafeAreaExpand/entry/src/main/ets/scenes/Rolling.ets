@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_rolling]
+// 将标题栏和输入栏的背景铺到窗口边缘，再切换列表裁剪范围观察上下两端的消息。
 interface TrailMessage {
   id: number;
   text: ResourceStr;
@@ -72,7 +73,7 @@ struct Rolling {
                   .fontSize(15)
                   .fontColor('#173D45')
                   .constraintSize({ maxWidth: '76%' })
-                  .padding({ left: 12, right: 12, top: 11, bottom: 11 })
+                  .padding({ left: 12, right: 12, top: 15, bottom: 15 })
                   .backgroundColor(message.mine ? '#B8E2D7' : '#FFFFFF')
                   .borderRadius(14)
               }
@@ -123,8 +124,10 @@ struct Rolling {
         }
         .width('100%')
         .height(62)
+        .id('chat-header')
         .padding({ left: 14, right: 14 })
-        .backgroundColor('#CEEAF6F5')
+        // 只延伸背景，标题和裁剪按钮继续按安全区域布局。
+        .background('#BDEAF6F5', { ignoresLayoutSafeAreaEdges: [LayoutSafeAreaEdge.TOP] })
 
         Blank()
 
@@ -139,8 +142,9 @@ struct Rolling {
         }
         .width('100%')
         .height(60)
+        .id('chat-input-bar')
         .padding({ left: 14, right: 14 })
-        .backgroundColor('#CEEAF6F5')
+        .background('#BDEAF6F5', { ignoresLayoutSafeAreaEdges: [LayoutSafeAreaEdge.BOTTOM] })
       }
       .width('100%')
       .height('100%')
