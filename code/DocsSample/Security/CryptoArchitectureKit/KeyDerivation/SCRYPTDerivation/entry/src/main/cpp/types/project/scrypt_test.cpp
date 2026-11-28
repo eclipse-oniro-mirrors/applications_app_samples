@@ -22,25 +22,28 @@
 
 static OH_Crypto_ErrCode DoSetSaltAndPassword(OH_CryptoKdfParams **params)
 {
-    const char *password = "123456";
+    char password[] = "123456";
     const char *salt = "saltstring";
     Crypto_DataBlob saltBlob = {
         .data = reinterpret_cast<uint8_t *>(const_cast<char *>(salt)),
         .len = strlen(salt)
     };
     Crypto_DataBlob passwordBlob = {
-        .data = reinterpret_cast<uint8_t *>(const_cast<char *>(password)),
+        .data = reinterpret_cast<uint8_t *>(password),
         .len = strlen(password)
     };
     OH_Crypto_ErrCode ret = OH_CryptoKdfParams_SetParam(*params, CRYPTO_KDF_KEY_DATABLOB, &passwordBlob);
     if (ret != CRYPTO_SUCCESS) {
+        (void)memset(password, 0, sizeof(password));
         return ret;
     }
 
     ret = OH_CryptoKdfParams_SetParam(*params, CRYPTO_KDF_SALT_DATABLOB, &saltBlob);
     if (ret != CRYPTO_SUCCESS) {
+        (void)memset(password, 0, sizeof(password));
         return ret;
     }
+    (void)memset(password, 0, sizeof(password));
     return CRYPTO_SUCCESS;
 }
 
