@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_columns]
-// Columns.ets
 @Entry
 @Component
 struct Columns {
@@ -29,6 +28,7 @@ struct Columns {
           .height(LayoutPolicy.matchParent)
           .objectFit(ImageFit.Cover)
           .id('route-map')
+          // 省略方向参数时默认选择所有边。本例传入显式空数组关闭布局延伸。
           .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM],
             this.extended ? [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM] : [])
         Text($r('app.string.coastal_reserve'))

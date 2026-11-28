@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_tabs_area]
-// TabsArea.ets
 @Entry
 @Component
 struct TabsArea {
@@ -54,6 +53,7 @@ struct TabsArea {
       .tabBar($r('app.string.saved'))
     }
     .id('route-tabs')
+    // 页签栏背景可向接壤的底部避让区域延伸，页签文字仍避让系统导航区域。
     .barBackgroundColor('#90C9BB')
     .width('100%')
     .height('100%')

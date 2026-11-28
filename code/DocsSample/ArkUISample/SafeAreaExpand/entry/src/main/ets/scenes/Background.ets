@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_background]
-// Background.ets
 @Entry
 @Component
 struct Background {
@@ -50,6 +49,7 @@ struct Background {
         }
         .width('100%')
         .height('100%')
+        // 明确指定自定义背景要延伸的边，前景继续按Stack的原有布局定位。
         .background(this.artwork(),
           { ignoresLayoutSafeAreaEdges: [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM] })
       } else {

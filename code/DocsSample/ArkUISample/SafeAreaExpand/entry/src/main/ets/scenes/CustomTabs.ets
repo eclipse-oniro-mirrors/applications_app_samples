@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_custom_tabs]
-// CustomTabs.ets
 @Entry
 @Component
 struct CustomTabs {
@@ -60,6 +59,7 @@ struct CustomTabs {
       .width('100%')
       .height(68)
       .justifyContent(FlexAlign.Center)
+      // 将Row的背景延伸方向限定在底部，页签按钮继续按Row原有的布局定位。
       .background('#90C9BB', { ignoresLayoutSafeAreaEdges: [LayoutSafeAreaEdge.BOTTOM] })
     }
     .width('100%')

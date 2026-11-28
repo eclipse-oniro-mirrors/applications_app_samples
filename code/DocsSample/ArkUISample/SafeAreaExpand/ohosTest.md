@@ -12,12 +12,12 @@
 | 横竖屏旋转 | 切换窗口方向并观察内容区尺寸 | 窗口为 720 × 1280 → 1280 × 720，内容区为 480 × 757 → 853 × 384 vp | 是 | Pass |
 | 系统边缘操作区 | 展开底部操作区的路线详情 | 操作区文案变化，Scroll 底边上移 | 是 | Pass |
 
-公开套件 13/13，系统套件 1/1。旋转用例实测约 6.5 秒，公开套件采用 Hypium 的 15 秒单用例时限。安装相应的应用和测试 HAP 后执行以下命令。
+公开套件13/13，系统套件1/1。旋转用例实测约6.5秒，公开套件采用Hypium的15秒单用例时限。安装相应的应用和测试HAP后，参照[启动测试框架](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#启动测试框架命令test)，按下表传入测试参数。
 
-```sh
-hdc shell aa test -b com.samples.safeareaexpand -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 15000 -w 100000
-hdc shell aa test -b com.samples.safeareaexpand.system -m inset_test -s unittest OpenHarmonyTestRunner -w 90000
-```
+| 产品 | 应用包名（`-b`） | 测试模块（`-m`） | 运行参数 |
+| --- | --- | --- | --- |
+| default | `com.samples.safeareaexpand` | `entry_test` | `-s unittest OpenHarmonyTestRunner -s timeout 15000 -w 100000` |
+| system | `com.samples.safeareaexpand.system` | `inset_test` | `-s unittest OpenHarmonyTestRunner -w 90000` |
 
 ## 手工走查
 
@@ -30,7 +30,7 @@ hdc shell aa test -b com.samples.safeareaexpand.system -m inset_test -s unittest
 | Navigation | 点击工具栏的收藏路线动作 | 工具栏切换到已收藏 |
 | Tabs 与自定义页签 | 分别切换到收藏页 | 两组均显示收藏内容 |
 | 滚动 | 查看首项，滚动后切换模式，再到末项 | 首尾均可达，切换前后的 List 几何一致 |
-| 分栏布局 | 切换地图延伸并收藏路线 | 地图延伸状态切换，收藏按钮边界一致且动作生效 |
+| 分栏布局 | 切换路线示意图延伸并收藏路线 | 路线示意图延伸状态切换，收藏按钮边界一致且动作生效 |
 | 旋转 | 查看内容区尺寸 | 竖屏显示 480 × 757 vp，横屏见自动化 |
 | 默认裁剪策略 | 分别冷启动关闭和开启策略 | 同一个 List 在顶部避让区的裁剪范围不同 |
 | 动态边缘操作区 | 展开操作区 | Scroll 底边从 1124 上移至 1084 px |

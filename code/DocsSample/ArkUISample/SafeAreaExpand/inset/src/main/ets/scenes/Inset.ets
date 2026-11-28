@@ -14,8 +14,7 @@
  */
 
 // [Start safe_area_expand_inset]
-// Inset.ets
-// Build this example with the system SDK that provides safeAreaInset.
+// 系统应用示例，需使用包含safeAreaInset声明的系统SDK构建。
 @Entry
 @Component
 struct Inset {
@@ -61,6 +60,7 @@ struct Inset {
     }
     .width('100%')
     .height('100%')
+    // 按操作区实际占用的高度动态预留底部避让区域。
     .safeAreaInset({ bottom: { content: () => { this.actions(); } } })
   }
 }

@@ -19,20 +19,17 @@
 | default | 安装并从桌面启动应用。首页可打开纯色和图片背景、视频延伸、系统避让、邻接、Navigation、底部 Tabs、自定义页签、滚动、分栏和旋转。横屏可观察分栏布局随窗口变化的效果。 |
 | system | 用系统 SDK 编译并用系统应用签名。安装后启动应用，展开和收起底部操作区，观察 Scroll 底边随区域高度变化。 |
 
-default 目标的 Strategy 页面由独立的 StrategyAbility 启动。分别冷启动两次，比较 List 在顶部和底部的裁剪范围。
+`default`产品的`Strategy`页面由独立的`StrategyAbility`启动。比较默认裁剪策略时，分别按以下设置冷启动两次。
 
-```sh
-hdc shell aa force-stop com.samples.safeareaexpand
-hdc shell aa start -b com.samples.safeareaexpand -a StrategyAbility --ps strategy off
-hdc shell aa force-stop com.samples.safeareaexpand
-hdc shell aa start -b com.samples.safeareaexpand -a StrategyAbility --ps strategy on
-```
+1. 参照[强制停止进程](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#强制停止进程命令force-stop)，停止包名为`com.samples.safeareaexpand`的应用。每次启动前都重复此步。
+2. 参照[启动Ability](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#启动命令start)，将`-b`设为`com.samples.safeareaexpand`，`-a`设为`StrategyAbility`。
+3. 第一次启动时传入`--ps strategy off`，第二次传入`--ps strategy on`。滚动列表，观察顶部预留区域的裁剪效果。
 
 ## 工程目录和实现
 
 - [entry/src/main/ets/pages](entry/src/main/ets/pages) 提供公开场景入口。[scenes](entry/src/main/ets/scenes) 保存同源页面及 Strategy 示例。
 - [inset/src/main/ets/scenes](inset/src/main/ets/scenes) 包含系统接口 `safeAreaInset` 的动态边缘操作区示例。[系统接口参考](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-expand-safe-area-sys.md)
-- 两个模块的 `ohosTest` 各自提供 L0 UI 自动化。操作步骤和结果见 [ohosTest 记录](ohosTest.md)。
+- 两个模块的 `ohosTest` 各自提供基础UI自动化用例。操作步骤和结果见 [ohosTest 记录](ohosTest.md)。
 - `coast.svg` 和 `trail_map.svg` 是本工程的原创矢量图。`coast.mp4` 是原创静音动画，使用 [生成源码](media_source/generate_coast_video.py) 和 Pillow、imageio-ffmpeg 可重新导出。
 
 ## 约束与依赖

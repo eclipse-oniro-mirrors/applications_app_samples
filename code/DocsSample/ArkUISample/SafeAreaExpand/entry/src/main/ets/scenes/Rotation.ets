@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_rotation]
-// Rotation.ets
 @Entry
 @Component
 struct Rotation {
@@ -56,6 +55,7 @@ struct Rotation {
     }
     .width('100%')
     .height('100%')
+    // 背景随窗口变化覆盖接壤的边，路线卡片继续按当前安全区域布局。
     .background(this.map(), { ignoresLayoutSafeAreaEdges: [LayoutSafeAreaEdge.ALL] })
     .onAreaChange((_, area) => {
       this.viewportWidth = Math.round(Number(area.width));
