@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_rolling]
-// Rolling.ets
 interface TrailMessage {
   id: number;
   text: ResourceStr;
@@ -86,6 +85,7 @@ struct Rolling {
         .width('100%')
         .height('100%')
         .id('chat-list')
+        // 切换子项的可见范围，List的布局范围和首尾停靠位置保持一致。
         .clipContent(this.extended ? ContentClipMode.SAFE_AREA : ContentClipMode.CONTENT_ONLY)
       }
       .width('100%')

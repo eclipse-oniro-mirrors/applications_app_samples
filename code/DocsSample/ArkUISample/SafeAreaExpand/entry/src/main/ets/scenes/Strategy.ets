@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_strategy]
-// Strategy.ets
 @Entry
 @Component
 struct Strategy {
@@ -23,7 +22,7 @@ struct Strategy {
   private rows: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
   aboutToAppear(): void {
-    // Set the application's default strategy before the first layout.
+    // 在应用首次布局前设置默认策略。单个List显式设置具体的clipContent时，以该组件的设置为准。
     if (this.useStrategy) {
       this.getUIContext().applyDefaultImmersiveStrategy(ImmersiveStrategy.LIST_EXPAND_SAFE_AREA);
     }

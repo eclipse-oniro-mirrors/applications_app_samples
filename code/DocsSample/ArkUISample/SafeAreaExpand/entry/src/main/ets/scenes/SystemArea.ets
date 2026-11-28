@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_system_area]
-// SystemArea.ets
 @Entry
 @Component
 struct SystemArea {
@@ -26,6 +25,7 @@ struct SystemArea {
         .width(LayoutPolicy.matchParent)
         .height(LayoutPolicy.matchParent)
         .linearGradient({ angle: 150, colors: [['#1469AE', 0], ['#74E1C5', 1]] })
+        // 省略方向参数时默认选择所有边。本例传入显式空数组关闭布局延伸。
         .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM],
           this.extend ? [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM] : [])
       Button(this.extend ? $r('app.string.system_extended') : $r('app.string.system_default'))

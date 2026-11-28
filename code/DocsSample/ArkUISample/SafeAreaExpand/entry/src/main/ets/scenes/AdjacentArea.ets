@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_adjacent_area]
-// AdjacentArea.ets
 const ORDINARY_GAP: number = 24;
 
 @Entry
@@ -48,6 +47,7 @@ struct AdjacentArea {
       }
       .width(LayoutPolicy.matchParent)
       .height(LayoutPolicy.matchParent)
+      // 普通内边距在顶部形成间隔，阻断与外层避让区域的连续邻接。
       .padding({ top: this.addGap ? ORDINARY_GAP : 0 })
       .safeAreaPadding({ top: 32 })
       .backgroundColor('#F1D7A5')

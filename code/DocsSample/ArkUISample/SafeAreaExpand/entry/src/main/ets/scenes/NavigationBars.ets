@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_navigation_bars]
-// NavigationBars.ets
 @Entry
 @Component
 struct NavigationBars {
@@ -47,6 +46,7 @@ struct NavigationBars {
     }
     .title($r('app.string.coastal_reserve'), { backgroundColor: '#B4DED5' })
     .titleMode(NavigationTitleMode.Mini)
+    // 底部工具栏接壤系统导航区域时，栏位背景可默认延伸。
     .toolbarConfiguration([{
       value: this.saved ? $r('app.string.saved') : $r('app.string.save_route'),
       action: () => {

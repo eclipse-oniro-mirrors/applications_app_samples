@@ -14,7 +14,6 @@
  */
 
 // [Start safe_area_expand_video_area]
-// VideoArea.ets
 @Entry
 @Component
 struct VideoArea {
@@ -31,6 +30,7 @@ struct VideoArea {
         .muted(true)
         .loop(true)
         .controls(false)
+        // 只延伸Video的布局范围，作为兄弟节点的播放控制区继续避让。
         .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM],
           [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
         .onStart(() => {
@@ -39,6 +39,7 @@ struct VideoArea {
         .onPause(() => {
           this.playing = false;
         })
+        // PlaybackInfo.time的单位为秒（s）。
         .onUpdate((event) => {
           this.elapsed = event?.time ?? 0;
         })
