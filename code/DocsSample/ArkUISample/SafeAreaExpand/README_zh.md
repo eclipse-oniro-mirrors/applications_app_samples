@@ -19,10 +19,10 @@
 | default | 安装并从桌面启动应用。首页可打开纯色和图片背景、视频延伸、系统避让、邻接、Navigation、底部 Tabs、自定义页签、滚动、分栏和旋转。横屏可观察分栏布局随窗口变化的效果。 |
 | system | 用系统 SDK 编译并用系统应用签名。安装后启动应用，展开和收起底部操作区，观察 Scroll 底边随区域高度变化。 |
 
-`default`产品的`Strategy`页面由独立的`StrategyAbility`启动。比较默认裁剪策略时，分别按以下设置冷启动两次。
+`default`产品的`Strategy`页面由独立的`StrategyAbility`启动。比较默认裁剪策略时，通过[HDC Shell中的Ability工具](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/dfx/hdc.md#shell命令常用调试工具)冷启动两次。
 
-1. 参照[强制停止进程](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#强制停止进程命令force-stop)，停止包名为`com.samples.safeareaexpand`的应用。每次启动前都重复此步。
-2. 参照[启动Ability](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/tools/aa-tool.md#启动命令start)，将`-b`设为`com.samples.safeareaexpand`，`-a`设为`StrategyAbility`。
+1. 使用`force-stop`停止包名为`com.samples.safeareaexpand`的应用。每次启动前都重复此步。
+2. 执行`start`并将`-b`设为`com.samples.safeareaexpand`，`-a`设为`StrategyAbility`。
 3. 第一次启动时传入`--ps strategy off`，第二次传入`--ps strategy on`。滚动列表，观察顶部预留区域的裁剪效果。
 
 ## 工程目录和实现
