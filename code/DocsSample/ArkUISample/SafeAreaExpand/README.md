@@ -14,9 +14,9 @@ This Stage-model ArkTS sample shows how to extend a background, component layout
 
 ## Run the sample
 
-- Build and install the `default` product. The index opens the ten public scenes, including background, video, layout, tabs, chat, split layout, and rotation.
-- Start `StrategyAbility` from a cold process with the `strategy` launch parameter set to `on` or `off`. See the launch settings in the [Chinese README](README_zh.md#使用说明).
-- Build the `system` product with the OpenHarmony system SDK and install it using a system application profile. Toggle the bottom action area to see the scroll viewport resize.
+- Build and install the `default` product. The index opens the background, video, layout, tabs, chat, split layout, rotation, and default list strategy examples.
+- Open **Default list strategy** and tap the restart button to compare both clipping modes on the same three-list page. For command-line launch settings, see the [Chinese README](README_zh.md#使用说明).
+- Build the `system` product with the OpenHarmony system SDK and install it using a system application profile. Scroll to the last item with the action area collapsed and again after expanding it to compare where the last item stops.
 
 ## Source and verification
 

@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_custom_tabs]
+// 在Stack中叠放内容和自定义底部页签栏，让页签栏的背景延伸到窗口底边。
 @Entry
 @Component
 struct CustomTabs {

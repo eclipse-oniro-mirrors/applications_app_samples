@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_inset]
+// 展开或收起底部操作区，观察操作区占用的高度如何影响Scroll的布局和显示范围。
 // 系统应用示例，需使用包含safeAreaInset声明的系统SDK构建。
 @Entry
 @Component

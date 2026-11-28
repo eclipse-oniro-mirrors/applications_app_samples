@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_video_area]
+// 让视频画面延伸至上下避让区域，播放按钮和进度文字继续按安全区域布局。
 @Entry
 @Component
 struct VideoArea {

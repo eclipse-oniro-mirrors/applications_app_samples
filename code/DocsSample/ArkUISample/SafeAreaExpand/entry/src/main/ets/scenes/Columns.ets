@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_columns]
+// 在横屏分栏页切换左栏路线图的延伸，观察右栏文字和按钮的位置。
 @Entry
 @Component
 struct Columns {

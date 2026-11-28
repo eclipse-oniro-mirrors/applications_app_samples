@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_navigation_bars]
+// 通过Navigation的底部工具栏提供收藏操作，观察工具栏背景与系统导航区域的衔接。
 @Entry
 @Component
 struct NavigationBars {

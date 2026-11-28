@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_rotation]
+// 旋转窗口，对比两个方向下路线背景的覆盖范围、卡片位置和内容区尺寸。
 @Entry
 @Component
 struct Rotation {

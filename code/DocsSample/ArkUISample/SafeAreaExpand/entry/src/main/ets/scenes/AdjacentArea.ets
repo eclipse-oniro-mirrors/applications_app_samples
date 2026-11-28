@@ -14,6 +14,7 @@
  */
 
 // [Start safe_area_expand_adjacent_area]
+// 切换父容器的普通内边距，观察顶部延伸如何沿连续邻接的避让区域累计。
 const ORDINARY_GAP: number = 24;
 
 @Entry
