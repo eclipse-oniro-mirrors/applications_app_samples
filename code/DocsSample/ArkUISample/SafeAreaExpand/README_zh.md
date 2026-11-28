@@ -19,7 +19,7 @@
 | default | 安装并从桌面启动应用。首页可打开纯色和图片背景、视频延伸、系统避让、邻接、Navigation、底部 Tabs、自定义页签、滚动、分栏、旋转和列表默认策略。横屏可观察分栏布局随窗口变化的效果。 |
 | system | 用系统 SDK 编译并用系统应用签名。分别在操作区收起和展开后滚动至末项，对照两种状态的停靠位置。 |
 
-从首页打开「列表默认策略」，点击页面内的重启按钮来启用或恢复默认裁剪。按钮会让应用在首次布局前应用目标模式，再打开同一个三列页面。也可以通过[HDC Shell中的Ability工具](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/dfx/hdc.md#shell命令常用调试工具)分别冷启动两次。
+从首页打开「列表默认策略」，点击页面内的重启按钮来启用或恢复默认裁剪。应用重启后会回到同一个三列页面，并在页面开始布局前根据所选模式决定是否启用安全区域裁剪。也可以通过[HDC Shell中的Ability工具](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/dfx/hdc.md#shell命令常用调试工具)分别冷启动两次。
 
 1. 使用`force-stop`停止包名为`com.samples.safeareaexpand`的应用。每次启动前都重复此步。
 2. 执行`start`并将`-b`设为`com.samples.safeareaexpand`，`-a`设为`StrategyAbility`。
