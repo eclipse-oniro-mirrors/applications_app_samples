@@ -161,6 +161,11 @@
       "description": "示例显示文本"
     },
     {
+      "name": "hide_route_details",
+      "value": "隐藏路线详情",
+      "description": "示例显示文本"
+    },
+    {
       "name": "map_extended",
       "value": "地图：已延伸",
       "description": "示例显示文本"
@@ -193,6 +198,11 @@
     {
       "name": "route_details",
       "value": "路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_distance",
+      "value": "距离：3 公里",
       "description": "示例显示文本"
     },
     {
@@ -251,6 +261,11 @@
       "description": "示例显示文本"
     },
     {
+      "name": "scene_dynamic_bar",
+      "value": "动态边缘操作区",
+      "description": "示例显示文本"
+    },
+    {
       "name": "scene_navigation_bars",
       "value": "Navigation 栏位",
       "description": "示例显示文本"
@@ -283,6 +298,11 @@
     {
       "name": "send_message",
       "value": "发送",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "show_route_details",
+      "value": "显示路线详情",
       "description": "示例显示文本"
     },
     {

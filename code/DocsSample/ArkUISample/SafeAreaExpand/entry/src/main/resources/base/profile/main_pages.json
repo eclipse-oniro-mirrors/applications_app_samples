@@ -9,6 +9,7 @@
     "scenes/TabsArea",
     "scenes/CustomTabs",
     "scenes/Rolling",
+    "scenes/DynamicBar",
     "scenes/Columns",
     "scenes/Rotation",
     "scenes/Strategy"

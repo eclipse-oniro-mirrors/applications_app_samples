@@ -161,6 +161,11 @@
       "description": "Sample display text"
     },
     {
+      "name": "hide_route_details",
+      "value": "Hide route details",
+      "description": "Sample display text"
+    },
+    {
       "name": "map_extended",
       "value": "Map: extended",
       "description": "Sample display text"
@@ -193,6 +198,11 @@
     {
       "name": "route_details",
       "value": "ROUTE DETAILS",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_distance",
+      "value": "Distance: 3 km",
       "description": "Sample display text"
     },
     {
@@ -251,6 +261,11 @@
       "description": "Sample display text"
     },
     {
+      "name": "scene_dynamic_bar",
+      "value": "Dynamic edge action bar",
+      "description": "Sample display text"
+    },
+    {
       "name": "scene_navigation_bars",
       "value": "Navigation bars",
       "description": "Sample display text"
@@ -283,6 +298,11 @@
     {
       "name": "send_message",
       "value": "Send",
+      "description": "Sample display text"
+    },
+    {
+      "name": "show_route_details",
+      "value": "Show route details",
       "description": "Sample display text"
     },
     {
