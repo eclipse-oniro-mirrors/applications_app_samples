@@ -17,8 +17,6 @@ import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0xF811;
-// 额外内边距：在避让区padding基础上增加的安全间距
-const EXTRA_PADDING: number = 10;
 
 @Entry
 @Component
@@ -86,8 +84,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.avoidAreasVp.statusBar.topRect.height + EXTRA_PADDING,
-        bottom: EXTRA_PADDING,
+        top: this.avoidAreasVp.statusBar.topRect.height,
+        bottom: 0,
         left: this.avoidAreasVp.cutout.leftRect.width,
         right: this.avoidAreasVp.cutout.rightRect.width
       })
@@ -142,12 +140,12 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      // [EndExclude ImmersiveLayoutEnv3_start]
       .margin({
         left: this.avoidAreasVp.cutout.leftRect.width,
         right: this.avoidAreasVp.cutout.rightRect.width
       })
       .layoutWeight(1)
+      // [EndExclude ImmersiveLayoutEnv3_start]
 
       Row() {
         Text($r('app.string.bottom_container'))
@@ -157,8 +155,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: EXTRA_PADDING,
-        bottom: this.avoidAreasVp.navigationIndicator.bottomRect.height + EXTRA_PADDING,
+        top: 0,
+        bottom: this.avoidAreasVp.navigationIndicator.bottomRect.height,
         left: this.avoidAreasVp.cutout.leftRect.width,
         right: this.avoidAreasVp.cutout.rightRect.width
       })

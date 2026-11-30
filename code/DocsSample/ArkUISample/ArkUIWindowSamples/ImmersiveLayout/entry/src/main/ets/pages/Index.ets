@@ -17,8 +17,6 @@ import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0xF811;
-// 额外内边距：在避让区padding基础上增加的安全间距
-const EXTRA_PADDING: number = 10;
 const EMPTY_RECT: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
 const EMPTY_AVOID_AREA: window.AvoidArea = {
   topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
@@ -103,8 +101,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.getUIContext().px2vp(this.padding.top) + EXTRA_PADDING,
-        bottom: EXTRA_PADDING,
+        top: this.getUIContext().px2vp(this.padding.top),
+        bottom: 0,
         left: this.getUIContext().px2vp(this.padding.left),
         right: this.getUIContext().px2vp(this.padding.right)
       })
@@ -120,8 +118,14 @@ struct Index {
           Divider()
 
           // 精确感知挖孔区域的位置与尺寸
-          Text(`CUTOUT leftRect: left=${this.cutoutAvoidArea.leftRect.left}, top=${this.cutoutAvoidArea.leftRect.top}, width=${this.cutoutAvoidArea.leftRect.width}, height=${this.cutoutAvoidArea.leftRect.height}`)
-          Text(`CUTOUT rightRect: left=${this.cutoutAvoidArea.rightRect.left}, top=${this.cutoutAvoidArea.rightRect.top}, width=${this.cutoutAvoidArea.rightRect.width}, height=${this.cutoutAvoidArea.rightRect.height}`)
+          Text(`CUTOUT leftRect: left=${this.cutoutAvoidArea.leftRect.left}, ` +
+            `top=${this.cutoutAvoidArea.leftRect.top}, ` +
+            `width=${this.cutoutAvoidArea.leftRect.width}, ` +
+            `height=${this.cutoutAvoidArea.leftRect.height}`)
+          Text(`CUTOUT rightRect: left=${this.cutoutAvoidArea.rightRect.left}, ` +
+            `top=${this.cutoutAvoidArea.rightRect.top}, ` +
+            `width=${this.cutoutAvoidArea.rightRect.width}, ` +
+            `height=${this.cutoutAvoidArea.rightRect.height}`)
 
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
@@ -156,12 +160,12 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      // [EndExclude ImmersiveLayout_start]
       .margin({
         left: this.getUIContext().px2vp(this.padding.left),
         right: this.getUIContext().px2vp(this.padding.right)
       })
       .layoutWeight(1)
+      // [EndExclude ImmersiveLayout_start]
 
       Row() {
         Text($r('app.string.bottom_container'))
@@ -171,8 +175,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: EXTRA_PADDING,
-        bottom: this.getUIContext().px2vp(this.padding.bottom) + EXTRA_PADDING,
+        top: 0,
+        bottom: this.getUIContext().px2vp(this.padding.bottom),
         left: this.getUIContext().px2vp(this.padding.left),
         right: this.getUIContext().px2vp(this.padding.right)
       })

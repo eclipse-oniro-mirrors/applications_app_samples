@@ -17,8 +17,6 @@ import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0xF811;
-// 额外内边距：在避让区边衬基础上增加的安全间距
-const EXTRA_PADDING: number = 10;
 
 @Entry
 @Component
@@ -85,8 +83,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.getUIContext().px2vp(this.topAvoidHeight) + EXTRA_PADDING,
-        bottom: EXTRA_PADDING,
+        top: this.getUIContext().px2vp(this.topAvoidHeight),
+        bottom: 0,
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })
@@ -141,12 +139,12 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      // [EndExclude ImmersiveLayoutInsets_start]
       .margin({
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })
       .layoutWeight(1)
+      // [EndExclude ImmersiveLayoutInsets_start]
       // 避让底部
       Row() {
         Text($r('app.string.bottom_container'))
@@ -156,8 +154,8 @@ struct Index {
       }
       .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: EXTRA_PADDING,
-        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight) + EXTRA_PADDING,
+        top: 0,
+        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight),
         left: this.getUIContext().px2vp(this.leftAvoidWidth),
         right: this.getUIContext().px2vp(this.rightAvoidWidth)
       })

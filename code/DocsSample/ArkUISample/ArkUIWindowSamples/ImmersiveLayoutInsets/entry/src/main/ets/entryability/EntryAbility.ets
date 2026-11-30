@@ -84,7 +84,7 @@ export default class EntryAbility extends UIAbility {
 
   private initAvoidAreaInsets(win: window.Window): void {
     try {
-      const insets = win.getAvoidAreaInsets();
+      const insets: window.AvoidAreaInsets = win.getAvoidAreaInsets();
       AppStorage.setOrCreate('topAvoidHeight', insets.top);
       AppStorage.setOrCreate('bottomAvoidHeight', insets.bottom);
       AppStorage.setOrCreate('leftAvoidWidth', insets.left);
@@ -95,3 +95,57 @@ export default class EntryAbility extends UIAbility {
   }
 }
 // [End ImmersiveLayoutInsets_start]
+
+// [Start RotationAdaptation_start]
+class RotationEntryAbility extends UIAbility {
+  private mainWindow: window.Window | undefined = undefined;
+  // 缓存窗口尺寸和避让区边衬
+  private windowSize: window.Size = { width: 0, height: 0 };
+  private avoidAreaInsets: window.AvoidAreaInsets = { top: 0, left: 0, right: 0, bottom: 0 };
+
+  private async initializeMainWindow(windowStage: window.WindowStage): Promise<void> {
+    try {
+      this.mainWindow = windowStage.getMainWindowSync();
+      await this.mainWindow.setWindowLayoutFullScreen(true);
+
+      // 初始化缓存
+      this.windowSize = this.mainWindow.getWindowProperties().windowRect;
+      this.avoidAreaInsets = this.mainWindow.getAvoidAreaInsets();
+      this.updateLayout();
+
+      // 监听窗口尺寸变化
+      const sizeCallback = (size: window.Size): void => {
+        this.windowSize = size;
+        this.updateLayout();
+      };
+      this.mainWindow.on('windowSizeChange', sizeCallback);
+
+      // 监听避让区边衬变化
+      const insetsCallback = (): void => {
+        const insets: window.AvoidAreaInsets | undefined = this.mainWindow?.getAvoidAreaInsets();
+        if (!insets) {
+          return;
+        }
+        this.avoidAreaInsets = insets;
+        this.updateLayout();
+      };
+      this.mainWindow.onAvoidAreaInsetsChange(insetsCallback);
+    } catch (err) {
+      hilog.error(DOMAIN, '[Sample_RotationAdaptation]', 'Failed to initialize. Cause: %{public}s', JSON.stringify(err));
+    }
+  }
+
+  // 统一的布局更新方法，使用最新的窗口尺寸和避让区边衬
+  private updateLayout(): void {
+    const { width, height } = this.windowSize;
+    const { top, left, right, bottom } = this.avoidAreaInsets;
+    // 根据最新的尺寸和边衬计算布局，例如更新AppStorage供UI组件使用
+    AppStorage.setOrCreate('windowWidth', width);
+    AppStorage.setOrCreate('windowHeight', height);
+    AppStorage.setOrCreate('topAvoidHeight', top);
+    AppStorage.setOrCreate('bottomAvoidHeight', bottom);
+    AppStorage.setOrCreate('leftAvoidWidth', left);
+    AppStorage.setOrCreate('rightAvoidWidth', right);
+  }
+}
+// [End RotationAdaptation_start]
