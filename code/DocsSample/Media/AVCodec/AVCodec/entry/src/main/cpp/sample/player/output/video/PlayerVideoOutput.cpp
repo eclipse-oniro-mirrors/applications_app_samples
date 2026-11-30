@@ -419,6 +419,20 @@ void Player::FinishVideoOutput()
     doneCond_.notify_all();
 }
 
+bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pacer)
+{
+    if (sampleInfo_.codec.codecSyncMode) {
+        InitSyncVideoOutputContext();
+    }
+    videoDecContext_->outputFrameCount++;
+    AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
+        "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
+        videoDecContext_->outputFrameCount.load(), bufferInfo.attr.size, bufferInfo.attr.flags,
+        bufferInfo.attr.pts);
+    return audioDecContext_ == nullptr ? ProcessVideoWithoutAudio(bufferInfo, pacer) :
+        ProcessVideoWithAudio(bufferInfo, pacer);
+}
+
 void Player::VideoDecOutputSyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
@@ -442,24 +456,17 @@ void Player::VideoDecOutputSyncThread()
             isStarted_ = false;
             break;
         }
-        if (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-            // EOS结束本轮输出，Buffer由后续Destroy或Seek时的Flush统一回收。
-            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
-            break;
-        }
+        const bool eos = (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
         // [StartExclude decoder_sync_output_buffer]
-        InitSyncVideoOutputContext();
-        videoDecContext_->outputFrameCount++;
-        AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
-            "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
-            videoDecContext_->outputFrameCount.load(), bufferInfo.attr.size, bufferInfo.attr.flags,
-            bufferInfo.attr.pts);
-        const bool success = audioDecContext_ == nullptr ? ProcessVideoWithoutAudio(bufferInfo, pacer) :
-            ProcessVideoWithAudio(bufferInfo, pacer);
-        if (!success) {
+        if ((!eos || bufferInfo.attr.size > 0) && !ProcessVideoOutput(bufferInfo, pacer)) {
             break;
         }
         // [EndExclude decoder_sync_output_buffer]
+        if (eos) {
+            // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
+            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+            break;
+        }
     }
     // [End decoder_sync_output_buffer]
     FinishVideoOutput();
@@ -483,19 +490,13 @@ void Player::VideoDecOutputAsyncThread()
             // 停止或Seek结束本轮输出，Buffer由后续Destroy或Flush统一回收。
             break;
         }
-        if (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-            // EOS结束本轮输出，Buffer由后续Destroy或Seek时的Flush统一回收。
-            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+        const bool eos = (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+        if ((!eos || bufferInfo->attr.size > 0) && !ProcessVideoOutput(*bufferInfo, pacer)) {
             break;
         }
-        videoDecContext_->outputFrameCount++;
-        AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
-            "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
-            videoDecContext_->outputFrameCount.load(), bufferInfo->attr.size, bufferInfo->attr.flags,
-            bufferInfo->attr.pts);
-        const bool success = audioDecContext_ == nullptr ?
-            ProcessVideoWithoutAudio(*bufferInfo, pacer) : ProcessVideoWithAudio(*bufferInfo, pacer);
-        if (!success) {
+        if (eos) {
+            // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
+            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
             break;
         }
     }

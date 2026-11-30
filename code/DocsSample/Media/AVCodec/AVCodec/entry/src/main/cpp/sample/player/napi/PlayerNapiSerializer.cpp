@@ -262,6 +262,7 @@ bool SetTrackFormats(napi_env env, napi_value target, const std::vector<MediaTra
 bool PopulateMediaInfo(napi_env env, napi_value object, const MediaInfo &info)
 {
     return SetBoolProperty(env, object, "available", info.available) &&
+        SetBoolProperty(env, object, "elementaryStream", info.elementaryStream) &&
         SetInt64Property(env, object, "fileSize", info.fileSize) &&
         SetInt64Property(env, object, "durationUs", info.durationUs) &&
         SetInt32Property(env, object, "trackCount", info.trackCount) &&

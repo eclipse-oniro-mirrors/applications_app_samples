@@ -89,8 +89,11 @@ void Recorder::ReleaseThread()
     videoOutputWorker_.Join();
     cleanupProgress_.Enter("workers.secondary.output");
     secondaryVideoOutputWorker_.Join();
-    cleanupProgress_.Enter("workers.audio.input");
-    audioInputWorker_.Join();
+    {
+        std::lock_guard<std::mutex> inputLock(audioInputMutex_);
+        cleanupProgress_.Enter("workers.audio.input");
+        audioInputWorker_.Join();
+    }
     cleanupProgress_.Enter("workers.audio.output");
     audioOutputWorker_.Join();
     sessionReport_.Event("workers.joined", ElapsedMilliseconds(started));
@@ -295,6 +298,7 @@ int32_t Recorder::StopStart()
 
 int32_t Recorder::StopEnd()
 {
+    std::lock_guard<std::mutex> stopLock(stopMutex_);
     {
         // 先关闭动态参数入口，再给相机排空和编码器EOS留出收尾时间。
         std::lock_guard<std::mutex> lock(mutex_);
@@ -337,20 +341,29 @@ int32_t Recorder::SendVideoEndOfStream()
 
 int32_t Recorder::SendAudioEndOfStream()
 {
-    const auto started = std::chrono::steady_clock::now();
-    // 先结束并join AAC输入线程，再发EOS；输出线程会排空剩余编码数据。
-    audioInputStopping_.store(true);
-    if (audioEncContext_ != nullptr) {
-        audioEncContext_->inputCond.notify_all();
+    std::lock_guard<std::mutex> inputLock(audioInputMutex_);
+    if (!isStarted_) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
-    cleanupProgress_.Enter("workers.audio.input");
-    audioInputWorker_.Join();
-    sessionReport_.Event("audio.input.joined", ElapsedMilliseconds(started));
     if (audioEncoder_ == nullptr) {
         return AVCODEC_SAMPLE_ERR_OK;
     }
+    if (audioEncContext_ == nullptr) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    const auto started = std::chrono::steady_clock::now();
+    audioInputStopping_.store(true);
+    {
+        std::lock_guard<std::mutex> lock(audioEncContext_->inputMutex);
+        // 停止接收新的PCM，保留已采集的数据供正常收尾使用。
+        audioEncContext_->capturePaused = true;
+    }
+    audioEncContext_->inputCond.notify_all();
+    cleanupProgress_.Enter("workers.audio.input");
+    audioInputWorker_.Join();
+    sessionReport_.Event("audio.input.joined", ElapsedMilliseconds(started));
     cleanupProgress_.Enter("audio.eos.submit");
-    return sampleInfo_.codec.codecSyncMode ? SendAudioEndOfStreamSync() : SendAudioEndOfStreamAsync();
+    return FinishAudioInput();
 }
 
 int32_t Recorder::WaitForEncoderEndOfStream()

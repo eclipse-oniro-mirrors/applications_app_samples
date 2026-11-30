@@ -15,6 +15,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <string_view>
 #include "../../entry/src/main/cpp/capabilities/include/audio_decoder.h"
 #include "../../entry/src/main/cpp/capabilities/include/audio_encoder.h"
 #include "../../entry/src/main/cpp/sample/player/output/audio/AudioOutputPump.h"
@@ -45,6 +46,9 @@ struct OH_AVCodec {
     int32_t destroys = 0;
     int32_t formatCreates = 0;
     int32_t formatDestroys = 0;
+    int32_t configuredBlockAlign = 0;
+    int32_t configureCalls = 0;
+    bool rejectBlockAlign = false;
 };
 
 const char *OH_MD_KEY_AUDIO_SAMPLE_FORMAT = "sampleFormat";
@@ -55,6 +59,7 @@ const char *OH_MD_KEY_CHANNEL_LAYOUT = "layout";
 const char *OH_MD_KEY_MAX_INPUT_SIZE = "maxInput";
 const char *OH_MD_KEY_ENABLE_SYNC_MODE = "sync";
 const char *OH_MD_KEY_CODEC_CONFIG = "config";
+const char *OH_MD_KEY_BLOCK_ALIGN = "audio_block_align";
 
 namespace {
 constexpr int64_t QUERY_TIMEOUT_US = 100000;
@@ -67,6 +72,7 @@ constexpr int32_t DECODER_STOP_FLUSHES = 0;
 constexpr int32_t DECODER_RELEASE_FLUSHES = 1;
 constexpr int32_t PCM_AND_EOS_FREE_CALLS = 2;
 constexpr int32_t TAIL_ACTION_REPEATS = 20;
+constexpr int32_t AUDIO_BLOCK_ALIGN = 1'024;
 enum class TailOutputAction { PAUSE, SEEK, TRACK_SWITCH, STOP };
 OH_AVCodec g_codec;
 OH_AVFormat g_format;
@@ -77,6 +83,27 @@ void Require(bool condition, const char *message)
         std::cerr << message << '\n';
         std::exit(EXIT_FAILURE);
     }
+}
+
+void TestDecoderBlockAlign()
+{
+    g_codec = {};
+    AudioDecoder decoder;
+    Require(decoder.Create("audio/wmapro") == AVCODEC_SAMPLE_ERR_OK, "Create decoder");
+    SampleInfo info;
+    info.codec.codecSyncMode = true;
+    CodecUserData context;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_OK && g_codec.configuredBlockAlign == 0,
+        "Do not write an unspecified block size");
+    info.audio.audioBlockAlign = AUDIO_BLOCK_ALIGN;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_OK &&
+        g_codec.configuredBlockAlign == AUDIO_BLOCK_ALIGN, "Forward the source audio block size");
+
+    const int32_t configureCalls = g_codec.configureCalls;
+    g_codec.rejectBlockAlign = true;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_ERROR &&
+        g_codec.configureCalls == configureCalls && g_codec.formatCreates == g_codec.formatDestroys,
+        "Reject incomplete audio configuration and close its format");
 }
 
 template<typename AudioCodec>
@@ -512,8 +539,14 @@ extern "C" void FakeAvFormatDestroy(OH_AVFormat *)
 }
 extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *, int32_t)
     __asm__("OH_AVFormat_SetIntValue");
-extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *, int32_t)
+extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *key, int32_t value)
 {
+    if (std::string_view(key) == OH_MD_KEY_BLOCK_ALIGN) {
+        if (g_codec.rejectBlockAlign) {
+            return false;
+        }
+        g_codec.configuredBlockAlign = value;
+    }
     return true;
 }
 extern "C" bool FakeAvFormatSetLongValue(OH_AVFormat *, const char *, int64_t)
@@ -532,6 +565,7 @@ extern "C" OH_AVErrCode FakeAudioCodecConfigure(OH_AVCodec *, const OH_AVFormat 
     __asm__("OH_AudioCodec_Configure");
 extern "C" OH_AVErrCode FakeAudioCodecConfigure(OH_AVCodec *, const OH_AVFormat *)
 {
+    ++g_codec.configureCalls;
     return g_codec.configureStatus;
 }
 extern "C" OH_AVErrCode FakeAudioCodecRegisterCallback(OH_AVCodec *, OH_AVCodecCallback, void *)
@@ -583,6 +617,7 @@ int main()
     TestEncoderOutputIndexRelease();
     TestLifecycle<AudioEncoder>(ENCODER_STOP_FLUSHES, ENCODER_RELEASE_FLUSHES);
     TestLifecycle<AudioDecoder>(DECODER_STOP_FLUSHES, DECODER_RELEASE_FLUSHES);
+    TestDecoderBlockAlign();
     TestReleaseAfterCleanupFailure<AudioEncoder>();
     TestReleaseAfterCleanupFailure<AudioDecoder>();
     TestEncoderStopFlushFailure();

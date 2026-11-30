@@ -15,14 +15,16 @@
 
 #include "../../core/Recorder.h"
 
+#include <algorithm>
+
 namespace {
 constexpr int64_t MICROSECOND = 1000000;
 constexpr auto AUDIO_INPUT_ASYNC_WAIT = std::chrono::milliseconds(100);
 constexpr auto AUDIO_INPUT_SYNC_WAIT = std::chrono::milliseconds(100);
 constexpr int64_t AUDIO_INPUT_QUERY_TIMEOUT_US = 100000;
 constexpr int32_t AUDIO_INPUT_CALLBACK_WAIT_MS = 100;
-constexpr int32_t AUDIO_EOS_WAIT_MS = 5000;
-constexpr int64_t AUDIO_EOS_WAIT_US = AUDIO_EOS_WAIT_MS * 1000LL;
+constexpr auto AUDIO_EOS_WAIT = std::chrono::seconds(5);
+constexpr int64_t AAC_LC_FRAME_SAMPLES = 1024;
 }
 
 int32_t Recorder::CreateAudioEncoder()
@@ -72,7 +74,7 @@ void Recorder::AudioEncInputAsyncThread()
         if (bufferInfo == nullptr) {
             continue;
         }
-        if (!SubmitAudioInputFrame(*bufferInfo)) {
+        if (!SubmitAudioInputFrame(*bufferInfo, sampleInfo_.audio.audioMaxInputSize)) {
             break;
         }
     }
@@ -90,11 +92,11 @@ bool Recorder::WaitForAudioInputFrame(std::chrono::milliseconds timeout)
         audioEncContext_->CaptureSize() >= sampleInfo_.audio.audioMaxInputSize;
 }
 
-bool Recorder::SubmitAudioInputFrame(CodecBufferInfo &bufferInfo)
+bool Recorder::SubmitAudioInputFrame(CodecBufferInfo &bufferInfo, int32_t capturedBytes, int32_t paddingBytes)
 {
     // buffer地址仅在填充并提交给编码器期间有效，不跨回调或工作线程保存。
     OH_AVBuffer *buffer = bufferInfo.buffer;
-    const int32_t inputSize = sampleInfo_.audio.audioMaxInputSize;
+    const int32_t inputSize = capturedBytes + paddingBytes;
     const int32_t capacity = buffer == nullptr ? -1 : OH_AVBuffer_GetCapacity(buffer);
     uint8_t *inputBufferAddr = buffer == nullptr ? nullptr : OH_AVBuffer_GetAddr(buffer);
     if (inputSize <= 0 || inputBufferAddr == nullptr || capacity < inputSize) {
@@ -102,10 +104,10 @@ bool Recorder::SubmitAudioInputFrame(CodecBufferInfo &bufferInfo)
         return false;
     }
 
-    bool readSuccess = false;
-    {
+    bool readSuccess = true;
+    if (capturedBytes > 0) {
         std::unique_lock<std::mutex> lock(audioEncContext_->inputMutex);
-        readSuccess = audioEncContext_->ReadCache(inputBufferAddr, inputSize);
+        readSuccess = audioEncContext_->ReadCache(inputBufferAddr, capturedBytes);
         audioStats_.Capture(0, audioEncContext_->CaptureSize());
     }
     if (!readSuccess) {
@@ -113,6 +115,7 @@ bool Recorder::SubmitAudioInputFrame(CodecBufferInfo &bufferInfo)
         return false;
     }
 
+    std::fill_n(inputBufferAddr + capturedBytes, paddingBytes, 0);
     bufferInfo.attr.size = inputSize;
     bufferInfo.attr.offset = 0;
     // PCM没有容器时间戳，按已提交的S16LE样本帧生成微秒PTS，避免重复使用零时间戳。
@@ -184,7 +187,7 @@ void Recorder::AudioEncInputSyncThread()
             AbortRecording("Synchronous audio input buffer retrieval failed");
             break;
         }
-        if (!SubmitAudioInputFrame(bufferInfo)) {
+        if (!SubmitAudioInputFrame(bufferInfo, sampleInfo_.audio.audioMaxInputSize)) {
             break;
         }
     }
@@ -275,26 +278,81 @@ void Recorder::FinishAudioOutputThread()
     outputDoneCond_.notify_all();
 }
 
-// EOS获取与普通输入一样，分别展示同步查询和异步回调队列。
-// [Start recorder_audio_eos_sync]
-int32_t Recorder::SendAudioEndOfStreamSync()
+int32_t Recorder::FinishAudioInput()
 {
-    CodecBufferInfo bufferInfo;
-    const int32_t ret = audioEncoder_->GetInputBuffer(bufferInfo, AUDIO_EOS_WAIT_US);
-    CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, ret, "Get synchronous audio EOS input buffer failed");
-    return audioEncoder_->NotifyEndOfStream(bufferInfo);
+    const auto deadline = std::chrono::steady_clock::now() + AUDIO_EOS_WAIT;
+    const auto &audio = sampleInfo_.audio;
+    if (audio.audioChannelCount <= 0 || audio.audioMaxInputSize <= 0 || audio.audioSampleRate <= 0) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    const int64_t frameBytes = static_cast<int64_t>(audio.audioChannelCount) * sizeof(int16_t);
+    const int64_t maxFramesPerBuffer = audio.audioMaxInputSize / frameBytes;
+    if (maxFramesPerBuffer == 0) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    int64_t capturedFrames = 0;
+    {
+        std::lock_guard<std::mutex> lock(audioEncContext_->inputMutex);
+        capturedFrames = static_cast<int64_t>(audioEncContext_->CaptureSize() / static_cast<size_t>(frameBytes));
+    }
+    // AAC-LC编码器可缓存不足1024个采样帧的PCM。将尾段补齐后再提交空EOS，防止编码器丢弃缓存。
+    const int64_t remainder = (audioSubmittedFrames_ + capturedFrames) % AAC_LC_FRAME_SAMPLES;
+    int64_t paddingFrames = audio.audioCodecMime == OH_AVCODEC_MIMETYPE_AUDIO_AAC && remainder != 0 ?
+        AAC_LC_FRAME_SAMPLES - remainder : 0;
+    while (isStarted_ && !audioEncContext_->hasError.load()) {
+        CodecBufferInfo bufferInfo;
+        const int32_t result = GetDrainAudioInput(bufferInfo, deadline);
+        if (result != AVCODEC_SAMPLE_ERR_OK) {
+            return result;
+        }
+        const int64_t frames = std::min(capturedFrames + paddingFrames, maxFramesPerBuffer);
+        if (frames == 0) {
+            return audioEncoder_->NotifyEndOfStream(bufferInfo);
+        }
+        const int64_t framesFromCapture = std::min(capturedFrames, frames);
+        const int64_t framesFromPadding = frames - framesFromCapture;
+        if (!SubmitAudioInputFrame(bufferInfo, static_cast<int32_t>(framesFromCapture * frameBytes),
+            static_cast<int32_t>(framesFromPadding * frameBytes))) {
+            return AVCODEC_SAMPLE_ERR_ERROR;
+        }
+        capturedFrames -= framesFromCapture;
+        paddingFrames -= framesFromPadding;
+    }
+    return AVCODEC_SAMPLE_ERR_ERROR;
+}
+
+// 取待排空的PCM或EOS输入Buffer时，两个模式共用同一个截止时间。
+// [Start recorder_audio_eos_sync]
+int32_t Recorder::GetDrainAudioInput(CodecBufferInfo &bufferInfo, std::chrono::steady_clock::time_point deadline)
+{
+    while (isStarted_ && !audioEncContext_->hasError.load()) {
+        const auto remaining = deadline - std::chrono::steady_clock::now();
+        if (remaining <= std::chrono::steady_clock::duration::zero()) {
+            break;
+        }
+        if (!sampleInfo_.codec.codecSyncMode) {
+            const auto remainingMs = std::chrono::ceil<std::chrono::milliseconds>(remaining).count();
+            return GetDrainAudioInputAsync(bufferInfo, static_cast<int32_t>(remainingMs));
+        }
+        const int64_t remainingUs = std::chrono::ceil<std::chrono::microseconds>(remaining).count();
+        const int32_t result = audioEncoder_->GetInputBuffer(bufferInfo,
+            std::min(remainingUs, AUDIO_INPUT_QUERY_TIMEOUT_US));
+        if (result != AVCODEC_SAMPLE_ERR_AGAIN) {
+            return isStarted_ && !audioEncContext_->hasError.load() ? result : AVCODEC_SAMPLE_ERR_ERROR;
+        }
+    }
+    return AVCODEC_SAMPLE_ERR_ERROR;
 }
 // [End recorder_audio_eos_sync]
 
 // [Start recorder_audio_eos_async]
-int32_t Recorder::SendAudioEndOfStreamAsync()
+int32_t Recorder::GetDrainAudioInputAsync(CodecBufferInfo &bufferInfo, int32_t remainingMs)
 {
-    CHECK_AND_RETURN_RET_LOG(audioEncContext_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Audio context is null");
-    // 异步模式只能使用输入回调给出的Buffer，不能调用同步QueryInputBuffer接口。
-    const auto input = audioEncContext_->inputBufferQueue.Dequeue(AUDIO_EOS_WAIT_MS);
-    CHECK_AND_RETURN_RET_LOG(input != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-        "Get asynchronous audio EOS input buffer failed");
-    CodecBufferInfo bufferInfo = *input;
-    return audioEncoder_->NotifyEndOfStream(bufferInfo);
+    const auto input = audioEncContext_->inputBufferQueue.Dequeue(remainingMs);
+    if (input == nullptr || !isStarted_ || audioEncContext_->hasError.load()) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    bufferInfo = *input;
+    return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End recorder_audio_eos_async]

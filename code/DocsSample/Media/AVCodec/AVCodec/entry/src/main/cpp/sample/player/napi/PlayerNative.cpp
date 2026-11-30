@@ -498,6 +498,7 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
         {"resume", nullptr, PlayerNative::Resume, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"seekTo", nullptr, PlayerNative::SeekTo, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"seekToAsync", nullptr, SeekToAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"fetchSeekPreview", nullptr, FetchSeekPreview, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrack", nullptr, PlayerNative::SelectAudioTrack,
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrackAsync", nullptr, SelectAudioTrackAsync,

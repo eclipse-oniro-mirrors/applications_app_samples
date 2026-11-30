@@ -66,6 +66,7 @@ Gallery and File Manager grant access to the file selected through their system 
 
 - The app uses the Stage model. It targets standard-system devices and tablets with the APIs provided by OpenHarmony SDK 26.0.0. Build with a DevEco Studio release that supports this SDK, such as 26.0.0.851. [Build profile](build-profile.json5) · [Module configuration](entry/src/main/module.json5)
 - The system demuxer must recognize the file container, and the device must support the video profile and selected mode. Use 8-bit SDR video for Buffer mode, which accepts decoded NV12 and NV21 frames.
+- If the player would have to wait more than 10 seconds to submit a frame, it ends playback with an error. Tap **Play** to choose another file.
 - The sample plays one local video track from start to finish. The controls cover mode selection and starting playback. The Native module links to system media and window libraries. [Native build configuration](entry/src/main/cpp/CMakeLists.txt)
 
 ## Download

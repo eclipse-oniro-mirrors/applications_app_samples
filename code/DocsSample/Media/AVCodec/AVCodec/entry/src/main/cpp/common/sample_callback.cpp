@@ -372,15 +372,15 @@ void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVB
         }
         codecUserData->isDecFirstFrame = false;
     }
+    if (index % LIMIT_LOGD_FREQUENCY == 0) {
+        const int32_t layerID = GetTemporalLayerID(buffer);
+        if (layerID >= 0) {
+            AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
+        }
+    }
     // 输出帧的数据buffer和对应的index送入outputBufferQueue队列。
     codecUserData->outputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
     // [EndExclude quick_start]
-
-    // 从AVBuffer中获取时域层级信息。
-    int32_t layerID = GetTemporalLayerID(buffer);
-    if (layerID >= 0 && index % LIMIT_LOGD_FREQUENCY == 0) {
-        AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
-    }
 }
 // [End SampleCallback::OnNewOutputBuffer]
 // [End quick_start]

@@ -16,6 +16,8 @@
 #include "video_decoder.h"
 #include "codec_capability.h"
 
+#include <cstring>
+
 #undef LOG_TAG
 #define LOG_TAG "VideoDecoder"
 
@@ -224,6 +226,20 @@ int32_t VideoDecoder::Configure(const SampleInfo &sampleInfo)
     OH_AVFormat_SetIntValue(format, OH_MD_KEY_PIXEL_FORMAT, sampleInfo.video.pixelFormat);
     OH_AVFormat_SetIntValue(format, OH_MD_KEY_ROTATION, sampleInfo.video.rotation);
     // [StartExclude decoder_configure]
+    const auto &codecConfig = sampleInfo.video.codecConfig;
+    if (!codecConfig.empty() && !OH_AVFormat_SetBuffer(format, OH_MD_KEY_CODEC_CONFIG,
+        codecConfig.data(), codecConfig.size())) {
+        OH_AVFormat_Destroy(format);
+        AVCODEC_SAMPLE_LOGE("Set video decoder codec configuration failed");
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    const auto &rawInput = sampleInfo.video.rawVideoInputPixelFormat;
+    if (rawInput.has_value() && !OH_AVFormat_SetIntValue(format, RAW_VIDEO_INPUT_PIXEL_FORMAT, *rawInput)) {
+        OH_AVFormat_Destroy(format);
+        AVCODEC_SAMPLE_LOGE("Set RAWVIDEO input pixel format failed");
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+
     // 可选配置，开发者可根据业务需要进行配置，如：低时延解码配置。
     if (!SetOptionalFormatFeatures(format, sampleInfo)) {
         OH_AVFormat_Destroy(format);
@@ -356,6 +372,9 @@ int32_t VideoDecoder::QueryOutputBuffer(uint32_t &bufferIndex, int64_t timeoutUs
 
     // 查询成功后必须尽快送显或释放该索引，否则codec的输出队列会被阻塞。
     const int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &bufferIndex, timeoutUs);
+    if (ret == AV_ERR_STREAM_CHANGED) {
+        return AVCODEC_SAMPLE_ERR_CHANGED;
+    }
     if (ret == AV_ERR_TRY_AGAIN_LATER) {
         return AVCODEC_SAMPLE_ERR_AGAIN;
     }

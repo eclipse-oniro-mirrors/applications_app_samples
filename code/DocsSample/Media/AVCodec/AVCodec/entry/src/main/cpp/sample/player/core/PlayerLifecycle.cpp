@@ -21,6 +21,7 @@
 
 #include <queue>
 
+#include "AvcDecoderProfile.h"
 #include "codec_capability.h"
 #include "av_codec_sample_log.h"
 #include "dfx/error/av_codec_sample_error.h"
@@ -154,12 +155,25 @@ int32_t Player::CreateVideoDecoder()
         isVideoDone.store(true);
         return AVCODEC_SAMPLE_ERR_OK;
     }
+    const bool canChoose = sampleInfo_.codec.codecName.empty() && requestedVideoDecoderType_ == AUTO &&
+        activeVideoDecoderType_ == AUTO;
+    bool triedSoftware = false;
+    if (canChoose && sampleInfo_.video.videoCodecMime == OH_AVCODEC_MIMETYPE_VIDEO_AVC &&
+        HasExtendedAvcProfile(sampleInfo_.video.codecConfig) && CanUseSoftwareVideoDecoder()) {
+        triedSoftware = true;
+        if (CreateVideoDecoderForType(VIDEO_SW_DECODER) == AVCODEC_SAMPLE_ERR_OK) {
+            RecordSoftwareDecoderSelection();
+            diagnostics_.RecordEvent("video.decoder.ready");
+            return AVCODEC_SAMPLE_ERR_OK;
+        }
+        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    }
     int32_t ret = CreateVideoDecoderForType(activeVideoDecoderType_);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
         diagnostics_.RecordEvent("video.decoder.ready");
         return ret;
     }
-    if (!sampleInfo_.codec.codecName.empty() || requestedVideoDecoderType_ != AUTO || activeVideoDecoderType_ != AUTO) {
+    if (!canChoose || triedSoftware) {
         isVideoDone.store(true);
         return ret;
     }
@@ -168,10 +182,7 @@ int32_t Player::CreateVideoDecoder()
         "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", ret,
         sampleInfo_.codec.codecRunMode, sampleInfo_.codec.convertHdrVividToBt709,
         sampleInfo_.video.videoCodecMime.c_str());
-    SampleInfo softwareFallbackInfo = sampleInfo_;
-    softwareFallbackInfo.codec.codecType = VIDEO_SW_DECODER;
-    if (!CodecCapability::ValidateVideoConfiguration(softwareFallbackInfo, false) ||
-        !CodecCapability::ValidateVideoFeatureConfiguration(softwareFallbackInfo)) {
+    if (!CanUseSoftwareVideoDecoder()) {
         isVideoDone.store(true);
         AVCODEC_SAMPLE_LOGW("Software decoder fallback is unsupported for this media, skip fallback, mime: %{public}s",
             sampleInfo_.video.videoCodecMime.c_str());
@@ -179,18 +190,30 @@ int32_t Player::CreateVideoDecoder()
     }
     ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
-        activeVideoDecoderType_ = VIDEO_SW_DECODER;
-        softwareDecoderFallbackUsed_.store(true);
-        diagnostics_.RecordEvent("video.decoder.software.fallback");
-        AVCODEC_SAMPLE_LOGI("Software video decoder fallback succeeded, mime: %{public}s",
-            sampleInfo_.video.videoCodecMime.c_str());
+        RecordSoftwareDecoderSelection();
         return AVCODEC_SAMPLE_ERR_OK;
     }
     isVideoDone.store(true);
     AVCODEC_SAMPLE_LOGE("Software video decoder fallback failed, mime: %{public}s",
         sampleInfo_.video.videoCodecMime.c_str());
     return ret;
+}
+
+bool Player::CanUseSoftwareVideoDecoder() const
+{
+    SampleInfo softwareInfo = sampleInfo_;
+    softwareInfo.codec.codecType = VIDEO_SW_DECODER;
+    return CodecCapability::ValidateVideoConfiguration(softwareInfo, false) &&
+        CodecCapability::ValidateVideoFeatureConfiguration(softwareInfo);
+}
+
+void Player::RecordSoftwareDecoderSelection()
+{
+    failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    softwareDecoderFallbackUsed_.store(true);
+    diagnostics_.RecordEvent("video.decoder.software.fallback");
+    AVCODEC_SAMPLE_LOGI("Selected software video decoder for automatic playback, mime: %{public}s",
+        sampleInfo_.video.videoCodecMime.c_str());
 }
 
 int32_t Player::CreateVideoDecoderForType(int32_t decoderType)
@@ -393,6 +416,7 @@ void Player::UpdateSmartFluencyAvailability()
 void Player::UpdateMediaInfoSnapshot()
 {
     mediaInfo_.available = true;
+    mediaInfo_.elementaryStream = demuxer_ != nullptr && demuxer_->GetElementaryStream() != nullptr;
     mediaInfo_.fileSize = sampleInfo_.source.inputFileSize;
     mediaInfo_.durationUs = sampleInfo_.source.durationUs;
     mediaInfo_.trackCount = sampleInfo_.source.trackCount;

@@ -259,6 +259,7 @@ export interface MediaTrackInfo {
 
 export interface MediaInfo {
   available: boolean;
+  elementaryStream: boolean;
   fileSize: number;
   durationUs: number;
   trackCount: number;
@@ -270,6 +271,16 @@ export interface MediaInfo {
 }
 
 export const getMediaInfo: () => MediaInfo
+
+export interface NativeSeekPreview {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+/** 从当前本地裸码流的只读索引预览最近的同步帧，时间单位为微秒。 */
+export const fetchSeekPreview: (fd: number, offset: number, length: number, timeUs: number,
+  width: number, height: number) => Promise<NativeSeekPreview | undefined>
 
 /** 返回系统公布的编解码能力；该查询不会创建编解码器实例。 */
 export interface DeviceCodecCapabilityRange {

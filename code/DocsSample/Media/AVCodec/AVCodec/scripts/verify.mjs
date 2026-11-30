@@ -80,7 +80,8 @@ function nativeFlags(sdkRoot, profile) {
 async function nativeTarget(name, sources, compiler, flags, binaryDirectory) {
   const source = path.join(root, 'entry/src/main/cpp');
   const binary = linuxPath(path.join(binaryDirectory, name));
-  const compile = [...flags, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
+  const definitions = name === 'VideoEncoderBufferTest' ? ['-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID'] : [];
+  const compile = [...flags, ...definitions, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
     ...sources.map(file => linuxPath(path.join(source, file))), '-o', binary];
   console.info('Native: ' + name);
   await nativeRun(compiler, compile, 'compile-' + name, compileTimeoutMs);
@@ -184,7 +185,7 @@ async function device() {
   const result = await verifyDeviceRun({ expectedCount, scope, expectedCases,
     reportPath: path.join(root, 'entry/.test/default/intermediates/ohosTest/coverage_data/test_result.txt'),
     resultPath: path.join(output, 'device-result.json'),
-    execute: () => run(process.execPath, values, 'device', buildTimeoutMs, { env }) });
+    execute: (logDirectory) => run(process.execPath, values, 'device', buildTimeoutMs, { env, logDirectory }) });
   console.info(`Device: ${result.pass}/${result.run} passed; report: ${result.reportPath}`);
 }
 try {

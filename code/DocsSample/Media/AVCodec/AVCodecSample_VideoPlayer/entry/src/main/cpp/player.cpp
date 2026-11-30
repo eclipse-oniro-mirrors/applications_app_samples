@@ -306,8 +306,13 @@ bool VideoDecoder::WaitUntil(int64_t targetNs)
         if (nowNs >= targetNs) {
             return true;
         }
-        available_.wait_for(lock, std::min(std::chrono::nanoseconds(targetNs - nowNs),
-            std::chrono::duration_cast<std::chrono::nanoseconds>(POLL_INTERVAL)));
+        const auto remaining = std::chrono::nanoseconds(targetNs - nowNs);
+        if (remaining > DECODE_TIMEOUT) {
+            OH_LOG_Print(LOG_APP, LOG_ERROR, PLAYER_LOG_DOMAIN, PLAYER_LOG_TAG,
+                "Video presentation time is too far ahead of the playback clock");
+            return false;
+        }
+        available_.wait_for(lock, std::min(remaining, std::chrono::nanoseconds(POLL_INTERVAL)));
     }
     return false;
 }

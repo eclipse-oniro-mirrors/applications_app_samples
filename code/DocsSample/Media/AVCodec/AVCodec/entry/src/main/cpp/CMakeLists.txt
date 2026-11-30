@@ -50,6 +50,7 @@ set(BASE_LIBRARY
 add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/napi/DeviceCodecCapabilityNative.cpp
                           sample/player/napi/PlayerAsyncSeek.cpp
+                          sample/player/napi/PlayerSeekPreview.cpp
                           sample/player/napi/PlayerStartup.cpp
                           sample/player/napi/PlayerNapiParser.cpp
                           sample/player/napi/PlayerControlParser.cpp
@@ -68,6 +69,7 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/output/audio/PlayerAudioOutput.cpp
                           sample/player/output/video/PlayerVideoPresentation.cpp
                           sample/player/output/video/PlayerVideoOutput.cpp
+                          sample/player/output/video/SeekPreviewFrame.cpp
                           sample/player/output/video/renderer/BufferRenderer.cpp
                           sample/player/output/video/renderer/HdrMetadataHelper.cpp
                           sample/player/output/video/gpu/VideoFrameConverter.cpp
@@ -76,7 +78,12 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/output/video/gpu/OpenGLVideoSink.cpp
                           sample/player/output/video/gpu/VulkanVideoSink.cpp
                           capabilities/demuxer.cpp
+                          capabilities/AviAudioTiming.cpp
+                          capabilities/ElementaryVideoStream.cpp
+                          capabilities/Mpeg2ElementaryStream.cpp
+                          capabilities/Mpeg4ElementaryStream.cpp
                           capabilities/codec_capability.cpp
+                          capabilities/AvcDecoderProfile.cpp
                           capabilities/video_decoder.cpp
                           capabilities/audio_decoder.cpp
                           render/plugin_render.cpp

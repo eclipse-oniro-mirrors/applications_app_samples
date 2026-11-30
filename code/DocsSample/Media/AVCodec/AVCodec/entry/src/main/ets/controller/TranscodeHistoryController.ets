@@ -30,6 +30,21 @@ export class TranscodeHistoryController {
   invalidate(): void { ++this.revision; this.loading = false; }
   dispose(): void { this.disposed = true; this.invalidate(); }
 
+  // 先更新已显示的记录，后续分页刷新失败时仍保留删除后的状态。
+  reconcileEntry(id: string, entry: TranscodeHistoryEntry | undefined): void {
+    const current: number = this.entries.findIndex((item: TranscodeHistoryEntry): boolean => item.id === id);
+    if (current < 0) {
+      return;
+    }
+    const entries: TranscodeHistoryEntry[] = this.entries.slice();
+    if (entry === undefined) {
+      entries.splice(current, 1);
+    } else {
+      entries[current] = entry;
+    }
+    this.entries = entries;
+  }
+
   async load(directory: string, more: boolean = false): Promise<void> {
     if (this.disposed || this.loading || (more && !this.hasMore)) { return; }
     const request: number = ++this.revision;

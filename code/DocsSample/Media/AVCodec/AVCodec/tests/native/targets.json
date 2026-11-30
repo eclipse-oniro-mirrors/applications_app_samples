@@ -12,6 +12,7 @@
     "sample/recorder/input/video/RecorderFrameEffects.cpp",
     "sample/recorder/output/video/RecorderVideoOutput.cpp",
     "sample/recorder/output/video/RecorderSecondaryOutput.cpp",
+    "sample/recorder/output/audio/RecorderAudio.cpp",
     "sample/recorder/diagnostics/RecorderDiagnostics.cpp",
     "common/SessionReport.cpp"
   ],
@@ -25,6 +26,7 @@
     "sample/player/sync/SeekController.cpp",
     "sample/player/core/Player.cpp",
     "sample/player/core/PlayerLifecycle.cpp",
+    "capabilities/AvcDecoderProfile.cpp",
     "sample/player/core/PlayerRelease.cpp",
     "sample/player/core/PlayerSeek.cpp",
     "sample/player/sync/PlayerStateMachine.cpp",
@@ -47,6 +49,22 @@
   "VideoEncoderBufferTest": [
     "capabilities/video_encoder.cpp",
     "common/sample_callback.cpp"
+  ],
+  "VideoDecoderTrackFormatTest": [
+    "capabilities/demuxer.cpp",
+    "capabilities/AviAudioTiming.cpp",
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp",
+    "capabilities/video_decoder.cpp"
+  ],
+  "Mpeg2ElementaryStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp"
+  ],
+  "Mpeg4ElementaryStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp"
   ],
   "RecorderFrameCopyTest": [
     "sample/recorder/input/video/RecorderFrameCopy.cpp"

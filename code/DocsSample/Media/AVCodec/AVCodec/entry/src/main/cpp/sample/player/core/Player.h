@@ -78,6 +78,7 @@ struct PlaybackInfo {
 
 struct MediaInfo {
     bool available = false;
+    bool elementaryStream = false;
     int64_t fileSize = 0;
     int64_t durationUs = 0;
     int32_t trackCount = 0;
@@ -126,6 +127,9 @@ public:
     PlaybackInfo GetPlaybackInfo() const;
     PlaybackInfo GetCompletedPlaybackInfo() const;
     MediaInfo GetMediaInfo() const;
+    // 为已选中的本地文件返回只读预览索引。fd由调用方持有。
+    std::shared_ptr<const ElementaryVideoStream> GetElementaryPreviewSource(int32_t fd, int64_t offset,
+        int64_t length) const;
     bool IsSmartFluencyAvailable() const;
     void SetSpeed(float multiplier);
     void SetVolume(float volume);
@@ -183,6 +187,8 @@ private:
     int32_t StartSelectedAudioTrack(bool resumeRenderer, float speedSnapshot);
     int32_t RestoreAudioTrack(int32_t oldTrackIndex, bool resumeRenderer, float speedSnapshot);
     int32_t CreateVideoDecoder();
+    bool CanUseSoftwareVideoDecoder() const;
+    void RecordSoftwareDecoderSelection();
     int32_t CreateVideoDecoderForType(int32_t decoderType);
     int64_t GetCurrentTime();
     void DumpOutput(CodecBufferInfo &bufferInfo);
@@ -207,6 +213,7 @@ private:
     void StartAudioAfterVideoSeek();
     AudioOutputPump CreateAudioOutputPump();
     void FinishAudioOutput(bool stopRenderer);
+    bool ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pacer);
     bool WaitForVideoPresentation(int64_t ptsUs, VideoFramePacer &pacer);
     bool ProcessVideoWithoutAudio(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     bool ProcessVideoWithAudio(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);

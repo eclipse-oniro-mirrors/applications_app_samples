@@ -119,6 +119,10 @@ int32_t AudioDecoder::Configure(const SampleInfo &sampleInfo)
     OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_CHANNEL_COUNT, sampleInfo.audio.audioChannelCount);
     OH_AVFormat_SetLongValue(format.get(), OH_MD_KEY_CHANNEL_LAYOUT, sampleInfo.audio.audioChannelLayout);
     OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_SAMPLE_RATE, sampleInfo.audio.audioSampleRate);
+    if (sampleInfo.audio.audioBlockAlign > 0) {
+        CHECK_AND_RETURN_RET_LOG(OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_BLOCK_ALIGN,
+            sampleInfo.audio.audioBlockAlign), AVCODEC_SAMPLE_ERR_ERROR, "Set audio block alignment failed");
+    }
     // 可选：同步模式，按需设置。
     if (sampleInfo.codec.codecSyncMode) {
         OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_ENABLE_SYNC_MODE, sampleInfo.codec.codecSyncMode);

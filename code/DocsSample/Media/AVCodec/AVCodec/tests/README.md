@@ -156,7 +156,7 @@ c++ -std=c++17 -O2 -Ientry/src/main/cpp tests/native/CaptureQueueBenchmark.cpp -
 
 指定范围时同时提供条数，例如`--device-scope PlaybackPolicyTest --expected-device-tests 5`。使用Hypium的套件名或`套件#用例`，多个范围用逗号分隔；条数必须与选择范围一致。轮询基准需要额外素材，仍按下文的专门步骤执行。
 
-执行前删除旧`test_result.txt`并重置结构化结果。执行后检查报告修改时间、唯一汇总、实际条数、逐项结果、套件范围、失败数、错误数及忽略数。默认运行还逐项对照[设备用例清单](../scripts/DefaultDeviceCases.mjs)，列出缺失和多出的`套件#用例`。增删或重命名默认用例时同步更新清单。结构化结果在`.validation/device-result.json`，进程日志在`.validation/logs/device.log`。`DeviceVerification.test.mjs`覆盖报告缺失、过期、断言失败、同数量用例替换和超时收尾。
+同一工作区只允许一轮设备验证持有报告。脚本取得锁后删除旧 `test_result.txt`，再执行测试。结束后检查报告修改时间、唯一汇总、条数、逐项结果、范围及失败、错误和忽略数。每轮的报告、结构化结果和进程日志保存在 `.validation/device-run-*/`，最近一轮的结构化结果见 `.validation/device-result.json`。进程被强制中止后若留下 `.validation/device-result.json.lock`，确认该文件所记的进程和相关设备测试已退出，再移除锁文件。默认运行还按 [设备用例清单](../scripts/DefaultDeviceCases.mjs) 逐项核对套件和用例名。增删或重命名用例时同步更新清单。
 
 ### 后台策略与流程契约
 

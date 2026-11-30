@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <queue>
+#include <sys/stat.h>
 
 #include "av_codec_sample_log.h"
 #include "dfx/error/av_codec_sample_error.h"
@@ -106,6 +107,23 @@ MediaInfo Player::GetMediaInfo() const
     MediaInfo info = mediaInfo_;
     info.hdrVividConfirmed = hdrVividConfirmed_.load();
     return info;
+}
+
+std::shared_ptr<const ElementaryVideoStream> Player::GetElementaryPreviewSource(int32_t fd, int64_t offset,
+    int64_t length) const
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (demuxer_ == nullptr || !mediaInfo_.elementaryStream || offset != sampleInfo_.source.inputFileOffset ||
+        length != sampleInfo_.source.inputFileSize) {
+        return nullptr;
+    }
+    struct stat playbackFile {};
+    struct stat previewFile {};
+    if (fstat(sampleInfo_.source.inputFd, &playbackFile) != 0 || fstat(fd, &previewFile) != 0 ||
+        playbackFile.st_dev != previewFile.st_dev || playbackFile.st_ino != previewFile.st_ino) {
+        return nullptr;
+    }
+    return demuxer_->GetElementaryStream();
 }
 
 bool Player::IsSmartFluencyAvailable() const
