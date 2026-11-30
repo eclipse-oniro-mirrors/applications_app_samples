@@ -512,7 +512,7 @@ static napi_value UnregisterSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude unregister_sync_folder]
     LOGW("OH_CloudDisk_UnregisterSyncFolder path: %{public}s.", path);
     // [EndExclude unregister_sync_folder]
-    // 调用云盘SDK注销同步根
+    // 调用云盘SDK取消注册同步根
     auto ret = OH_CloudDisk_UnregisterSyncFolder(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_UnregisterSyncFolder failed, errorCode: %{public}d.", ret);
@@ -633,7 +633,7 @@ static napi_value DeactiveSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude deactive_sync_folder]
     LOGW("OH_CloudDisk_DeactiveSyncFolder path: %{public}s.", path);
     // [EndExclude deactive_sync_folder]
-    // 调用云盘SDK去激活同步根
+    // 调用云盘SDK取消激活同步根
     auto ret = OH_CloudDisk_DeactiveSyncFolder(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_DeactiveSyncFolder failed, errorCode: %{public}d.", ret);
@@ -1621,7 +1621,7 @@ static napi_value DehydrateFile(napi_env env, napi_callback_info info)
     // [StartExclude dehydrate_file]
     LOGW("OH_CloudDisk_DehydrateFile syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
     // [EndExclude dehydrate_file]
-    // 去水合（注意这里传的是结构体指针，与其它接口传值不同）
+    // 脱水（注意这里传的是结构体指针，与其它接口传值不同）
     auto ret = OH_CloudDisk_DehydrateFile(&syncFolderPath, &filePath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_DehydrateFile failed, errorCode: %{public}d.", ret);
@@ -1672,7 +1672,7 @@ static napi_value HydratePlaceholder(napi_env env, napi_callback_info info)
         return result;
     }
 
-    // 回调类型：FETCH_DATA(取数据)/CANCEL_FETCH_DATA(取消取数据)/DEHYDRATE(去水合) 等
+    // 回调类型：FETCH_DATA(取数据)/CANCEL_FETCH_DATA(取消取数据)/DEHYDRATE(脱水) 等
     int64_t callbackType = GetNumberParam(env, args[2]);
 
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(syncPath);
@@ -2081,7 +2081,7 @@ static napi_value UnregisterCallbackTable(napi_env env, napi_callback_info info)
     // [StartExclude unregister_callback_table]
     LOGW("OH_CloudDisk_UnregisterCallbackTable syncPath: %{public}s.", syncPath);
     // [EndExclude unregister_callback_table]
-    // 注销回调表
+    // 取消注册回调表
     auto ret = OH_CloudDisk_UnregisterCallbackTable(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_UnregisterCallbackTable failed, errorCode: %{public}d.", ret);
@@ -2375,7 +2375,7 @@ static napi_value GetPlaceholderState(napi_env env, napi_callback_info info)
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(syncPath);
     CloudDisk_PathInfo relativePathInfo = MakePathInfo(relativePath);
 
-    // 调用SDK查询占位符水合状态（结果写入state，出错时SDK置NONE）
+    // 调用SDK查询占位符状态（结果写入state，出错时SDK置NONE）
     OH_CloudDisk_PlaceholderState state = OH_CLOUD_DISK_PLACEHOLDER_STATE_NONE;
     // [StartExclude get_placeholder_state]
     LOGW("OH_CloudDisk_GetPlaceholderState syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);

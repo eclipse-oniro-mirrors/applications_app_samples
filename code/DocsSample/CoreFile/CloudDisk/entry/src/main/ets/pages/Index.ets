@@ -785,7 +785,7 @@ struct Index {
                     Button($r('app.string.update_on_cloud_size_change_btn'))
                       .id('updateOnCloudSizeChangeBtn')
                       .onClick(() => {
-                        // 步骤1：查询占位符水合状态，确认目标文件为占位符文件
+                        // 步骤1：查询占位符状态，确认目标文件为占位符文件
                         // （非占位符文件无法更新占位符元数据）
                         let stateRet: PlaceholderStateResult = cloudDisk.getPlaceholderState(
                           this.updatePlaceholderSyncPath, this.updatePlaceholderFilePath);
