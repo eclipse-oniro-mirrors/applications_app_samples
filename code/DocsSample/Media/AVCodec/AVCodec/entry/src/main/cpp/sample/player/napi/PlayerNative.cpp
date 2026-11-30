@@ -49,9 +49,8 @@ Player *GetPlayer(napi_env env, bool allowSeeking = false)
 struct CallbackContext {
     napi_env env = nullptr;
     napi_ref callbackRef = nullptr;
-    bool success = false;
     bool structuredResult = false;
-    PlaybackCompletionReason reason = PlaybackCompletionReason::ERROR;
+    PlaybackCompletion completion;
 };
 
 struct AsyncStartWork {
@@ -87,8 +86,8 @@ void InvokeJsCallback(CallbackContext &context)
                                    callback != nullptr;
     if (callbackAvailable) {
         napi_value callbackArgs[1] = {nullptr};
-        const bool resultCreated = PlayerNapiSerializer::CreatePlaybackResult(context.env, context.success,
-            context.reason, context.structuredResult, callbackArgs[0]);
+        const bool resultCreated = PlayerNapiSerializer::CreatePlaybackResult(context.env, context.completion,
+            context.structuredResult, callbackArgs[0]);
         if (resultCreated) {
             napi_call_function(context.env, nullptr, callback, 1, callbackArgs, nullptr);
         }
@@ -110,15 +109,14 @@ void CompleteCallbackWork(uv_work_t *work, int status)
     delete work;
 }
 
-void Callback(void *asyncContext, bool success, PlaybackCompletionReason reason)
+void Callback(void *asyncContext, const PlaybackCompletion &completion)
 {
     auto *context = static_cast<CallbackContext *>(asyncContext);
     if (context == nullptr || context->env == nullptr) {
         DestroyCallbackContext(context);
         return;
     }
-    context->success = success;
-    context->reason = reason;
+    context->completion = completion;
 
     uv_loop_s *loop = nullptr;
     napi_status status = napi_get_uv_event_loop(context->env, &loop);
@@ -152,7 +150,7 @@ napi_value StartPlaybackSync(napi_env env, SampleInfo &sampleInfo, napi_value ca
     const auto session = GetNativePlayerSession(env);
     if (session == nullptr || session->seeking.load() || session->player.GetState() != PLAYER_STATE_IDLE) {
         AVCODEC_SAMPLE_LOGE("Player is not idle or is busy");
-        Callback(asyncContext.release(), false, PlaybackCompletionReason::ERROR);
+        Callback(asyncContext.release(), {});
         napi_get_boolean(env, false, &result);
         return result;
     }
@@ -168,7 +166,7 @@ napi_value StartPlaybackSync(napi_env env, SampleInfo &sampleInfo, napi_value ca
     } else if (completionOwned) {
         asyncContext.release();
     } else {
-        Callback(asyncContext.release(), false, PlaybackCompletionReason::ERROR);
+        Callback(asyncContext.release(), {});
     }
 
     napi_get_boolean(env, startRet == AVCODEC_SAMPLE_ERR_OK, &result);
@@ -204,7 +202,7 @@ void CompleteStart(napi_env env, napi_status status, void *data)
     std::unique_ptr<AsyncStartWork> work(static_cast<AsyncStartWork *>(data));
     if (work->callback != nullptr) {
         work->session->Finish();
-        Callback(work->callback, false, PlaybackCompletionReason::ERROR);
+        Callback(work->callback, {});
         work->callback = nullptr;
     }
     ResolveStart(env, work->deferred, status == napi_ok && work->started, true);

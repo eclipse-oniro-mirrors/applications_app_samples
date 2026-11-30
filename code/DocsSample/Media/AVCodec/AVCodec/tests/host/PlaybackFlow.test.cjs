@@ -275,6 +275,22 @@ async function testUnconfirmedInputClosure() {
   console.info('Playback flow: unconfirmed close blocks continuation and retry, then prompts restart');
 }
 
+async function testRendererReleaseStopsQueue() {
+  const f = fixture();
+  await f.start();
+  f.queue.next = () => 1;
+  f.queue.requestSwitch(1);
+  f.complete('completed', true, true);
+  await settle();
+  assert.equal(f.history[0].completed, true);
+  assert.equal(f.queue.pendingIndex, -1);
+  assert.equal(f.launches.length, 1);
+  assert.equal(f.notices.at(-1), 'renderer_release_unconfirmed');
+  await f.flow.play();
+  assert.equal(f.notices.at(-1), 'renderer_release_unconfirmed');
+  assert.equal(f.launches.length, 1);
+}
+
 // Recovery goes through the public play/observe/stop contract and the real recovery model.
 async function testRuntimeRecovery() {
   for (const paused of [false, true]) {
@@ -379,6 +395,7 @@ const completionGuard = setTimeout(() => {
   await testPreparationHandoffCancellation();
   await testStartupCancellation(); await testQueueContinuations(); await testCompletionAndStop();
   await testUnconfirmedInputClosure();
+  await testRendererReleaseStopsQueue();
   await testCompletionHistoryFinalization();
   await testLateResumeFeedback();
   await testLateNativeStartup();

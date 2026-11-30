@@ -70,6 +70,8 @@ struct CodecUserData {
     int64_t currentPosAudioBufferPts = 0;
 
     std::atomic<bool> isDestroyed { false };
+    // 渲染器释放失败时，销毁Player前用此锁等待在途回调退出。
+    std::shared_mutex rendererCallbackMutex;
     std::atomic<bool> hasError { false };
     // 以下状态均由播放器持有，CodecUserData只保存非拥有指针。
     // 注册音频/codec回调前必须完成赋值，并保证其指向的状态晚于回调注销和工作线程退出才销毁。

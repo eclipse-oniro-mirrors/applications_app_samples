@@ -14,6 +14,7 @@
  */
 
 import { TranscodeModel } from '../model/TranscodeModel';
+import type { TranscodeQueueModel } from '../model/TranscodeQueueModel';
 import { LocalizedText } from '../common/LocalizedText';
 import { TranscodeMeasurement } from 'libtranscoder.so';
 import { TranscodeHistoryPanel } from '../components/transcode/TranscodeHistoryPanel';
@@ -343,8 +344,10 @@ export struct TranscodePage {
         Text(this.model.notice).fontSize(14).fontColor('#344054').width('100%')
       }
       if (this.model.busy) {
-        Button(this.model.cancelRequested ? $r('app.string.transcode_cancelling') : $r('app.string.transcode_cancel'))
-          .width('100%').enabled(!this.model.cancelRequested)
+        Button(this.model.finalizing && !this.model.previewing ? $r('app.string.transcode_finalizing') :
+          this.model.cancelRequested ? $r('app.string.transcode_cancelling') : $r('app.string.transcode_cancel'))
+          .width('100%')
+          .enabled(!this.model.cancelRequested && (!this.model.finalizing || this.model.previewing))
           .onClick((): void => this.model.cancel())
       } else {
         Button($r('app.string.transcode_start')).width('100%')
@@ -352,6 +355,15 @@ export struct TranscodePage {
             !this.model.inspecting && !this.model.queueRunning && this.model.analysis.state === 2 &&
             this.model.isRangeValid())
           .onClick((): void => { void this.model.start(this.getUIContext()); })
+      }
+      if (this.model.pendingPublication !== undefined) {
+        Button($r('app.string.transcode_retry_publication'))
+          .width('100%')
+          .enabled(!this.model.exporting && !this.model.busy && !this.model.queueRunning &&
+            !this.model.inspecting && !this.model.picking)
+          .onClick((): void => {
+            void this.model.retryPublication(this.getUIContext(), this.model.pendingPublication);
+          })
       }
       if (this.model.resultPath.length > 0) {
         Button($r('app.string.transcode_play_source')).width('100%')
@@ -444,16 +456,26 @@ export struct TranscodePage {
           queue: this.model.queue,
           exports: this.model.exports,
           running: this.model.queueRunning,
-          canBatch: !this.model.busy && !this.model.queueRunning && !this.model.picking && !this.model.exporting &&
+          queueReady: this.model.queueReady,
+          queueLoading: this.model.queueLoading,
+          canBatch: this.model.queueReady && !this.model.busy && !this.model.queueRunning &&
+            !this.model.picking && !this.model.exporting &&
             !this.model.inspecting,
-          canAdd: !this.model.busy && !this.model.queueRunning && !this.model.picking && !this.model.exporting &&
+          canAdd: this.model.queueReady && !this.model.busy && !this.model.queueRunning &&
+            !this.model.picking && !this.model.exporting &&
             !this.model.inspecting && this.model.analysis.state === 2 && this.model.isRangeValid(),
           onAdd: (): void => { void this.model.enqueue(this.getUIContext()); },
           onRun: (): void => { void this.model.runQueue(this.getUIContext()); },
           onBatch: (gallery: boolean): void => { void this.model.enqueueMany(this.getUIContext(), gallery); },
           onExport: (gallery: boolean): void => { void this.model.exportCompleted(this.getUIContext(), gallery); },
-          onChanged: (): void => { void this.model.persistQueue(this.getUIContext()); },
-          onRelink: (id: string): void => { void this.model.reassociateQueueItem(id, this.getUIContext()); }
+          onRestore: (): void => { void this.model.restoreQueue(this.getUIContext()); },
+          onChange: (change: (queue: TranscodeQueueModel) => void): void => {
+            void this.model.changeQueue(this.getUIContext(), change);
+          },
+          onRelink: (id: string): void => { void this.model.reassociateQueueItem(id, this.getUIContext()); },
+          onRetryPublication: (id: string): void => {
+            void this.model.retryQueuedPublication(this.getUIContext(), id);
+          }
         })
         this.resultCard()
         this.historyCard()

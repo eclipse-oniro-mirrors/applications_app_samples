@@ -104,6 +104,7 @@ export class PlaybackFlowController {
   private continuationRevision: number = 0;
   private lease: MediaTaskLease | undefined = undefined;
   private resumeTimer: number = 0;
+  private cleanupNotice: PlaybackFlowNotice = 'close_unconfirmed';
 
   constructor(host: PlaybackFlowHost, queue: PlaybackQueueController,
     history: PlaybackHistoryCoordinator, seeks: SeekRequestController,
@@ -134,7 +135,7 @@ export class PlaybackFlowController {
   }
 
   private canStart(): boolean {
-    if (this.state.phase === 'close_pending') { this.notice('close_unconfirmed'); return false; }
+    if (this.state.phase === 'close_pending') { this.notice(this.cleanupNotice); return false; }
     if (this.runtime.isTranscoding()) { this.notice('transcoding'); return false; }
     return this.state.canStart && !this.seeks.isBusy() && this.host.isActive();
   }
@@ -197,11 +198,14 @@ export class PlaybackFlowController {
       this.host.onEvent(PlaybackFlowEvent.signal('start_failed'));
       Logger.error(TAG, 'Player initialization or startup failed');
     }
-    this.notice(this.launchNotice(result));
+    const notice: PlaybackFlowNotice = this.launchNotice(result);
+    if (result.kind === 'close_pending') { this.cleanupNotice = notice; }
+    this.notice(notice);
   }
 
   private launchNotice(result: PlaybackStartupResult): PlaybackFlowNotice {
     if (result.reason === 'close_unconfirmed') { return 'close_unconfirmed'; }
+    if (result.reason === 'renderer_release_unconfirmed') { return 'renderer_release_unconfirmed'; }
     if (result.reason === 'busy') { return 'busy'; }
     if (result.reason === 'invalid') { return 'invalid'; }
     return result.reason === 'empty' ? 'empty' : 'open';
@@ -335,10 +339,12 @@ export class PlaybackFlowController {
     this.seeks.cancel();
     this.host.onEvent(PlaybackFlowEvent.signal('finished'));
     if (cleanupPending) {
+      this.cleanupNotice = result.rendererReleasePending === true ?
+        'renderer_release_unconfirmed' : 'close_unconfirmed';
       ++this.continuationRevision;
       this.queue.clearPending();
       void this.session.stop();
-      if (this.host.isActive()) { this.notice('close_unconfirmed'); }
+      if (this.host.isActive()) { this.notice(this.cleanupNotice); }
       return;
     }
     if (!this.host.isActive()) { void this.session.stop(); return; }

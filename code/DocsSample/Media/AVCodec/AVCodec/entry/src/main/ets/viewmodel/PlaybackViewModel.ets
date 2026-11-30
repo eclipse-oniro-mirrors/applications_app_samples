@@ -80,6 +80,7 @@ export class PlaybackViewModel {
   public seekPreviewFrame: PixelMap | undefined;
   public seekPreviewVisible: boolean = false;
   public seekPreviewFailed: boolean = false;
+  public seekPreviewCleanupPending: boolean = false;
   public seekPreviewRotation: number;
   public onPlaybackPositionChanged: ((positionUs: number) => void) | undefined;
   private updateTimer: number;
@@ -126,6 +127,7 @@ export class PlaybackViewModel {
     this.seekPreviewFrame = undefined;
     this.seekPreviewVisible = false;
     this.seekPreviewFailed = false;
+    this.seekPreviewCleanupPending = false;
     this.seekPreviewRotation = 0;
     this.onPlaybackPositionChanged = undefined;
     this.updateTimer = 0;
@@ -302,6 +304,7 @@ export class PlaybackViewModel {
     this.seekPreviewFrame = undefined;
     this.seekPreviewVisible = false;
     this.seekPreviewFailed = false;
+    this.seekPreviewCleanupPending = false;
     this.seekPreviewRotation = 0;
     this.lastStatsTimeMs = 0;
     this.lastOutputFrames = 0;

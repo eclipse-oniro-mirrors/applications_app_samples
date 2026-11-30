@@ -1,0 +1,23 @@
+{
+  "devices": {
+    "general": ["default","tablet"]
+  },
+  "production": {
+    "removedSysCaps": [
+      "SystemCapability.Notification.CommonEvent",
+      "SystemCapability.Multimedia.MediaLibrary.Core",
+      "SystemCapability.Multimedia.MediaLibrary.DistributedCore",
+      "SystemCapability.UserIAM.UserAuth.PinAuth",
+      "SystemCapability.FileManagement.File.DistributedFile",
+      "SystemCapability.Multimedia.Media.AVTranscoder",
+      "SystemCapability.Communication.Bluetooth.Core",
+      "SystemCapability.DistributedDataManager.DataObject.DistributedObject",
+      "SystemCapability.DistributedHardware.DeviceManager",
+      "SystemCapability.Multimedia.AVSession.AVInputCast",
+      "SystemCapability.Communication.WiFi.P2P",
+      "SystemCapability.DistributedDataManager.KVStore.Core",
+      "SystemCapability.Multimedia.Drm.Core",
+      "SystemCapability.Customization.EnterpriseDeviceManager"
+    ]
+  }
+}

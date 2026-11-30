@@ -47,16 +47,32 @@ bool TranscodeJob::FinalizeOutput()
     return ValidateOutput();
 }
 
+bool TranscodeJob::Cancel()
+{
+    {
+        // 终态提交后，迟到的取消请求不再改变任务结果。
+        std::lock_guard<std::mutex> lock(snapshotMutex_);
+        if (snapshot_.state >= STATE_FINISHED || cancelled_.exchange(true)) {
+            return false;
+        }
+    }
+    codecCallbacks_.Close();
+    return true;
+}
+
 void TranscodeJob::Complete(bool success)
 {
     std::lock_guard<std::mutex> lock(snapshotMutex_);
+    const bool cancelled = cancelled_.load();
     if (success && !snapshot_.cleanupFailure.stage.empty()) {
+        snapshot_.recoverableOutput = !cancelled &&
+            (snapshot_.outputValidation == "passed" || snapshot_.outputValidation == "warning");
         success = false;
         snapshot_.detail = snapshot_.cleanupFailure.stage;
         snapshot_.errorCode = snapshot_.cleanupFailure.code;
     }
-    snapshot_.state = cancelled_.load() ? STATE_CANCELLED : (success ? STATE_FINISHED : STATE_FAILED);
-    snapshot_.stage = cancelled_.load() ? "cancelled" : (success ? "complete" : "failed");
+    snapshot_.state = cancelled ? STATE_CANCELLED : (success ? STATE_FINISHED : STATE_FAILED);
+    snapshot_.stage = cancelled ? "cancelled" : (success ? "complete" : "failed");
     if (snapshot_.state == STATE_FINISHED) {
         snapshot_.progress = COMPLETE_PROGRESS;
         snapshot_.audioCopied = (options_.remuxOnly && options_.remuxAllAudioTracks &&
@@ -64,10 +80,11 @@ void TranscodeJob::Complete(bool success)
     }
 }
 
-void TranscodeJob::RecordCleanup(const char *stage, int32_t result)
+void TranscodeJob::RecordCleanup(const char *stage, int32_t result, bool unconfirmed)
 {
     if (result == 0) { return; }
     std::lock_guard<std::mutex> lock(snapshotMutex_);
+    snapshot_.cleanupUnconfirmed = snapshot_.cleanupUnconfirmed || unconfirmed;
     if (snapshot_.cleanupFailure.stage.empty()) {
         snapshot_.cleanupFailure.stage = stage;
         snapshot_.cleanupFailure.code = result;
@@ -83,7 +100,7 @@ void TranscodeJob::ReleaseCodecs()
         if (decoderStarted_) {
             RecordCleanup("decoder.stop", OH_VideoDecoder_Stop(decoder_));
         }
-        RecordCleanup("decoder.destroy", decoder_.Close());
+        RecordCleanup("decoder.destroy", decoder_.Close(), true);
         pendingDecoded_ = nullptr;
     }
     gpu_.reset();
@@ -91,7 +108,7 @@ void TranscodeJob::ReleaseCodecs()
         if (encoderStarted_) {
             RecordCleanup("encoder.stop", OH_VideoEncoder_Stop(encoder_));
         }
-        RecordCleanup("encoder.destroy", encoder_.Close());
+        RecordCleanup("encoder.destroy", encoder_.Close(), true);
     }
     if (encoderWindow_ != nullptr) {
         RecordCleanup("encoder.window", encoderWindow_.Close());
@@ -102,11 +119,17 @@ void TranscodeJob::Cleanup()
 {
     // Reject late events before Stop, but retain callback contexts until both codecs are destroyed.
     codecCallbacks_.Close();
-    if (audioPipeline_ != nullptr) { RecordCleanup("audio.pipeline.close", audioPipeline_->Close()); }
-    audioPipeline_.reset();
+    if (audioPipeline_ != nullptr) {
+        const int32_t result = audioPipeline_->Close();
+        const bool unconfirmed = audioPipeline_->IsDestroyUnconfirmed();
+        RecordCleanup("audio.pipeline.close", result, unconfirmed);
+        if (!unconfirmed) {
+            audioPipeline_.reset();
+        }
+    }
     ReleaseCodecs();
     if (muxer_ != nullptr) {
-        RecordCleanup("muxer.destroy", muxer_.Close());
+        RecordCleanup("muxer.destroy", muxer_.Close(), true);
     }
     if (audioBuffer_ != nullptr) {
         RecordCleanup("audio.buffer", audioBuffer_.Close());
@@ -115,17 +138,23 @@ void TranscodeJob::Cleanup()
         RecordCleanup("video.buffer", videoCopyBuffer_.Close());
     }
     if (demuxer_ != nullptr) {
-        RecordCleanup("demuxer.destroy", demuxer_.Close());
+        RecordCleanup("demuxer.destroy", demuxer_.Close(), true);
     }
     if (source_ != nullptr) {
-        RecordCleanup("source.destroy", source_.Close());
+        RecordCleanup("source.destroy", source_.Close(), true);
     }
     if (options_.inputFd >= 0) {
-        if (close(options_.inputFd) != 0) { RecordCleanup("input.close", errno); }
+        if (close(options_.inputFd) != 0) {
+            const int32_t code = errno;
+            RecordCleanup("input.close", code, code != EBADF);
+        }
         options_.inputFd = -1;
     }
     if (options_.outputFd >= 0) {
-        if (close(options_.outputFd) != 0) { RecordCleanup("output.close", errno); }
+        if (close(options_.outputFd) != 0) {
+            const int32_t code = errno;
+            RecordCleanup("output.close", code, code != EBADF);
+        }
         options_.outputFd = -1;
     }
 }

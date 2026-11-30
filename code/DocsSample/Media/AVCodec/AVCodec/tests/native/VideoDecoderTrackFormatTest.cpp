@@ -14,11 +14,13 @@
  */
 
 #include <array>
+#include <chrono>
 #include <cstdio>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <type_traits>
 #include <unordered_map>
 #include <unistd.h>
@@ -77,6 +79,10 @@ bool g_rejectInputPixelFormat = false;
 bool g_rejectCodecConfig = false;
 bool g_unrecognizedSource = false;
 bool g_rejectBufferAttributes = false;
+OH_AVErrCode g_decoderStartResult = AV_ERR_OK;
+std::vector<int64_t> g_outputTimeouts;
+unsigned int g_pendingFormatChanges = 0;
+OH_AVBuffer g_outputBuffer;
 std::optional<OH_AVCodecBufferAttr> g_containerSample;
 
 // AVI的单条AMR-NB轨道。strh含每秒50个变长样本，strf的块对齐为2字节。movi含一个32字节的AMR帧。
@@ -289,6 +295,41 @@ void TestRejectedInputPixelFormat()
     Require(g_decoderIntegers.empty(), "Do not call the decoder with an incomplete configuration");
 }
 
+void TestDecoderStartError()
+{
+    VideoDecoder decoder;
+    Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK,
+        "Create the decoder for startup error propagation");
+    g_decoderStartResult = AV_ERR_INVALID_STATE;
+    Require(decoder.Start() == AV_ERR_INVALID_STATE, "Preserve the status returned by the SDK");
+    g_decoderStartResult = AV_ERR_NO_MEMORY;
+    Require(decoder.Start() == AV_ERR_NO_MEMORY, "Distinguish different SDK startup failures");
+    g_decoderStartResult = AV_ERR_OK;
+    Require(decoder.Start() == AVCODEC_SAMPLE_ERR_OK, "Successful SDK startup keeps the sample success code");
+}
+
+void TestOutputQueryBudget()
+{
+    constexpr int64_t queryTimeoutUs = 1'000'000;
+    constexpr unsigned int formatChangesBeforeOutput = 2;
+    VideoDecoder decoder;
+    Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK, "Create sync decoder");
+    CodecBufferInfo output;
+    g_pendingFormatChanges = formatChangesBeforeOutput;
+    g_outputTimeouts.clear();
+    Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_OK,
+        "A frame still arrives after format changes");
+    Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == formatChangesBeforeOutput + 1,
+        "Return the frame after handling both notices");
+    Require(g_outputTimeouts[0] == queryTimeoutUs && g_outputTimeouts[1] < g_outputTimeouts[0] &&
+        g_outputTimeouts.back() < g_outputTimeouts[1], "Each query consumes the same deadline");
+    g_pendingFormatChanges = formatChangesBeforeOutput;
+    g_outputTimeouts.clear();
+    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
+        "An exhausted budget returns control to the output worker");
+    Require(g_outputTimeouts.size() == 1, "A zero budget only allows the initial nonblocking query");
+}
+
 void CheckElementarySample(Demuxer &demuxer, OH_AVBuffer &buffer, int64_t pts, uint32_t flags)
 {
     OH_AVCodecBufferAttr attr {};
@@ -358,6 +399,8 @@ const char *OH_MD_KEY_CODEC_MIME = "codec_mime";
 const char *OH_MD_KEY_DURATION = "duration";
 const char *OH_MD_KEY_BITRATE = "bitrate";
 const char *OH_MD_KEY_WIDTH = "width";
+const char *OH_MD_KEY_VIDEO_PIC_WIDTH = "picture_width";
+const char *OH_MD_KEY_VIDEO_PIC_HEIGHT = "picture_height";
 const char *OH_MD_KEY_HEIGHT = "height";
 const char *OH_MD_KEY_FRAME_RATE = "frame_rate";
 const char *OH_MD_KEY_ROTATION = "rotation_angle";
@@ -739,6 +782,49 @@ OH_AVErrCode FakeVideoDecoderPrepare(OH_AVCodec *)
     return AV_ERR_OK;
 }
 
+extern "C" OH_AVErrCode FakeVideoDecoderStart(OH_AVCodec *) __asm__("OH_VideoDecoder_Start");
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderStart), decltype(&OH_VideoDecoder_Start)>);
+OH_AVErrCode FakeVideoDecoderStart(OH_AVCodec *)
+{
+    return g_decoderStartResult;
+}
+
+extern "C" OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *, int64_t)
+    __asm__("OH_VideoDecoder_QueryOutputBuffer");
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderQueryOutputBuffer),
+    decltype(&OH_VideoDecoder_QueryOutputBuffer)>);
+OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *index, int64_t timeoutUs)
+{
+    g_outputTimeouts.push_back(timeoutUs);
+    if (g_pendingFormatChanges > 0) {
+        --g_pendingFormatChanges;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        return AV_ERR_STREAM_CHANGED;
+    }
+    *index = VIDEO_TRACK_INDEX;
+    return AV_ERR_OK;
+}
+
+extern "C" OH_AVBuffer *FakeVideoDecoderGetOutputBuffer(OH_AVCodec *, uint32_t)
+    __asm__("OH_VideoDecoder_GetOutputBuffer");
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderGetOutputBuffer), decltype(&OH_VideoDecoder_GetOutputBuffer)>);
+OH_AVBuffer *FakeVideoDecoderGetOutputBuffer(OH_AVCodec *, uint32_t)
+{
+    return &g_outputBuffer;
+}
+
+extern "C" OH_AVFormat *FakeVideoDecoderGetOutputDescription(OH_AVCodec *)
+    __asm__("OH_VideoDecoder_GetOutputDescription");
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderGetOutputDescription),
+    decltype(&OH_VideoDecoder_GetOutputDescription)>);
+OH_AVFormat *FakeVideoDecoderGetOutputDescription(OH_AVCodec *)
+{
+    auto *format = new OH_AVFormat;
+    format->integers[OH_MD_KEY_VIDEO_PIC_WIDTH] = VIDEO_WIDTH;
+    format->integers[OH_MD_KEY_VIDEO_PIC_HEIGHT] = VIDEO_HEIGHT;
+    return format;
+}
+
 extern "C" int FakeLogPrint(LogType, LogLevel, unsigned int, const char *, const char *, ...) __asm__("OH_LOG_Print");
 static_assert(std::is_same_v<decltype(&FakeLogPrint), decltype(&OH_LOG_Print)>);
 int FakeLogPrint(LogType, LogLevel, unsigned int, const char *, const char *, ...)
@@ -756,6 +842,8 @@ int main()
     TestRawVideoMetadata(false);
     TestRawVideoMetadata(true);
     TestRejectedInputPixelFormat();
+    TestDecoderStartError();
+    TestOutputQueryBudget();
     TestElementaryFallback();
     std::cout << "Video track metadata and elementary playback fallback passed" << std::endl;
     return EXIT_SUCCESS;

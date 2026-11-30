@@ -192,7 +192,9 @@ void Recorder::FinishVideoOutputThread(CodecUserData *context, bool isPrimary)
         outputDoneCond_.notify_all();
     }
     if (!isStopping_ && videoOutputDone_.load() &&
-        (secondaryVideoEncoder_ == nullptr || secondaryVideoOutputDone_.load())) {
-        StartRelease();
+        (secondaryVideoEncoder_ == nullptr || secondaryVideoOutputDone_.load()) && !StartRelease()) {
+        if (!isStopping_.load()) {
+            AbortRecording("Video output ended before camera stop");
+        }
     }
 }

@@ -45,6 +45,7 @@ const MAX_RECORDING_SAVE_ATTEMPTS: number = 2;
 interface RecordingHistoryChange {
   entry?: RecordingHistoryEntry;
   groupId: string;
+  restore?: boolean;
 }
 
 class RecordingHistoryStore {
@@ -81,8 +82,8 @@ export class RecordingHistoryModel {
             complete: typeof entry.complete === 'boolean' ? entry.complete : undefined,
             validation: this.validChecks(entry.validation),
             segments: this.validSegments(entry.segments)
-          }))
-          .slice(0, MAX_RECORDING_ENTRIES);
+          }));
+        this.keepRecentEntries();
         this.store.loaded = true;
         // 首次读取失败期间的新记录在读取恢复后合并，不能覆盖原有历史。
         this.store.pending.forEach((change: RecordingHistoryChange): void => this.apply(change));
@@ -151,6 +152,14 @@ export class RecordingHistoryModel {
 
   flush(): Promise<boolean> { return this.enqueue((): Promise<boolean> => this.save()); }
 
+  restoreEntry(entry: RecordingHistoryEntry, groupId: string): Promise<boolean> {
+    if (typeof groupId !== 'string' || entry === undefined || !this.isValidEntry(entry) ||
+      typeof entry.sessionId !== 'string' || entry.sessionId.length === 0) {
+      return Promise.resolve(false);
+    }
+    return this.change({ entry: entry, groupId: groupId, restore: true });
+  }
+
   private enqueue(action: () => Promise<boolean>): Promise<boolean> {
     const task: Promise<boolean> = RecordingHistoryModel.operations.then(action).catch((error: Error): boolean => {
       Logger.warn('RecordingHistory', 'History operation failed: ' + String(error));
@@ -171,6 +180,9 @@ export class RecordingHistoryModel {
 
   private apply(change: RecordingHistoryChange): void {
     const entry: RecordingHistoryEntry | undefined = change.entry;
+    if (change.restore === true && entry !== undefined && this.hasSession(entry.sessionId ?? '')) {
+      return;
+    }
     if (entry === undefined) {
       const previous = this.store.entries.find((item: RecordingHistoryEntry): boolean =>
         item.sessionId === change.groupId);
@@ -191,8 +203,14 @@ export class RecordingHistoryModel {
       this.store.entries = this.store.entries.filter((item: RecordingHistoryEntry): boolean =>
         entry.uri.length > 0 ? item.uri !== entry.uri : item.sessionId !== entry.sessionId);
       this.store.entries.unshift(entry);
-      this.store.entries = this.store.entries.slice(0, MAX_RECORDING_ENTRIES);
+      this.keepRecentEntries();
     }
+  }
+
+  private hasSession(sessionId: string): boolean {
+    return this.store.entries.some((entry: RecordingHistoryEntry): boolean =>
+      entry.sessionId === sessionId || entry.segments?.some((segment: RecordingSegmentInfo): boolean =>
+        segment.sessionId === sessionId) === true);
   }
 
   private validSegments(segments: RecordingSegmentInfo[] | undefined): RecordingSegmentInfo[] | undefined {
@@ -227,8 +245,11 @@ export class RecordingHistoryModel {
   private addSegment(segment: RecordingSegmentInfo, groupId: string): void {
     const previous = this.store.entries.find((entry: RecordingHistoryEntry): boolean =>
       entry.sessionId === groupId);
+    const interrupted: boolean = previous?.complete === false &&
+      previous.segments?.every((item: RecordingSegmentInfo): boolean => item.complete) === true;
     const segments: RecordingSegmentInfo[] = (previous?.segments ?? []).filter((item: RecordingSegmentInfo): boolean =>
-      item.sessionId !== segment.sessionId).concat([segment]);
+      item.sessionId !== segment.sessionId).concat([segment])
+      .sort((left: RecordingSegmentInfo, right: RecordingSegmentInfo): number => left.recordedAt - right.recordedAt);
     const first: RecordingSegmentInfo = segments[0];
     this.store.entries = this.store.entries.filter((entry: RecordingHistoryEntry): boolean =>
       entry.sessionId !== groupId);
@@ -240,7 +261,14 @@ export class RecordingHistoryModel {
       recordedAt: first.recordedAt,
       durationSeconds: segments.reduce((sum: number, item: RecordingSegmentInfo): number =>
         sum + item.durationSeconds, 0),
-      complete: segments.every((item: RecordingSegmentInfo): boolean => item.complete), segments: segments });
+      complete: !interrupted && segments.every((item: RecordingSegmentInfo): boolean => item.complete),
+      segments: segments });
+    this.keepRecentEntries();
+  }
+
+  private keepRecentEntries(): void {
+    this.store.entries.sort((left: RecordingHistoryEntry, right: RecordingHistoryEntry): number =>
+      right.recordedAt - left.recordedAt);
     this.store.entries = this.store.entries.slice(0, MAX_RECORDING_ENTRIES);
   }
 

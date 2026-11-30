@@ -15,13 +15,15 @@
 
 import { common } from '@kit.AbilityKit';
 import { UIContext } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, statfs } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import player from 'libplayer.so';
 import recorder from 'librecorder.so';
 import transcoder, { TranscodeRequest, TranscodeStatus } from 'libtranscoder.so';
 import { LocalizedText } from '../common/LocalizedText';
-import { TranscodeExecutionController } from '../controller/TranscodeExecutionController';
+import Logger from '../common/utils/Logger';
+import { TranscodeExecutionController, TranscodeQueueOutput } from '../controller/TranscodeExecutionController';
 import { TranscodeExportController } from '../controller/TranscodeExportController';
 import { TranscodeFileCloser } from '../controller/TranscodeFileCloser';
 import { TranscodeHistoryController } from '../controller/TranscodeHistoryController';
@@ -29,6 +31,7 @@ import { TranscodePreviewController } from '../controller/TranscodePreviewContro
 import { TranscodeQueueRunner, TranscodeQueueHost, TranscodeQueueResult } from '../controller/TranscodeQueueRunner';
 import { getPlaybackTitle } from './PlaybackHistoryModel';
 import { MediaFileActivity } from './MediaFileActivity';
+import { MediaPartialCleanup } from './MediaRecoveryFiles';
 import { TranscodeFilesModel, TranscodeHistoryEntry, TranscodeHistoryFiles }
   from './TranscodeFilesModel';
 import { MediaTaskCoordinator, MediaTaskLease } from './MediaTaskCoordinator';
@@ -74,7 +77,6 @@ export class TranscodeModel {
   get historyHasMore(): boolean { return this.historyState.hasMore; }
   get historyLoading(): boolean { return this.historyState.loading; }
   get storageBytes(): number { return this.historyState.storageBytes; }
-  get orphanFileCount(): number { return this.historyState.orphanCount; }
   private inspectionSequence: number = 0;
   private historyOpenSequence: number = 0;
   private activeEntry: TranscodeHistoryEntry | undefined = undefined;
@@ -82,19 +84,25 @@ export class TranscodeModel {
   public picking: boolean = false;
   public exporting: boolean = false;
   public cancelRequested: boolean = false;
+  public finalizing: boolean = false;
   public resultPath: string = '';
+  get pendingPublication(): TranscodeHistoryEntry | undefined {
+    return this.activeEntry?.publicationPending === true ? this.activeEntry : undefined;
+  }
   public resultSourceUri: string = '';
   public notice: string = '';
   public status: TranscodeStatus = idleTranscodeStatus();
   private execution: TranscodeExecutionController = new TranscodeExecutionController();
   private disposed: boolean = false;
-  private queueRestoreRevision: number = 0;
-  private queueRestoreTask: Promise<void> | undefined = undefined;
+  public queueReady: boolean = false;
+  public queueLoading: boolean = false;
+  private queueRestoreTask: Promise<boolean> | undefined = undefined;
   private pageRevision: number = 0;
 
   activate(): void {
     this.pageRevision++;
-    this.queueRestoreRevision++;
+    this.queueRestoreTask = undefined;
+    this.queueLoading = false;
     this.disposed = false;
     this.inspecting = false;
     this.historyState.activate();
@@ -152,12 +160,14 @@ export class TranscodeModel {
   }
 
   async reassociateQueueItem(id: string, ui: UIContext): Promise<void> {
+    const revision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
     if (this.busy || this.queueRunning || this.picking || this.exporting || this.inspecting || this.disposed ||
       id === this.queue.activeId) { return; }
     this.picking = true;
     try {
       const uri: string = await TranscodeSourcePicker.select(ui, false);
-      if (uri.length > 0 && !this.disposed && id !== this.queue.activeId) {
+      if (uri.length > 0 && revision === this.pageRevision && id !== this.queue.activeId) {
         this.queue.reassociate(id, uri, getPlaybackTitle(uri));
         await this.persistQueue(ui);
       }
@@ -224,8 +234,9 @@ export class TranscodeModel {
       const request: TranscodeRequest = this.request(0, 0);
       request.previewTimeMs = this.previewTimeMs();
       const configuration: string = this.configuration();
-      await this.previewState.load(this.sourceUri, request, configuration);
-      this.previewConfiguration = configuration;
+      if (await this.previewState.load(this.sourceUri, request, configuration)) {
+        this.previewConfiguration = configuration;
+      }
     } catch (error) {
       if (MediaFileActivity.isCleanupUnconfirmed()) { this.markClosePending(); } else {
         this.notice = JSON.stringify(error);
@@ -266,7 +277,8 @@ export class TranscodeModel {
     await this.execute(ui);
   }
 
-  private async execute(ui: UIContext): Promise<TranscodeExecutionResult | undefined> {
+  private async execute(ui: UIContext, queueOutput?: TranscodeQueueOutput):
+    Promise<TranscodeExecutionResult | undefined> {
     if (this.busy || this.picking || this.exporting || this.inspecting || this.disposed ||
       this.sourceUri.length === 0) {
       return undefined;
@@ -282,9 +294,9 @@ export class TranscodeModel {
     const pageRevision: number = this.pageRevision;
     const request: TranscodeRequest = this.request(0, 0);
     const snapshot: TranscodeTaskSnapshot = new TranscodeTaskSnapshot(this.configuration(), request);
-    this.queueRestoreRevision++;
     this.busy = true;
     this.cancelRequested = false;
+    this.finalizing = false;
     try {
       const pending: Promise<TranscodeExecutionResult | undefined> =
         this.execution.run(context, this.sourceUri, this.sourceTitle, snapshot,
@@ -297,7 +309,11 @@ export class TranscodeModel {
             if (pageRevision === this.pageRevision) {
               this.showExecutionProgress(status);
             }
-          });
+          }, (): void => {
+            if (pageRevision === this.pageRevision) {
+              this.finalizing = true;
+            }
+          }, queueOutput);
       if (this.execution.isActive()) {
         this.resetExecutionDisplay();
       }
@@ -328,8 +344,11 @@ export class TranscodeModel {
 
   private showExecutionProgress(status: TranscodeStatus): void {
     this.status = status;
-    if (this.queue.activeId.length > 0) {
-      this.queue.update(this.queue.activeId, 'running', status.progress);
+    this.finalizing = this.execution.isFinalizing();
+    const active: TranscodeQueueItem | undefined = this.queue.items.find((item: TranscodeQueueItem): boolean =>
+      item.id === this.queue.activeId);
+    if (active !== undefined) {
+      this.queue.update(active.id, 'running', status.progress, active.resultPath);
     }
   }
 
@@ -362,16 +381,17 @@ export class TranscodeModel {
 
   cancel(): void {
     if (!this.busy) { return; }
-    this.cancelRequested = true;
-    this.queue.paused = true;
     if (this.previewing) {
       this.clearPreview();
       const lease: MediaTaskLease | undefined = MediaTaskCoordinator.current();
       if (lease?.kind === 'transcode') { MediaTaskCoordinator.cancelling(lease); }
       transcoder.cancel();
-    } else {
-      this.execution.cancel();
+    } else if (!this.execution.cancel()) {
+      this.finalizing = this.execution.isFinalizing();
+      return;
     }
+    this.cancelRequested = true;
+    this.queue.paused = true;
   }
 
   async save(ui: UIContext, toGallery: boolean): Promise<void> {
@@ -381,23 +401,49 @@ export class TranscodeModel {
 
   async exportCompleted(ui: UIContext, toGallery: boolean): Promise<void> {
     if (this.busy || this.queueRunning || this.picking || this.exporting || this.inspecting) { return; }
-    const context = ui.getHostContext();
-    if (context === undefined) { return; }
-    const directory: string = context.filesDir + '/transcodes/';
-    const paths: string[] = this.queue.items.filter((item: TranscodeQueueItem): boolean =>
-      item.state === 'completed' && item.resultPath.startsWith(directory) &&
-      TranscodeFilesModel.validId(item.resultPath.substring(directory.length).replace(/\.mp4$/, '')))
-      .map((item: TranscodeQueueItem): string => item.resultPath);
-    await this.savePaths(ui, paths, toGallery);
+    const context: common.Context | undefined = ui.getHostContext();
+    if (context === undefined || this.disposed) { return; }
+    const revision: number = this.pageRevision;
+    const directory: string = context.filesDir + '/transcodes';
+    const paths: string[] = [];
+    let skipped: number = 0;
+    this.exporting = true;
+    try {
+      for (const item of this.queue.items) {
+        if (item.state !== 'completed') { continue; }
+        const id: string = this.publicationId(directory, item.resultPath);
+        try {
+          if (await TranscodeFilesModel.isPublishedVideoAvailable(directory, id)) {
+            paths.push(item.resultPath);
+          } else {
+            skipped++;
+          }
+        } catch (error) {
+          const failure: BusinessError = error as BusinessError;
+          Logger.warn('TranscodeQueue', `Check export source failed, code=${failure?.code ?? 'unknown'}`);
+          skipped++;
+        }
+        if (revision !== this.pageRevision) { return; }
+      }
+      if (paths.length > 0 || skipped > 0) {
+        await this.savePaths(ui, paths, toGallery, skipped);
+      }
+    } finally {
+      this.exporting = false;
+    }
   }
 
-  private async savePaths(ui: UIContext, paths: string[], toGallery: boolean): Promise<void> {
+  private async savePaths(ui: UIContext, paths: string[], toGallery: boolean, skipped: number = 0): Promise<void> {
     const context = ui.getHostContext();
     if (context === undefined) { return; }
     this.exporting = true;
     try {
       await this.exports.save(context, paths, toGallery);
-      this.notice = LocalizedText.get($r('app.string.transcode_export_summary'));
+      const summary: string = paths.length > 0 ?
+        LocalizedText.get($r('app.string.transcode_export_summary')) : '';
+      const unavailable: string = skipped > 0 ?
+        LocalizedText.format($r('app.string.transcode_batch_export_unavailable'), skipped.toString()) : '';
+      this.notice = `${summary} ${unavailable}`.trim();
     } catch (error) {
       this.notice = LocalizedText.get($r('app.string.transcode_save_failed')) + ' ' + JSON.stringify(error);
     } finally {
@@ -407,11 +453,11 @@ export class TranscodeModel {
 
   dispose(): void {
     this.pageRevision++;
-    this.queueRestoreRevision++;
     this.disposed = true;
     this.queue.paused = true;
     this.inspectionSequence++;
     this.historyState.dispose();
+    this.queue.paused = true;
     this.cancel();
     this.execution.stopPolling();
     this.clearPreview();
@@ -496,6 +542,14 @@ export class TranscodeModel {
       request.inputFd = file.fd;
       const inspection: Promise<TranscodeStatus> = transcoder.inspect(request);
       const result: TranscodeStatus = await inspection;
+      if (result.cleanupUnconfirmed === true) {
+        MediaFileActivity.blockUnconfirmedCleanup();
+        if (sequence === this.inspectionSequence && !this.disposed) {
+          this.analysis = result;
+          this.notice = LocalizedText.get($r('app.string.transcode_close_unconfirmed'));
+        }
+        return;
+      }
       const context = ui.getHostContext();
       const available: number = context === undefined ? -1 : await statfs.getFreeSize(context.filesDir);
       if (sequence === this.inspectionSequence && !this.disposed) {
@@ -556,6 +610,8 @@ export class TranscodeModel {
   }
 
   async enqueue(ui: UIContext): Promise<void> {
+    const revision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
     if (this.busy || this.queueRunning || this.sourceUri.length === 0 || this.inspecting ||
       this.analysis.state !== 2) { return; }
     if (!this.validRange(this.analysis.durationUs)) {
@@ -568,12 +624,14 @@ export class TranscodeModel {
   }
 
   async enqueueMany(ui: UIContext, gallery: boolean): Promise<void> {
+    const revision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
     if (this.busy || this.queueRunning || this.picking || this.exporting || this.inspecting || this.disposed ||
       !this.validRange()) { return; }
     this.picking = true;
     try {
       const uris: string[] = await TranscodeSourcePicker.selectMany(ui, gallery, 30 - this.queue.items.length);
-      if (this.disposed) { return; }
+      if (revision !== this.pageRevision) { return; }
       const request: TranscodeRequest = this.request(0, 0);
       uris.forEach((uri: string): void => {
         this.queue.add(uri, getPlaybackTitle(uri), this.queueSettings(), this.grayscale,
@@ -583,57 +641,152 @@ export class TranscodeModel {
     } catch (error) { this.notice = JSON.stringify(error); } finally { this.picking = false; }
   }
 
+  async changeQueue(ui: UIContext, change: (queue: TranscodeQueueModel) => void): Promise<void> {
+    const revision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision || this.exporting) { return; }
+    change(this.queue);
+    await this.persistQueue(ui);
+  }
+
   async persistQueue(ui: UIContext): Promise<boolean> {
     const context = ui.getHostContext();
-    if (context === undefined) { return false; }
-    this.queueRestoreRevision++;
+    if (context === undefined || !this.queueReady) { return false; }
     try {
       await TranscodeQueueStore.save(context, this.queue);
       return true;
     } catch (error) { this.notice = JSON.stringify(error); return false; }
   }
 
-  async restoreQueue(ui: UIContext): Promise<void> {
+  async restoreQueue(ui: UIContext): Promise<boolean> {
     const context: common.Context | undefined = ui.getHostContext();
-    if (context === undefined || this.queue.items.length > 0 || this.queueRunning || this.exporting || this.disposed) {
-      return;
-    }
-    const revision: number = ++this.queueRestoreRevision;
-    const initial: string = JSON.stringify(this.queue);
-    const task: Promise<void> = this.applyStoredQueue(context, revision, initial);
+    if (context === undefined || this.disposed) { return false; }
+    if (this.queueRestoreTask !== undefined) { return await this.queueRestoreTask; }
+    if (this.queueReady) { return true; }
+    const revision: number = this.pageRevision;
+    this.queueLoading = true;
+    const task: Promise<boolean> = this.applyStoredQueue(context, revision);
     this.queueRestoreTask = task;
     try {
-      await task;
+      return await task;
     } finally {
       if (this.queueRestoreTask === task) {
         this.queueRestoreTask = undefined;
+        this.queueLoading = false;
       }
     }
   }
 
-  private async applyStoredQueue(context: common.Context, revision: number, initial: string): Promise<void> {
+  private async applyStoredQueue(context: common.Context, revision: number): Promise<boolean> {
     try {
       const snapshot: TranscodeQueueSnapshot = await TranscodeQueueStore.restore(context);
-      if (revision !== this.queueRestoreRevision || this.disposed || this.queueRunning ||
-        this.busy || initial !== JSON.stringify(this.queue)) { return; }
+      const reconciled: boolean = await this.reconcileStoredPublications(`${context.filesDir}/transcodes`, snapshot.items);
+      if (revision !== this.pageRevision) { return false; }
       this.queue.items = snapshot.items;
       this.queue.stopOnFailure = snapshot.stopOnFailure;
       this.queue.items.forEach((item: TranscodeQueueItem): void => {
-        if (item.state === 'running') { this.queue.update(item.id, 'interrupted', 0); }
+        if (item.state === 'running') { this.queue.update(item.id, 'interrupted', 0, item.resultPath); }
       });
       this.queue.paused = true;
-    } catch (error) {
-      if (revision === this.queueRestoreRevision && !this.disposed && initial === JSON.stringify(this.queue)) {
-        this.notice = JSON.stringify(error);
+      if (reconciled) {
+        await TranscodeQueueStore.save(context, this.queue).catch((_error: Error): void => {
+          if (revision === this.pageRevision) {
+            this.notice = LocalizedText.get($r('app.string.transcode_queue_save_failed'));
+          }
+        });
       }
+      if (revision !== this.pageRevision) { return false; }
+      this.queueReady = true;
+      return true;
+    } catch (error) {
+      if (revision === this.pageRevision) {
+        const failure: BusinessError = error as BusinessError;
+        Logger.warn('TranscodeQueue', `Restore queue failed, code=${failure?.code ?? 'unknown'}`);
+        this.notice = LocalizedText.get($r('app.string.transcode_queue_restore_failed'));
+      }
+      return false;
     }
   }
 
+  private publicationId(directory: string, path: string): string {
+    const prefix: string = `${directory}/`;
+    if (!path.startsWith(prefix) || !path.endsWith('.mp4')) { return ''; }
+    const id: string = path.substring(prefix.length, path.length - '.mp4'.length);
+    return TranscodeFilesModel.validId(id) ? id : '';
+  }
+
+  private duplicateCompletedPaths(items: TranscodeQueueItem[]): Set<string> {
+    const seen: Set<string> = new Set<string>();
+    const duplicates: Set<string> = new Set<string>();
+    for (const item of items) {
+      if (item.state !== 'completed' || item.resultPath.length === 0) {
+        continue;
+      }
+      if (seen.has(item.resultPath)) {
+        duplicates.add(item.resultPath);
+      }
+      seen.add(item.resultPath);
+    }
+    return duplicates;
+  }
+
+  // 发布先于队列终态写入，重启时用已登记的目标位置核对成品和报告。
+  private async reconcileStoredPublications(directory: string, items: TranscodeQueueItem[]): Promise<boolean> {
+    let changed: boolean = false;
+    const duplicates: Set<string> = this.duplicateCompletedPaths(items);
+    for (const item of items) {
+      if (!['failed', 'publication_pending', 'running', 'interrupted', 'completed'].includes(item.state)) { continue; }
+      const id: string = this.publicationId(directory, item.resultPath);
+      if (id.length === 0) { continue; }
+      try {
+        const files: TranscodeHistoryFiles = await TranscodeFilesModel.readEntryFiles(directory, id);
+        const owner: string | undefined = files.entry?.queueItemId;
+        const owned: boolean = owner === item.id;
+        const ambiguous: boolean = owner === undefined && item.state === 'completed' &&
+          duplicates.has(item.resultPath) && files.entry?.reportUnavailable !== true;
+        if ((owner !== undefined && !owned) || ambiguous) {
+          item.state = item.state === 'publication_pending' ? 'failed' : 'interrupted';
+          item.progress = 0;
+          item.resultPath = '';
+          changed = true;
+        } else if (item.state === 'completed') {
+          if (!files.hasOutput && await TranscodeFilesModel.publicationFilesMissing(directory, id)) {
+            item.state = 'failed';
+            item.progress = 0;
+            item.resultPath = '';
+            changed = true;
+          } else if (!files.hasOutput && owned && files.entry?.publicationPending === true) {
+            item.state = 'publication_pending';
+            changed = true;
+          }
+        } else if (owned && files.hasOutput && files.entry?.hasFile === true) {
+          item.state = 'completed';
+          item.progress = 100;
+          changed = true;
+        } else if (owned && item.state !== 'publication_pending' && files.entry?.publicationPending === true) {
+          item.state = 'publication_pending';
+          changed = true;
+        } else if (item.state === 'publication_pending' &&
+          ((!owned && files.entry !== undefined && files.entry.reportUnavailable !== true) ||
+            (files.entry?.publicationPending !== true &&
+              await TranscodeFilesModel.publicationFilesMissing(directory, id)))) {
+          item.state = 'failed';
+          item.resultPath = '';
+          changed = true;
+        }
+      } catch (error) {
+        const failure: BusinessError = error as BusinessError;
+        Logger.warn('TranscodeQueue', `Reconcile publication failed, code=${failure?.code ?? 'unknown'}`);
+      }
+    }
+    return changed;
+  }
+
   async runQueue(ui: UIContext): Promise<void> {
+    const pageRevision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || pageRevision !== this.pageRevision) { return; }
     if (this.queueRunning || this.busy || this.picking || this.exporting || this.inspecting || this.disposed) {
       return;
     }
-    this.queueRestoreRevision++;
     this.queueRunning = true;
     try {
       const host: TranscodeQueueHost = {
@@ -642,7 +795,16 @@ export class TranscodeModel {
         disposed: (): boolean => this.disposed,
         execute: (item: TranscodeQueueItem): Promise<TranscodeQueueResult | undefined> =>
           this.executeQueueItem(ui, item),
-        persist: (): Promise<boolean> => this.persistQueue(ui)
+        persist: (): Promise<boolean> => this.persistQueue(ui),
+        onExecutionError: (error: Error): void => {
+          const failure: BusinessError = error as BusinessError;
+          Logger.error('TranscodeQueue', `Queue item execution rejected, code=${failure?.code ?? 'unknown'}`);
+          if (pageRevision === this.pageRevision) {
+            this.notice = MediaFileActivity.isCleanupUnconfirmed() ?
+              LocalizedText.get($r('app.string.transcode_close_unconfirmed')) :
+              LocalizedText.get($r('app.string.transcode_failed'));
+          }
+        }
       };
       await this.queueRunner.run(this.queue, host);
     } finally { this.queue.activeId = ''; this.queueRunning = false; }
@@ -667,9 +829,25 @@ export class TranscodeModel {
     this.rangeStart = ((item.startTimeMs ?? 0) / 1000).toString();
     this.rangeEnd = (item.endTimeMs ?? 0) > 0 ? ((item.endTimeMs ?? 0) / 1000).toString() : '';
     const revision: number = this.pageRevision;
-    const result: TranscodeExecutionResult | undefined = await this.execute(ui);
+    const result: TranscodeExecutionResult | undefined = await this.execute(ui, {
+      itemId: item.id,
+      reserve: async (path: string): Promise<boolean> => {
+        this.queue.update(item.id, 'running', 0, path);
+        const saved: boolean = await this.persistQueue(ui);
+        if (!saved) { this.queue.paused = true; }
+        return saved;
+      }
+    });
     if (result === undefined) { return undefined; }
     if (revision === this.pageRevision) { this.analysis = result.status; }
+    if (result.entry?.publicationPending === true) {
+      return {
+        state: 4,
+        progress: result.status.progress,
+        path: `${result.directory}/${result.entry.id}.mp4`,
+        publicationPending: true
+      };
+    }
     return { state: result.status.state, progress: result.status.progress, path: result.path };
   }
 
@@ -683,12 +861,17 @@ export class TranscodeModel {
     if (!TranscodeFilesModel.validId(entry.id)) {
       return;
     }
+    if (entry.reportUnavailable === true && entry.recovered !== true) {
+      ++this.historyOpenSequence;
+      this.notice = LocalizedText.get($r('app.string.transcode_history_report_unavailable'));
+      return;
+    }
     const directory: string = `${context.filesDir}/transcodes`;
     const revision: number = this.pageRevision;
     const sequence: number = ++this.historyOpenSequence;
     const recovered: boolean = entry.recovered === true;
-    const hasFile: boolean | undefined = recovered ? await this.checkRecoveredOutput(directory, entry.id) :
-      entry.hasFile;
+    const hasFile: boolean | undefined = recovered && entry.publicationPending !== true ?
+      await this.checkRecoveredOutput(directory, entry.id) : entry.hasFile;
     if (sequence !== this.historyOpenSequence || revision !== this.pageRevision || this.disposed) {
       return;
     }
@@ -701,7 +884,126 @@ export class TranscodeModel {
     this.resultSourceUri = '';
     this.status = entry.status;
     this.resultPath = hasFile ? `${directory}/${entry.id}.mp4` : '';
-    this.notice = recovered ? this.recoveryNotice(hasFile) : entry.title;
+    this.notice = entry.publicationPending === true ?
+      LocalizedText.get($r('app.string.transcode_publication_pending')) :
+      recovered ? this.recoveryNotice(hasFile) : entry.title;
+  }
+
+  async retryPublication(ui: UIContext, entry: TranscodeHistoryEntry | undefined): Promise<void> {
+    const context: common.Context | undefined = ui.getHostContext();
+    if (context === undefined || entry?.publicationPending !== true) { return; }
+    await this.publishPendingOutput(ui, `${context.filesDir}/transcodes`, entry.id);
+  }
+
+  async retryQueuedPublication(ui: UIContext, queueId: string): Promise<void> {
+    const revision: number = this.pageRevision;
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
+    const context: common.Context | undefined = ui.getHostContext();
+    const item: TranscodeQueueItem | undefined = this.queue.items.find(
+      (entry: TranscodeQueueItem): boolean => entry.id === queueId && entry.state === 'publication_pending');
+    if (context === undefined || item === undefined) { return; }
+    const directory: string = `${context.filesDir}/transcodes`;
+    const id: string = this.publicationId(directory, item.resultPath);
+    if (id.length === 0) {
+      this.notice = LocalizedText.get($r('app.string.transcode_publication_retry_failed'));
+      return;
+    }
+    await this.publishPendingOutput(ui, directory, id, queueId);
+  }
+
+  private async publishPendingOutput(ui: UIContext, directory: string, id: string, queueId?: string): Promise<void> {
+    if (this.busy || this.queueRunning ||
+      this.exporting || this.picking || this.inspecting || this.disposed || !MediaFileActivity.beginTranscode()) {
+      return;
+    }
+    this.exporting = true;
+    ++this.historyOpenSequence;
+    const revision: number = this.pageRevision;
+    try {
+      await this.restoreQueue(ui);
+      if (revision !== this.pageRevision) { return; }
+      const path: string = `${directory}/${id}.mp4`;
+      if (TranscodeFilesModel.publicationRequiresRestart(path)) {
+        this.notice = LocalizedText.get($r('app.string.transcode_publication_restart'));
+        return;
+      }
+      if (await TranscodeFilesModel.publicationFilesMissing(directory, id)) {
+        await this.markPublicationMissing(ui, directory, id, revision);
+        return;
+      }
+      if (revision !== this.pageRevision) { return; }
+      const files: TranscodeHistoryFiles = await TranscodeFilesModel.readEntryFiles(directory, id);
+      if (revision !== this.pageRevision) { return; }
+      const output: string = await TranscodeFilesModel.retryPublication(directory, id, queueId);
+      const owner: TranscodeQueueItem | undefined = this.queue.items.find((item: TranscodeQueueItem): boolean =>
+        item.id === files.entry?.queueItemId && item.resultPath === output &&
+        ['publication_pending', 'failed', 'interrupted'].includes(item.state));
+      if (owner !== undefined) {
+        this.queue.update(owner.id, 'completed', 100, output);
+      }
+      const queueSaved: boolean = owner === undefined || await this.persistQueue(ui);
+      if (revision === this.pageRevision) {
+        this.resultPath = output;
+        this.resultSourceUri = '';
+        this.notice = LocalizedText.get(queueSaved ? $r('app.string.transcode_complete') :
+          $r('app.string.transcode_published_queue_save_failed'));
+      }
+      await this.refreshPublishedOutput(directory, id, revision);
+    } catch (error) {
+      const failure: BusinessError = error as BusinessError;
+      Logger.warn('Transcode', `Retry output publication failed, code=${failure?.code ?? 'unknown'}`);
+      if (revision === this.pageRevision) {
+        this.notice = MediaFileActivity.isCleanupUnconfirmed() ?
+          LocalizedText.get($r('app.string.transcode_close_unconfirmed')) :
+          LocalizedText.get($r('app.string.transcode_publication_retry_failed'));
+      }
+    } finally {
+      this.exporting = false;
+      MediaFileActivity.endTranscode();
+    }
+  }
+
+  private async markPublicationMissing(ui: UIContext, directory: string, id: string, revision: number): Promise<void> {
+    if (revision !== this.pageRevision) { return; }
+    const path: string = `${directory}/${id}.mp4`;
+    const matching: TranscodeQueueItem[] = this.queue.items.filter((item: TranscodeQueueItem): boolean =>
+      item.state === 'publication_pending' && item.resultPath === path);
+    for (const item of matching) {
+      this.queue.update(item.id, 'failed', item.progress);
+    }
+    const saved: boolean = matching.length === 0 || await this.persistQueue(ui);
+    if (revision !== this.pageRevision) { return; }
+    this.notice = LocalizedText.get($r('app.string.transcode_publication_missing'));
+    if (!saved) { this.notice += ` ${LocalizedText.get($r('app.string.transcode_queue_save_failed'))}`; }
+    const historyEntry: TranscodeHistoryEntry | undefined = this.history.find(
+      (entry: TranscodeHistoryEntry): boolean => entry.id === id);
+    const report: TranscodeHistoryEntry | undefined = historyEntry ?? (this.activeEntry?.id === id ?
+      this.activeEntry : undefined);
+    if (report !== undefined) {
+      report.publicationPending = false;
+      report.hasFile = false;
+      this.historyState.invalidate();
+      this.historyState.reconcileEntry(id, report.recovered === true ? undefined : report);
+      if (this.activeEntry?.id === id) {
+        this.activeEntry = report.recovered === true ? undefined : report;
+      }
+    }
+  }
+
+  private async refreshPublishedOutput(directory: string, id: string, revision: number): Promise<void> {
+    try {
+      const published: TranscodeHistoryFiles = await TranscodeFilesModel.readEntryFiles(directory, id);
+      if (revision === this.pageRevision) {
+        this.historyState.reconcileEntry(id, published.entry);
+        this.activeEntry = published.entry;
+        this.status = published.entry?.status ?? idleTranscodeStatus();
+      }
+      await this.refreshHistory(directory);
+    } catch (_error) {
+      if (revision === this.pageRevision) {
+        this.notice += ` ${LocalizedText.get($r('app.string.transcode_history_failed'))}`;
+      }
+    }
   }
 
   private async checkRecoveredOutput(directory: string, id: string): Promise<boolean | undefined> {
@@ -729,7 +1031,7 @@ export class TranscodeModel {
     const context = ui.getHostContext();
     const entry: TranscodeHistoryEntry | undefined = this.activeEntry;
     if (context === undefined || entry === undefined || entry.recovered === true || this.busy || this.queueRunning ||
-      this.exporting) { return; }
+      entry.reportUnavailable === true || this.exporting) { return; }
     this.exporting = true;
     try {
       await TranscodeFilesModel.export(context, entry);
@@ -763,14 +1065,8 @@ export class TranscodeModel {
     if (!confirmed) {
       return;
     }
-    // 先合入正在恢复的队列，再移除已删除视频的引用。
-    while (revision === this.pageRevision) {
-      const restoreTask: Promise<void> | undefined = this.queueRestoreTask;
-      if (restoreTask === undefined) {
-        break;
-      }
-      await Promise.resolve(restoreTask);
-    }
+    // 先恢复队列，再移除已删除视频的引用。
+    if (!await this.restoreQueue(ui)) { return; }
     if (revision !== this.pageRevision || this.busy || this.queueRunning || this.exporting ||
       this.inspecting || this.picking ||
       player.getState() !== player.PlayerState.IDLE || recorder.getDiagnostics().active ||
@@ -847,7 +1143,7 @@ export class TranscodeModel {
       this.activeEntry = files.entry;
       this.status = files.entry?.status ?? idleTranscodeStatus();
     }
-    if (files.hasOutput) {
+    if (files.hasOutput || files.entry?.publicationPending === true) {
       return false;
     }
     if (this.resultPath === outputPath) {
@@ -865,36 +1161,40 @@ export class TranscodeModel {
   async cleanOrphanFiles(ui: UIContext): Promise<void> {
     const context = ui.getHostContext();
     if (context === undefined || this.busy || this.queueRunning || this.exporting || this.picking || this.inspecting ||
-      this.historyLoading) {
+      this.historyLoading || this.disposed) {
       return;
     }
-    if (this.orphanFileCount === 0) {
-      this.notice = LocalizedText.get($r('app.string.transcode_no_orphan_files'));
-      return;
-    }
+    const revision: number = this.pageRevision;
     let confirmed: boolean = false;
     try {
       const confirm = await ui.getPromptAction().showDialog({
         title: LocalizedText.get($r('app.string.transcode_cleanup_orphans')),
-        message: LocalizedText.format($r('app.string.transcode_cleanup_orphans_hint'),
-          this.orphanFileCount.toString()),
+        message: LocalizedText.get($r('app.string.transcode_cleanup_orphans_hint')),
         buttons: [{ text: LocalizedText.get($r('app.string.transcode_cancel')), color: '#667085' },
           { text: LocalizedText.get($r('app.string.transcode_cleanup_orphans')), color: '#C00000' }]
       });
       confirmed = confirm.index === 1;
     } catch (_error) { return; }
-    if (!confirmed || this.busy || this.queueRunning || this.exporting || this.inspecting || this.picking ||
+    if (!confirmed || revision !== this.pageRevision || this.busy || this.queueRunning || this.exporting ||
+      this.inspecting || this.picking || this.historyLoading ||
       player.getState() !== player.PlayerState.IDLE || recorder.getDiagnostics().active ||
       !MediaFileActivity.beginCleanup()) { return; }
     this.exporting = true;
     this.historyState.invalidate();
     try {
       const directory: string = context.filesDir + '/transcodes';
-      await TranscodeFilesModel.cleanupOrphans(directory);
+      const result: MediaPartialCleanup = await TranscodeFilesModel.cleanupOrphans(directory);
       await this.refreshHistory(directory);
-      this.notice = LocalizedText.get($r('app.string.transcode_cleanup_complete'));
+      if (revision === this.pageRevision) {
+        this.notice = result.removed + result.failed === 0 ?
+          LocalizedText.get($r('app.string.transcode_no_orphan_files')) :
+          LocalizedText.format($r('app.string.task_partial_cleanup_summary'),
+            result.removed.toString(), result.failed.toString());
+      }
     } catch (error) {
-      this.notice = JSON.stringify(error);
+      if (revision === this.pageRevision) {
+        this.notice = JSON.stringify(error);
+      }
     } finally {
       this.exporting = false;
       MediaFileActivity.endCleanup();

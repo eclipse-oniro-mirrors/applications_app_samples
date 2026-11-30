@@ -193,7 +193,7 @@ void TestEncoderOutputIndexRelease()
 }
 
 template<typename AudioCodec>
-void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes)
+void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes, int32_t destroyError)
 {
     g_codec = {};
     {
@@ -211,7 +211,7 @@ void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes)
         Require(wrapper.Stop() == AVCODEC_SAMPLE_ERR_OK && g_codec.stops == 1 &&
             g_codec.flushes == stopFlushes, "Stop preserves the codec-specific Flush behavior");
         g_codec.destroyStatus = AV_ERR_UNKNOWN;
-        Require(wrapper.Release() == AVCODEC_SAMPLE_ERR_ERROR && g_codec.destroys == 1 &&
+        Require(wrapper.Release() == destroyError && g_codec.destroys == 1 &&
             g_codec.stops == STOP_CALLS_AFTER_RELEASE && g_codec.flushes == releaseFlushes,
             "Release attempts Flush and Stop before Destroy and reports its failure");
         Require(wrapper.Release() == AVCODEC_SAMPLE_ERR_OK && g_codec.destroys == 1 &&
@@ -615,8 +615,8 @@ int main()
     TestOutputOwnership<AudioEncoder>(AVCODEC_SAMPLE_ERR_OK, false);
     TestOutputOwnership<AudioDecoder>(AVCODEC_SAMPLE_ERR_END, true);
     TestEncoderOutputIndexRelease();
-    TestLifecycle<AudioEncoder>(ENCODER_STOP_FLUSHES, ENCODER_RELEASE_FLUSHES);
-    TestLifecycle<AudioDecoder>(DECODER_STOP_FLUSHES, DECODER_RELEASE_FLUSHES);
+    TestLifecycle<AudioEncoder>(ENCODER_STOP_FLUSHES, ENCODER_RELEASE_FLUSHES, AVCODEC_SAMPLE_ERR_ERROR);
+    TestLifecycle<AudioDecoder>(DECODER_STOP_FLUSHES, DECODER_RELEASE_FLUSHES, AV_ERR_UNKNOWN);
     TestDecoderBlockAlign();
     TestReleaseAfterCleanupFailure<AudioEncoder>();
     TestReleaseAfterCleanupFailure<AudioDecoder>();

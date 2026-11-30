@@ -26,7 +26,8 @@ import Logger from '../common/utils/Logger';
 
 export type PlaybackStartupKind = 'started' | 'releasing' | 'rejected' | 'close_pending';
 export type PlaybackStartupError = 'open' | 'empty' | 'busy' | 'invalid';
-export type PlaybackStartupReason = PlaybackStartupError | 'none' | 'close_unconfirmed';
+export type PlaybackCleanupReason = 'close_unconfirmed' | 'renderer_release_unconfirmed';
+export type PlaybackStartupReason = PlaybackStartupError | PlaybackCleanupReason | 'none';
 
 // 工厂限定状态与原因的组合，调用方只需按结果类别决定后续动作。
 export class PlaybackStartupResult {
@@ -48,24 +49,25 @@ export class PlaybackStartupResult {
   static rejected(error: PlaybackStartupError): PlaybackStartupResult {
     return new PlaybackStartupResult('rejected', error);
   }
-  // 关闭结果不明，保留File与租约并阻止后续任务。
-  static closePending(): PlaybackStartupResult {
-    return new PlaybackStartupResult('close_pending', 'close_unconfirmed');
+  // 文件或渲染器收尾未确认，保留租约并阻止后续任务。
+  static closePending(reason: PlaybackCleanupReason = 'close_unconfirmed'): PlaybackStartupResult {
+    return new PlaybackStartupResult('close_pending', reason);
   }
 }
 
 class PlaybackStartupAttempt {
   private context: common.Context | undefined;
   private lease: MediaTaskLease;
-  private retainedInputs: Map<number, fileIo.File>;
+  private retainedInputs: Set<fileIo.File>;
   private input: fileIo.File | undefined = undefined;
   private closeAttempted: boolean = false;
   private closed: boolean = false;
   private completionHandled: boolean = false;
+  private completionCleanup: PlaybackCleanupReason | undefined = undefined;
   private nativeOwnsLease: boolean = false;
   private sourceIdentity: MediaInputIdentity | undefined = undefined;
 
-  constructor(context: common.Context | undefined, lease: MediaTaskLease, retainedInputs: Map<number, fileIo.File>) {
+  constructor(context: common.Context | undefined, lease: MediaTaskLease, retainedInputs: Set<fileIo.File>) {
     this.context = context;
     this.lease = lease;
     this.retainedInputs = retainedInputs;
@@ -79,12 +81,13 @@ class PlaybackStartupAttempt {
     try {
       this.beginReport();
       this.input = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
-      const stat: fileIo.Stat = fileIo.statSync(this.input.fd);
+      const fd: number = this.input.fd;
+      const stat: fileIo.Stat = fileIo.statSync(fd);
       this.sourceIdentity = MediaReports.inputSnapshot(path, stat.size, stat.mtime);
       if (stat.size > 0) {
         prepare(this.lease);
         operation = player.playAsync(settings.createPlayOptions({
-          inputFileFd: this.input.fd,
+          inputFileFd: fd,
           inputFileOffset: 0,
           inputFileSize: stat.size,
           isSmartFluencySupported: smartFluency
@@ -106,7 +109,7 @@ class PlaybackStartupAttempt {
         MediaTaskCoordinator.running(this.lease);
         result = PlaybackStartupResult.started();
       } else {
-        result = this.completionHandled && !this.closed ? PlaybackStartupResult.closePending() :
+        result = this.completionCleanup !== undefined ? PlaybackStartupResult.closePending(this.completionCleanup) :
           this.failedResult('invalid');
       }
       return result;
@@ -141,9 +144,9 @@ class PlaybackStartupAttempt {
       fileIo.closeSync(this.input);
       this.closed = true;
     } catch (error) {
-      if ((error as BusinessError).code === 13900008) { this.closed = true; return true; }
+      if ((error as BusinessError)?.code === 13900008) { this.closed = true; return true; }
       // 关闭结果不明时保留File和租约，不重试可能已被复用的fd。
-      this.retainedInputs.set(this.input.fd, this.input);
+      this.retainedInputs.add(this.input);
       MediaTaskCoordinator.cancelling(this.lease);
       Logger.error('PlaybackStartup', 'Close input failed: ' + String(error));
     }
@@ -153,7 +156,15 @@ class PlaybackStartupAttempt {
   private complete(result: PlaybackResult, completed: (result: PlaybackResult, cleanupPending: boolean) => void): void {
     if (this.completionHandled) { return; }
     this.completionHandled = true;
-    if (!this.closeInput()) { completed(result, true); return; }
+    if (result.rendererReleasePending === true) {
+      this.completionCleanup = 'renderer_release_unconfirmed';
+      MediaTaskCoordinator.cancelling(this.lease);
+    }
+    if (!this.closeInput()) {
+      this.completionCleanup = this.completionCleanup ?? 'close_unconfirmed';
+      completed(result, true);
+      return;
+    }
     try {
       if (this.context !== undefined && MediaTaskCoordinator.owns(this.lease)) {
         void MediaSessionStore.finish(this.context, this.lease.id,
@@ -161,9 +172,9 @@ class PlaybackStartupAttempt {
           .catch((error: Error): void => Logger.warn('PlaybackStartup', error.message));
       }
     } catch (error) { Logger.warn('PlaybackStartup', 'Session report: ' + String(error)); } finally {
-      MediaTaskCoordinator.release(this.lease);
+      if (this.completionCleanup === undefined) { MediaTaskCoordinator.release(this.lease); }
     }
-    completed(result, false);
+    completed(result, this.completionCleanup !== undefined);
   }
 
   private beginReport(): void {
@@ -187,12 +198,15 @@ class PlaybackStartupAttempt {
 }
 
 export class PlaybackStartupController {
-  private static unconfirmedInputs: Map<number, fileIo.File> = new Map<number, fileIo.File>();
+  private static unconfirmedInputs: Set<fileIo.File> = new Set<fileIo.File>();
 
   // prepare先交接输入与租约，异步启动期间保持占用，完成回调负责归还。
   static async launch(context: common.Context | undefined, path: string, settings: PlayerSettingsModel,
     smartFluency: boolean, prepare: (lease: MediaTaskLease) => void,
     completed: (result: PlaybackResult, cleanupPending: boolean) => void): Promise<PlaybackStartupResult> {
+    if (player.getState() === player.PlayerState.CLEANUP_PENDING) {
+      return PlaybackStartupResult.closePending('renderer_release_unconfirmed');
+    }
     if (PlaybackStartupController.unconfirmedInputs.size > 0) { return PlaybackStartupResult.closePending(); }
     if (!MediaFileActivity.beginLaunch()) { return PlaybackStartupResult.rejected('busy'); }
     try {

@@ -96,6 +96,7 @@ constexpr int32_t K_DISCONTINUITY_US = 10000;
 constexpr int64_t K_TEST_AAC_BITRATE = 192000;
 constexpr int64_t K_MICROSECONDS_PER_SECOND = 1000000;
 bool g_sendFormatChange = true;
+bool g_formatOnly = false;
 bool g_invalidLayout = false;
 bool g_failWrite = false;
 bool g_callbackError = false;
@@ -237,7 +238,13 @@ extern "C" OH_AVErrCode FakeAudioCodecStart(OH_AVCodec *codec) __asm__("OH_Audio
 extern "C" OH_AVErrCode FakeAudioCodecStart(OH_AVCodec *codec)
 {
     codec->started = true;
-    if (codec->asynchronous) { codec->callbacks.onNeedInputBuffer(codec, 0, &codec->input, codec->context); }
+    if (codec->asynchronous) {
+        if (g_formatOnly) {
+            codec->callbacks.onStreamChanged(codec, nullptr, codec->context);
+        } else {
+            codec->callbacks.onNeedInputBuffer(codec, 0, &codec->input, codec->context);
+        }
+    }
     return AV_ERR_OK;
 }
 extern "C" OH_AVErrCode FakeAudioCodecStop(OH_AVCodec *codec) __asm__("OH_AudioCodec_Stop");
@@ -268,7 +275,7 @@ extern "C" OH_AVErrCode FakeAudioCodecQueryInputBuffer(OH_AVCodec *codec, uint32
 extern "C" OH_AVErrCode FakeAudioCodecQueryInputBuffer(OH_AVCodec *codec, uint32_t *index, int64_t)
 {
     Require(!codec->asynchronous, "Asynchronous input must not Query");
-    if (++codec->calls % K_QUERY_FREQUENCY == 0 || codec->outputs.size() >= K_OUTPUT_QUEUE_LIMIT) {
+    if (g_formatOnly || ++codec->calls % K_QUERY_FREQUENCY == 0 || codec->outputs.size() >= K_OUTPUT_QUEUE_LIMIT) {
         return AV_ERR_TRY_AGAIN_LATER;
     }
     *index = 0;
@@ -303,7 +310,7 @@ extern "C" OH_AVErrCode FakeAudioCodecQueryOutputBuffer(OH_AVCodec *codec, uint3
 extern "C" OH_AVErrCode FakeAudioCodecQueryOutputBuffer(OH_AVCodec *codec, uint32_t *index, int64_t)
 {
     Require(!codec->asynchronous, "Asynchronous output must not Query");
-    if (!codec->changed && g_sendFormatChange) {
+    if (g_formatOnly || (!codec->changed && g_sendFormatChange)) {
         codec->changed = true;
         return AV_ERR_STREAM_CHANGED;
     }
@@ -378,6 +385,25 @@ extern "C" OH_AVErrCode FakeAvMuxerWriteSampleBuffer(OH_AVMuxer *muxer, uint32_t
     ++muxer->packets;
     muxer->timestamps.push_back(buffer->attr.pts);
     return AV_ERR_OK;
+}
+
+void TestFormatNotificationWithoutSample(bool asynchronous)
+{
+    g_formatOnly = true;
+    OH_AVDemuxer demuxer;
+    OH_AVMuxer muxer;
+    auto source = std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)>(
+        FakeAvFormatCreateAudioFormat(OH_AVCODEC_MIMETYPE_AUDIO_AAC, K_SAMPLE_RATE, K_CHANNELS),
+        FakeAvFormatDestroy);
+    TranscodeAudioPipeline pipeline([](const char *, int32_t) { return false; });
+    Require(pipeline.Configure(source.get(), &demuxer, 1, 0, 0, 0, 0,
+        TranscodeAudioPipeline::TargetBitrate(), false, asynchronous), "Configure format-only audio pipeline");
+    bool advanced = false;
+    Require(pipeline.Pump(&muxer, 1, advanced) && pipeline.Ready() && !pipeline.Done(),
+        "Handle encoder and decoder format notifications");
+    Require(!advanced && muxer.packets == 0 && demuxer.chunk == 0,
+        "Format notifications do not count as sample progress");
+    g_formatOnly = false;
 }
 
 void RunSuccess(bool formatEvent, int64_t originUs = 0, bool asynchronous = false)
@@ -726,5 +752,7 @@ int main()
     RunInterrupted(false, true);
     RunAsyncError(false);
     RunAsyncError(true);
+    TestFormatNotificationWithoutSample(false);
+    TestFormatNotificationWithoutSample(true);
     std::cout << "AAC pipeline checks passed\n";
 }

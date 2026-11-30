@@ -16,10 +16,10 @@
 #include "dfx/error/av_codec_sample_error.h"
 
 int32_t StartPlayerPlayback(NativePlayerSession &session, SampleInfo &info,
-    void (*callback)(void *, bool, PlaybackCompletionReason), void *data)
+    PlaybackCompletionCallback callback, void *data)
 {
     if (session.StopPending()) {
-        callback(data, true, PlaybackCompletionReason::STOPPED);
+        callback(data, {true, PlaybackCompletionReason::STOPPED});
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
     info.playback.playDoneCallback = callback;
@@ -27,7 +27,7 @@ int32_t StartPlayerPlayback(NativePlayerSession &session, SampleInfo &info,
     bool completionOwned = false;
     const int32_t initialized = session.player.Init(info, &completionOwned);
     if (initialized != AVCODEC_SAMPLE_ERR_OK) {
-        if (!completionOwned) { callback(data, false, PlaybackCompletionReason::ERROR); }
+        if (!completionOwned) { callback(data, {}); }
         return initialized;
     }
     if (session.StopPending()) {

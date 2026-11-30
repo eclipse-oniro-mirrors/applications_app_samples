@@ -6,10 +6,17 @@
 
 import { avSession } from '@kit.AVSessionKit';
 import { common, wantAgent } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import Logger from '../common/utils/Logger';
 
 const TAG: string = 'PlaybackSessionController';
 const DEFAULT_SKIP_SECONDS: number = 15;
+const PLAYBACK_STATE_RETRY_MS: number = 200;
+const SESSION_SERVICE_ERROR: number = 6600101;
+const SESSION_NOT_FOUND: number = 6600102;
+const SESSION_DESTROY_ATTEMPTS: number = 2;
+const SESSION_RESTART_RETRIES: number = 2;
+const SESSION_RESTART_DELAY_MS: number = 500;
 
 export interface PlaybackSessionCallbacks {
   onPlay: () => void;
@@ -33,8 +40,16 @@ export interface PlaybackSessionMedia {
   queueIndex: number;
 }
 
+interface PlaybackSessionStart {
+  context: common.UIAbilityContext;
+  media: PlaybackSessionMedia;
+  callbacks: PlaybackSessionCallbacks;
+  generation: number;
+}
+
 export class PlaybackSessionController {
   private session: avSession.AVSession | undefined = undefined;
+  private pendingDestroy: avSession.AVSession | undefined = undefined;
   private sessionType: avSession.AVSessionType | undefined = undefined;
   private callbacks: PlaybackSessionCallbacks | undefined = undefined;
   private generation: number = 0;
@@ -43,21 +58,30 @@ export class PlaybackSessionController {
   private sessionActive: boolean = false;
   // AVSession未激活时暂存最新播放状态，激活后再同步给系统媒体控件。
   private pendingPlaybackState: avSession.AVPlaybackState | undefined = undefined;
+  private playbackStateRetry: number | undefined = undefined;
+  private sessionRestartTimer: number | undefined = undefined;
 
   start(context: common.UIAbilityContext, media: PlaybackSessionMedia,
     callbacks: PlaybackSessionCallbacks): Promise<void> {
     const currentGeneration = ++this.generation;
     this.callbacks = undefined;
     this.sessionActive = false;
+    this.pendingPlaybackState = undefined;
+    this.cancelPlaybackStateRetry();
+    this.cancelSessionRestart();
+    return this.enqueueStart({ context, media, callbacks, generation: currentGeneration }, SESSION_RESTART_RETRIES);
+  }
+
+  private enqueueStart(request: PlaybackSessionStart, retries: number): Promise<void> {
     const task: Promise<void> = this.operations.then(async (): Promise<void> => {
-      if (currentGeneration !== this.generation) {
+      if (request.generation !== this.generation) {
         return;
       }
-      this.callbacks = callbacks;
-      await this.startSession(context, media, currentGeneration);
+      this.callbacks = request.callbacks;
+      await this.startSession(request, retries);
     }).catch(async (error: Error): Promise<void> => {
       Logger.error(TAG, `Start AVSession failed: ${JSON.stringify(error)}`);
-      if (currentGeneration === this.generation) {
+      if (request.generation === this.generation) {
         this.callbacks = undefined;
         this.sessionActive = false;
         const failedSession = this.clearSession();
@@ -70,24 +94,36 @@ export class PlaybackSessionController {
     return task;
   }
 
-  private async startSession(context: common.UIAbilityContext, media: PlaybackSessionMedia,
-    currentGeneration: number): Promise<void> {
+  private async startSession(request: PlaybackSessionStart, retries: number): Promise<void> {
+    const currentGeneration: number = request.generation;
+    const canRetryDestroy: boolean = await this.destroyPendingSession();
+    if (this.pendingDestroy !== undefined || currentGeneration !== this.generation) {
+      if (canRetryDestroy) {
+        this.scheduleSessionRestart(request, retries);
+      }
+      return;
+    }
+    const media: PlaybackSessionMedia = request.media;
     const requiredSessionType: avSession.AVSessionType = media.hasVideo ? 'video' : 'audio';
     if (this.session !== undefined && this.sessionType !== requiredSessionType) {
       const previousSession = this.session;
       this.session = undefined;
       this.sessionType = undefined;
       this.listenerRegistered = false;
-      await this.destroySession(previousSession);
-      if (currentGeneration !== this.generation) {
+      const canRetryPrevious: boolean = await this.destroySession(previousSession);
+      if (this.pendingDestroy !== undefined || currentGeneration !== this.generation) {
+        if (canRetryPrevious) {
+          this.scheduleSessionRestart(request, retries);
+        }
         return;
       }
     }
     if (this.session === undefined) {
-      const createdSession = await avSession.createAVSession(context, 'AVCodecPlayer',
+      const createdSession = await avSession.createAVSession(request.context, 'AVCodecPlayer',
         requiredSessionType);
       if (currentGeneration !== this.generation) {
-        await createdSession.destroy();
+        this.pendingDestroy = createdSession;
+        await this.destroyPendingSession();
         return;
       }
       this.session = createdSession;
@@ -96,7 +132,12 @@ export class PlaybackSessionController {
     if (currentGeneration !== this.generation || this.session === undefined) {
       return;
     }
-    const currentSession = this.session;
+    await this.activateSession(this.session, request);
+  }
+
+  private async activateSession(currentSession: avSession.AVSession, request: PlaybackSessionStart): Promise<void> {
+    const currentGeneration: number = request.generation;
+    const media: PlaybackSessionMedia = request.media;
     this.registerListeners(currentSession, currentGeneration);
     const metadata: avSession.AVMetadata = {
       assetId: media.assetId,
@@ -129,7 +170,7 @@ export class PlaybackSessionController {
     if (!this.isCurrentSession(currentSession, currentGeneration)) {
       return;
     }
-    await this.setLaunchAbility(context, currentGeneration);
+    await this.setLaunchAbility(request.context, currentGeneration);
     if (!this.isCurrentSession(currentSession, currentGeneration)) {
       return;
     }
@@ -146,11 +187,31 @@ export class PlaybackSessionController {
       },
       duration: Math.max(0, media.durationMs)
     };
-    this.pendingPlaybackState = undefined;
-    await currentSession.setAVPlaybackState(initialState);
+    // 激活后的状态同步和重试使用同一个入口。
+    this.pendingPlaybackState = initialState;
     if (this.isCurrentSession(currentSession, currentGeneration)) {
       this.sessionActive = true;
-      this.queuePlaybackState(currentSession, currentGeneration);
+      await this.sendPlaybackState(currentSession, currentGeneration, initialState, true);
+    }
+  }
+
+  private scheduleSessionRestart(request: PlaybackSessionStart, retries: number): void {
+    if (retries <= 0 || request.generation !== this.generation) {
+      return;
+    }
+    this.sessionRestartTimer = setTimeout((): void => {
+      if (request.generation !== this.generation) {
+        return;
+      }
+      this.sessionRestartTimer = undefined;
+      void this.enqueueStart(request, retries - 1);
+    }, SESSION_RESTART_DELAY_MS);
+  }
+
+  private cancelSessionRestart(): void {
+    if (this.sessionRestartTimer !== undefined) {
+      clearTimeout(this.sessionRestartTimer);
+      this.sessionRestartTimer = undefined;
     }
   }
 
@@ -158,21 +219,42 @@ export class PlaybackSessionController {
     return generation === this.generation && this.session === currentSession;
   }
 
-  private queuePlaybackState(currentSession: avSession.AVSession, generation: number): void {
+  private queuePlaybackState(currentSession: avSession.AVSession, generation: number,
+    playbackState: avSession.AVPlaybackState, retryOnFailure: boolean = true): void {
     const task: Promise<void> = this.operations.then(async (): Promise<void> => {
-      if (!this.isCurrentSession(currentSession, generation) || !this.sessionActive) {
-        return;
-      }
-      const playbackState = this.pendingPlaybackState;
-      if (playbackState === undefined) {
-        return;
-      }
-      this.pendingPlaybackState = undefined;
-      await currentSession.setAVPlaybackState(playbackState);
-    }).catch((error: Error): void => {
-      Logger.warn(TAG, `Update AVSession state failed: ${JSON.stringify(error)}`);
+      await this.sendPlaybackState(currentSession, generation, playbackState, retryOnFailure);
     });
     this.operations = task;
+  }
+
+  private async sendPlaybackState(currentSession: avSession.AVSession, generation: number,
+    playbackState: avSession.AVPlaybackState, retryOnFailure: boolean): Promise<void> {
+    if (!this.isCurrentSession(currentSession, generation) || !this.sessionActive ||
+      this.pendingPlaybackState !== playbackState) {
+      return;
+    }
+    try {
+      await currentSession.setAVPlaybackState(playbackState);
+      if (this.isCurrentSession(currentSession, generation) && this.pendingPlaybackState === playbackState) {
+        this.pendingPlaybackState = undefined;
+      }
+    } catch (error) {
+      Logger.warn(TAG, `Update AVSession state failed: ${JSON.stringify(error)}`);
+      if (retryOnFailure && this.isCurrentSession(currentSession, generation) &&
+        this.pendingPlaybackState === playbackState) {
+        this.playbackStateRetry = setTimeout((): void => {
+          this.playbackStateRetry = undefined;
+          this.queuePlaybackState(currentSession, generation, playbackState, false);
+        }, PLAYBACK_STATE_RETRY_MS);
+      }
+    }
+  }
+
+  private cancelPlaybackStateRetry(): void {
+    if (this.playbackStateRetry !== undefined) {
+      clearTimeout(this.playbackStateRetry);
+      this.playbackStateRetry = undefined;
+    }
   }
 
   private clearSession(): avSession.AVSession | undefined {
@@ -187,11 +269,15 @@ export class PlaybackSessionController {
     ++this.generation;
     this.callbacks = undefined;
     this.pendingPlaybackState = undefined;
+    this.cancelPlaybackStateRetry();
+    this.cancelSessionRestart();
     this.sessionActive = false;
     const task: Promise<void> = this.operations.then(async (): Promise<void> => {
       const currentSession = this.clearSession();
       if (currentSession !== undefined) {
         await this.destroySession(currentSession);
+      } else {
+        await this.destroyPendingSession();
       }
     });
     this.operations = task;
@@ -216,13 +302,14 @@ export class PlaybackSessionController {
       duration: safeDurationMs
     };
     this.pendingPlaybackState = playbackState;
+    this.cancelPlaybackStateRetry();
     const currentSession = this.session;
     if (currentSession !== undefined && this.sessionActive) {
-      this.queuePlaybackState(currentSession, this.generation);
+      this.queuePlaybackState(currentSession, this.generation, playbackState);
     }
   }
 
-  private async destroySession(currentSession: avSession.AVSession): Promise<void> {
+  private async destroySession(currentSession: avSession.AVSession): Promise<boolean> {
     try {
       this.unregisterListeners(currentSession);
       await currentSession.setAVPlaybackState({ state: avSession.PlaybackState.PLAYBACK_STATE_STOP });
@@ -234,11 +321,35 @@ export class PlaybackSessionController {
     } catch (error) {
       Logger.warn(TAG, `Deactivate AVSession failed: ${JSON.stringify(error)}`);
     }
-    try {
-      await currentSession.destroy();
-    } catch (error) {
-      Logger.warn(TAG, `Destroy AVSession failed: ${JSON.stringify(error)}`);
+    this.pendingDestroy = currentSession;
+    return await this.destroyPendingSession();
+  }
+
+  // 返回是否因服务异常耗尽本轮尝试，供当前素材安排延迟重试。
+  private async destroyPendingSession(): Promise<boolean> {
+    const session: avSession.AVSession | undefined = this.pendingDestroy;
+    if (session === undefined) {
+      return false;
     }
+    // 会话操作串行执行，旧会话销毁前不创建新会话。
+    for (let attempt: number = 0; attempt < SESSION_DESTROY_ATTEMPTS; attempt++) {
+      try {
+        await session.destroy();
+        this.pendingDestroy = undefined;
+        return false;
+      } catch (error) {
+        const code: number | undefined = (error as BusinessError)?.code;
+        if (code === SESSION_NOT_FOUND) {
+          this.pendingDestroy = undefined;
+          return false;
+        }
+        Logger.warn(TAG, `Destroy AVSession failed, code=${code ?? 'unknown'}`);
+        if (code !== SESSION_SERVICE_ERROR) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   private registerListeners(currentSession: avSession.AVSession, generation: number): void {

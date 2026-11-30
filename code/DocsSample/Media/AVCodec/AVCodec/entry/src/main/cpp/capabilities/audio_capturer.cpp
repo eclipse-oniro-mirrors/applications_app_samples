@@ -25,7 +25,7 @@
 
 AudioCapturer::~AudioCapturer()
 {
-    AudioCapturerRelease();
+    (void)AudioCapturerRelease();
 }
 
 static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userData, void *buffer, int32_t bufferLen)
@@ -93,7 +93,10 @@ static bool PrepareCaptureQueue(const SampleInfo &sampleInfo, CodecUserData *aud
 int32_t AudioCapturer::AudioCapturerInit(const SampleInfo &sampleInfo, CodecUserData *audioEncContext)
 {
     // 停止旧回调后才允许替换缓存。
-    AudioCapturerRelease();
+    const int32_t releaseRet = AudioCapturerRelease();
+    if (releaseRet != AUDIOSTREAM_SUCCESS) {
+        return releaseRet;
+    }
     if (!PrepareCaptureQueue(sampleInfo, audioEncContext)) {
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
@@ -135,16 +138,21 @@ bool AudioCapturer::AudioCapturerStart()
     return audioCapturer_ != nullptr && OH_AudioCapturer_Start(audioCapturer_) == AUDIOSTREAM_SUCCESS;
 }
 
-void AudioCapturer::AudioCapturerRelease()
+int32_t AudioCapturer::AudioCapturerRelease()
 {
     if (audioCapturer_ != nullptr) {
         // 先停止并释放Capturer，确认不再派发读数据回调后再销毁Builder。
-        OH_AudioCapturer_Stop(audioCapturer_);
-        OH_AudioCapturer_Release(audioCapturer_);
+        (void)OH_AudioCapturer_Stop(audioCapturer_);
+        const int32_t ret = OH_AudioCapturer_Release(audioCapturer_);
+        if (ret != AUDIOSTREAM_SUCCESS) {
+            AVCODEC_SAMPLE_LOGE("Release audio capturer failed, ret: %{public}d", ret);
+            return ret;
+        }
         audioCapturer_ = nullptr;
     }
     if (builder_ != nullptr) {
         OH_AudioStreamBuilder_Destroy(builder_);
         builder_ = nullptr;
     }
+    return AUDIOSTREAM_SUCCESS;
 }

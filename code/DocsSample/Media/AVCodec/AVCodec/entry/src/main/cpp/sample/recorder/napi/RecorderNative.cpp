@@ -319,6 +319,24 @@ void NativeStopStart(void *data)
     SetCallBackResult(asyncCallbackInfo, ret == AVCODEC_SAMPLE_ERR_OK ? 0 : -1);
 }
 
+napi_value RecorderNative::BindCameraInput(napi_env env, napi_callback_info info)
+{
+    constexpr size_t sessionIdCapacity = 129;
+    size_t count = 1;
+    napi_value argument = nullptr;
+    char sessionId[sessionIdCapacity] = {};
+    size_t length = 0;
+    if (napi_get_cb_info(env, info, &count, &argument, nullptr, nullptr) != napi_ok || count != 1 ||
+        napi_get_value_string_utf8(env, argument, sessionId, sizeof(sessionId), &length) != napi_ok ||
+        length == 0 || length >= sizeof(sessionId) - 1) {
+        napi_throw_type_error(env, nullptr, "Expected a recording session ID");
+        return nullptr;
+    }
+    napi_value result = nullptr;
+    napi_get_boolean(env, Recorder::GetInstance().BindCameraInput(sessionId), &result);
+    return result;
+}
+
 void NativeStopEnd(void *data)
 {
     auto *asyncCallbackInfo = static_cast<AsyncCallbackInfo *>(data);
@@ -509,6 +527,7 @@ static napi_value Init(napi_env env, napi_value exports)
         {"initNative", nullptr, RecorderNative::Init, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getDiagnostics", nullptr, RecorderNative::GetDiagnostics, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"markStage", nullptr, RecorderNative::MarkStage, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"bindCameraInput", nullptr, RecorderNative::BindCameraInput, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"updateParameters", nullptr, RecorderNative::UpdateParameters,
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"startNative", nullptr, RecorderNative::Start, nullptr, nullptr, nullptr, napi_default, nullptr},

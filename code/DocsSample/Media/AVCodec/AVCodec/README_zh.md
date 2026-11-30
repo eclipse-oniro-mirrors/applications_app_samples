@@ -327,7 +327,7 @@ GPU 模式的预览仍使用 CPU 处理同一张源画面，用来确认几何�
 
 只处理完整文件。尺寸调整、裁剪留边、灰度、滤镜、帧率修改、时间段裁切和 AAC 转码均不可用，切换模式时重置不兼容设置。编码器、码率和关键帧控件隐藏，因为它们不能改变复制的码流。额外视频轨和附件不复制。源字幕会列入报告，但当前 Native MP4 muxer API 只说明音视频轨，不能通过该 API 安全地写入 MP4 字幕轨，因此不复制且结果会提示缺失。此路径不会仅因源视频是 HDR 就拒绝，但复制压缩样本不保证封装器完整保留所有格式特有的 HDR 元数据。
 
-工作线程复用一个 32 MiB 视频包 Buffer 和一个 1 MiB 音频包 Buffer，遇到超大样本明确失败，不无限扩容。取消、私有 `.part` 文件、空间保护、收尾校验和导出沿用任务流程。`TranscodeOperations.cpp` 将转封装、预览和 PTS 选帧从 codec 初始化中拆开。
+工作线程复用一个 32 MiB 视频包 Buffer 和一个 1 MiB 音频包 Buffer，遇到超大样本明确失败，不无限扩容。取消、私有 `.mp4.pending` 文件、空间保护、收尾校验和导出沿用任务流程。`TranscodeOperations.cpp` 将转封装、预览和 PTS 选帧从 codec 初始化中拆开。
 
 <a id="transcode-lifecycle"></a>
 
@@ -343,7 +343,7 @@ Buffer 编码在提交编码器输入前换算 PTS，Surface 编码和原码流�
 
 源起始时间为正值时，区间转码从头解码，再按区间筛选画面。TS 的近似 Seek 即使用 `PREVIOUS_SYNC` 也可能落在非关键帧上，从头解码能保留参考帧，代价是增加解码耗时。源起始时间为零时，继续向 Seek 接口传入文件内的相对时间。
 
-输出先写入 `filesDir/transcodes/transcoded_<时间戳>.mp4.part`，等输出 EOS、封装结束和文件刷新均成功后，重新打开 MP4 检查正时长、轨道数量、音视频 MIME 和视频尺寸。结构错误会阻止发布。另外比对所选时长、旋转、源文件中可用的色彩描述，以及目标音频采样率、声道数。时长容差取 250 ms 与两帧输出间隔中的较大值；视频轨与每条音轨都提供开始时间时，逐条比较，偏差超过 100 ms 会在报告中注明音轨序号。转码设置中的“抽样解码校验成品”会额外重开输出，在开头、中段和结尾附近分别 seek 到前一同步帧并解码至目标时间，检查解码是否成功、PTS 是否递增且落在时长范围内。抽样失败只形成警告，不会删除结构有效的成品；具体失败时间点和原因写入报告。
+输出先写入 `filesDir/transcodes/transcoded_<时间戳>.mp4.pending`，等输出 EOS、封装结束和文件刷新均成功后，重新打开 MP4 检查正时长、轨道数量、音视频 MIME 和视频尺寸。结构错误会阻止发布。另外比对所选时长、旋转、源文件中可用的色彩描述，以及目标音频采样率、声道数。时长容差取 250 ms 与两帧输出间隔中的较大值；视频轨与每条音轨都提供开始时间时，逐条比较，偏差超过 100 ms 会在报告中注明音轨序号。转码设置中的“抽样解码校验成品”会额外重开输出，在开头、中段和结尾附近分别 seek 到前一同步帧并解码至目标时间，检查解码是否成功、PTS 是否单调不减，以及目标附近是否有帧。允许偏差取两个标称帧间隔，限制在 100 ms 到 2 s。报告记录目标 PTS、最接近的实际 PTS 和允许偏差。目标附近无帧时记为警告。解码器 Stop 或 Destroy 失败时另记清理阶段和错误码，保留已校验的暂存 MP4，重启后可重试发布。
 
 元数据或抽样解码差异记为警告，不删除结构有效的文件；结果卡片、TXT 和会话报告都保留明细。源文件未提供的元数据保留为空；缺少轨道起点时无法据此确认同步。可选抽样只覆盖三个时间点，不重新解码整段码流，不证明逐帧完整性或完整音画同步。失败、取消清理未完成文件。导出时复制到系统对话框授权的 URI，不申请全量图库写权限；导出失败保留应用内副本，可再次重试。
 
@@ -904,9 +904,17 @@ AVCodec/
 | NAPI 接口与构建 | 三个共享库的声明提供请求、状态和结果类型。C++ 入口校验参数、分派 Native 操作并把结果转换回 ArkTS。 | [libplayer](entry/src/main/cpp/types/libplayer/index.d.ts) · [librecorder](entry/src/main/cpp/types/librecorder/index.d.ts) · [libtranscoder](entry/src/main/cpp/types/libtranscoder/index.d.ts) · [CMakeLists.txt](entry/src/main/cpp/CMakeLists.txt) · [PlayerNative.cpp](entry/src/main/cpp/sample/player/napi/PlayerNative.cpp) · [RecorderNative.cpp](entry/src/main/cpp/sample/recorder/napi/RecorderNative.cpp) · [TranscoderNative.cpp](entry/src/main/cpp/sample/transcoder/napi/TranscoderNative.cpp) |
 | C++ 核心与系统能力 | `Player` 管理播放会话、音画同步、解码与送显。`Recorder` 管理相机输入、音视频编码与封装。`TranscodeJob` 管理转码或原码流转封装。三个模块分别调用系统的 AVCodec、OHAudio 和图形等接口。 | [PlayerLifecycle.cpp](entry/src/main/cpp/sample/player/core/PlayerLifecycle.cpp) · [Recorder.cpp](entry/src/main/cpp/sample/recorder/core/Recorder.cpp) · [TranscodeJob.cpp](entry/src/main/cpp/sample/transcoder/core/TranscodeJob.cpp) |
 
-播放启动控制器持有打开的输入文件，Native 借用文件描述符，完成回调确认释放后再关闭。录制启动控制器先准备输出，路由成功后把资源交给录制会话，录制会话在 Native 停止完成后关闭原始描述符。转码执行控制器持有原始文件对象，Native 工作项使用各自复制的描述符。完成编码并校验输出后，ArkTS 确认原始文件关闭，再把 `.part` 改名为正式成品。[播放生命周期](#player-lifecycle) · [录制控制器交接](#recorder-controller-ownership) · [转码调用链](#transcode-call-flow)
+播放启动控制器持有打开的输入文件，Native 借用文件描述符，完成回调确认释放后再关闭。录制启动控制器先准备输出，路由成功后把资源交给录制会话，录制会话在 Native 停止完成后关闭原始描述符。转码执行控制器持有原始文件对象，Native 工作项使用各自复制的描述符。完成编码并校验输出后，ArkTS 确认原始文件关闭，再把 `.mp4.pending` 改名为正式成品。[播放生命周期](#player-lifecycle) · [录制控制器交接](#recorder-controller-ownership) · [转码调用链](#transcode-call-flow)
 
 取消请求和资源释放是两个时点。ArkTS 用任务身份和请求代次约束迟到结果，Native 负责工作线程、codec Buffer 和图形资源的释放顺序。发生关闭结果不明时保留文件相关的任务门控，避免新任务复用尚未确认释放的资源。播放和录制的 Native 诊断通过 `cleanupProgress` 返回停止阶段、耗时和收尾状态。[会话协调与恢复](#task-recovery) · [Buffer 所有权](#buffer-ownership)
+
+跳转或切换音轨时，如果音频渲染器释放失败，播放进入收尾，再次释放同一渲染器。报告保留 SDK 原始错误码。若新音轨启动与回滚都失败，报告分别记录启动错误和回滚时的释放错误。最终释放失败时，播放器进入 `CLEANUP_PENDING`，把已停用的回调上下文保留到进程退出。完成回调保留本段播放结果，并通过 `rendererReleasePending` 报告释放状态。应用继续持有媒体任务租约，停止自动续播，并提示用户重启。
+
+音频解码器销毁失败时也结束切轨或跳转，并保留 SDK 原始错误码。销毁调用消耗解码器句柄，播放收尾清理旧回调上下文。
+
+AVSession 销毁失败时，应用确认旧会话销毁后才创建新会话。如果立即重试后仍有服务异常，当前素材最多再重试两轮，每轮等待 500 毫秒。新会话激活后同步最新播放状态。停止播放或切换素材时取消旧素材的延迟重试。
+
+录制结束时如果无法确认 Native 录制器已释放，页面会提示重启应用后再执行媒体任务。输出描述符和本次录制的任务占用会保留。
 
 #### 主要处理链路
 
@@ -940,7 +948,7 @@ AVCodec/
 | 功能 | 触发与输入 | 核心处理 | 完成、失败和状态边界 |
 |---|---|---|---|
 | 打开媒体 | 用户从文件管理器或图库确认文件 | `PlaybackStartupController` 打开文件、检查大小并将 `PlayOptions` 传给 `playAsync`。NAPI 校验参数后把 `Player::Init()` 和 `Player::Start()` 交给工作线程。 | 取消时关闭选择器，空文件会提示用户。初始化失败时清理已取得的资源。 |
-| 转码或原码流转封装 | 转码页选择源文件和参数，或执行队列项 | `TranscodeModel` → `TranscodeExecutionController` → `transcoder.start()` → `TranscodeJob::Run()`，按模式处理解码/编码或直接复制压缩样本 | 收齐输出并完成 MP4 校验后才将 `.part` 改名；取消等待 Native 清理，完整顺序见[转码调用链](#transcode-call-flow) |
+| 转码或原码流转封装 | 转码页选择源文件和参数，或执行队列项 | `TranscodeModel` → `TranscodeExecutionController` → `transcoder.start()` → `TranscodeJob::Run()`，按模式处理解码/编码或直接复制压缩样本 | 收齐输出并完成 MP4 校验后才将 `.mp4.pending` 改名；取消等待 Native 清理，完整顺序见[转码调用链](#transcode-call-flow) |
 | 解封装与媒体信息 | Native 收到 fd、offset、size | `OH_AVSource` 读取源格式，`OH_AVDemuxer` 枚举轨道；常用字段写入结构化快照，原始 Format 文本复制后保存 | 信息面板读取冻结快照，不会在播放中重复读文件；没有可播放视频或音频轨时初始化失败，页面恢复操作按钮 |
 | 视频解码 | 选定视频轨和播放设置 | 根据自动/硬件/软件策略创建解码器，写入经过能力校验的格式字段，按 Sync/Async 路径持续推送压缩帧和取回输出帧 | 自动模式在创建、能力或配置失败时仅尝试一次软件回退；显式硬解失败直接反馈，避免用户以为正在使用硬解 |
 | 视频送显 | 解码器产生一帧输出 Buffer | `AvSyncController` 先给出等待、立即显示或丢帧决策；`VideoSink` 通过 Surface 直送、Buffer 拷贝、OpenGL 或 Vulkan 送显 | 普通帧在送显、丢弃或送显失败后完成 Buffer 交还。带图像的 EOS 先走送显流程。空 EOS 和工作线程退出时留存的 Buffer 由随后的销毁或 Seek Flush 回收。Surface 销毁后清空借用的窗口引用 |
@@ -1102,6 +1110,7 @@ ArkUI 组件、状态和页面构建方式可参考当前 SDK 随附的 ArkUI �
 - 面板提供恢复默认、取消和应用。点击应用后，`RecorderSettingsModel` 校验临时值并更新 `CameraDataModel`，随后执行相机 profile 能力检查并提示结果。新增录制选项时只需放入对应分组。
 - `checkIsProfileSupport()` 使用 `camera.getCameraManager()` 查询所选 profile。Surface 模式不支持时回退到默认 1080P，或相机支持的第一个 video profile；Buffer 模式要求支持所选 YUV 预览规格，不会静默更改输入方式或分辨率。
 - 点击“录制”后，`RecorderLaunchController`登记待处理会话。`RecorderOutputController`按当前封装格式调用`photoAccessHelper.createAsset()`创建媒体库目标，再用`fileIo.open()`获取输出描述符。
+- 交给录制页前如果启动失败，应用先释放 Native 资源并关闭输出描述符，再由系统确认是否删除本次预建的图库条目。条目未删除时，应用会提示它们仍在图库中。
 - UI 调用 `recorder.initNative(...)`。Native 侧创建编码器和封装器后，Surface 模式通过 `OH_NativeWindow_GetSurfaceId()` 返回编码器输入 SurfaceId；Buffer 模式返回 Native ImageReceiver 的接收 SurfaceId。
 - `RecorderOutputController`将输入Surface ID保存到`CameraDataModel.outputId`，`RecorderLaunchController`通过`pushUrl()`把配置传给`recorder/pages/Recorder`。
 
@@ -1112,7 +1121,7 @@ ArkUI 组件、状态和页面构建方式可参考当前 SDK 随附的 ArkUI �
 - 预览输出流使用 XComponent 的 SurfaceId，负责在录制页展示实时预览。
 - Surface 模式将录像流送到 Native 编码器 Surface；Buffer 模式将 YUV 预览流送到 ImageReceiver，再复制到编码输入 Buffer。
 - 点击开始录制时，`RecordingSessionController.start()`先启动Native线程。Surface模式随后由`CameraSessionController.start()`启动相机录像流。Buffer模式的两条预览流已在准备阶段启动，Native启动后开始消费YUV帧。
-- 点击停止录制时，Surface模式等待录像流停止和`frameEnd`，Buffer模式直接停止相机会话。随后调用`recorder.stopBeginNative()`和`recorder.stopEndNative()`。`RecordingSessionController`确认当前会话已记录`native.released`后关闭输出描述符。
+- 点击停止录制时，Surface 模式停止录像流，Buffer 模式停止相机会话。停止调用超过 5 秒时，页面提示正在等待系统响应。Surface 模式等停止调用返回后，若 `frameEnd` 尚未到达，再等待最多 5 秒。停止和清理均无法确认相机已停止供帧时，页面提示重启应用，并保留录制会话。确认停止供帧后，调用 `recorder.stopBeginNative()` 和 `recorder.stopEndNative()`。`RecordingSessionController` 确认当前会话已记录 `native.released` 后关闭输出描述符。相机释放超过 5 秒会单独提示。输出已关闭时可以先展示录制结果，释放确认前继续保留任务租约。确认后，结果页恢复播放入口。
 
 <a id="graphics-output"></a>
 
@@ -1363,6 +1372,8 @@ std::fill(dest + index, dest + length, 0);
 
 解析阶段把每个 Cue 转成起止微秒和文本，排序后再用于查找；WebVTT 文件需要以 `WEBVTT` 开头，Cue 中的简单标记会转为纯文本，不实现 WebVTT 的区域、定位和 CSS 样式。空块、无法解析的时间行和结束时间不晚于开始时间的项会被忽略。播放页只保存当前命中的文本，不把字幕内容交给解码器或封装器，因此切换字幕、调整字号或修改偏移不会打断音视频工作线程。拖动进度条时使用预览位置查找字幕，松手后自然回到 Native 的实际播放位置，避免缩略图、进度条和字幕各自显示不同的时间点。
 
+字幕读取完成后，应用核对发起选择时的素材和播放代次。字幕正文与文件名一起生效，同一文件重播也会阻止迟到的读取结果。
+
 “字幕样式”打开独立的滚动设置面板。`SubtitleStyleModel` 保存显示开关、小/中/大字号、白/黄/青文字、透明/半透明黑/深黑背景，以及顶部或底部位置。文字带有固定深色阴影，背景透明时也能保持可读性。样式只影响 ArkUI 覆盖层，不重建解码器，也不改变字幕 Cue 的时间。恢复默认会回到显示、18fp、白字、半透明黑背景和底部位置。字幕文件为空、格式无效或读取失败时分别提示；播放停止或媒体切换时清空字幕文本，拖动时则按预览时间更新。
 
 智能流畅只改变视频解码器的保帧/丢帧分布，不会修改被保留视频帧的 PTS/DTS，也不会产生一个需要同步给 AudioRenderer 的“动态实际倍速”。AudioRenderer、音频主时钟和视频解码器都使用 UI 下发的同一个目标倍速。初始化时视频解码器使用 FULL；切换到 X2/X3 时，不论媒体是否包含音频轨，都下发 ADAPTIVE 和 `OH_MD_KEY_VIDEO_DECODER_SPEED`；恢复 X1 时切回 FULL。
@@ -1416,7 +1427,7 @@ OH_NativeWindow_NativeWindowHandleOpt(window, SET_TRANSFORM, transformHint);
 
 预览控制器单独打开文件描述符。容器文件通过 `AVImageGenerator.fetchFrameByTime()` 取图。播放器识别出 MPEG-2 Video 或 MPEG-4 Part 2 裸码流时，Native 从帧索引里查找离拖动位置最近的同步帧，再用对应的独立 Buffer 模式解码器取图。ArkTS 将返回的 RGBA 像素转成 PixelMap。[预览控制器](entry/src/main/ets/controller/SeekPreviewController.ets) · [Native 取帧](entry/src/main/cpp/sample/player/output/video/SeekPreviewFrame.cpp)
 
-两次预览请求的启动间隔至少为 100 ms。取帧期间只保留最新的拖动位置，供下一次请求使用。请求结束后关闭预览文件。若用户已松手或切换文件，控制器释放迟到的图片。
+两次预览请求的启动间隔至少为 100 ms。取帧期间只保留最新的拖动位置，供下一次请求使用。请求结束后先释放系统图像生成器，再关闭预览文件。释放失败时保留生成器和文件，丢弃预览图片，并提示重启后再开始媒体任务。若用户已松手或切换文件，控制器释放迟到的图片。
 
 Codec Seek 不在 ArkTS 主线程同步执行。`seekToAsync()` 使用 NAPI async work 在 Native 工作线程中调用原有精确 Seek；`SeekRequestController` 有一个执行中的请求和一个待执行位置。用户继续拖动、点击进度条、快进/快退或触发 A-B 循环时，待执行位置替换为最新目标，已替换的 Promise 返回 `superseded`，不会逐个执行已经过时的目标。停止、切换媒体或页面离开时会使待执行位置失效；已经开始的 Seek 会安全完成时间线切换，再允许释放播放器，避免线程访问已销毁的 codec 或回调上下文。
 
@@ -1435,7 +1446,7 @@ Codec Seek 不在 ArkTS 主线程同步执行。`seekToAsync()` 使用 NAPI asyn
 7. 视频 PTS 小于目标时间时，以“不送显”方式归还 Decoder Buffer；BufferMode 不拷贝、不送显也不 Dump 预滚帧。第一个 PTS 大于等于目标的视频帧才进入同步和显示。完全早于目标的音频 Buffer 直接丢弃；若目标位于 S16LE PCM Buffer 中间，则按采样率、声道数和每采样 2 字节换算要跳过的完整采样帧，再调整 `offset`、`size` 和 `pts`。
 8. 恢复目标倍速、智能流畅保帧策略和温控状态，再恢复 Seek 前的播放或暂停状态。Seek 接口成功返回表示时间线和工作线程已恢复；它不保证目标帧已经完成送显，首帧等待另行计时。
 
-带音频的视频 Seek 还使用首帧门控：音频链路重建后，AudioRenderer 先保持未启动；音频输出处理会等待，直到视频输出线程送显第一个不早于目标时间的帧，之后才启动 AudioRenderer 并恢复目标倍速。这样可以避免 Seek 后声音已经继续播放而画面仍在关键帧预滚阶段的错觉。
+带音频的视频执行 Seek 后，AudioRenderer 等视频输出线程送显第一个不早于目标时间的帧，再启动并恢复目标倍速。跳到只有音频的片尾时，视频到达 EOS 即可解除等待。暂停时跳转仍保持暂停，恢复后才能继续输出音频。
 
 复用视频 Decoder 时，`Flush()` 用来丢弃旧时间线上的 codec 状态和未消费 Buffer，随后通过 `Start()` 继续使用原有配置；`VideoSink::Quiesce()` 和 `DiscardPendingFrames()` 分别处理在途 GPU 工作和 Surface 队列里已排队的旧帧。音频 Decoder 与 AudioRenderer 会重建，因为 Seek 会重置 PCM 队列和音频时钟，重新创建可以让采样参数、Renderer 时间戳和新轨道位置从同一目标重新开始。SurfaceMode、BufferMode、OpenGL/Vulkan、SYNC/ASYNC 共用这套时间线策略，具体 sink 负责清理自己的待处理图像。
 
@@ -1496,6 +1507,8 @@ Codec Seek 不在 ArkTS 主线程同步执行。`seekToAsync()` 使用 NAPI asyn
 #### 画中画与后台播放
 
 “画中画”按钮使用 `@ohos.PiPWindow` 创建 `VIDEO_PLAY` 类型的系统 PiP 控制器，并复用播放器 XComponent 的 `XComponentController` 作为内容源。PiP 面板支持系统播放/暂停、快进和快退操作，状态变化会同步到 Native 播放器。设备不支持 PiP 或系统创建失败时，页面显示可识别的提示，不影响普通播放。
+
+画中画启动期间收到新的暂停或继续操作时，以最新操作为准。画中画启动完成后同步当前状态。
 
 “后台播放”开关控制 PiP 控制器的 `setAutoStartEnabled()`，同时决定 Native 是否在应用进入后台时暂停。开启后，用户返回桌面时系统可自动将当前视频切换到 PiP，Native 播放线程继续运行；关闭后不再自动进入 PiP，且进入后台会暂停音频、视频和同步调度，回到前台后自动恢复。无论开关状态如何，仍可手动点击“画中画”。
 
@@ -1626,7 +1639,7 @@ CameraSessionController.start()    -> VideoOutput.start()（Surface模式）
 停止录制时：
 
 1. Surface 模式下，UI 为 CameraKit 的 `frameEnd` 注册一次停止等待，并调用 `encoderVideoOutput.stop()`；Buffer 模式直接停止 CameraSession，不再产生新的 YUV 帧。
-2. Surface 模式等待 CameraKit 触发 `frameEnd`，超时后继续收尾。Buffer 模式没有 VideoOutput，停止相机会话后即可继续。
+2. Surface 模式在录像流停止调用成功后等候 `frameEnd`，最多等待 5 秒。Buffer 模式在相机会话停止后即可继续。停止失败时先尝试清理相机，确认停止供帧后才进入 Native 收尾。
 3. 调用 `stopBeginNative()` 关闭动态参数更新入口。开启录音时继续采集，直到 `stopEndNative()` 停止输入并提交音频 EOS。
 4. UI 调用并等待 `stopEndNative()`。Surface 视频调用 `NotifyEndOfStream()`，Buffer 模式由输入线程停止供帧，提交空 EOS 后退出。视频 EOS 若带有样本，先写入对应输出再报告结束。Native 在编码输出排空后销毁封装器、编码器和采集器，EOS Buffer 由编码器销毁时回收。
 5. `RecordingSessionController` 确认当前会话已记录 `native.released` 后关闭输出描述符，然后释放相机资源。对关闭成功的文件，使用独立的只读描述符校验元数据。
@@ -1754,6 +1767,8 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 
 `RecorderSegmentController` 判断切段条件并汇总结果。录制页先停止相机投喂，再请求 codec EOS、排空音视频输出、结束封装，等待 Native 释放后才关闭 fd。下一段由 `RecorderLaunchController` 与 `RecorderOutputController` 创建相机、codec 和文件。每段都由独立编码会话生成 MP4，不在任意压缩包处切断，也不向上一段追加内容。重新初始化期间会有短暂录制间隔。
 
+点击“保存”时授权创建图库首段。后续自动切段写入应用私有目录，在“最近录制”打开这次录制的结果即可逐段播放。
+
 每段完成后，`RecordingHistoryModel` 立即按录制组 ID 保存文件关联。历史列表显示为同一次录制，结果页列出各段的主路／辅路播放入口；总时长不计段间间隔。后续初始化或空间不足时，已经完成的段继续保留，当前结果提示不完整。手动结束、返回或页面隐藏都会先设置结束标记，并等待在途切换，避免退出后又启动一段。
 
 已经完成的 MP4 可独立打开。进程被杀仍可能损坏正在写入的那一段；这里没有修复残段或无缝分段。录制中动态调整的码率属于当前 Native 会话，下一段使用已应用的录制配置。单次录制达到 1000 段后正常结束，避免历史恢复时截断文件关联。
@@ -1781,7 +1796,11 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 
 录制预览页只保留 Surface、控件和状态投影，准备、开始、录制中、收尾、结束/失败使用一套阶段枚举，不再靠按钮文字推断录制状态。相机启动是异步操作，准备或启动期间返回也会等待在途操作，再按顺序清理它们创建的资源。
 
-只预览、未尝试开始录制就退出，且相机与资源清理均正常时，不新增0秒历史；真正启动失败、相机失败或已有部分输出仍保留失败结果。旧历史和已创建的图库资源不会自动删除。同一应用存储目录下的历史实例共享状态，读取、修改和保存串行执行。保存最多尝试两次，失败后结果页提示历史尚未保存，待保存变更保留在当前进程；返回录制页会重新读取并重试，读取恢复时先合并旧历史再保存。尚未落盘就结束进程，仍可能丢失这些待保存变更。
+只预览、未尝试开始录制就退出时，应用确认 Native 录制器、相机和输出文件都已释放后，请求系统删除本次预建的图库条目，并跳过零时长的历史记录。用户取消或系统拒绝删除时，条目留在图库中，页面仍处于活动状态时会显示提示。录制启动失败、相机失败或已有部分输出时，应用仍保留失败结果。
+
+录制页在启动 CameraKit 前，将输入 Surface 或 ImageReceiver 的借用登记到当前 Native 会话。编码失败时，Native 停止工作线程并保留相机输入资源。页面确认相机停止供帧后再调用 `stopEndNative()`，由 Native 完成释放。
+
+同一应用存储目录下的历史实例共享状态，读取、修改和保存串行执行。保存最多尝试两次，失败后结果页提示历史尚未保存，待保存变更留在当前进程。返回录制页会重新读取并重试，读取恢复时先合并旧历史再保存。尚未落盘就结束进程，仍可能丢失这些待保存变更。
 
 播放历史初始读取或重新读取失败时，保留已知历史和新进度，暂停写入并返回保存失败。无效JSON以及`{}`、`null`等非数组根节点也按读取失败处理，不会被下一次进度保存覆盖；当前不自动修复损坏原文。间隔5秒后，进度更新或完成标记会自动重读，并发请求共用一次读取；最终flush会立即尝试恢复。尚未读出的记录也保留完成操作，读取到合法数组后合并旧记录、待保存进度及完成标记再落盘。同一文件后续的新播放进度会取代旧完成标记，持续读取失败期间不覆盖旧历史。
 
@@ -1794,6 +1813,14 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 播放输入文件等Native释放后才关闭。关闭成功或返回EBADF后才结束待处理会话并释放任务租约；非EBADF错误保留File、租约和待处理会话，阻止后续媒体任务并提示重启应用。同一进程不重试关闭结果不明的描述符；手动切换队列、自然续播和播放错误恢复均停止。
 
 主、副输出fd都要等Native释放后关闭。关闭成功或返回EBADF才清除对应fd；非EBADF关闭错误保留fd、任务租约和待处理会话，提示重启应用。同一进程不重复关闭结果不明的fd，避免误关已经复用的描述符。历史保存结果与文件关闭状态分别展示，不把保存失败当成媒体编码失败。
+
+录制资源释放后，应用先保存补写历史所需的成品信息，再归还录制租约。历史落盘成功后移除待补写登记。若历史保存失败，下次打开录制页时会按会话 ID 重试写入并去重。待补写登记保存元数据校验前的成品位置、时长和完成状态。
+
+成品校验先释放元数据提取器，再关闭文件描述符。提取器释放失败时，应用保留提取器和描述符直至进程退出。文件关闭结果不明时，应用保留文件句柄。两种情况都会提示重启后再开始媒体任务。读取和清理均失败时，校验结果保留原始读取错误。
+
+录音采集器释放失败时，录制诊断保留 SDK 错误码。采集器及停用的回调上下文保留到进程退出，应用提示重启后再执行媒体任务。
+
+录制历史按录制时间保留最近 30 条，补写记录使用同一规则。分段组按首段录制时间排序。
 
 | 文件/组件 | 职责 |
 |---|---|
@@ -2608,17 +2635,17 @@ BufferMode 可以从 decoder 输出的 NativeBuffer 逐帧确认，并把色彩�
 TranscodePage / TranscodeModel.start()
   -> TranscodeExecutionController.run(): 取得任务租约、登记会话、打开输入文件
   -> transcoder.inspect(): 读取源信息并预检当前配置
-  -> 创建 transcodes/transcoded_<时间戳>.mp4.part
+  -> 创建 transcodes/transcoded_<时间戳>.mp4.pending
   -> request(): 生成 TranscodeRequest
   -> transcoder.start()
      -> TranscoderNative.cpp 中的 StartWork()
         -> ReadOptions(): 校验参数并复制 fd
         -> Execute() -> TranscodeJob::Run()
   <- Complete(): 用最终快照完成 Promise
-  -> 确认输入和输出均已关闭后，将成功的 .mp4.part 改名为 .mp4，再保存历史
+  -> 确认输入和输出均已关闭后，将成功的 .mp4.pending 改名为 .mp4，再保存历史
 ```
 
-ArkTS 保留自己打开的文件对象。Native 在工作入队前用 `F_DUPFD_CLOEXEC` 复制描述符，后台任务只关闭自己的副本；复制的 fd 仍指向同一个文件，不会复制媒体内容。执行控制器每 250 ms 通过 `getStatus()` 读取快照，最终结果以 `start()` 的 Promise 为准。正常失败或取消会尝试删除 `.part`；进程意外退出遗留的文件由[任务恢复与文件清理](#task-recovery)处理。
+ArkTS 保留自己打开的文件对象。Native 在工作入队前用 `F_DUPFD_CLOEXEC` 复制描述符，后台任务只关闭自己的副本；复制的 fd 仍指向同一个文件，不会复制媒体内容。执行控制器每 250 ms 通过 `getStatus()` 读取快照，最终结果以 `start()` 的 Promise 为准。正常失败或取消会尝试删除 `.mp4.pending`。进程意外退出遗留的文件由[任务恢复与文件清理](#task-recovery)处理。
 
 `Run()` 依次执行 `OpenSource()`、`InspectCodecs()`、`CheckStorage(true)`、`InitializeDemuxer()` 和 `ConfigureCodecs()`。`OpenSource()` 检查输入非空及输入输出不是同一文件，读取轨道、色彩和选中音轨。`InitializeDemuxer()` 选择轨道，按音频模式建立直通 Buffer 或 AAC 管线，并在区间转码时定位到起点前的同步帧。`ConfigureCodecs()` 按预检得到的名字创建实例，仅在异步模式注册回调，配置选定的调度模式，先启动 encoder，再启动 decoder。能力查询通过后，仍逐项检查 Configure、Prepare、Start 的结果。
 
@@ -2649,7 +2676,7 @@ CheckCodecCallbacks() -> CheckStorage(false)
   -> CopyAudio()           推进直通音轨或 AAC 管线
 ```
 
-同步视频 Query 使用零超时，异步模式则从回调队列取 Buffer/index。Query 暂不可用或回调队列为空都返回 `AV_ERR_TRY_AGAIN_LATER`，留到下一轮重试，不直接结束任务。先消费编码输出可以减少输出池占满后输入无法继续的问题。`pendingDecoded_` 最多保留一个尚未提交的解码帧，未处理完时 `DrainDecoder()` 不再取新帧。某轮没有进展最多等待 2 ms，异步模式可由回调提前唤醒；连续 30 秒没有进展则报告停滞，取消标记也在循环边界检查。
+同步视频 Query 使用零超时，异步模式则从回调队列取 Buffer/index。Query 暂不可用或回调队列为空都返回 `AV_ERR_TRY_AGAIN_LATER`，留到下一轮重试，不直接结束任务。先消费编码输出可以减少输出池占满后输入无法继续的问题。`pendingDecoded_` 最多保留一个尚未提交的解码帧，未处理完时 `DrainDecoder()` 不再取新帧。没有进展时，同步模式等待 2 ms 后再查询，异步模式最多等待 100 ms，可由回调提前唤醒。样本处理或 EOS 推进会刷新计时。只收到格式变化通知时，连续 30 秒没有进展仍会报告停滞。任务在每轮循环之间检查是否取消。原码流转封装也采用 30 秒的无进展超时。写入样本或有轨道达到 EOS 时刷新计时。
 
 `DrainEncoder()` 等待 AAC 实际输出描述就绪后，才处理视频编码输出。`StartMuxer()` 使用编码器实际输出描述加视频轨，补齐 MIME、尺寸和帧率，保留编码器产生的 codec config；音轨使用源描述或 AAC 输出描述。源视频的 AVC/HEVC 配置不能直接拿来描述重新编码后的码流。
 
@@ -2688,9 +2715,9 @@ Surface 直连保留原始尺寸，不开放像素缩放、灰度和区间裁切
 
 `FeedDecoder()` 提交输入 EOS 后，只标记 `decoderInputDone_`。主循环继续排空解码输出和编码输出，直到 `encoderOutputDone_` 与 `audioDone_` 都成立。Buffer 路径遇到带数据的最后一帧时，先按普通帧提交，下一轮再单独提交空 EOS，避免把尾帧与结束标志一起交给编码器后丢失尾帧。
 
-正常完成进入 `FinalizeOutput()`：确认已产生视频样本，Stop 封装器、`fsync` 输出文件，再重新建源检查 MP4。视频 MIME/尺寸、轨道数和有效时长等检查失败会使任务失败；色彩、旋转、音频布局或时长偏差可形成 `validationNotes`，结果标记为 warning。默认检查容器和元数据；启用抽样解码后还会验证开头、中段和结尾附近的输出，仍不检查整段画质。只有 Native 成功返回后，ArkTS 才把 `.part` 改名为最终文件；改名失败仍按文件操作失败处理。
+正常完成进入 `FinalizeOutput()`：确认已产生视频样本，Stop 封装器、`fsync` 输出文件，再重新建源检查 MP4。视频 MIME/尺寸、轨道数和有效时长等检查失败会使任务失败；色彩、旋转、音频布局或时长偏差可形成 `validationNotes`，结果标记为 warning。默认检查容器和元数据；启用抽样解码后还会验证开头、中段和结尾附近的输出，仍不检查整段画质。只有 Native 成功返回后，ArkTS 才把 `.mp4.pending` 改名为最终文件；改名失败时保留视频和校验结果，可从历史重试发布。
 
-取消或失败跳过正常完成步骤，进入 `Cleanup()`。清理先销毁音频管线，再停止并销毁 decoder。GPU 模式随后注销帧回调，等待 GL 工作结束，销毁 NativeImage 和 EGL，再释放 encoder。最后释放 encoder Surface 引用、muxer、应用创建的临时 Buffer、demuxer/source，并关闭 Native 的 fd 副本。直连 Surface 模式也先结束 decoder 对 encoder Surface 的使用，再释放 Surface。播放、导出和历史查询只把已有最终文件视为成功结果，不把 `.part` 当成已完成视频。
+取消或失败跳过正常完成步骤，进入 `Cleanup()`。清理先销毁音频管线，再停止并销毁 decoder。GPU 模式随后注销帧回调，等待 GL 工作结束，销毁 NativeImage 和 EGL，再释放 encoder。最后释放 encoder Surface 引用、muxer、应用创建的临时 Buffer、demuxer/source，并关闭 Native 的 fd 副本。直连 Surface 模式也先结束 decoder 对 encoder Surface 的使用，再释放 Surface。播放、导出和历史查询只把已有最终文件视为成功结果，待发布文件可在历史中处理。
 
 #### 原码流转封装与前处理预览
 
@@ -2713,7 +2740,9 @@ Surface 直连保留原始尺寸，不开放像素缩放、灰度和区间裁切
 
 `MediaFileActivity` 还保留启动计数，挡住“启动已发起、活动状态尚未发布”时的清理操作。页面入口同时检查实际播放器和录制器状态。切换 Tab 本身不能当作任务完成；退出控制器需要按所属流程停止或取消，不能只清掉 UI 的 busy 状态。
 
-收到转码取消请求后，应用暂停队列，将租约标记为 cancelling，并调用 Native `cancel()`。Native 工作线程检查取消标记并清理资源后返回；ArkTS 随后关闭文件、保存最终记录并释放租约。清理完成前，播放、录制和下一项转码均不能启动。
+转码接受取消后，应用暂停队列，并将租约标记为 cancelling。Native 工作线程检查取消标记并清理资源，ArkTS 随后关闭文件、保存最终记录并释放租约。清理完成前，播放、录制和下一项转码均不能启动。
+
+Native 在提交最终结果前接受取消。清理期间接受取消时，最终状态和阶段均为取消。结果提交后，页面显示“正在保存转码结果”，并停用取消按钮。队列仍可在当前任务结束后暂停。
 
 <a id="transcode-batch"></a>
 
@@ -2723,19 +2752,29 @@ Surface 直连保留原始尺寸，不开放像素缩放、灰度和区间裁切
 
 上移、下移只交换等待项，运行中与已结束的项保留位置。卡片展示编码格式、输入链路、尺寸限制、码率、调度、采样算法、几何方式和时间段。“任务失败后暂停队列”控制失败后的推进；关闭时保留失败项并继续后续任务。取消操作始终暂停队列。“当前任务完成后暂停”会等 Native 任务完成并正常结束 MP4，再停止推进。
 
-`TranscodeQueueRunner` 负责推进、暂停和失败策略，模型通过回调提供执行、保存和资源检查。`TranscodeQueueStore` 将任务列表和失败后停止策略写入同一份版本化的 `transcode_queue.json`。读取旧版数组时会再读 `transcode_queue_policy.json` 补齐策略。恢复后的队列保持暂停，等待用户启动。
+`TranscodeQueueRunner` 负责推进、暂停和失败策略。模型等队列恢复完成后才应用编辑。原记录读取失败时，应用保留原记录，可点击“重试恢复队列”再次读取。`TranscodeQueueStore` 将任务列表和失败后停止策略写入同一份版本化的 `transcode_queue.json`。读取旧版数组时会再读 `transcode_queue_policy.json` 补齐策略。恢复后的队列保持暂停，等待用户启动。
 
-批量导出把已完成的私有文件交给一次系统保存或图库创建对话框。`TranscodeExportController` 逐项拷贝到授权目标，并列出成功、失败和取消结果。单项拷贝或关闭失败不会阻止后续项；应用内原结果仍保留，可重新导出。MP4 导出和本地诊断报告是两个独立操作。
+单项执行抛出异常时，队列将该项保存为失败，并按设置决定是否暂停。文件关闭结果不明时，队列暂停，需重启应用。
+
+恢复队列时，如果确认某个已完成任务的成品和暂存视频都已缺失，任务标为失败，可以重新转码。临时存储错误会保留原状态。批量导出在打开系统保存或图库创建对话框之前，检查成品是否为非空普通文件，并提示跳过的数量。导出到文件管理时，应用只写入空目标文件。目标已有内容时，请使用新文件名另存。写入失败时保留应用内原文件，新建的目标文件可能只写入了一部分内容。单项拷贝失败时继续处理下一项，关闭结果不明时暂停批次并提示重启。
 
 #### 恢复的是记录和待执行任务
 
-`MediaSessionStore.begin()` 将任务 ID、类型和开始时间写到 `pending_sessions.json`；正常收尾通过 `finish()` 移除。设备页隐藏当前活动租约对应的记录，其余 pending 项供用户确认上次是否异常中断。确认播放或转码中断后可留下 interrupted 报告；录制只移除 pending，不生成可分享录制报告。
+`MediaSessionStore.begin()` 将任务 ID、类型和开始时间写到 `pending_sessions.json`。设备页列出待确认的中断任务。确认播放或转码中断后可留下中断报告。确认录制中断时只移除任务登记，已完成但等待补写历史的录制由录制页处理。
 
 转码队列由 `TranscodeQueueModel` 保存，每项包含源 URI、标题、基础选项数组、质量参数快照、区间、状态和结果路径。加入队列时保存配置，后续编辑当前页面不改写已排队项。开始下一项时再还原该项配置，依次执行，最多保留 30 项；活动项不能被移除。重试失败、取消或中断项会把状态改回 waiting、进度归零，从头执行。总进度是各项百分比的简单平均，没有按文件时长或大小加权。
 
-`restoreQueue()` 校验持久化记录，把上次的 running 项改为 interrupted 并归零，恢复后的队列保持暂停。用户确认后才继续；源文件权限失效或文件移动时需要重新选择、关联源文件。恢复不重建旧 fd，也不从某个编码帧或部分 MP4 继续写入。
+`restoreQueue()` 校验持久化记录，恢复后的队列保持暂停。编码前应用在队列中预留输出路径，发布 MP4 前将队列项 ID 写入成品报告。重启时，报告和视频都匹配的队列项会恢复为完成或待发布。无法确认成品归属的运行中任务恢复为中断，可从头重试。缺少归属信息的旧成品仍可从转码历史找回。多条旧的完成记录指向同一个视频且无法确认归属时，这些记录恢复为中断。源文件权限失效或文件移动时，需要重新选择并关联源文件。
 
 `MediaRecoveryFiles` 只列出应用 `filesDir/transcodes/` 下符合 `transcoded_<时间戳>.mp4.part` 的普通文件，不跟随符号链接。清理时取得清理租约并再次检查文件。它不修复 MP4 索引，不删除成功的 `.mp4`，也不扫描图库或用户源文件。
+
+已通过校验的视频改名失败时，应用保留 `.mp4.pending` 文件和诊断信息，队列将该项标为“待发布”。在队列、结果区或转码历史中点击“重试发布”，即可发布原成品。若视频已经发布但队列保存失败，页面会提示两个结果。下次加载队列时，应用核对成品报告里的队列项 ID 和已发布视频。报告与队列项匹配时恢复为完成。失败项仍有匹配的报告和暂存视频时，恢复为“待发布”。
+
+视频通过校验后，如果 Native 清理失败，或 ArkTS 无法确认文件已关闭，应用会保留暂存 MP4 并记录清理错误。Native 释放结果不明时，应用还会暂停队列，并阻止新媒体任务直至重启。重启应用后，可在转码历史中点击“重试发布”。应用会重新检查视频元数据再改名。确认暂存视频和已发布视频都不存在时，队列把任务更新为失败，可以重新转码。存储读取出错时，任务仍为“待发布”。
+
+进程退出遗留的暂存视频也可在历史中查看。正式报告和暂存报告均缺失时，重试会先检查视频元数据再改名。报告读取失败或内容损坏时暂停发布并保留暂存视频。报告恢复可读后，刷新历史再操作。自动清理保留暂存视频及其报告，并显示已删除和未能删除的数量。若应用提示需要重启，重启后可在对应历史卡片中手动删除不需要的暂存视频。
+
+删除历史时，应用先删除视频文件，再删除报告。暂存视频删除失败时，保留原报告及对应的发布限制。
 
 <a id="state-files"></a>
 
@@ -2746,16 +2785,18 @@ Surface 直连保留原始尺寸，不开放像素缩放、灰度和区间裁切
 | 存储项 | 内容与使用方 | 写入和读取时点 |
 |---|---|---|
 | Preferences：`avcodec_configuration_v1` | `ConfigurationStore` 的 `current.snapshot`、`custom.snapshot`，含版本和播放/录制/Dump 数组 | 应用或保存预设时写入，下次初始化时校验恢复；不保存运行 fd |
-| `filesDir/media_state/pending_sessions.json` | 尚未完成的任务登记，最多 30 项 | 任务开始写入、结束移除，设备页读取 |
+| `filesDir/media_state/pending_sessions.json` | 最多 30 项未完成任务登记，以及等待写入录制历史的成品信息 | 任务开始时写入。播放和转码收尾后移除。录制页按会话 ID 补写已完成的录制。 |
 | `filesDir/media_state/session_reports.json` | 播放、转码的最终报告，最多 30 项 | 收尾保存，设备页查看和导出；录制不写入 |
 | `filesDir/media_state/transcode_queue.json` | 版本化转码队列、每项请求快照和失败后停止策略 | 队列操作和执行状态改变时保存，恢复时校验，保持暂停 |
 | `filesDir/media_state/capability_snapshot.json` | `CodecCapabilityMatrix` 的版本化设备能力快照 | 用户保存快照时替换，用于前后对比 |
 | `filesDir/media_state/baselines.json` | 用户选定的已完成会话基线，面板最多保留 20 项 | 设为基线时保存，查看报告时匹配 |
-| `filesDir/transcodes/transcoded_<时间戳>.mp4` 和同名 `.json` | 成功视频与转码历史；失败/取消也可有 JSON，但没有成功视频 | 转码收尾写入，历史面板读取；生成期间视频名附 `.part` |
+| `filesDir/transcodes/transcoded_<时间戳>.mp4` 和同名 `.json` | 成功视频与转码历史；失败/取消也可有 JSON，但没有成功视频 | 转码收尾写入，历史面板读取；生成期间视频名以 `.mp4.pending` 结尾 |
 
 `MediaStateFiles` 在同一条 Promise 链中串行写入，读取会等待已入队的写入。每份 JSON 先写入 `.pending` 文件，由 `MediaFileWriter.writeAll()` 处理部分写入和零进展错误，再依次同步、关闭、改名。目录和文件拒绝符号链接。文件名由小写字母、下划线和 `.json` 后缀组成。读取上限为 8 MiB，写入快照限制为 2 Mi 个字符串代码单元。文件缺失时返回调用方提供的默认值。读写错误返回给调用方。关闭结果不明确时，应用重启前会暂停后续写入。
 
 会话结束先保存报告，再移除待处理登记。两份文件分别提交，中途退出可能在磁盘留下两条记录。恢复列表核对已保存报告，隐藏已有完成结果的登记，确认恢复时也保留原报告。能力/报告解析器还会检查版本、字段范围和记录数量。分享报告前通过 `MediaReports.shareable()` 对 URI 和路径做替换，仍应自行检查剩余设备信息和文本。
+
+会话面板按区块提示读取错误，成功加载的区块仍可使用。性能基线读取失败时，刷新成功后方可保存新基线。导出 JSON 和 TXT 时，应用在保存对话框返回后再次核对文件关闭状态，再打开目标文件。
 
 <a id="configuration-mapping"></a>
 
@@ -2950,6 +2991,18 @@ git pull origin master
 
 ### 自动验证入口
 
+素材回归使用完整播放器的Native库，在arm64真机的离屏窗口运行异步Surface与同步Buffer两种组合，并核对帧数和末帧时间戳。[素材清单与执行命令](tests/README.md#device-media-regression)
+
+使用单调时钟送显时，PTS向前跳过四个标称帧间隔以上会重建时钟锚点，判定阈值限制在10至60秒。低帧率和一般的可变帧率仍按原有帧间隔送显。[送显时钟](entry/src/main/cpp/sample/player/sync/VideoFramePacer.h)
+
+导出视频时，先打开并检查原文件，再写入系统选择器授权的位置。Dump 复制和关闭同时失败时会保留复制错误。无法确认文件已关闭时，需重启应用后再启动媒体任务。
+
+转码历史首页独立于存储统计加载，刷新前按同一份排序清单翻页。统计成功后显示更新时间。确认清理未完成文件后，应用会重新扫描转码目录。
+
+录制诊断单独记录相机收尾失败的位置和错误码。相机释放结果不明时，需重启应用后再启动媒体任务。
+
+文件管理和图库分别授予目标URI的写入权限。SDK的重命名接口用于应用沙箱路径。开始写入后若失败，所选位置可能留下未写完的副本。应用内转码成品仍可再次导出。
+
 在当前示例目录运行下列命令。SDK路径应指向同时包含ets和native的版本目录；Windows上的Native宿主测试通过WSL内的LLVM C++编译器执行。用`CXX`或`--cxx`指定其Linux可执行文件路径。
 
 ```powershell
@@ -3005,15 +3058,15 @@ PiP启动绑定播放代次，重复启动共用同一请求；停止先让旧�
 
 转码在异步预检前保存请求和配置说明，预检、区间校验、大小预估、提交和报告共用该快照。队列和失败后停止策略保存在同一个版本化文件中。恢复时兼容原先分开保存的队列和策略，旧7项或8项设置数组会转换为具名设置。下一次保存队列编辑时写入新格式。
 
-转码执行控制器持有源文件和`.part`输出，直到收尾完成。Native转码成功且两个文件均确认关闭后，控制器将临时文件改名为正式成品。关闭结果不明时保留临时文件和待处理会话，供应用重启后恢复。
+转码执行控制器持有源文件和`.mp4.pending`输出，直到收尾完成。Native转码成功且两个文件均确认关闭后，控制器将临时文件改名为正式成品。关闭结果不明时保留临时文件和待处理会话，供应用重启后恢复。
 
 转码、预检和预览合并同一fd的并发关闭。EBADF视为已关闭；非EBADF关闭错误保留File与任务阻止状态，暂停队列并提示重启应用。界面结束忙碌状态，但不能启动后续媒体任务，转码待处理会话保留。同进程不重复关闭结果不明的fd，避免误关系统已复用的描述符。
 
-预览处理结束后关闭源文件；取消使打开、解码或位图结果过期时也执行关闭。关闭失败继续保留任务阻止状态。预览处理同时失败时，调用方接收原处理异常；处理成功或结果过期时，调用方接收关闭异常。临时PixelMap在文件关闭前释放。
+转码预览确认源文件关闭后，才发布仍属于当前请求的原图、处理图、时间戳和配置。关闭失败或请求过期时释放临时 PixelMap。处理和关闭同时失败时，保留原处理异常及媒体任务占用状态。
 
 播放和录制的Native诊断通过`cleanupProgress`提供当前阶段、阶段耗时、总耗时、阶段版本和收尾是否仍在进行。耗时以毫秒计，播放完成诊断还会保留最终快照。可用这些字段判断等待发生在线程退出、编解码器释放还是输出收尾阶段。
 
-转码分配编号时避开已有成品、历史和临时文件。历史报告关闭结果不明时，应用保留已发布成品和待处理会话，并暂停队列。会话恢复时，已有对应报告的记录不会再显示为待处理。回归结果见[追加五轮检视](tests/README.md#five-round-review)。
+转码分配编号时避开已有成品、历史、临时文件和持久化队列已预留的输出路径。历史报告关闭结果不明时，应用保留已发布成品和待处理会话，并暂停队列。会话恢复时，已有对应报告的记录不会再显示为待处理。回归结果见[追加五轮检视](tests/README.md#five-round-review)。
 
 录音在采集前按2秒S16LE样本量分配固定PCM环形队列，至少容纳一个最大输入块、最多4MiB；参数无效或所需容量超限时初始化失败。回调不扩容、不前移剩余样本，溢出进入既有错误收尾且保留已排队数据。诊断audio对象增加积压峰值、容量、溢出次数及含锁等待的队列处理耗时，不含后续诊断入账。同步音频EOS和既有Flush/Stop顺序保持原样。
 
@@ -3027,4 +3080,4 @@ PiP启动绑定播放代次，重复启动共用同一请求；停止先让旧�
 
 切换音轨与Seek共用操作占用状态。切轨期间暂停、静音入口提示忙碌，倍速只更新期望值；当前操作结束后应用最新倍速，后续Seek继续按原队列执行。停止先使结果失效，再等待已提交操作完成，旧结果不更新下一次播放的控制项。
 
-应用前后台状态跨播放任务保留，与初始化和起播按同一互斥规则处理。未启用后台播放时，后台起播保持暂停，不启动音频renderer；回到前台后恢复。显式允许后台播放及用户主动暂停分别保留其语义。轮询基准同时遇到处理失败和清理失败时保留原处理异常，并记录清理结果；Native完成通知前继续持有输入。验证范围见[检视修复回归](tests/README.md#检视修复回归)。
+应用前后台状态跨播放任务保留。生命周期回调提交状态后即可返回，播放线程应用最新状态，起播和 Seek 也会在恢复输出前核对。关闭后台播放时，应用在后台保持暂停，回到前台后恢复因进入后台而暂停的任务。用户主动暂停会保留。轮询基准同时遇到处理失败和清理失败时保留原处理异常，并记录清理结果，Native 完成通知前继续持有输入。验证范围见[检视修复回归](tests/README.md#检视修复回归)。

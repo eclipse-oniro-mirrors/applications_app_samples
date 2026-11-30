@@ -39,7 +39,7 @@ class HostDate extends Date {
 }
 const transcoder = { inspect: request => inspect(request), start: request => start(request),
   preview: request => preview(request),
-  getStatus: () => status({ state: 1 }), cancel: () => { canceled++; } };
+  getStatus: () => status({ state: 1 }), cancel: () => { canceled++; return true; } };
 function status(patch = {}) {
   return { state: 2, stage: 'complete', detail: '', errorCode: 0, progress: 100, frames: 30, bytes: 100,
     outputWidth: 1280, outputHeight: 720, audioCopied: true, elapsedMs: 1000, firstFrameMs: 20,
@@ -56,9 +56,9 @@ function deferred() {
   return { promise, resolve };
 }
 function stat(file) {
-  if (!files.has(file)) { throw new Error('Missing file: ' + file); }
+  if (!files.has(file)) { throw Object.assign(new Error('Missing file: ' + file), { code: 13900002 }); }
   const item = files.get(file);
-  return { size: item.data?.length ?? (item.text?.length || 200), mtime: item.mtime ?? 10, isDirectory: () => item.kind === 'dir',
+  return { size: item.data?.length ?? (item.text?.length ?? 200), mtime: item.mtime ?? 10, isDirectory: () => item.kind === 'dir',
     isFile: () => item.kind === 'file', isSymbolicLink: () => item.kind === 'link' };
 }
 const io = {
@@ -95,7 +95,7 @@ const mocks = {
   '@kit.ImageKit': { image: { PixelMapFormat: { RGBA_8888: 3 },
     createPixelMap: async () => ({ release: async () => {} }) } },
   '@kit.MediaKit': { media: { createAVMetadataExtractor: async () => ({
-    fetchMetadataWithTimeout: async () => ({ videoWidth: '640', videoHeight: '480' }),
+    fetchMetadataWithTimeout: async () => ({ videoWidth: '640', videoHeight: '480', duration: '1000' }),
     release: async () => {}
   }) } },
   '@kit.BasicServicesKit': { deviceInfo: { productModel: 'host', osFullName: 'mock', sdkApiVersion: 26 } },
@@ -130,9 +130,11 @@ function load(name) {
       if (mocks[name]) { return mocks[name]; }
       if (name === '../common/utils/Logger') { return { default: { warn: () => {}, error: () => {} } }; }
       if (name === '@kit.LocalizationKit' || name === '@kit.ArkTS') { return {}; }
-      if (name === '../common/LocalizedText') { return { LocalizedText: { get: key => key } }; }
+      if (name === '../common/LocalizedText') {
+        return { LocalizedText: { get: key => key, format: (key, ...args) => [key, ...args].join(':') } };
+      }
       if (name === './PlaybackHistoryModel') { return { getPlaybackTitle: uri => uri.split('/').pop() }; }
-      if (name === './MediaFileWriter') {
+      if (name === './MediaFileWriter' || name === '../model/MediaFileWriter') {
         return { MediaFileWriter: mediaWriter };
       }
       if (name.startsWith('./') || name.startsWith('../')) {
@@ -245,7 +247,7 @@ async function testActivity() {
   assert.equal(started, 1);
   assert.equal(model.status.state, 2);
   assert(model.resultPath.endsWith('.mp4') && files.has(model.resultPath));
-  assert(!files.has(model.resultPath + '.part'));
+  assert(!files.has(model.resultPath + '.pending'));
   const originalStat = io.stat;
   try {
     io.stat = async file => {
@@ -320,7 +322,7 @@ async function testHistory() {
   assert.equal(removed.length, removedBeforeUnsafeDelete, 'Preflight all paths before deleting any file');
   assert(files.has(directory + '/transcoded_140.mp4'));
   assert(files.has(directory + '/transcoded_140.json'));
-  files.set('file://report', { kind: 'file' });
+  files.set('file://report', { kind: 'file', text: '' });
   await TranscodeFilesModel.export({}, report);
   assert.equal(files.get('file://report').text, text);
   pickerPaths = [];
@@ -633,6 +635,7 @@ async function testSessionTasks() {
 async function testQueue() {
   files.set('/private/source.mp4', { kind: 'file' });
   const model = new TranscodeModel();
+  model.queueReady = true;
   const options = { codecIndex: 0, modeIndex: 0, sizeIndex: 0, bitrateIndex: 2,
     encoderCategory: 0, audioMode: 0, audioTrack: 0, resizeMode: 0 };
   model.quality.codecMode = 1;
@@ -701,6 +704,7 @@ async function testQueue() {
   assert.equal(TranscodeQueueModel.validated(invalid).length, 1);
   assert.equal(TranscodeQueueModel.validated([null, false, {}]).length, 0);
   const abandoned = new TranscodeModel();
+  abandoned.queueReady = true;
   abandoned.queue.add('/private/source.mp4', 'abandoned.mp4', options, false);
   const early = abandoned.runQueue(ui);
   abandoned.dispose();
@@ -708,6 +712,7 @@ async function testQueue() {
   assert.equal(abandoned.queue.items[0].state, 'waiting');
   assert.equal(started, 1, 'Disposal during queue persistence must not start native codec');
   const busy = new TranscodeModel();
+  busy.queueReady = true;
   busy.status = status();
   busy.queue.add('/private/source.mp4', 'blocked.mp4', options, false);
   const owner = MediaTaskCoordinator.acquire('recording');
@@ -892,12 +897,13 @@ async function testBatchOperations() {
   const originalCopy = io.copyFile;
   try {
     pickerPaths = ['file://success', 'file://failure'];
-    files.set('file://success', { kind: 'file' }); files.set('file://failure', { kind: 'file' });
+    files.set('file://success', { kind: 'file', text: '' }); files.set('file://failure', { kind: 'file', text: '' });
+    files.set('/ok.mp4', { kind: 'file' }); files.set('/failed.mp4', { kind: 'file' });
     io.copyFile = async source => { if (source === '/failed.mp4') { throw new Error('Storage full'); } };
     await exporter.save({ filesDir: '/private' }, ['/ok.mp4', '/failed.mp4', '/cancelled.mp4'], false);
     assert.equal(exporter.results.map(result => result.state).join(','), 'saved,failed,cancelled');
     pickerPaths = ['file://retry']; io.copyFile = async () => {};
-    files.set('file://retry', { kind: 'file' });
+    files.set('file://retry', { kind: 'file', text: '' });
     await exporter.save({ filesDir: '/private' }, ['/failed.mp4'], false);
     assert.equal(exporter.results[0].state, 'saved');
   } finally { io.copyFile = originalCopy; pickerPaths = ['file://report']; }
@@ -910,6 +916,176 @@ async function testBatchOperations() {
   assert.equal(model.quality.snapshot().audioResampler, 1);
   console.info('Batch operations: waiting order, failure policy, partial exports, retry and GPU options passed');
 }
+
+async function testQueueExecutionRejection(mode) {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const model = new TranscodeModel();
+  model.queueReady = true;
+  const settings = model.queueSettings();
+  const context = { filesDir: '/queue-rejection' };
+  const queueUi = { ...ui, getHostContext: () => context };
+  model.queue.add('file://first', 'First', settings, false);
+  model.queue.add('file://second', 'Second', settings, false);
+  model.queue.stopOnFailure = mode === 'pause';
+  const firstId = model.queue.items[0].id;
+  const secondId = model.queue.items[1].id;
+  const attempted = [];
+  model.executeQueueItem = async (_ui, item) => {
+    attempted.push(item.id);
+    if (item.id === firstId) {
+      if (mode === 'unconfirmed') {
+        MediaFileActivity.blockUnconfirmedCleanup();
+      }
+      throw new Error('Injected execution rejection');
+    }
+    return { state: 2, progress: 100, path: '/second.mp4' };
+  };
+  await model.runQueue(queueUi);
+  const saved = await TranscodeQueueStore.restore(context);
+  assert.equal(model.queue.activeId, '');
+  assert.equal(model.queueRunning, false);
+  assert.equal(model.queue.paused, mode !== 'continue');
+  assert.deepEqual(attempted, mode === 'continue' ? [firstId, secondId] : [firstId]);
+  assert.equal(model.queue.items[0].state, mode === 'unconfirmed' ? 'interrupted' : 'failed');
+  assert.equal(saved.items[0].state, mode === 'unconfirmed' ? 'running' : 'failed');
+  assert.equal(saved.items[1].state, mode === 'continue' ? 'completed' : 'waiting');
+  if (mode === 'unconfirmed') {
+    assert.equal(model.notice, 'app.string.transcode_close_unconfirmed');
+    const restored = new TranscodeModel();
+    await restored.restoreQueue(queueUi);
+    assert.equal(restored.queue.items[0].state, 'interrupted');
+    await model.runQueue(queueUi);
+    assert.deepEqual(attempted, [firstId], 'Unconfirmed cleanup blocks a second execution');
+  }
+  model.queue.retry(firstId);
+  assert.equal(model.queue.items[0].state, 'waiting');
+  console.info('Queue execution rejection recovered: ' + mode);
+}
+
+function makeMediaSessionsPanel(context) {
+  // ArkUI声明式布局由设备运行；此处执行面板实际的刷新和导出方法。
+  const { TranscodeFileCloser } = load('../controller/TranscodeFileCloser');
+  const source = fs.readFileSync(path.resolve(root, '../components/MediaSessionsPanel.ets'), 'utf8');
+  const refresh = source.slice(source.indexOf('  private async refresh('), source.indexOf('  private comparison('));
+  const exporting = source.slice(source.indexOf('  private async exportReport('), source.indexOf('  build() {'));
+  const panel = ts.transpileModule(`class Panel {
+    working = false; pending = []; reports = []; partials = []; baselines = [];
+    reportsAvailable = false; baselinesAvailable = false; notice = ''; refreshNotice = '';
+    getUIContext() { return { getHostContext: () => context }; }
+    ${refresh}
+    ${exporting}
+  } Panel`, { compilerOptions: {target: ts.ScriptTarget.ES2020} });
+  const Panel = vm.runInNewContext(panel.outputText, {
+    context, MediaSessionStore, MediaTaskCoordinator, MediaRecoveryFiles, MediaStateFiles, MediaFileActivity,
+    MediaReports, TranscodeFileCloser, MediaFileWriter: mediaWriter,
+    MediaDocumentExport: load('../controller/MediaDocumentExport').MediaDocumentExport,
+    fileIo: io, picker: mocks['@kit.CoreFileKit'].picker, LocalizedText: { get: key => key }, $r: name => name
+  });
+  return new Panel();
+}
+
+async function testMediaSessionsRefresh() {
+  const context = { filesDir: '/session-refresh' };
+  const panel = makeMediaSessionsPanel(context);
+  const report = MediaReports.transcode('host-session', status(), 'Host report');
+  const state = context.filesDir + '/media_state/';
+  const transcodes = context.filesDir + '/transcodes';
+  const pending = [{ id: 'interrupted', operation: 'transcode', startedAt: 1 }];
+  files.set(state + 'pending_sessions.json', { kind: 'file', text: '{}' });
+  files.set(state + 'session_reports.json', { kind: 'file', text: JSON.stringify([report]) });
+  files.set(state + 'baselines.json', { kind: 'file', text: JSON.stringify([report]) });
+  files.set(transcodes, { kind: 'dir' });
+  files.set(transcodes + '/transcoded_101.mp4.part', { kind: 'file' });
+  await panel.refresh();
+  assert.equal(panel.pending.length, 0);
+  assert.equal(panel.reports[0].id, report.id);
+  assert.equal(panel.baselines[0].id, report.id);
+  assert.equal(panel.partials.length, 1);
+  assert.equal(panel.refreshNotice, 'app.string.task_recovery_load_failed');
+
+  files.get(state + 'pending_sessions.json').text = JSON.stringify(pending);
+  files.get(state + 'session_reports.json').text = '{}';
+  files.get(state + 'baselines.json').text = '{}';
+  files.set(transcodes, { kind: 'file' });
+  await panel.refresh();
+  assert.equal(panel.pending[0].id, 'interrupted');
+  assert.equal(panel.reports.length, 0);
+  assert.equal(panel.baselines.length, 0);
+  assert.equal(panel.partials.length, 0);
+  assert.equal(panel.reportsAvailable, false);
+  assert.equal(panel.baselinesAvailable, false);
+  assert.equal(panel.refreshNotice, ['app.string.task_reports_load_failed', 'app.string.task_partials_load_failed',
+    'app.string.task_baselines_load_failed'].join('\n'));
+  files.get(state + 'session_reports.json').text = JSON.stringify([report]);
+  files.get(state + 'baselines.json').text = JSON.stringify([report]);
+  files.set(transcodes, { kind: 'dir' });
+  await panel.refresh();
+  assert.equal(panel.refreshNotice, '');
+  assert.equal(panel.reportsAvailable, true);
+  assert.equal(panel.baselinesAvailable, true);
+  assert.equal(panel.working, false);
+  console.info('Session refresh isolates failed sections and clears errors after retry');
+}
+
+async function testMediaSessionExport(mode) {
+  const panel = makeMediaSessionsPanel({ filesDir: '/session-export' });
+  const report = MediaReports.transcode('host-session', status(), 'Host report');
+  const target = 'file://session-report';
+  const original = { open: io.open, close: io.close, write: mediaWriter.writeAll, paths: pickerPaths,
+    picker: mocks['@kit.CoreFileKit'].picker.DocumentViewPicker };
+  let opened = 0;
+  let closed = 0;
+  files.set(target, { kind: 'file', text: mode === 'picker-gate' ? 'original report' : '' });
+  pickerPaths = [target];
+  io.open = async (file, flags) => { opened++; return original.open(file, flags); };
+  io.close = async () => { closed++; };
+  try {
+    if (mode === 'picker-gate') {
+      const selected = deferred();
+      mocks['@kit.CoreFileKit'].picker.DocumentViewPicker = class { save() { return selected.promise; } };
+      const exporting = panel.exportReport(report, false);
+      MediaFileActivity.blockUnconfirmedCleanup();
+      selected.resolve([target]);
+      await exporting;
+      assert.equal(panel.notice, 'app.string.transcode_close_unconfirmed');
+      assert.equal(opened, 0);
+      assert.equal(files.get(target).text, 'original report');
+    } else if (mode === 'write-close' || mode === 'close') {
+      io.close = async () => { closed++; throw { code: 13900005 }; };
+      if (mode === 'write-close') {
+        mediaWriter.writeAll = async () => { throw new Error('Injected report write failure'); };
+      }
+      await panel.exportReport(report, true);
+      assert.equal(panel.notice, mode === 'write-close' ? 'Injected report write failure' :
+        'app.string.transcode_close_unconfirmed');
+      assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
+      await panel.exportReport(report, true);
+      assert.equal(opened, 1);
+      assert.equal(closed, 1);
+    } else {
+      await panel.exportReport(report, true);
+      assert.equal(JSON.parse(files.get(target).text).id, report.id);
+      files.get(target).text = '';
+      await panel.exportReport(report, false);
+      assert.equal(files.get(target).text, MediaReports.text(MediaReports.shareable(report)));
+      pickerPaths = [];
+      await panel.exportReport(report, false);
+      assert.equal(opened, 2);
+      assert.equal(closed, 2, panel.notice);
+      assert.equal(panel.notice, '');
+    }
+    assert.equal(panel.working, false);
+  } finally {
+    io.open = original.open;
+    io.close = original.close;
+    mediaWriter.writeAll = original.write;
+    pickerPaths = original.paths;
+    mocks['@kit.CoreFileKit'].picker.DocumentViewPicker = original.picker;
+    files.delete(target);
+  }
+  console.info('Session report export: ' + mode);
+}
+
 async function testPreviewDisposal() {
   const { TranscodePreviewController } = load('../controller/TranscodePreviewController');
   const images = mocks['@kit.ImageKit'].image;
@@ -1081,6 +1257,134 @@ async function testHistoryController() {
   console.info('History controller: page append, usage, stale requests and disposal passed');
 }
 
+async function testHistoryCatalogAndStorageFailure() {
+  const { TranscodeHistoryController } = load('../controller/TranscodeHistoryController');
+  const directory = '/catalog/transcodes';
+  const size = TranscodeFilesModel.HISTORY_PAGE_SIZE;
+  files.set(directory, { kind: 'dir' });
+  for (let id = 1; id <= size + 1; ++id) {
+    files.set(directory + '/transcoded_' + id + '.mp4', { kind: 'file' });
+  }
+  const originalUsage = TranscodeFilesModel.storageUsage;
+  const usage = deferred();
+  let calls = 0;
+  TranscodeFilesModel.storageUsage = async () => {
+    if (++calls === 1) {
+      return { bytes: 1024, orphanCount: 3 };
+    }
+    await usage.promise;
+    throw new Error('Storage summary failed');
+  };
+  try {
+    const history = new TranscodeHistoryController();
+    await history.load(directory);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(history.storageState, 'ready');
+    assert.equal(history.storageBytes, 1024);
+    assert.equal(history.orphanCount, 3);
+    assert.ok(history.storageUpdatedAt > 0);
+    const updatedAt = history.storageUpdatedAt;
+    await history.refresh(directory);
+    assert.equal(history.entries.length, size, 'Storage summary cannot delay the first page');
+    assert.equal(history.storageState, 'loading');
+    files.set(directory + '/transcoded_' + (size + 2) + '.mp4', { kind: 'file' });
+    await history.load(directory, true);
+    assert.equal(history.entries.length, size + 1);
+    assert.equal(history.entries.at(-1).id, 'transcoded_1');
+    assert.equal(new Set(history.entries.map(item => item.id)).size, size + 1);
+    usage.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(history.entries.length, size + 1, 'Storage summary failure cannot clear loaded rows');
+    assert.equal(history.storageState, 'failed');
+    assert.equal(history.storageUpdatedAt, updatedAt);
+  } finally {
+    usage.resolve();
+    TranscodeFilesModel.storageUsage = originalUsage;
+  }
+}
+
+async function testOrphanCleanupScansAfterConfirmation() {
+  const directory = '/cleanup/transcodes';
+  const outdatedPath = directory + '/transcoded_123.mp4.part';
+  const currentPath = directory + '/transcoded_456.json.pending';
+  const finishedPath = directory + '/transcoded_789.mp4';
+  files.set(directory, { kind: 'dir' });
+  files.set(outdatedPath, { kind: 'file' });
+  files.set(finishedPath, { kind: 'file' });
+  const model = new TranscodeModel();
+  model.historyState.storageState = 'failed';
+  const prompt = deferred();
+  const localUi = { getHostContext: () => ({ filesDir: '/cleanup' }),
+    getPromptAction: () => ({ showDialog: () => prompt.promise }) };
+  const cleaning = model.cleanOrphanFiles(localUi);
+  assert.equal(files.has(outdatedPath), true, 'Do not delete before confirmation');
+  files.delete(outdatedPath);
+  files.set(currentPath, { kind: 'file' });
+  prompt.resolve({ index: 1 });
+  await cleaning;
+  assert.equal(files.has(currentPath), false, 'Clean the directory state observed after confirmation');
+  assert.equal(files.has(finishedPath), true, 'Keep completed media');
+  assert.equal(model.notice, 'app.string.task_partial_cleanup_summary:1:0');
+
+  const secondPrompt = deferred();
+  localUi.getPromptAction = () => ({ showDialog: () => secondPrompt.promise });
+  files.set(currentPath, { kind: 'file' });
+  const stale = model.cleanOrphanFiles(localUi);
+  model.dispose();
+  secondPrompt.resolve({ index: 1 });
+  await stale;
+  assert.equal(files.has(currentPath), true, 'Disposal invalidates confirmation');
+}
+
+async function testExportPreservesExistingTargetForInvalidSource() {
+  const { TranscodeExportController } = load('../controller/TranscodeExportController');
+  const exporter = new TranscodeExportController();
+  const destination = 'file://existing-export';
+  files.set(destination, { kind: 'file', text: 'original content' });
+  files.set('/empty-export.mp4', { kind: 'file', data: new Uint8Array() });
+  pickerPaths = [destination];
+  try {
+    await exporter.save({}, ['/missing-export.mp4'], false);
+    assert.equal(exporter.results[0].state, 'failed');
+    assert.equal(files.get(destination).text, 'original content');
+    await exporter.save({}, ['/empty-export.mp4'], false);
+    assert.equal(exporter.results[0].state, 'failed');
+    assert.equal(files.get(destination).text, 'original content');
+  } finally { pickerPaths = ['file://report']; }
+}
+
+async function testProtectedExportTarget() {
+  const { TranscodeExportController } = load('../controller/TranscodeExportController');
+  const exporter = new TranscodeExportController();
+  const source = '/protected-export.mp4';
+  const target = 'file://protected-export';
+  const previous = pickerPaths;
+  const originalCopy = io.copyFile;
+  try {
+    pickerPaths = [target];
+    files.set(source, { kind: 'file', text: 'source video' });
+    files.set(target, { kind: 'file', text: 'original document' });
+    let copies = 0;
+    io.copyFile = async () => { copies++; throw Error('Copy failed'); };
+    await exporter.save({}, [source], false);
+    assert.equal(copies, 0);
+    assert.equal(exporter.results[0].detail, 'app.string.media_export_target_has_contents');
+    await assert.rejects(TranscodeFilesModel.export({}, entry()), /media_export_target_has_contents/);
+    const panel = makeMediaSessionsPanel({});
+    await panel.exportReport(MediaReports.transcode('sample', status(), 'Report'), true);
+    assert.equal(panel.notice, 'app.string.media_export_target_has_contents');
+    assert.equal(files.get(target).text, 'original document');
+    files.get(target).text = '';
+    await exporter.save({}, [source], false);
+    assert.equal(copies, 1);
+    assert.match(exporter.results[0].detail, /media_export_incomplete/);
+    assert.equal(files.get(source).text, 'source video');
+  } finally {
+    pickerPaths = previous;
+    io.copyFile = originalCopy;
+  }
+}
+
 async function testTaskSnapshot() {
   files.set('/private/snapshot.mp4', { kind: 'file' });
   const model = new TranscodeModel();
@@ -1198,8 +1502,10 @@ async function testExternalExportClose(mode) {
   const second = 'file://export-second';
   const failure = Error('Processing failed');
   const closeAttempts = [];
-  files.set(first, { kind: 'file' });
-  files.set(second, { kind: 'file' });
+  files.set(first, { kind: 'file', text: '' });
+  files.set(second, { kind: 'file', text: '' });
+  files.set('/first.mp4', { kind: 'file' });
+  files.set('/second.mp4', { kind: 'file' });
   pickerPaths = [first, second];
   io.close = async file => { closeAttempts.push(file.fd); throw Error('Close outcome uncertain'); };
   if (mode === 'report-export-write-close') {
@@ -1216,7 +1522,8 @@ async function testExternalExportClose(mode) {
     if (mode === 'video-export-copy-close') { assert.match(exporter.results[0].detail, /^Processing failed/); }
     assert.match(exporter.results[0].detail, /transcode_close_unconfirmed/);
   }
-  assert.deepEqual(closeAttempts, [first], 'A failed close cannot be repeated or followed by another destination');
+  const expectedCloses = mode === 'report-export-write-close' ? [first] : [first, '/first.mp4'];
+  assert.deepEqual(closeAttempts, expectedCloses, 'Each opened descriptor is closed, and the batch then stops');
   assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
 }
 
@@ -1348,6 +1655,7 @@ async function testPartialHistoryDeletion(failRecoveryRead = false) {
   await model.loadHistory(ui);
   const stored = model.history.find(item => item.id === report.id);
   await model.openHistory(ui, stored);
+  model.queueReady = true;
   model.queue.add('/private/input.mp4', 'Input', model.queueSettings(), false);
   model.queue.update(model.queue.items[0].id, 'completed', 100, mp4);
   const unlink = io.unlink;
@@ -1378,6 +1686,7 @@ async function testPartialHistoryDeletion(failRecoveryRead = false) {
     assert.deepEqual(JSON.parse(queue).items, []);
     assert.match(model.notice, /Could not delete report/);
     pickerPaths = [txt];
+    files.get(txt).text = '';
     await model.exportReport(ui);
     assert.match(files.get(txt).text, /AVCodec Transcode/);
   } finally {
@@ -1391,6 +1700,37 @@ async function testPartialHistoryDeletion(failRecoveryRead = false) {
   }
 }
 
+async function testStagedVideoDeleteFailurePreservesReport() {
+  const directory = '/partial-delete/transcodes';
+  const id = 'transcoded_601';
+  const output = `${directory}/${id}.mp4`;
+  const pending = output + '.pending';
+  const report = `${directory}/${id}.json`;
+  files.set(directory, { kind: 'dir' });
+  files.set(pending, { kind: 'file' });
+  files.set(report, { kind: 'file', text: JSON.stringify({ ...entry(id),
+    status: status({ state: 4, stage: 'muxer.write', errorCode: 23, outputValidation: 'failed' }) }) });
+  const unlink = io.unlink;
+  try {
+    io.unlink = async path => {
+      if (path === pending) { throw Error('Could not delete staged video'); }
+      return unlink(path);
+    };
+    await assert.rejects(TranscodeFilesModel.deleteEntry(directory, id), /Could not delete staged video/);
+    assert.equal(files.has(report), true);
+    const [stored] = await TranscodeFilesModel.list(directory);
+    assert.equal(stored.status.errorCode, 23);
+    assert.equal(stored.publicationPending, false);
+    await assert.rejects(TranscodeFilesModel.retryPublication(directory, id), /No pending/);
+    assert.equal(files.has(output), false);
+  } finally {
+    io.unlink = unlink;
+  }
+  await TranscodeFilesModel.deleteEntry(directory, id);
+  assert.equal(files.has(pending), false);
+  assert.equal(files.has(report), false);
+}
+
 async function testLateQueueRestoreDuringHistoryDeletion() {
   const directory = '/private/transcodes';
   const report = entry('transcoded_1000004');
@@ -1400,6 +1740,7 @@ async function testLateQueueRestoreDuringHistoryDeletion() {
   files.set(mp4, { kind: 'file' });
   files.set(json, { kind: 'file', text: JSON.stringify(report) });
   const donor = new TranscodeModel();
+  donor.queueReady = true;
   donor.queue.add('/private/input.mp4', 'Delete result', donor.queueSettings(), false);
   donor.queue.update(donor.queue.items[0].id, 'completed', 100, mp4);
   donor.queue.add('/private/other.mp4', 'Keep', donor.queueSettings(), false);
@@ -1444,14 +1785,41 @@ async function testLateQueueRestoreDuringHistoryDeletion() {
   }
 }
 
+async function testRecoveredSourceReleaseFailure(mode) {
+  const directory = '/recovery-reader-failure';
+  const id = 'transcoded_100';
+  const output = `${directory}/${id}.mp4`;
+  files.set(directory, { kind: 'dir' });
+  files.set(output + '.pending', { kind: 'file', text: 'staged video' });
+  const calls = [];
+  const media = mocks['@kit.MediaKit'].media;
+  io.close = async () => { calls.push('close'); };
+  media.createAVMetadataExtractor = async () => ({
+    set fdSrc(source) { calls.push('bind:' + source.fd); },
+    fetchMetadataWithTimeout: async () => {
+      if (mode === 'recovered-reader-and-release') { throw Error('Original read failure'); }
+      return { videoWidth: '640', videoHeight: '480', duration: '1500' };
+    },
+    release: async () => { calls.push('release'); throw Error('Reader release failed'); }
+  });
+  const expected = mode === 'recovered-reader-and-release' ? /Original read failure/ : /Unverified/;
+  await assert.rejects(() => TranscodeFilesModel.retryPublication(directory, id), expected);
+  assert.deepEqual(calls, ['bind:' + output + '.pending', 'release']);
+  assert.equal(files.has(output + '.pending'), true);
+  assert.equal(files.has(output), false);
+  assert.equal(MediaFileActivity.beginLaunch(), false);
+  assert.equal(await TranscodeFilesModel.verifyRecoveredOutput(directory, id, true), false);
+}
+
 function testAuxiliaryCloseFailures() {
   const { spawnSync } = require('node:child_process');
   const modes = ['state-write', 'state-sync', 'state-close', 'state-write-close', 'state-sync-close',
-    'inspect', 'preview', 'preview-close-success', 'preview-close-decode',
+    'native-destroy-queue', 'recovered-reader-release', 'recovered-reader-and-release', 'inspect', 'preview', 'preview-close-success', 'preview-close-decode',
     'preview-close-bitmap', 'preview-close-stale-open', 'preview-close-stale-bitmap',
     'execution-close-complete', 'execution-close-failed', 'history-report-close', 'history-report-native-failed',
     'history-report-source-close', 'history-report-write-close', 'history-report-sync-close', 'history-report-success',
-    'video-export-close', 'video-export-copy-close', 'report-export-write-close', 'report-picker-close-gate'];
+    'video-export-close', 'video-export-copy-close', 'report-export-write-close', 'report-picker-close-gate',
+    'session-export-close', 'session-export-write-close', 'session-export-picker-gate', 'queue-rejection-unconfirmed'];
   for (const mode of modes) {
     const result = spawnSync(process.execPath, [__filename, process.argv[2], mode],
       { encoding: 'utf8', timeout: 20000 });
@@ -1464,7 +1832,6 @@ async function testPreviewCloseFailure(mode) {
   const { TranscodePreviewController } = load('../controller/TranscodePreviewController');
   const controller = new TranscodePreviewController();
   const failure = new Error('Preview processing failed');
-  const stale = mode.includes('stale');
   const operationFails = mode === 'preview-close-decode' || mode === 'preview-close-bitmap';
   let closed = 0;
   let released = 0;
@@ -1493,13 +1860,48 @@ async function testPreviewCloseFailure(mode) {
   assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
   assert.equal(MediaFileActivity.beginTranscode(), false);
   assert.equal(MediaFileActivity.beginLaunch(), false);
-  if (stale || operationFails) {
-    assert.equal(controller.processed, undefined);
-    assert.equal(controller.original, undefined);
-    assert.equal(released, created - (mode === 'preview-close-bitmap' ? 1 : 0));
-  }
+  assert.equal(controller.processed, undefined);
+  assert.equal(controller.original, undefined);
+  assert.equal(controller.actualTimeMs, 0);
+  assert.equal(controller.configuration, '');
+  assert.equal(released, created - (mode === 'preview-close-bitmap' ? 1 : 0));
   controller.clear();
   console.info(mode + ': cleanup blocks further tasks and preserves the operation error');
+}
+
+async function testPreviewCommitAfterClose() {
+  const { TranscodePreviewController } = load('../controller/TranscodePreviewController');
+  const originalClose = io.close;
+  const originalBitmap = mocks['@kit.ImageKit'].image.createPixelMap;
+  const previousPreview = preview;
+  try {
+    for (const stale of [false, true]) {
+      const controller = new TranscodePreviewController();
+      const entered = deferred(), closeGate = deferred();
+      let releases = 0;
+      files.set('/preview-close-gate.mp4', { kind: 'file' });
+      io.close = async () => { entered.resolve(); await closeGate.promise; };
+      mocks['@kit.ImageKit'].image.createPixelMap = async () => ({ release: async () => { releases++; } });
+      preview = async () => status({ previewWidth: 2, previewHeight: 2, previewRgba: new ArrayBuffer(16),
+        previewTimeMs: 37 });
+      const loading = controller.load('/preview-close-gate.mp4', {}, 'confirmed');
+      await entered.promise;
+      assert.equal(controller.processed, undefined);
+      assert.equal(controller.original, undefined);
+      if (stale) { controller.clear(); }
+      closeGate.resolve();
+      assert.equal(await loading, !stale);
+      assert.equal(controller.actualTimeMs, stale ? 0 : 37);
+      assert.equal(controller.configuration, stale ? '' : 'confirmed');
+      assert.equal(releases, stale ? 2 : 0);
+      controller.clear();
+      assert.equal(releases, 2);
+    }
+  } finally {
+    io.close = originalClose;
+    mocks['@kit.ImageKit'].image.createPixelMap = originalBitmap;
+    preview = previousPreview;
+  }
 }
 
 async function testQueueSnapshotRaces() {
@@ -1508,6 +1910,7 @@ async function testQueueSnapshotRaces() {
   const originalWrite = MediaStateFiles.write;
   try {
     const model = new TranscodeModel();
+    model.queueReady = true;
     model.queue.add('/source.mp4', 'source', model.queueSettings(), false);
     let snapshot;
     MediaStateFiles.write = async (_context, _name, text) => { snapshot = text; };
@@ -1517,7 +1920,7 @@ async function testQueueSnapshotRaces() {
     assert.equal(JSON.parse(snapshot).stopOnFailure, false, 'Save captures policy before waiting');
     assert.equal(JSON.parse(snapshot).version, 1);
     const legacy = JSON.stringify(model.queue.items);
-    for (const action of ['dispose', 'reactivate', 'mutate', 'run', 'newer']) {
+    for (const action of ['dispose', 'reactivate', 'policy']) {
       const restored = new TranscodeModel();
       const entered = deferred();
       const gate = deferred();
@@ -1529,24 +1932,35 @@ async function testQueueSnapshotRaces() {
       await entered.promise;
       if (action === 'dispose' || action === 'reactivate') { restored.dispose(); }
       if (action === 'reactivate') { restored.activate(); }
-      if (action === 'mutate') { restored.queue.stopOnFailure = true; }
-      if (action === 'run') { await restored.runQueue(ui); }
-      if (action === 'newer') {
+      const editing = action === 'policy' ? restored.changeQueue(ui, queue => { queue.stopOnFailure = true; }) :
+        Promise.resolve();
+      if (action === 'reactivate') {
         MediaStateFiles.read = async () => JSON.stringify({ version: 1, items: [], stopOnFailure: true });
         await restored.restoreQueue(ui);
       }
       gate.resolve('false'); await loading;
-      assert.equal(restored.queue.items.length, 0, action + ' rejects stale recovered entries');
-      if (action === 'mutate' || action === 'newer') { assert.equal(restored.queue.stopOnFailure, true); }
+      await editing;
+      assert.equal(restored.queue.items.length, action === 'policy' ? 1 : 0);
+      if (action === 'policy') {
+        assert.equal(restored.queue.stopOnFailure, true);
+        assert.equal(JSON.parse(snapshot).items.length, 1, 'Policy change writes the restored entries');
+      }
     }
     MediaStateFiles.read = async (_context, name) => name === 'transcode_queue.json' ? legacy : 'true';
     assert.equal((await TranscodeQueueStore.restore(ui.getHostContext())).stopOnFailure, true);
     MediaStateFiles.read = async () => '{bad';
     await assert.rejects(TranscodeQueueStore.restore(ui.getHostContext()));
+    const blocked = new TranscodeModel();
+    snapshot = undefined;
+    await blocked.changeQueue(ui, () => { assert.fail('Unreadable queue must prevent the pending edit'); });
+    assert.equal(snapshot, undefined, 'Unreadable queue must remain untouched');
+    assert.equal(blocked.notice, 'app.string.transcode_queue_restore_failed');
     MediaStateFiles.read = async () => JSON.stringify({ version: 2, items: [], stopOnFailure: false });
     await assert.rejects(TranscodeQueueStore.restore(ui.getHostContext()), /Invalid transcode queue/);
+    MediaStateFiles.read = async () => JSON.stringify({ version: 1, items: [], stopOnFailure: false });
+    assert.equal(await blocked.restoreQueue(ui), true, 'An explicit retry can recover after a read failure');
   } finally { MediaStateFiles.read = originalRead; MediaStateFiles.write = originalWrite; }
-  console.info('Queue snapshots: policy capture, legacy migration and five stale restore paths passed');
+  console.info('Queue snapshots: delayed policy, stale page, invalid records and restore retry passed');
 }
 
 async function testStateWriteErrors(mode) {
@@ -1638,9 +2052,59 @@ async function testExecutionDisplayOwnership() {
   assert.equal(model.notice, 'current page');
   assert.equal(model.resultPath, '');
   assert.equal(model.busy, false);
-  assert(files.has(partialPath.slice(0, -'.part'.length)));
+  assert(files.has(partialPath.slice(0, -'.pending'.length)));
   assert.equal(MediaTaskCoordinator.busy(), false);
   console.info('Execution display: rejected start preserves the result and stale completion releases the gate');
+}
+
+async function testExecutionCancellationCutoff() {
+  const model = new TranscodeModel();
+  model.sourceUri = '/cancel-cutoff.mp4';
+  files.set(model.sourceUri, { kind: 'file' });
+  const originalCancel = transcoder.cancel;
+  const originalClose = io.close;
+  const entered = deferred();
+  const nativeCompletion = deferred();
+  const closing = deferred();
+  const closed = deferred();
+  let requests = 0;
+  try {
+    inspect = async () => status();
+    start = () => { entered.resolve(); return nativeCompletion.promise; };
+    transcoder.cancel = () => { requests++; return false; };
+    io.close = async file => {
+      if (file.fd === model.sourceUri) {
+        closing.resolve();
+        await closed.promise;
+      }
+      await originalClose(file);
+    };
+    const task = model.start(ui);
+    await entered.promise;
+    model.queue.paused = false;
+    model.cancel();
+    assert.equal(requests, 1);
+    assert.equal(model.finalizing, true);
+    assert.equal(model.cancelRequested, false);
+    assert.equal(model.queue.paused, false);
+    assert.equal(MediaTaskCoordinator.currentPhase(), 'running');
+    nativeCompletion.resolve(status());
+    await closing.promise;
+    assert.equal(model.finalizing, true);
+    model.cancel();
+    assert.equal(requests, 1);
+    assert.equal(model.cancelRequested, false);
+    closed.resolve();
+    await task;
+    assert.equal(model.status.state, 2);
+    assert.equal(files.has(model.resultPath), true);
+  } finally {
+    closed.resolve();
+    start = async () => status();
+    io.close = originalClose;
+    transcoder.cancel = originalCancel;
+  }
+  console.info('Transcode cancellation cutoff: Native rejection and delayed file close preserve completed output');
 }
 
 async function testExecutionPathCollisions() {
@@ -1670,7 +2134,7 @@ async function testExecutionPathCollisions() {
     assert.equal(files.get(model.resultPath).text, 'second output');
 
     clockMs = restoredTime;
-    const occupied = ['.mp4', '.mp4.part', '.json', '.json.pending'].map((suffix, index) =>
+    const occupied = ['.mp4', '.mp4.part', '.mp4.pending', '.json', '.json.pending'].map((suffix, index) =>
       `${directory}/transcoded_${restoredTime + index}${suffix}`);
     for (const file of occupied) {
       files.set(file, { kind: file.endsWith('.part') ? 'link' : 'file', text: `retained ${file}` });
@@ -1716,12 +2180,480 @@ async function testExecutionPathListingFailure() {
   console.info('Execution paths: listing failure skips artifact creation and releases the task');
 }
 
+async function testRetryPublication() {
+  const context = { filesDir: '/publish-retry' };
+  const directory = context.filesDir + '/transcodes';
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  model.sourceUri = '/publication-input.mp4';
+  files.set(model.sourceUri, { kind: 'file' });
+  const rename = io.rename;
+  let staged;
+  let nativeRuns = 0;
+  try {
+    inspect = async () => status();
+    start = async request => {
+      nativeRuns++;
+      staged = request.outputFd;
+      files.get(staged).text = 'validated video';
+      return status({ outputValidation: 'passed' });
+    };
+    io.rename = async (from, to) => {
+      if (from === staged) { throw Object.assign(new Error('Rename failed'), { code: 13900012 }); }
+      await rename(from, to);
+    };
+    assert.equal(await model.restoreQueue(testUi), true);
+    model.queue.add(model.sourceUri, 'Source', model.queueSettings(), false);
+    await model.runQueue(testUi);
+    const pending = model.pendingPublication;
+    assert.equal(pending.status.outputValidation, 'passed');
+    assert.equal(pending.status.frames, 30);
+    assert.equal(pending.publicationErrorCode, 13900012);
+    assert.equal((await MediaSessionStore.reports(context))[0].outcome, 'publication_pending');
+    assert.equal(model.queue.items[0].state, 'publication_pending');
+    assert.equal(model.resultPath, '');
+    const id = model.queue.items[0].id;
+    const output = model.queue.items[0].resultPath;
+    model.queue.retry(id);
+    model.queue.reassociate(id, '/another.mp4', 'Other');
+    assert.equal(model.queue.items[0].resultPath, output);
+    assert.equal(model.queue.items[0].uri, model.sourceUri);
+    assert.equal((await MediaRecoveryFiles.list(context)).length, 0);
+    await TranscodeFilesModel.cleanupOrphans(directory);
+    await model.retryQueuedPublication(testUi, id);
+    assert.equal(files.get(staged).text, 'validated video');
+    assert.equal(model.notice, 'app.string.transcode_publication_retry_failed');
+
+    const restored = new TranscodeModel();
+    await restored.restoreQueue(testUi);
+    const [entry] = await TranscodeFilesModel.list(directory);
+    assert.equal(entry.publicationPending, true);
+    assert.equal(entry.status.outputValidation, 'passed');
+    io.rename = rename;
+    await restored.retryPublication(testUi, entry);
+    assert.equal(nativeRuns, 1, 'Retry only publishes the existing output');
+    assert.equal(files.has(staged), false);
+    assert.equal(files.get(restored.resultPath).text, 'validated video');
+    assert.equal(restored.queue.items[0].state, 'completed');
+    assert.equal((await TranscodeFilesModel.list(directory))[0].publicationPending, false);
+  } finally {
+    io.rename = rename;
+    start = async () => status();
+  }
+  console.info('Transcode publication: failure retains video and diagnostics; retry after restore avoids re-encoding');
+}
+
+async function testQueuePublicationReconciliation() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-publication' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const directory = context.filesDir + '/transcodes';
+  const id = 'transcoded_888';
+  const output = `${directory}/${id}.mp4`;
+  files.set(directory, { kind: 'dir' });
+  files.set(output + '.pending', { kind: 'file', text: 'encoded' });
+  const original = new TranscodeQueueModel();
+  original.add('file://source', 'Source', new TranscodeModel().queueSettings(), false);
+  const queueId = original.items[0].id;
+  const report = { ...entry(id), queueItemId: queueId, publicationPending: true };
+  files.set(`${directory}/${id}.json`, { kind: 'file', text: JSON.stringify(report) });
+  original.update(queueId, 'failed', 100, output);
+  await TranscodeQueueStore.save(context, original);
+  const model = new TranscodeModel();
+  await model.restoreQueue(testUi);
+  assert.equal(model.queue.items[0].state, 'publication_pending', 'Restore an owned output awaiting publication');
+  const rename = io.rename;
+  try {
+    io.rename = async (from, to) => {
+      if (to.endsWith('/transcode_queue.json')) { throw Error('Queue persistence failed'); }
+      await rename(from, to);
+    };
+    await model.retryQueuedPublication(testUi, queueId);
+    assert.equal(model.resultPath, output);
+    assert.equal(model.queue.items[0].state, 'completed');
+    assert.equal(model.notice, 'app.string.transcode_published_queue_save_failed');
+    assert.equal((await TranscodeQueueStore.restore(context)).items[0].state, 'publication_pending');
+  } finally {
+    io.rename = rename;
+  }
+  const reopened = new TranscodeModel();
+  await reopened.restoreQueue(testUi);
+  assert.equal(reopened.queue.items[0].state, 'completed');
+  assert.equal((await TranscodeQueueStore.restore(context)).items[0].state, 'completed');
+  assert.equal(files.get(output).text, 'encoded');
+  console.info('Queue publication: pending output ownership and interrupted queue persistence passed');
+}
+
+async function testQueueArtifactRecovery(saveBeforeStart) {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-artifact-' + saveBeforeStart };
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  await model.restoreQueue(testUi);
+  const source = '/queue-artifact-source.mp4';
+  files.set(source, { kind: 'file' });
+  model.queue.add(source, 'Source', model.queueSettings(), false);
+  await TranscodeQueueStore.save(context, model.queue);
+  let starts = 0;
+  let saves = 0;
+  const rename = io.rename;
+  const originalStart = start;
+  try {
+    start = async request => {
+      starts++;
+      const checkpoint = (await TranscodeQueueStore.restore(context)).items[0];
+      assert.equal(checkpoint.state, 'running');
+      assert.equal(checkpoint.resultPath + '.pending', request.outputFd);
+      files.get(request.outputFd).text = 'validated video';
+      return status();
+    };
+    io.rename = async (from, to) => {
+      if (to === context.filesDir + '/media_state/transcode_queue.json' &&
+        (++saves === (saveBeforeStart ? 2 : 3))) {
+        throw Error('Injected queue save failure');
+      }
+      if (from.endsWith('.mp4.pending')) {
+        const report = files.get(to.replace(/\.mp4$/, '.json'));
+        assert.equal(JSON.parse(report.text).queueItemId, model.queue.items[0].id);
+      }
+      return rename(from, to);
+    };
+    await model.runQueue(testUi);
+    assert.equal(model.queue.paused, true);
+    assert.equal(starts, saveBeforeStart ? 0 : 1);
+    if (saveBeforeStart) { return; }
+    const completed = model.queue.items[0];
+    assert.equal(completed.state, 'completed');
+    const reopened = new TranscodeModel();
+    await reopened.restoreQueue(testUi);
+    assert.equal(reopened.queue.items[0].state, 'completed');
+    assert.equal(reopened.queue.items[0].resultPath, completed.resultPath);
+    await reopened.runQueue(testUi);
+    assert.equal(starts, 1);
+  } finally {
+    io.rename = rename;
+    start = originalStart;
+  }
+}
+
+async function testQueueArtifactOwnership() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-ownership' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const directory = context.filesDir + '/transcodes';
+  const reserved = directory + '/transcoded_8500.mp4';
+  const model = new TranscodeModel();
+  const startBefore = start;
+  const clock = Date.now;
+  try {
+    Date.now = () => 8500;
+    await model.restoreQueue(testUi);
+    model.queue.add('file://old', 'Interrupted source', model.queueSettings(), false);
+    const old = model.queue.items[0];
+    model.queue.update(old.id, 'running', 0, reserved);
+    const source = '/queue-ownership-input.mp4';
+    files.set(source, { kind: 'file' });
+    await TranscodeQueueStore.save(context, model.queue);
+
+    const restored = new TranscodeModel();
+    await restored.restoreQueue(testUi);
+    restored.queue.add(source, 'New source', model.queueSettings(), false);
+    assert.notEqual(restored.queue.items[1].id, old.id);
+    start = async request => {
+      assert.notEqual(request.outputFd, reserved + '.pending');
+      files.get(request.outputFd).text = 'new video';
+      return status();
+    };
+    await restored.runQueue(testUi);
+    const [interrupted, completed] = restored.queue.items;
+    assert.equal(interrupted.state, 'interrupted');
+    assert.equal(completed.state, 'completed');
+    assert.notEqual(completed.resultPath, reserved);
+    assert.equal(files.has(reserved), false);
+
+    restored.queue.update(old.id, 'completed', 100, completed.resultPath);
+    restored.queue.update(completed.id, 'running', 0, completed.resultPath);
+    await TranscodeQueueStore.save(context, restored.queue);
+    const reopened = new TranscodeModel();
+    await reopened.restoreQueue(testUi);
+    assert.deepEqual(Array.from(reopened.queue.items, item => item.state), ['interrupted', 'completed']);
+    assert.equal(reopened.queue.items[0].resultPath, '');
+  } finally {
+    start = startBefore;
+    Date.now = clock;
+  }
+}
+
+async function testLegacyQueueOutputWithoutOwner() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-legacy-owner' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const directory = context.filesDir + '/transcodes';
+  const id = 'transcoded_889';
+  const output = `${directory}/${id}.mp4`;
+  const model = new TranscodeModel();
+  model.queue.add('file://old', 'Old source', model.queueSettings(), false);
+  model.queue.update(model.queue.items[0].id, 'running', 0, output);
+  await TranscodeQueueStore.save(context, model.queue);
+  files.set(directory, { kind: 'dir' });
+  files.set(output, { kind: 'file', text: 'unowned video' });
+  files.set(`${directory}/${id}.json`, { kind: 'file', text: JSON.stringify(entry(id)) });
+  await model.restoreQueue(testUi);
+  assert.equal(model.queue.items[0].state, 'interrupted');
+  assert.equal((await TranscodeFilesModel.readEntryFiles(directory, id)).entry.hasFile, true);
+
+  model.queue.add('file://other', 'Other source', model.queueSettings(), false);
+  for (const item of model.queue.items) {
+    model.queue.update(item.id, 'completed', 100, output);
+  }
+  await TranscodeQueueStore.save(context, model.queue);
+  const reopened = new TranscodeModel();
+  await reopened.restoreQueue(testUi);
+  assert.deepEqual(Array.from(reopened.queue.items, item => [item.state, item.resultPath]),
+    [['interrupted', ''], ['interrupted', '']]);
+  assert.equal((await TranscodeFilesModel.readEntryFiles(directory, id)).entry.hasFile, true);
+}
+
+async function testCompletedQueueArtifacts() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/completed-artifacts' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const directory = context.filesDir + '/transcodes';
+  const model = new TranscodeModel();
+  const names = ['missing', 'unreadable', 'available'];
+  const paths = names.map((_, index) => `${directory}/transcoded_${index + 300}.mp4`);
+  files.set(directory, { kind: 'dir' });
+  for (const [index, name] of names.entries()) {
+    model.queue.add('file://source', name, model.queueSettings(), false);
+    const item = model.queue.items.at(-1);
+    model.queue.update(item.id, 'completed', 100, paths[index]);
+    const id = path.basename(paths[index], '.mp4');
+    files.set(`${directory}/${id}.json`, { kind: 'file', text: JSON.stringify({ ...entry(id), queueItemId: item.id }) });
+    if (index !== 0) { files.set(paths[index], { kind: 'file', text: name }); }
+  }
+  await TranscodeQueueStore.save(context, model.queue);
+  const realLstat = io.lstat;
+  io.lstat = async file => {
+    if (file === paths[1]) { throw Object.assign(Error('Storage unavailable'), { code: 13900005 }); }
+    return realLstat(file);
+  };
+  try {
+    const restored = new TranscodeModel();
+    assert.equal(await restored.restoreQueue(testUi), true);
+    const stored = (await TranscodeQueueStore.restore(context)).items;
+    assert.deepEqual(Array.from(stored, item => [item.state, item.resultPath]),
+      [['failed', ''], ['completed', paths[1]], ['completed', paths[2]]]);
+    let exported;
+    restored.exports.save = async (_context, filesToExport) => { exported = Array.from(filesToExport); };
+    await restored.exportCompleted(testUi, false);
+    assert.deepEqual(exported, [paths[2]]);
+    assert.match(restored.notice, /transcode_batch_export_unavailable:1/);
+    assert.equal(restored.queue.items[1].state, 'completed');
+    files.delete(paths[2]);
+    await restored.exportCompleted(testUi, false);
+    assert.deepEqual(exported, []);
+    assert.match(restored.notice, /transcode_batch_export_unavailable:2/);
+  } finally {
+    io.lstat = realLstat;
+  }
+}
+
+async function testMissingQueuePublication() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/missing-publication' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const directory = context.filesDir + '/transcodes';
+  const path = directory + '/transcoded_77.mp4';
+  files.set(directory, { kind: 'dir' });
+  const queue = new TranscodeQueueModel();
+  queue.add('file://source', 'Source', new TranscodeModel().queueSettings(), false);
+  const id = queue.items[0].id;
+  queue.update(id, 'publication_pending', 100, path);
+  await TranscodeQueueStore.save(context, queue);
+  const lstat = io.lstat;
+  const model = new TranscodeModel();
+  try {
+    io.lstat = async filename => {
+      if (filename === path + '.pending') { throw Object.assign(Error('Storage unavailable'), { code: 13900005 }); }
+      return lstat(filename);
+    };
+    await model.restoreQueue(testUi);
+    await model.retryQueuedPublication(testUi, id);
+    assert.equal(model.queue.items[0].state, 'publication_pending', 'Storage errors preserve the task');
+    assert.equal((await TranscodeQueueStore.restore(context)).items[0].resultPath, path);
+  } finally {
+    io.lstat = lstat;
+  }
+  await model.retryQueuedPublication(testUi, id);
+  assert.equal(model.notice, 'app.string.transcode_publication_missing');
+  assert.equal(model.queue.items[0].state, 'failed');
+  assert.equal((await TranscodeQueueStore.restore(context)).items[0].resultPath, '');
+  await model.changeQueue(testUi, restored => restored.retry(id));
+  assert.equal(model.queue.items[0].state, 'waiting');
+  await TranscodeQueueStore.save(context, queue);
+  const reopened = new TranscodeModel();
+  await reopened.restoreQueue(testUi);
+  assert.equal(reopened.queue.items[0].state, 'failed', 'Restore handles confirmed absence too');
+}
+
+async function testNativeCleanupDefersPublication() {
+  const context = { filesDir: '/native-cleanup-publication' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  const media = mocks['@kit.MediaKit'].media;
+  const extractor = media.createAVMetadataExtractor;
+  let staged;
+  let validations = 0;
+  try {
+    model.sourceUri = '/cleanup-source.mp4';
+    files.set(model.sourceUri, { kind: 'file' });
+    await model.restoreQueue(testUi);
+    model.queue.add(model.sourceUri, 'Source', model.queueSettings(), false);
+    inspect = async () => status();
+    start = async request => {
+      staged = request.outputFd;
+      files.get(staged).text = 'validated video';
+      return status({ state: 4, outputValidation: 'passed', recoverableOutput: true,
+        cleanupStage: 'encoder.stop', cleanupCode: 3 });
+    };
+    media.createAVMetadataExtractor = async () => { validations++; return extractor(); };
+    await model.runQueue(testUi);
+    const item = model.queue.items[0];
+    assert.equal(item.state, 'publication_pending');
+    assert.equal(model.pendingPublication.status.cleanupStage, 'encoder.stop');
+    assert.equal(model.notice, 'app.string.transcode_publication_restart');
+    await model.retryQueuedPublication(testUi, item.id);
+    assert.equal(model.notice, 'app.string.transcode_publication_restart');
+    assert.equal(validations, 0);
+    assert.equal(files.get(staged).text, 'validated video');
+    await assert.rejects(TranscodeFilesModel.deleteEntry(context.filesDir + '/transcodes',
+      model.pendingPublication.id), /Restart required/);
+
+    TranscodeFilesModel.deferredPublications.delete(item.resultPath);
+    const reopened = new TranscodeModel();
+    await reopened.restoreQueue(testUi);
+    await reopened.retryQueuedPublication(testUi, item.id);
+    assert.equal(validations, 1, 'Recheck the staged file after restarting');
+    assert.equal(reopened.queue.items[0].state, 'completed');
+    assert.equal(files.get(reopened.resultPath).text, 'validated video');
+    assert.equal(reopened.status.cleanupStage, 'encoder.stop', 'Keep the original failure after publication');
+  } finally {
+    start = async () => status();
+    media.createAVMetadataExtractor = extractor;
+  }
+}
+
+async function testUnreadablePublicationReport() {
+  const directory = '/unreadable-report/transcodes';
+  const id = 'transcoded_801';
+  const output = `${directory}/${id}.mp4`;
+  const report = `${directory}/${id}.json`;
+  const failed = { ...entry(id), status: status({ state: 4, stage: 'muxer.write', errorCode: 23 }) };
+  files.set(directory, { kind: 'dir' });
+  files.set(output + '.pending', { kind: 'file' });
+  files.set(report, { kind: 'file', text: JSON.stringify(failed) });
+  const readText = io.readText;
+  try {
+    io.readText = async file => {
+      if (file === report) { throw Object.assign(Error('Report I/O failure'), { code: 13900005 }); }
+      return readText(file);
+    };
+    const [unreadable] = await TranscodeFilesModel.list(directory);
+    assert.equal(unreadable.reportUnavailable, true);
+    assert.equal(unreadable.recovered, false);
+    await assert.rejects(TranscodeFilesModel.retryPublication(directory, id), /No pending/);
+  } finally {
+    io.readText = readText;
+  }
+  files.get(report).text = '{}';
+  await assert.rejects(TranscodeFilesModel.retryPublication(directory, id), /No pending/);
+  assert.equal(files.has(output + '.pending'), true);
+  assert.equal(files.has(output), false);
+  files.get(report).text = JSON.stringify(failed);
+  await assert.rejects(TranscodeFilesModel.retryPublication(directory, id), /No pending/);
+  assert.equal((await TranscodeFilesModel.list(directory))[0].status.errorCode, 23);
+  files.get(report).text = JSON.stringify({ ...entry(id), status: status() });
+  assert.equal(await TranscodeFilesModel.retryPublication(directory, id), output);
+}
+
+async function testStagedOutputRecovery() {
+  const directory = '/staged-output/transcodes';
+  const id = 'transcoded_501';
+  const output = `${directory}/${id}.mp4`;
+  const reportPath = `${directory}/${id}.json.pending`;
+  const report = { ...entry(id), status: status({ outputValidation: 'passed' }), publicationPending: true };
+  files.set(directory, { kind: 'dir' });
+  files.set(output + '.pending', { kind: 'file', text: 'validated video' });
+  files.set(reportPath, { kind: 'file', text: JSON.stringify(report) });
+  const [pending] = await TranscodeFilesModel.list(directory);
+  assert.equal(pending.status.outputValidation, 'passed');
+  assert.equal(await TranscodeFilesModel.retryPublication(directory, id), output);
+  await TranscodeFilesModel.cleanupOrphans(directory);
+  assert.equal(files.has(reportPath), true, 'Keep the only copy of the diagnostics after publication');
+  const [published] = await TranscodeFilesModel.list(directory);
+  assert.equal(published.hasFile, true);
+  assert.equal(published.publicationPending, false);
+
+  files.delete(output);
+  files.delete(reportPath);
+  files.set(output + '.pending', { kind: 'file', text: 'unfinished video' });
+  const media = mocks['@kit.MediaKit'].media;
+  const extractor = media.createAVMetadataExtractor;
+  media.createAVMetadataExtractor = async () => ({
+    fetchMetadataWithTimeout: async () => ({ videoWidth: '640', videoHeight: '480', duration: '0' }),
+    release: async () => {}
+  });
+  try {
+    await assert.rejects(() => TranscodeFilesModel.retryPublication(directory, id), /Unverified/);
+    assert.equal(files.has(output + '.pending'), true);
+    assert.equal(files.has(output), false);
+  } finally {
+    media.createAVMetadataExtractor = extractor;
+  }
+  console.info('Publication recovery: pending report preserves diagnostics; invalid staging remains unpublished');
+}
+
+async function testPartialCleanupContinues() {
+  const context = { filesDir: '/partial-cleanup' };
+  const directory = context.filesDir + '/transcodes';
+  files.set(directory, { kind: 'dir' });
+  const [first, blocked, last] = [101, 102, 103].map(id => directory + '/transcoded_' + id + '.mp4.part');
+  const staged = directory + '/transcoded_104.mp4.pending';
+  const pendingReport = directory + '/transcoded_104.json.pending';
+  for (const file of [first, blocked, last, staged, pendingReport]) {
+    files.set(file, { kind: 'file', text: 'file' });
+  }
+  const unlink = io.unlink;
+  try {
+    io.unlink = async file => {
+      if (file === blocked) { throw new Error('File busy'); }
+      await unlink(file);
+    };
+    const result = await MediaRecoveryFiles.clear(context);
+    assert.equal(result.removed, 2);
+    assert.equal(result.failed, 1);
+    assert.equal(files.has(first), false);
+    assert.equal(files.has(last), false);
+    assert.equal(MediaTaskCoordinator.busy(), false);
+  } finally {
+    io.unlink = unlink;
+  }
+  const result = await TranscodeFilesModel.cleanupOrphans(directory);
+  assert.equal(result.removed, 1);
+  assert.equal(result.failed, 0);
+  assert.equal(files.has(blocked), false);
+  assert.equal(files.has(staged), true);
+  assert.equal(files.has(pendingReport), true);
+  console.info('Partial cleanup: later files are cleaned after a failure; retry and publication protection passed');
+}
+
 async function testExecutionOutputCloseFailure(mode) {
   const { TranscodeFileCloser } = load('../controller/TranscodeFileCloser');
   const model = new TranscodeModel();
   const context = ui.getHostContext();
   const nativeFailure = status({ state: 4, stage: 'muxer.write', errorCode: 23, detail: 'Muxer write failed' });
   const operationFails = mode === 'execution-close-failed';
+  const close = io.close;
   model.sourceUri = '/private/output-close.mp4';
   files.set(model.sourceUri, { kind: 'file' });
   let partialPath;
@@ -1730,9 +2662,9 @@ async function testExecutionOutputCloseFailure(mode) {
   inspect = async () => status();
   start = async request => {
     partialPath = request.outputFd;
-    assert(partialPath.endsWith('.mp4.part'));
+    assert(partialPath.endsWith('.mp4.pending'));
     files.get(partialPath).text = 'partial output';
-    return operationFails ? nativeFailure : status();
+    return operationFails ? nativeFailure : status({ outputValidation: 'passed' });
   };
   io.close = async file => {
     const fd = file?.fd ?? file;
@@ -1754,7 +2686,7 @@ async function testExecutionOutputCloseFailure(mode) {
     assert.equal(model.status.stage, 'muxer.write');
     assert.equal(model.status.errorCode, 23);
   }
-  assert(!files.has(partialPath.slice(0, -'.part'.length)));
+  assert(!files.has(partialPath.slice(0, -'.pending'.length)));
   assert.equal(files.get(partialPath).text, 'partial output');
   assert.equal(model.history[0].hasFile, false);
   assert.equal((await MediaSessionStore.pending(context)).length, 1);
@@ -1765,6 +2697,33 @@ async function testExecutionOutputCloseFailure(mode) {
   assert.equal(MediaFileActivity.beginTranscode(), false);
   assert.equal(await TranscodeFileCloser.close({ fd: partialPath }), false);
   assert.equal(outputCloses, 1);
+  const outputPath = partialPath.slice(0, -'.pending'.length);
+  const directory = context.filesDir + '/transcodes';
+  const id = outputPath.split('/').pop().slice(0, -'.mp4'.length);
+  assert.equal(model.history[0].publicationPending, !operationFails);
+  await assert.rejects(() => TranscodeFilesModel.retryPublication(directory, id), /No pending/);
+  // 重新加载模块，模拟进程重启后重新打开文件。
+  io.close = close;
+  cache.clear();
+  const restarted = load('TranscodeFilesModel').TranscodeFilesModel;
+  if (operationFails) {
+    await assert.rejects(() => restarted.retryPublication(directory, id), /No pending/);
+  } else {
+    const legacyPath = directory + '/' + id + '.json';
+    const legacy = JSON.parse(files.get(legacyPath).text);
+    legacy.publicationPending = false;
+    files.get(legacyPath).text = JSON.stringify(legacy);
+    const media = mocks['@kit.MediaKit'].media;
+    const create = media.createAVMetadataExtractor;
+    media.createAVMetadataExtractor = async () => {
+      throw Error('Verification was attempted');
+    };
+    await assert.rejects(() => restarted.retryPublication(directory, id), /Verification was attempted/);
+    assert.equal(files.get(partialPath).text, 'partial output');
+    media.createAVMetadataExtractor = create;
+    assert.equal(await restarted.retryPublication(directory, id), outputPath);
+    assert.equal(files.get(outputPath).text, 'partial output');
+  }
   console.info(`${mode}: partial output and session retained after one close attempt`);
 }
 
@@ -1989,7 +2948,40 @@ async function testReusedDescriptor(closer, fd) {
   }
 }
 
+async function testUnconfirmedNativeCleanupPause() {
+  const context = { filesDir: '/native-destroy-queue' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  await model.restoreQueue(testUi);
+  for (const path of ['/first-transcode.mp4', '/second-transcode.mp4']) {
+    files.set(path, { kind: 'file' });
+    model.queue.add(path, path, model.queueSettings(), false);
+  }
+  let starts = 0;
+  start = async request => {
+    starts++;
+    files.get(request.outputFd).text = 'validated MP4';
+    return status({ state: 4, cleanupUnconfirmed: true, recoverableOutput: true,
+      outputValidation: 'warning', cleanupStage: 'sample.decoder.stop', cleanupCode: 3 });
+  };
+  await model.runQueue(testUi);
+  assert.equal(starts, 1);
+  assert.equal(model.queue.paused, true);
+  assert.equal(model.queue.items[0].state, 'publication_pending');
+  assert.equal(model.queue.items[1].state, 'waiting');
+  assert.equal(model.pendingPublication.status.cleanupStage, 'sample.decoder.stop');
+  const report = await TranscodeFilesModel.list(context.filesDir + '/transcodes');
+  assert.equal(report[0].status.cleanupUnconfirmed, true);
+  assert.equal(MediaFileActivity.beginLaunch(), false);
+  await model.runQueue(testUi);
+  assert.equal(starts, 1);
+}
+
 function runFocusedTest(mode) {
+  if (mode === 'native-destroy-queue') { return testUnconfirmedNativeCleanupPause(); }
+  if (mode.startsWith('recovered-reader-')) { return testRecoveredSourceReleaseFailure(mode); }
+  if (mode.startsWith('session-export-')) { return testMediaSessionExport(mode.slice('session-export-'.length)); }
+  if (mode.startsWith('queue-rejection-')) { return testQueueExecutionRejection(mode.slice('queue-rejection-'.length)); }
   if (mode === 'video-recovery') { return testRecoveredVideo(); }
   if (mode === 'history-selection-races') { return testHistorySelectionRaces(); }
   if (mode === 'history-partial-deletion') { return testPartialHistoryDeletion(); }
@@ -2015,21 +3007,44 @@ function runFocusedTest(mode) {
   .then(testInterruptedSessionJournal)
   .then(testQualityProfiles)
   .then(testBatchOperations)
+  .then(() => testQueueExecutionRejection('pause'))
+  .then(() => testQueueExecutionRejection('continue'))
+  .then(testMediaSessionsRefresh)
+  .then(() => testMediaSessionExport('success'))
   .then(testRecoveredVideo)
   .then(testHistorySelectionRaces)
   .then(testPartialHistoryDeletion)
   .then(() => testPartialHistoryDeletion(true))
+  .then(testStagedVideoDeleteFailurePreservesReport)
   .then(testLateQueueRestoreDuringHistoryDeletion)
   .then(testPreviewDisposal)
   .then(testPreviewLoadFailures)
   .then(testPreviewEarlyCancellation)
   .then(testHistoryController)
+  .then(testHistoryCatalogAndStorageFailure)
+  .then(testOrphanCleanupScansAfterConfirmation)
+  .then(testExportPreservesExistingTargetForInvalidSource)
+  .then(testProtectedExportTarget)
   .then(testTaskSnapshot)
   .then(testQueueSnapshotRaces)
   .then(testExecutionDirect)
   .then(testExecutionDisplayOwnership)
+  .then(testExecutionCancellationCutoff)
   .then(testExecutionPathCollisions)
   .then(testExecutionPathListingFailure)
+  .then(testRetryPublication)
+  .then(testQueuePublicationReconciliation)
+  .then(testQueueArtifactOwnership)
+  .then(testLegacyQueueOutputWithoutOwner)
+  .then(testCompletedQueueArtifacts)
+  .then(testPreviewCommitAfterClose)
+  .then(() => testQueueArtifactRecovery(false))
+  .then(() => testQueueArtifactRecovery(true))
+  .then(testMissingQueuePublication)
+  .then(testNativeCleanupDefersPublication)
+  .then(testUnreadablePublicationReport)
+  .then(testStagedOutputRecovery)
+  .then(testPartialCleanupContinues)
   .then(testFileEntityAfterClose)
   .then(testAuxiliaryCloseFailures)
   .then(testTranscodeCloseFailure))

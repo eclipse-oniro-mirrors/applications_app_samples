@@ -58,7 +58,8 @@ export class TranscodeQueueModel {
         (item.options[1] === 2 && (item.quality?.filter ?? 0) > 1) ||
         (item.options[1] === 1 && (item.options[2] !== 0 || item.grayscale || (item.options[7] ?? 0) !== 0 ||
           (item.quality?.filter ?? 0) !== 0)) ||
-        !['waiting', 'running', 'completed', 'failed', 'cancelled', 'interrupted'].includes(item.state) ||
+        !['waiting', 'running', 'completed', 'failed', 'cancelled', 'interrupted', 'publication_pending']
+          .includes(item.state) ||
         !Number.isFinite(item.progress) || item.progress < 0 || item.progress > 100 ||
         !TranscodeQueueModel.validRange(item) || !TranscodeQualityModel.valid(item.quality) ||
         (item.quality?.remuxAllAudioTracks === true && item.quality?.operation !== 1) ||
@@ -153,8 +154,13 @@ export class TranscodeQueueModel {
   add(uri: string, title: string, settings: TranscodeQueueSettings, grayscale: boolean, startTimeMs: number = 0,
     endTimeMs: number = 0, quality?: TranscodeQualitySnapshot): void {
     if (this.items.length >= 30) { return; }
+    const timestamp: number = Date.now();
+    let id: string = this.nextId(timestamp);
+    while (this.items.some((item: TranscodeQueueItem): boolean => item.id === id)) {
+      id = this.nextId(timestamp);
+    }
     this.items = this.items.concat([{
-      id: 'queue_' + Date.now() + '_' + (++this.sequence),
+      id: id,
       uri: uri,
       title: title,
       settings: TranscodeQueueModel.fromLegacy(TranscodeQueueModel.legacy(settings)),
@@ -167,6 +173,11 @@ export class TranscodeQueueModel {
       quality: TranscodeQueueModel.copyQuality(quality)
     }]);
   }
+  private nextId(timestamp: number): string {
+    this.sequence++;
+    return `queue_${timestamp}_${this.sequence}`;
+  }
+
   update(id: string, state: string, progress: number, resultPath: string = ''): void {
     this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem => item.id !== id ? item :
       ({
@@ -184,7 +195,8 @@ export class TranscodeQueueModel {
   }
   reassociate(id: string, uri: string, title: string): void {
     if (this.activeId.length > 0 || uri.length === 0) { return; }
-    this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem => item.id !== id ? item : ({
+    this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem =>
+      item.id !== id || item.state === 'publication_pending' ? item : ({
       id: item.id,
       uri: uri,
       title: title,

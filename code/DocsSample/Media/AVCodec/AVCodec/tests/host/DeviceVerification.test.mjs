@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parseDeviceReport, verifyDeviceRun } from '../../scripts/DeviceVerification.mjs';
 import { DEFAULT_DEVICE_CASES } from '../../scripts/DefaultDeviceCases.mjs';
 import { runVerification } from '../../scripts/VerificationRunner.mjs';
+import { readMediaResult } from '../../scripts/DeviceMediaVerification.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const output = path.join(root, '.validation/device-runner-tests');
@@ -125,8 +126,28 @@ async function testOverlappingRuns() {
   assert.equal(readFileSync(result.reportPath, 'utf8'), passing);
 }
 
+function testOffscreenMediaResult() {
+  const valid = 'MEDIA_RESULT round=1 complete=1 output=60 rendered=60 acquired=60 ' +
+    'position_us=2360000 dropped=0 audio=12 software_fallback=0\r\n';
+  const fixture = { frames: 60, tailUs: 2360000 };
+  assert.equal(readMediaResult(valid, fixture).rendered, 60);
+  for (const output of ['', valid + valid, valid.replace('complete=1', 'complete=0'),
+    valid.replace('rendered=60', 'rendered=59'), valid.replace('acquired=60', 'acquired=0'),
+    valid.replace('acquired=60', 'acquired=1'), valid.replace('acquired=60', 'acquired=61'),
+    valid.replace('position_us=2360000', 'position_us=2359999')]) {
+    assert.throws(() => readMediaResult(output, fixture));
+  }
+  const replay = valid.replace('round=1', 'round=2');
+  assert.deepEqual(readMediaResult(valid + replay, fixture, true).rounds.map(row => row.audio), [12, 12]);
+  for (const output of [valid, valid + valid, replay + valid, valid + replay.replace('audio=12', 'audio=0'),
+    valid + replay.replace('dropped=0', 'dropped=1')]) {
+    assert.throws(() => readMediaResult(output, fixture, true));
+  }
+}
+
 testReportValidation();
 testDefaultCaseIdentities();
+testOffscreenMediaResult();
 await testFreshReportOwnership();
 await testSuccessfulProcessWithFailedAssertions();
 await testOverlappingRuns();

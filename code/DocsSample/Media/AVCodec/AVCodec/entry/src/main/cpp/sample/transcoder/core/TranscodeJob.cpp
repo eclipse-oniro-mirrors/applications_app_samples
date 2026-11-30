@@ -28,7 +28,6 @@
 #include "av_codec_sample_log.h"
 
 namespace {
-constexpr auto STALL_LIMIT = std::chrono::seconds(30);
 constexpr auto POLL_INTERVAL = std::chrono::milliseconds(2);
 constexpr auto ASYNC_IDLE_LIMIT = std::chrono::milliseconds(100);
 constexpr int64_t MS_PER_SECOND = 1000;
@@ -38,7 +37,8 @@ constexpr int64_t DIAGNOSTIC_INTERVAL_MS = 250;
 using TranscodeMetrics::WaitChannel;
 } // namespace
 
-TranscodeJob::TranscodeJob(TranscodeOptions options) : options_(std::move(options))
+TranscodeJob::TranscodeJob(TranscodeOptions options, std::chrono::milliseconds stallLimit)
+    : options_(std::move(options)), stallLimit_(stallLimit)
 {
     codecCallbacks_.SetWakeSignal(&wakeSignal_);
 }
@@ -87,23 +87,37 @@ void TranscodeJob::Run()
         Complete(success);
         return;
     }
+    const bool success = RunCodecPipeline();
+    diagnostics_.FinishWaits();
+    PublishDiagnostics();
+    Cleanup();
+    Complete(success);
+}
+
+bool TranscodeJob::RunCodecPipeline()
+{
     bool success = !cancelled_.load() && OpenSource() && InspectCodecs() && CheckStorage(true) &&
-                   InitializeDemuxer() && ConfigureCodecs();
+        InitializeDemuxer() && ConfigureCodecs();
     auto lastProgress = std::chrono::steady_clock::now();
     // 输入EOS只结束输入；编码输出EOS和音轨都处理完，才能停止封装并报告完成。
     while (success && !cancelled_.load() && !(encoderOutputDone_ && audioDone_)) {
         const uint64_t revision = wakeSignal_.Revision();
+        // 只有样本处理或EOS推进才刷新超时；格式通知可能连续出现而没有输出。
         bool advanced = false;
         success = CheckCodecCallbacks() && CheckStorage(false) && DrainEncoder(advanced) &&
             SubmitDecodedFrame(advanced) && DrainDecoder(advanced) && FeedDecoder(advanced) && CopyAudio(advanced);
         if (TranscodeMetrics::Clock::now() - publishedAt_ >= std::chrono::milliseconds(DIAGNOSTIC_INTERVAL_MS)) {
             PublishDiagnostics();
         }
+        if (!success ||
+            !CheckPipelineProgress(advanced, lastProgress, "Codec pipeline made no progress for 30 seconds")) {
+            success = false;
+            break;
+        }
         if (advanced) {
-            lastProgress = std::chrono::steady_clock::now();
-        } else if (std::chrono::steady_clock::now() - lastProgress > STALL_LIMIT) {
-            success = Fail("Codec pipeline made no progress for 30 seconds");
-        } else if (options_.codecMode == 1) {
+            continue;
+        }
+        if (options_.codecMode == 1) {
             // 音视频codec共用唤醒源；超时仅用于检查取消、存储和诊断。
             wakeSignal_.Wait(revision, ASYNC_IDLE_LIMIT);
         } else {
@@ -117,10 +131,18 @@ void TranscodeJob::Run()
         }
         success = CheckCodecCallbacks() && FinalizeOutput() && CheckCodecCallbacks();
     }
-    diagnostics_.FinishWaits();
-    PublishDiagnostics();
-    Cleanup();
-    Complete(success);
+    return success;
+}
+
+bool TranscodeJob::CheckPipelineProgress(bool advanced, TranscodeMetrics::Clock::time_point &lastProgress,
+    const char *detail)
+{
+    const auto now = TranscodeMetrics::Clock::now();
+    if (advanced) {
+        lastProgress = now;
+        return true;
+    }
+    return now - lastProgress < stallLimit_ || Fail(detail);
 }
 
 void TranscodeJob::PublishDiagnostics()

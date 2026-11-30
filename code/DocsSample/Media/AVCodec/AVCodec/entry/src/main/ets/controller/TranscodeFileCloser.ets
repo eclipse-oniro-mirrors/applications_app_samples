@@ -29,7 +29,7 @@ export class TranscodeFileCloser {
   private static closeResults: WeakMap<fileIo.File, Promise<boolean>> = new WeakMap<fileIo.File, Promise<boolean>>();
 
   // 同一个File复用关闭结果。关闭后系统可能已释放File的底层实体。
-  static async close(file: fileIo.File | undefined): Promise<boolean> {
+  static async close(file: fileIo.File | undefined, stage: string = 'file.close'): Promise<boolean> {
     if (file === undefined) {
       return true;
     }
@@ -46,7 +46,7 @@ export class TranscodeFileCloser {
       TranscodeFileCloser.closeResults.set(file, pending);
       return await pending;
     }
-    const closing: Promise<boolean> = TranscodeFileCloser.closeOnce(file, fd);
+    const closing: Promise<boolean> = TranscodeFileCloser.closeOnce(file, fd, stage);
     TranscodeFileCloser.closeResults.set(file, closing);
     TranscodeFileCloser.pending.set(fd, closing);
     try {
@@ -56,7 +56,7 @@ export class TranscodeFileCloser {
     }
   }
 
-  private static async closeOnce(file: fileIo.File, fd: number): Promise<boolean> {
+  private static async closeOnce(file: fileIo.File, fd: number, stage: string): Promise<boolean> {
     try {
       await fileIo.close(file);
       return true;
@@ -67,7 +67,7 @@ export class TranscodeFileCloser {
       }
       TranscodeFileCloser.retained.set(fd, file);
       MediaFileActivity.blockUnconfirmedCleanup();
-      Logger.error('TranscodeFiles', `File close is unconfirmed, code=${failure.code}`);
+      Logger.error('MediaFiles', `File close is unconfirmed, stage=${stage}, code=${failure.code}`);
       return false;
     }
   }

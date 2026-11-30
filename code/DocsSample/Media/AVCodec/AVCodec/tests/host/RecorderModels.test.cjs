@@ -16,6 +16,7 @@
 // node tests/host/RecorderModels.test.cjs <SDK ets-loader/node_modules/typescript/lib/typescript.js>
 // 只验证纯计算和文件接口调用顺序，不代替ArkUI、文件选择器或真机编码验证。
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -133,6 +134,7 @@ function load(file) {
   });
   vm.runInNewContext(compiled.outputText, {
     module, exports: module.exports, Observed: (target) => target, Date, canIUse: () => true,
+    setTimeout, clearTimeout,
     $r: (name) => ({ id: name }),
     require: (name) => {
       if (mocks[name]) { return mocks[name]; }
@@ -515,6 +517,37 @@ async function testDumpExports() {
   console.info('Dump export: cancellation, activity recheck, space, ZIP cleanup, and fd cleanup passed');
 }
 
+async function testDumpCloseFailure(mode) {
+  const { MediaFileActivity } = load(path.join(sourceRoot, 'model/MediaFileActivity.ets'));
+  const context = { filesDir: '/files', cacheDir: '/cache' };
+  const entry = { name: 'sample.yuv', path: '/files/sample.yuv', bytes: 16 };
+  const io = mocks['@kit.CoreFileKit'].fileIo;
+  const copyError = new Error('Copy failed before cleanup');
+  const closeError = Object.assign(new Error('Close outcome unknown'), { code: 13900005 });
+  resetIo();
+  io.copyFile = async () => {
+    if (mode === 'dump-copy-close') { throw copyError; }
+  };
+  io.close = async file => {
+    calls.push('close:' + file.fd);
+    throw closeError;
+  };
+  await assert.rejects(DumpFilesModel.exportFile(context, entry), error => mode === 'dump-copy-close' ?
+    error === copyError : error.message.includes('无法确认导出文件已关闭'));
+  assert.deepEqual(calls.filter(call => call.startsWith('close:')), ['close:' + destinations[0], 'close:' + entry.path]);
+  assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
+  assert.equal(MediaFileActivity.beginTranscode(), false);
+  await assert.rejects(DumpFilesModel.exportFile(context, entry), /无法确认导出文件已关闭/);
+  assert.equal(calls.filter(call => call.startsWith('open:')).length, 2);
+}
+
+function testDumpCloseFailures() {
+  for (const mode of ['dump-copy-close', 'dump-close-only']) {
+    const result = spawnSync(process.execPath, [__filename, process.argv[2], mode], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(result.status, 0, result.stderr || String(result.error));
+  }
+}
+
 async function testMediaFileWriter() {
   const { MediaFileWriter } = load(path.join(sourceRoot, 'model/MediaFileWriter.ets'));
   const io = mocks['@kit.CoreFileKit'].fileIo;
@@ -621,7 +654,7 @@ async function testRecordingLifecycle() {
     let unblock;
     const stopping = new Promise(resolve => { unblock = resolve; });
     const cameraStop = async () => { events.push('camera.stop'); await stopping; };
-    const cameraRelease = async () => { events.push('camera.release'); };
+    const cameraRelease = async () => { events.push('camera.release'); return { feedStopped: true, failures: [] }; };
     const session = new RecordingSessionController();
     session.ready();
     assert.equal(session.start(), true);
@@ -651,6 +684,23 @@ async function testRecordingLifecycle() {
     const partialResult = await interrupted.finish({ filesDir: '/files' }, data(), async () => {}, cameraRelease);
     assert.equal(partialResult.complete, true);
     assert.ok(events.includes('stop.end') && events.includes('close:11') && events.includes('camera.release'));
+    stages = []; events.length = 0; failBegin = false;
+    const coordinator = load(path.join(sourceRoot, 'model/MediaTaskCoordinator.ets')).MediaTaskCoordinator;
+    const lease = coordinator.acquire('recording');
+    assert.ok(lease);
+    try {
+      const cleanupFailed = new RecordingSessionController();
+      const saved = await cleanupFailed.finish({ filesDir: '/files' }, data(), async () => {}, async () => ({
+        feedStopped: true, failures: [{ stage: 'session.release', code: 7400201, releaseUnconfirmed: true }]
+      }));
+      assert.equal(saved.complete, true);
+      assert.equal(saved.cameraCleanupPending, true);
+      assert.equal(saved.primaryUri, 'file://primary');
+      assert.ok(events.includes('camera.cleanup.session.release'));
+      assert.ok(events.includes('camera.release_unconfirmed'));
+      assert.equal(events.includes('camera.released'), false);
+      assert.equal(coordinator.owns(lease), true);
+    } finally { coordinator.release(lease); }
     stages = []; events.length = 0; releaseConfirmed = false; failBegin = false;
     const incomplete = new RecordingSessionController();
     const held = data();
@@ -683,7 +733,8 @@ async function testCameraLifecycle() {
   controller.preparing = new Promise(resolve => { unblock = resolve; });
   controller.output = createOutput(true, false);
   controller.session = session;
-  controller.outputStarted = true;
+  await controller.start();
+  events.length = 0;
   const stopping = controller.stop(() => { events.push('frame.end'); });
   await Promise.resolve();
   assert.equal(events.length, 0, 'Stop waits for camera preparation');
@@ -712,7 +763,7 @@ async function testCameraLifecycle() {
   events.length = 0;
   failure.output = createOutput(false, true);
   failure.session = session;
-  failure.outputStarted = true;
+  await failure.start();
   await assert.rejects(() => failure.stop(() => {}), { message: 'stop failed' });
   assert.equal(events.includes('session.stop'), true);
   await testCameraBufferLifecycle(CameraSessionController, createOutput, session, events);
@@ -1052,41 +1103,124 @@ async function testScreenOn() {
 }
 
 async function testRecorderFailureDetails() {
-  const { RecorderOutputController } = load(path.join(sourceRoot, 'controller/RecorderOutputController.ets'));
+  const { RecorderLaunchController } = load(path.join(sourceRoot, 'controller/RecorderLaunchController.ets'));
+  const { MediaSessionStore } = load(path.join(sourceRoot, 'model/MediaSessionStore.ets'));
   const helperKit = mocks['@kit.MediaLibraryKit'].photoAccessHelper;
   const api = mocks['librecorder.so'].default;
   const originalHelper = { ...helperKit };
   const originalApi = { ...api };
   const events = [];
+  const assets = new Set();
   let count = 0;
+  let mode = '';
+  let active = false;
   const error = Object.assign(new Error('Encoder Configure rejected'), { code: 5400105 });
   helperKit.PhotoType = { VIDEO: 2 };
+  helperKit.MediaAssetChangeRequest = { async deleteAssets(context, uris) {
+    events.push('discard');
+    if (mode === 'decline') { throw new Error('Declined'); }
+    uris.forEach(uri => assets.delete(uri));
+  } };
   helperKit.getPhotoAccessHelper = () => ({
-    createAsset: async () => 'file://recording/' + (++count),
+    createAsset: async () => {
+      if (mode === 'secondary' && assets.size === 1) { throw new Error('Secondary creation failed'); }
+      const uri = 'file://recording/' + (++count);
+      assets.add(uri);
+      return uri;
+    },
     release: async () => { events.push('release'); }
   });
-  api.initNative = async () => { throw error; };
-  api.stopEndNative = async () => { events.push('stop'); };
-  api.getDiagnostics = () => ({ active: false });
+  api.initNative = async () => {
+    active = true;
+    if (mode === 'init') { throw error; }
+    return { code: 0, outputId: 'surface' };
+  };
+  api.stopEndNative = async () => { events.push('stop'); active = false; };
+  api.getDiagnostics = () => ({ active });
   const io = mocks['@kit.CoreFileKit'].fileIo;
   const originalClose = io.close;
+  const originalOpen = io.open;
+  const originalBegin = MediaSessionStore.begin;
+  const originalFinish = MediaSessionStore.finish;
+  MediaSessionStore.begin = async () => {};
+  MediaSessionStore.finish = async () => {};
+  io.open = async () => ({ fd: count });
   io.close = async () => { events.push('close'); };
   try {
-    const data = new CameraDataModel();
-    data.enableDualOutput = true;
-    await assert.rejects(() => RecorderOutputController.open({ filesDir: '/private' }, data), caught =>
-      caught === error && caught.code === 5400105 && caught.message.includes('Configure'));
-    assert.deepEqual(events, ['stop', 'close', 'close', 'release']);
-    assert.equal(data.outputfd, -1);
-    assert.equal(data.secondaryOutputfd, -1);
+    for (mode of ['secondary', 'init', 'route', 'decline']) {
+      events.length = 0;
+      assets.clear();
+      const notices = [];
+      const ui = { getHostContext: () => ({ filesDir: '/private' }),
+        getPromptAction: () => ({ showToast: options => notices.push(options.message) }),
+        getRouter: () => ({ async pushUrl() { throw new Error('Route failed'); } }) };
+      const data = new CameraDataModel();
+      data.enableDualOutput = true;
+      assert.equal(await new RecorderLaunchController().launch(ui, data), false);
+      assert.deepEqual(events, mode === 'secondary' ? ['release', 'close', 'discard'] :
+        ['release', 'stop', 'close', 'close', 'discard']);
+      assert.equal(data.outputfd, -1);
+      assert.equal(data.secondaryOutputfd, -1);
+      assert.equal(assets.size, mode === 'decline' ? 2 : 0);
+      if (mode === 'init') { assert.equal(notices[0], String(error)); }
+      if (mode === 'decline') { assert.equal(notices[1].id, 'app.string.recorder_gallery_cleanup_failed'); }
+    }
   } finally {
     for (const key of Object.keys(helperKit)) { delete helperKit[key]; }
     for (const key of Object.keys(api)) { delete api[key]; }
     Object.assign(helperKit, originalHelper);
     Object.assign(api, originalApi);
     io.close = originalClose;
+    io.open = originalOpen;
+    MediaSessionStore.begin = originalBegin;
+    MediaSessionStore.finish = originalFinish;
   }
-  console.info('Recording failure: original error identity/code/message, Native cleanup and dual fd release passed');
+  console.info('Recording failure: partial asset creation, Native or route failures, gallery deletion and decline passed');
+}
+
+async function testMetadataCleanupFailure(mode) {
+  const events = [];
+  const uri = 'file://metadata-cleanup';
+  const io = mocks['@kit.CoreFileKit'].fileIo;
+  stats.set(uri, 100);
+  const expected = { width: 1920, height: 1080, hasAudio: false, durationMs: 10000, fileBytes: 100 };
+  const failRelease = mode !== 'metadata-close';
+  mocks['@kit.MediaKit'] = { media: { createAVMetadataExtractor: async () => ({
+    set fdSrc(source) { events.push('borrow:' + source.fd); },
+    fetchMetadataWithTimeout: async () => {
+      if (mode === 'metadata-read-release') { throw new Error('Original metadata read failure'); }
+      return { videoWidth: '1920', videoHeight: '1080', duration: '10000', hasAudio: 'no' };
+    },
+    release: async () => {
+      events.push('release');
+      if (failRelease) { throw new Error('Extractor release failed'); }
+    }
+  }) } };
+  io.close = async () => {
+    events.push('close');
+    throw Object.assign(new Error('File close failed'), { code: 13900005 });
+  };
+  const { RecordingMetadataReader } = load(path.join(sourceRoot, 'controller/RecordingMetadataReader.ets'));
+  const { MediaFileActivity } = load(path.join(sourceRoot, 'model/MediaFileActivity.ets'));
+  const result = await RecordingMetadataReader.validate(uri, false, expected, true);
+  assert.equal(result.status, 'unavailable');
+  assert.match(result.error, /请重启应用/);
+  if (mode === 'metadata-read-release') {
+    assert.match(result.error, /^Error: Original metadata read failure/);
+  } else {
+    assert.equal(result.actual.fileBytes, expected.fileBytes);
+  }
+  assert.equal(MediaFileActivity.isCleanupUnconfirmed(), true);
+  assert.equal(MediaFileActivity.beginLaunch(), false);
+  await RecordingMetadataReader.read(uri, 'Recording');
+  assert.deepEqual(events, failRelease ? ['borrow:' + uri, 'release'] : ['borrow:' + uri, 'release', 'close']);
+}
+
+function testMetadataCleanupFailures() {
+  for (const mode of ['metadata-close', 'metadata-release', 'metadata-read-release']) {
+    const result = spawnSync(process.execPath, [__filename, process.argv[2], mode], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(result.status, 0, result.stderr || result.error?.message);
+  }
 }
 
 async function main() {
@@ -1094,6 +1228,7 @@ async function main() {
   await testRecorderFailureDetails();
   await testVideoOnlyPermissions();
   await testOutputValidation();
+  testMetadataCleanupFailures();
   await testPlaybackStartup();
   await testPlaybackUriAccess();
   testSubtitleTimeline();
@@ -1104,6 +1239,7 @@ async function main() {
   testPreprocessing();
   await testDumpGroups();
   await testDumpExports();
+  testDumpCloseFailures();
   await testDumpCleanup();
   await testMediaFileWriter();
   await testRecordingHistory();
@@ -1112,4 +1248,6 @@ async function main() {
   await testCameraLifecycle();
   await testRecordingSegments();
 }
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+const mode = process.argv[3];
+(mode?.startsWith('metadata-') ? testMetadataCleanupFailure(mode) : (mode ? testDumpCloseFailure(mode) : main()))
+  .catch((error) => { console.error(error); process.exitCode = 1; });

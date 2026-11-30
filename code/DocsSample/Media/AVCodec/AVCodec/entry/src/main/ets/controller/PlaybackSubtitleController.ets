@@ -22,7 +22,7 @@ export class PlaybackSubtitleController {
   private timeline: SubtitleTimeline = new SubtitleTimeline();
   private revision: number = 0;
 
-  async selectAndLoad(): Promise<string> {
+  async selectAndLoad(isCurrent: () => boolean, onLoaded: (name: string) => void): Promise<string> {
     const request: number = ++this.revision;
     let result: string[] = [];
     try {
@@ -30,33 +30,34 @@ export class PlaybackSubtitleController {
       options.fileSuffixFilters = ['SRT|.srt', 'WebVTT|.vtt'];
       result = await new picker.DocumentViewPicker().select(options);
     } catch (error) {
-      if (request !== this.revision) { return ''; }
+      if (request !== this.revision || !isCurrent()) { return ''; }
       throw new Error('Unable to select subtitle: ' + JSON.stringify(error));
     }
-    if (request !== this.revision || result.length === 0) { return ''; }
-    return this.load(result[0]);
+    if (request !== this.revision || !isCurrent() || result.length === 0) { return ''; }
+    return this.load(result[0], isCurrent, onLoaded);
   }
 
-  async load(uri: string): Promise<string> {
+  async load(uri: string, isCurrent: () => boolean = (): boolean => true,
+    onLoaded: (name: string) => void = (_name: string): void => {}): Promise<string> {
     const request: number = ++this.revision;
     let content: string = '';
     try {
       const stat: fileIo.Stat = await fileIo.stat(uri);
-      if (request !== this.revision) { return ''; }
+      if (request !== this.revision || !isCurrent()) { return ''; }
       if (stat.size > PlaybackSubtitleController.MAX_FILE_BYTES) { throw new Error('Subtitle exceeds 4 MiB'); }
       content = await fileIo.readText(uri, { encoding: 'UTF-8' });
     } catch (error) {
-      if (request !== this.revision) { return ''; }
+      if (request !== this.revision || !isCurrent()) { return ''; }
       throw new Error('Unable to read subtitle: ' + JSON.stringify(error));
     }
-    if (request !== this.revision) { return ''; }
+    if (request !== this.revision || !isCurrent()) { return ''; }
     const name: string = uri.substring(uri.lastIndexOf('/') + 1);
     const cues = parseSubtitle(content, name);
-    if (request !== this.revision) { return ''; }
     if (cues.length === 0 || cues.length > PlaybackSubtitleController.MAX_CUES) {
       throw new Error('Invalid subtitle cue count');
     }
     this.timeline.setCues(cues);
+    onLoaded(name);
     return name;
   }
 

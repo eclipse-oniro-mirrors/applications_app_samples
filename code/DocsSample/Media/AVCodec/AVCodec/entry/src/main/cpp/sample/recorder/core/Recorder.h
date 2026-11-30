@@ -59,6 +59,7 @@ public:
     int32_t StopStart();
     // 等待后台收尾完成并释放录制资源；完成前不能启动下一次录制。
     int32_t StopEnd();
+    bool BindCameraInput(const std::string &sessionId);
     CleanupProgressInfo GetCleanupProgress() const { return cleanupProgress_.Snapshot(); }
     OperationFailureInfo GetFailure() const { return failure_.Snapshot(); }
     bool IsSessionActive() const { return sessionActive_.load(); }
@@ -90,6 +91,8 @@ private:
     void SecondaryVideoEncOutputAsyncThread();
     void SecondaryVideoEncOutputSyncThread();
     bool ProcessVideoOutputBuffer(CodecBufferInfo &bufferInfo, bool isPrimary, int64_t receivedAtUs);
+    bool PrepareSecondaryVideoOutput(std::shared_ptr<CodecBufferInfo> &bufferInfo,
+        std::shared_ptr<CodecBufferInfo> &pendingConfig, int64_t receivedAtUs);
     void RecordVideoOutputEos(CodecBufferInfo &bufferInfo, bool isPrimary, int64_t receivedAtUs);
     void RefreshStreamStorage(bool primary, bool force = false);
     void CaptureEncoderDescription(bool primary);
@@ -101,11 +104,12 @@ private:
     bool ProcessAudioOutputBuffer(CodecBufferInfo &bufferInfo);
     void ReleaseThread();
     void Release();
+    void ReleaseMediaPipeline();
     void ReleaseVideoEncoder();
     void ReleaseAudioEncoder();
     bool PrepareReleaseThread();
     void WaitForReleaseRequest();
-    void StartRelease();
+    bool StartRelease(bool cameraStopped = false);
     void AbortRecording(const char *reason);
     // 将编码器输出的原始视频码流写入诊断文件；失败只记录日志，不影响正常封装。
     void DumpVideoOutput(const CodecBufferInfo &bufferInfo, bool isPrimary);
@@ -197,6 +201,7 @@ private:
     RecorderWorker audioOutputWorker_;
     // 需要同时取得两把锁时，先取得mutex_。等待和日志只使用releaseMutex_。
     std::mutex releaseMutex_;
+    bool cameraInputBound_ = false;
     std::condition_variable doneCond_;
     std::thread (*releaseThreadFactory_)(std::function<void()>) = nullptr;
     std::unique_ptr<std::thread> releaseThread_ = nullptr;

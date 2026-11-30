@@ -527,7 +527,7 @@ int32_t Player::Init(SampleInfo &sampleInfo, bool *completionOwned)
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginInitialization(), AVCODEC_SAMPLE_ERR_ERROR,
         "Init is not allowed in state: %{public}d", static_cast<int32_t>(previousState));
     std::unique_lock<std::mutex> lock(mutex_);
-    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr) {
+    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr || audioRenderer_ != nullptr) {
         stateMachine_.AbortInitialization();
         AVCODEC_SAMPLE_LOGE("Player resources were not released before Init");
         return AVCODEC_SAMPLE_ERR_ERROR;
@@ -634,7 +634,7 @@ int32_t Player::Start()
         isVideoDone = videoDecContext_ == nullptr;
     }
     isStarted_ = true;
-    paused_ = appBackgrounded_.load() && !backgroundPlaybackEnabled_.load();
+    paused_ = ShouldPauseForBackground();
     backgroundPausedPlayback_ = paused_.load();
     audioWorkerRunning_ = audioDecContext_ != nullptr;
     bool videoStarted = false;
@@ -650,6 +650,7 @@ int32_t Player::Start()
         stateMachine_.BeginPause();
         diagnostics_.SetBackgroundPaused(true);
     }
+    ApplyBackgroundPolicy();
     if (!StartRelease()) {
         failure_.Record("release.thread.start", AVCODEC_SAMPLE_ERR_ERROR, "Start playback release thread failed");
         playbackFailed_ = true;
@@ -684,10 +685,8 @@ int32_t Player::StartPlaybackDecoders(bool &videoStarted)
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         return ret;
     }
-    if (appBackgrounded_.load() && !backgroundPlaybackEnabled_.load()) {
-        paused_ = true;
-        backgroundPausedPlayback_ = true;
-    }
+    paused_ = ShouldPauseForBackground();
+    backgroundPausedPlayback_ = paused_.load();
     std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
     if (!paused_.load() && audioRenderer_ != nullptr &&
         OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {

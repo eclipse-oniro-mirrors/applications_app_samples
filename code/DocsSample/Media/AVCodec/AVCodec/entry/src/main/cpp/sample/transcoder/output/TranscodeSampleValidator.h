@@ -20,7 +20,14 @@
 #include <cstdint>
 #include <string>
 
-bool ValidateTranscodeOutputSample(int32_t outputFd, int32_t videoTrack, int64_t targetUs, int64_t durationUs,
-                                   const std::atomic<bool> &cancelled, std::string &failure);
+struct TranscodeSampleResult {
+    int64_t actualPtsUs = -1;
+    int32_t stopCode = 0;
+    int32_t destroyCode = 0;
+    std::string failure;
+};
+
+TranscodeSampleResult ValidateTranscodeOutputSample(int32_t outputFd, int32_t videoTrack, int64_t targetUs,
+    int64_t durationUs, int64_t toleranceUs, const std::atomic<bool> &cancelled);
 
 #endif

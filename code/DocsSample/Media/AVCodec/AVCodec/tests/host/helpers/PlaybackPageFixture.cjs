@@ -47,7 +47,8 @@ function pageMethod(name) {
   throw Error('Unterminated page method: ' + name);
 }
 // Only the page adapter and page-specific subtitle/lifecycle hooks need an ArkUI fixture.
-const methods = ['aboutToDisappear', 'cancelRecordingStartup', 'selectSubtitleFile',
+const methods = ['aboutToDisappear', 'cancelRecordingStartup', 'selectSubtitleFile', 'updateSubtitle',
+  'isQueueEntryPlaying',
   'refreshPlaybackHistory', 'createPlaybackFlowHost', 'getPlaybackFlowOptions',
   'handlePlaybackFlowEvent', 'preparePlaybackView',
   'initializePlaybackView', 'showStartedPlayback', 'clearFinishedPlayback', 'showPlaybackStartFailure',
@@ -63,7 +64,8 @@ assert.equal(compiledPage.diagnostics.length, 0);
 
 function createView(f, page) {
   Object.assign(page, { pageActive: true, selectFilePath: 'A',
-    recordingRequestRevision: 0, recorderLaunch: { cancel: noOp }, subtitleSourcePath: '', configurationController: {},
+    recordingRequestRevision: 0, recorderLaunch: { cancel: noOp }, subtitleSourcePath: '', subtitleStyle: { delayMs: 0 },
+    configurationController: {},
     playerSettings: { audioVolume: 100, resumeLastPosition: false }, autoRecoveryEnabled: false,
     sliderDragging: false, thermalWarningActive: false,
     seekRequests: { isBusy: () => false, resetStatistics: noOp, cancel: noOp, waitForIdle: () => f.seekIdle() },

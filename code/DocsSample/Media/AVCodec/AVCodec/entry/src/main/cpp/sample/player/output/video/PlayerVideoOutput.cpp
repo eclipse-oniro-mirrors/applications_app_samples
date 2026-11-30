@@ -407,8 +407,13 @@ void Player::InitSyncVideoOutputContext()
         videoDecContext_->widthStride, videoDecContext_->heightStride, videoDecContext_->outputPixelFormat);
 }
 
-void Player::FinishVideoOutput()
+void Player::FinishVideoOutput(bool reachedEos)
 {
+    if (reachedEos && isStarted_.load() && !seekInProgress_.load()) {
+        // 跳转目标可能位于纯音频尾段。视频已到EOS时，本轮不会再有目标帧供音频等待。
+        renderSingleFrameAfterSeek_ = false;
+        StartAudioAfterVideoSeek();
+    }
     std::lock_guard<std::mutex> lock(doneMutex);
     if (seekInProgress_.load()) {
         AVCODEC_SAMPLE_LOGI("Video output paused for seek");
@@ -436,7 +441,8 @@ bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pa
 void Player::VideoDecOutputSyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
-    VideoFramePacer pacer;
+    VideoFramePacer pacer(sampleInfo_.video.frameRate);
+    bool reachedEos = false;
     // [Start decoder_sync_output_buffer]
     while (isStarted_) {
         // [StartExclude decoder_sync_output_buffer]
@@ -465,17 +471,19 @@ void Player::VideoDecOutputSyncThread()
         if (eos) {
             // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
             AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+            reachedEos = true;
             break;
         }
     }
     // [End decoder_sync_output_buffer]
-    FinishVideoOutput();
+    FinishVideoOutput(reachedEos);
 }
 
 void Player::VideoDecOutputAsyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
-    VideoFramePacer pacer;
+    VideoFramePacer pacer(sampleInfo_.video.frameRate);
+    bool reachedEos = false;
     while (isStarted_) {
         WaitIfPaused();
         CHECK_AND_BREAK_LOG(isStarted_, "VD Decoder output thread out");
@@ -497,8 +505,9 @@ void Player::VideoDecOutputAsyncThread()
         if (eos) {
             // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
             AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+            reachedEos = true;
             break;
         }
     }
-    FinishVideoOutput();
+    FinishVideoOutput(reachedEos);
 }

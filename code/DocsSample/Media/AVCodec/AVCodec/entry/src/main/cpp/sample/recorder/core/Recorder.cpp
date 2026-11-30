@@ -24,8 +24,13 @@
 Recorder::~Recorder()
 {
     // Release线程会访问Recorder成员；析构前必须等待它和所有工作线程退出。
-    StartRelease();
+    StartRelease(true);
     (void)WaitForDone();
+    if (audioCapturer_ != nullptr) {
+        // 采集服务仍可能使用旧句柄和已停用的回调上下文，保留到进程退出。
+        (void)audioCapturer_.release();
+        (void)audioEncContext_.release();
+    }
 }
 
 int32_t Recorder::Init(SampleInfo &sampleInfo)
@@ -34,6 +39,8 @@ int32_t Recorder::Init(SampleInfo &sampleInfo)
     CHECK_AND_RETURN_RET_LOG(!isStarted_, AVCODEC_SAMPLE_ERR_ERROR, "Already started.");
     CHECK_AND_RETURN_RET_LOG(videoEncoder_ == nullptr && muxer_ == nullptr,
                              AVCODEC_SAMPLE_ERR_ERROR, "Already started.");
+    CHECK_AND_RETURN_RET_LOG(audioCapturer_ == nullptr, AVCODEC_SAMPLE_ERR_ERROR,
+                             "Previous audio capturer release was not confirmed");
     {
         std::lock_guard<std::mutex> releaseLock(releaseMutex_);
         CHECK_AND_RETURN_RET_LOG(releaseCompleted_, AVCODEC_SAMPLE_ERR_ERROR,
@@ -166,6 +173,7 @@ int32_t Recorder::Start()
     CHECK_AND_RETURN_RET_LOG(!isStarted_, AVCODEC_SAMPLE_ERR_ERROR, "Already started.");
     CHECK_AND_RETURN_RET_LOG(encContext_ != nullptr && videoEncoder_ != nullptr && muxer_ != nullptr,
         AVCODEC_SAMPLE_ERR_ERROR, "Recorder is not initialized");
+    CHECK_AND_RETURN_RET_LOG(!isStopping_, AVCODEC_SAMPLE_ERR_ERROR, "Recorder is stopping");
     captureStartedUs_ = RecorderClockUs();
     if (frameReceiver_ != nullptr) {
         // 预览阶段可能已产生帧，开始录制时丢弃这些旧图像。
@@ -186,9 +194,15 @@ int32_t Recorder::Start()
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         failure_.Record("recorder.start", ret, "启动采集、编码或工作线程失败");
         sessionReport_.End("start_failed");
+        isStopping_ = true;
+        isStarted_ = false;
+        audioInputStopping_ = true;
+        videoInputStopping_ = true;
+        CancelWorkerWaits();
         lock.unlock();
-        StartRelease();
-        (void)WaitForDone();
+        if (StartRelease()) {
+            (void)WaitForDone();
+        }
         return ret;
     }
     sessionReport_.Event("encoder.started");

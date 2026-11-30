@@ -543,15 +543,21 @@ async function testSourceSelections() {
 function sessionFixture() {
   const events = [];
   const sessions = [];
+  const timers = new Map();
+  let timerId = 0;
   let hold;
-  let fail;
+  const failures = [];
   let failListener;
   async function call(id, method, value) {
     events.push({ id, method, value });
     if (hold?.method === method) {
       const gate = hold; hold = undefined; gate.entered.resolve(); await gate.release.promise;
     }
-    if (fail === method) { fail = undefined; throw Error('injected ' + method); }
+    const failure = failures.findIndex(item => item.method === method);
+    if (failure >= 0) {
+      const [item] = failures.splice(failure, 1);
+      throw Object.assign(Error('injected ' + method), { code: item.code });
+    }
   }
   const api = {
     SkipIntervals: { SECONDS_15: 15 },
@@ -581,10 +587,17 @@ function sessionFixture() {
     '@kit.AbilityKit': { wantAgent: { OperationType: { START_ABILITIES: 1 },
       WantAgentFlags: { UPDATE_PRESENT_FLAG: 1 }, getWantAgent: async () => ({}) } },
     '../common/utils/Logger': { default: { warn() {}, error() {} } }
+  }, {
+    setTimeout: fn => { timers.set(++timerId, fn); return timerId; },
+    clearTimeout: id => timers.delete(id)
   });
-  return { controller: new PlaybackSessionController(), events, sessions,
+  return { controller: new PlaybackSessionController(), events, sessions, timers,
+    runRetries() {
+      for (const [id, retry] of [...timers]) { timers.delete(id); retry(); }
+      return this.controller.operations;
+    },
     block(method) { hold = { method, entered: deferred(), release: deferred() }; return hold; },
-    fail(method) { fail = method; },
+    fail(method, code) { failures.push({ method, code }); },
     failListener(event) { failListener = event; } };
 }
 
@@ -662,7 +675,7 @@ async function testSessions() {
     assert.equal(metadata.at(-1).value.title, 'latest', 'Latest metadata wins on a reused session');
     assert.equal(reused.sessions.length, 1);
   }
-  for (const method of ['metadata', 'queue', 'activate', 'state']) {
+  for (const method of ['metadata', 'queue', 'activate']) {
     const failed = sessionFixture();
     failed.fail(method);
     await failed.controller.start(context, media('failed'), {});
@@ -690,6 +703,138 @@ async function testSessions() {
   await Promise.all([f.controller.stop(), f.controller.stop()]);
   assert.equal(f.events.filter(event => event.id === 1 && event.method === 'destroy').length, 1);
   console.info('AVSession: delayed startup, stop/replay, type changes, state ordering and cleanup failures passed');
+}
+
+async function testSessionStateRetry() {
+  for (const event of ['retry', 'fail twice', 'new state', 'new track', 'stop']) {
+    const f = sessionFixture();
+    await f.controller.start(context, media('old'), {});
+    f.fail('state');
+    f.controller.updateState(6, 1, 500_000, 3_000_000);
+    await f.controller.operations;
+    assert.equal(f.timers.size, 1, event);
+    if (event === 'new state') {
+      f.controller.updateState(3, 1, 1_000_000, 3_000_000);
+    } else if (event === 'new track') {
+      await f.controller.start(context, media('new'), {});
+    } else if (event === 'stop') {
+      await f.controller.stop();
+    } else if (event === 'fail twice') {
+      f.fail('state');
+    }
+    const retry = event === 'retry' || event === 'fail twice';
+    assert.equal(f.timers.size, retry ? 1 : 0, event);
+    await f.runRetries();
+    assert.equal(f.timers.size, 0, event);
+    const states = f.events.filter(item => item.method === 'state');
+    assert.equal(states.length, 3, event);
+    assert.equal(states.at(-1).value.state, event === 'stop' ? 4 : retry ? 6 : 3, event);
+    await f.controller.stop();
+  }
+  const initial = sessionFixture();
+  initial.fail('state');
+  await initial.controller.start(context, media('initial'), {});
+  await initial.runRetries();
+  checkEqual(initial.events.filter(event => event.method === 'state').length, 2,
+    'A transient first state failure is retried after activation');
+  await initial.controller.stop();
+}
+
+async function testSessionSwitchState() {
+  for (const updateNewTrack of [false, true]) {
+    const f = sessionFixture();
+    await f.controller.start(context, media('old'), {});
+    const waiting = f.block('state');
+    f.controller.updateState(6, 1, 44_000_000, 60_000_000);
+    await waiting.entered.promise;
+    f.controller.updateState(6, 1, 45_000_000, 60_000_000);
+    const starting = f.controller.start(context, { ...media('new'), durationMs: 3000 }, {});
+    if (updateNewTrack) {
+      f.controller.updateState(6, 1, 1_000_000, 3_000_000);
+    }
+    waiting.release.resolve();
+    await starting;
+    const written = f.events.filter(event => event.method === 'state').at(-1).value;
+    checkEqual(written.duration, 3000, 'New track duration matches its metadata');
+    checkEqual(written.position.elapsedTime, updateNewTrack ? 1000 : 0, 'Use the current track position');
+    checkEqual(written.state, updateNewTrack ? 6 : 3, 'Use the current track playback state');
+    await f.controller.stop();
+  }
+}
+
+async function testSessionDestroyRetry() {
+  const f = sessionFixture();
+  await f.controller.start(context, media('old'), {});
+  f.fail('destroy', 6600101);
+  await f.controller.stop();
+  const destroyAttempts = f.events.filter((event) => event.id === 0 && event.method === 'destroy').length;
+  assert.equal(destroyAttempts, 2, 'Retry a transient AVSession destroy failure');
+  await f.controller.start(context, media('new'), {});
+  assert.equal(f.sessions.length, 2, 'Start the next session after the old one is destroyed');
+  await f.controller.stop();
+  const stalled = sessionFixture();
+  let oldCalls = 0;
+  await stalled.controller.start(context, media('old'), { onPlay: () => oldCalls++ });
+  const previousPlay = stalled.sessions[0].listeners.get('play');
+  stalled.fail('destroy', 6600101);
+  stalled.fail('destroy', 6600101);
+  await stalled.controller.stop();
+  assert.equal(stalled.events.filter(event => event.method === 'destroy').length, 2);
+  previousPlay();
+  assert.equal(oldCalls, 0, 'A retained session cannot control playback');
+  stalled.fail('destroy', 6600101);
+  stalled.fail('destroy', 6600101);
+  await stalled.controller.start(context, media('blocked'), {});
+  assert.equal(stalled.sessions.length, 1, 'Keep the old session until its release is confirmed');
+  stalled.fail('destroy', 6600102);
+  await stalled.controller.start(context, media('available'), {});
+  assert.equal(stalled.sessions.length, 2, 'The SDK confirms the old session no longer exists');
+  await stalled.controller.stop();
+  console.info('AVSession cleanup: transient destroy failure is retried before the next session');
+}
+
+async function testDelayedSessionRecovery() {
+  const f = sessionFixture();
+  await f.controller.start(context, media('audio', false), {});
+  f.fail('destroy', 6600101);
+  f.fail('destroy', 6600101);
+  await f.controller.start(context, media('video'), {});
+  assert.equal(f.sessions.length, 1);
+  assert.equal(f.timers.size, 1);
+  f.controller.updateState(6, 1.5, 2000000, 60000000);
+  await f.runRetries();
+  assert.equal(f.sessions[1].type, 'video');
+  const current = f.events.filter(event => event.id === 1 && event.method === 'state').at(-1).value;
+  assert.equal(current.state, 6);
+  assert.equal(current.position.elapsedTime, 2000);
+  assert.equal(current.speed, 1.5);
+  await f.controller.stop();
+
+  for (const action of ['stop', 'switch', 'exhaust']) {
+    const stalled = sessionFixture();
+    await stalled.controller.start(context, media('audio', false), {});
+    for (let attempt = 0; attempt < (action === 'exhaust' ? 6 : 2); attempt++) {
+      stalled.fail('destroy', 6600101);
+    }
+    await stalled.controller.start(context, media('blocked'), {});
+    const staleRetry = [...stalled.timers.values()][0];
+    if (action === 'stop') {
+      await stalled.controller.stop();
+      staleRetry();
+      assert.equal(stalled.sessions.length, 1);
+    } else if (action === 'switch') {
+      await stalled.controller.start(context, media('new'), {});
+      staleRetry();
+      assert.equal(stalled.events.filter(event => event.method === 'metadata').at(-1).value.title, 'new');
+    } else {
+      await stalled.runRetries();
+      await stalled.runRetries();
+      assert.equal(stalled.events.filter(event => event.method === 'destroy').length, 6);
+      assert.equal(stalled.sessions.length, 1);
+    }
+    assert.equal(stalled.timers.size, 0);
+    await stalled.controller.stop();
+  }
 }
 
 function abLoopFixture() {
@@ -759,6 +904,10 @@ const completionGuard = setTimeout(() => {
   await testSessionListenerFailure();
   await testStaleSessionEvents();
   await testSessions();
+  await testSessionStateRetry();
+  await testSessionSwitchState();
+  await testSessionDestroyRetry();
+  await testDelayedSessionRecovery();
   await testAbLoopReconfiguration();
 })().catch(error => {
   console.error(error); process.exitCode = 1;

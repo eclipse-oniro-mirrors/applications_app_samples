@@ -18,6 +18,7 @@
 #include <limits>
 #include <GLES2/gl2ext.h>
 #include <native_buffer/native_buffer.h>
+#include "av_codec_sample_log.h"
 #include "../../../../../common/graphics/GlProgram.h"
 
 namespace {
@@ -95,7 +96,11 @@ void TranscodeGpuProcessor::OnFrame(void *context)
 bool TranscodeGpuProcessor::DrawTexture()
 {
     std::array<GLfloat, MATRIX_ELEMENTS> matrix {};
-    if (OH_NativeImage_GetTransformMatrixV2(image_, matrix.data()) != 0) { return false; }
+    const int32_t transform = OH_NativeImage_GetTransformMatrixV2(image_, matrix.data());
+    if (transform != 0) {
+        AVCODEC_SAMPLE_LOGE("Read OpenGL transcode transform failed, code=%{public}d", transform);
+        return false;
+    }
     glViewport(0, 0, targetWidth_, targetHeight_);
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -120,15 +125,26 @@ bool TranscodeGpuProcessor::DrawTexture()
     glDrawArrays(GL_TRIANGLE_STRIP, 0, VERTICES);
     glDisableVertexAttribArray(position);
     glDisableVertexAttribArray(coordinate);
-    return glGetError() == GL_NO_ERROR;
+    const GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        AVCODEC_SAMPLE_LOGE("OpenGL transcode draw failed, error=%{public}u", error);
+    }
+    return error == GL_NO_ERROR;
 }
 
 bool TranscodeGpuProcessor::Draw(int64_t timestampUs)
 {
-    if (!Available() || timestampUs < 0 || timestampUs > std::numeric_limits<int64_t>::max() / NS_PER_US ||
-        OH_NativeImage_UpdateSurfaceImage(image_) != 0) { return false; }
+    if (!Available() || timestampUs < 0 || timestampUs > std::numeric_limits<int64_t>::max() / NS_PER_US) {
+        return false;
+    }
+    const int32_t updateResult = OH_NativeImage_UpdateSurfaceImage(image_);
+    if (updateResult != 0) {
+        AVCODEC_SAMPLE_LOGE("Update OpenGL transcode image failed, code=%{public}d", updateResult);
+        return false;
+    }
     available_.fetch_sub(1);
-    return DrawTexture() && egl_.Present(timestampUs * NS_PER_US);
+    const int64_t timestampNs = timestampUs * NS_PER_US;
+    return egl_.PrepareFrame(timestampNs) && DrawTexture() && egl_.Present(timestampNs);
 }
 
 TranscodeGpuProcessor::~TranscodeGpuProcessor()
