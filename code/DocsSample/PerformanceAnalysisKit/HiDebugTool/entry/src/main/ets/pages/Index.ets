@@ -94,7 +94,7 @@ struct Index {
           .width('60%')
           .height('5%')
           // 添加点击事件
-          .onClick(testBackTrace);
+          .onClick(testHiDebugBackTrace);
 
         Button('testAsyncContext')
           .type(ButtonType.Capsule)
