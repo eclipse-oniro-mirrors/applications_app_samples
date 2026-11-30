@@ -33,6 +33,7 @@ struct Index {
     { path: 'scenes/TabsArea', title: $r('app.string.scene_tabs_area') },
     { path: 'scenes/CustomTabs', title: $r('app.string.scene_custom_tabs') },
     { path: 'scenes/Rolling', title: $r('app.string.scene_rolling') },
+    { path: 'scenes/DynamicBar', title: $r('app.string.scene_dynamic_bar') },
     { path: 'scenes/Columns', title: $r('app.string.scene_columns') },
     { path: 'scenes/Rotation', title: $r('app.string.scene_rotation') }
   ];
