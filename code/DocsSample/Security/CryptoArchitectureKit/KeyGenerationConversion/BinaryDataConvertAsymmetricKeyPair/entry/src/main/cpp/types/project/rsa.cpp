@@ -18,7 +18,7 @@
 #include "CryptoArchitectureKit/crypto_asym_key.h"
 #include "file.h"
 
-OH_Crypto_ErrCode doTestDataConvertAsymKey()
+OH_Crypto_ErrCode DoTestDataConvertAsymKey()
 {
     OH_CryptoAsymKeyGenerator *ctx = nullptr;
     OH_Crypto_ErrCode ret;

@@ -19,21 +19,21 @@
 static napi_value NAPI_Global_doTestEccDataConvert(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestEccDataConvert(), &ret);
+    napi_create_int32(env, DoTestEccDataConvert(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestEccPointUncompressedToCompressed(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestEccPointUncompressedToCompressed(), &ret);
+    napi_create_int32(env, DoTestEccPointUncompressedToCompressed(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestEccPointCompressedToPoint(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestEccPointCompressedToPoint(), &ret);
+    napi_create_int32(env, DoTestEccPointCompressedToPoint(), &ret);
     return ret;
 }
 
