@@ -64,7 +64,7 @@ flowchart LR
 
 ### 预览和录制规格
 
-页面取得相机权限与 XComponent 的 Surface ID 后，由 C++ 创建普通录像模式的相机会话。相机优先选支持普通视频输出的后置相机。录像规格优先选 1280×720，缺少这一档时，在所选相机支持的 8 位 YUV 录像规格里选像素面积最小的一档。帧率在该规格范围内尽量接近 30 帧每秒。录制开始和结束时，相机会话短暂停止以增删视频输出，然后恢复预览。[相机会话](entry/src/main/cpp/capabilities/camera_session.cpp) · [Camera Native 开发指南](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/camera-dev-native)
+页面取得相机权限与 XComponent 的 Surface ID 后，由 C++ 创建普通录像模式的相机会话。相机优先选支持普通视频输出的后置相机。录像规格优先选 1280×720，缺少这一档时，在所选相机支持的 8 位 YUV 录像规格里选像素面积最小的一档。帧率在该规格范围内尽量接近 30 帧每秒。录制开始和结束时，相机会话短暂停止以增删视频输出，然后恢复预览。系统接口用法参见官方 Camera Native 开发指南。[相机会话](entry/src/main/cpp/capabilities/camera_session.cpp)
 
 ### 编码线程与输入方式
 

@@ -267,9 +267,11 @@ bool TranscodeJob::InitializeRemuxAudioTracks()
     return true;
 }
 
-bool TranscodeJob::RunRemux()
+bool TranscodeJob::InitializeRemuxOutput()
 {
-    if (!CheckStorage(true) || !InitializeDemuxer()) { return false; }
+    if (!CheckStorage(true) || !InitializeDemuxer()) {
+        return false;
+    }
     muxer_ = OH_AVMuxer_Create(options_.outputFd, AV_OUTPUT_FORMAT_MPEG_4);
     videoCopyBuffer_ = OH_AVBuffer_Create(VIDEO_COPY_BUFFER_SIZE);
     if (muxer_ == nullptr || videoCopyBuffer_ == nullptr ||
@@ -278,12 +280,22 @@ bool TranscodeJob::RunRemux()
             "Source video is not MP4-compatible") || !InitializeRemuxAudioTracks()) {
         return false;
     }
-    if (!Check(OH_AVMuxer_Start(muxer_), "Start remux container")) { return false; }
+    if (!Check(OH_AVMuxer_Start(muxer_), "Start remux container")) {
+        return false;
+    }
     if (!Snapshot().subtitleTracks.empty()) {
         AddValidationNote("Subtitle tracks were detected but are not copied: "
             "the native MP4 muxer API supports audio/video tracks only");
     }
     muxStarted_ = true;
+    return true;
+}
+
+bool TranscodeJob::RunRemux()
+{
+    if (!InitializeRemuxOutput()) {
+        return false;
+    }
     auto lastProgress = TranscodeMetrics::Clock::now();
     while (!cancelled_.load() && !(encoderOutputDone_ && audioDone_)) {
         bool advanced = false;

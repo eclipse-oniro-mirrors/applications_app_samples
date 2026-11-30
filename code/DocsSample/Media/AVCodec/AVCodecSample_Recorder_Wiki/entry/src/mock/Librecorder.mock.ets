@@ -18,7 +18,7 @@ class RecorderMock {
     return Promise.resolve(true);
   }
 
-  public start(_fd: number, _synchronous: boolean, _surface: boolean): Promise<boolean> {
+  public start(_fd: number, _synchronous: boolean, _useEncoderWindow: boolean): Promise<boolean> {
     return Promise.resolve(true);
   }
 

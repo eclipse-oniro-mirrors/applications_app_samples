@@ -36,7 +36,8 @@ class OutputSampleDecoder {
 public:
     OutputSampleDecoder(int64_t targetUs, int64_t durationUs, int64_t toleranceUs,
         const std::atomic<bool> &cancelled, TranscodeSampleResult &result)
-        : targetUs_(targetUs), durationUs_(durationUs), toleranceUs_(toleranceUs), cancelled_(cancelled), result_(result)
+        : targetUs_(targetUs), durationUs_(durationUs), toleranceUs_(toleranceUs),
+          cancelled_(cancelled), result_(result)
     {
     }
     void Close();

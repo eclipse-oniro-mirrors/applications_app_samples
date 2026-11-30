@@ -17,7 +17,7 @@
 | 同步模式 · Surface模式 | 通过。单 H.264 视频轨，1280×720，128 帧，5.13 秒，解码到片尾。 |
 | 异步模式 · buffer模式 | 通过。单 H.264 视频轨，1280×720，124 帧，4.97 秒，解码到片尾。 |
 | 同步模式 · buffer模式 | 通过。单 H.264 视频轨，1280×720，122 帧，4.89 秒，解码到片尾。 |
-| 无 720p 时选最低分辨率 | 待验证。需要仅提供其他分辨率的相机，或在宿主测试中构造相机能力清单。 |
+| 无 720p 时选最低分辨率 | 待验证。需要不支持 720p 的相机，或在宿主测试中构造相应的相机能力清单。 |
 | 拒绝权限、取消保存和保存失败后重试 | 待验证。分别检查预览未打开、取消后按钮可再次使用，以及重试保存同一段成品。 |
 
 真机按表中顺序每种录制一次。系统文件选择器保存了四份成品。使用 FFprobe 读取 MP4 轨道、分辨率、帧数和时长，再用 FFmpeg 将每份视频解码到片尾。日志中四次均先记录 `Video encoder reached EOS`，随后记录 `Recording resources released: completed`。[编码输出](entry/src/main/cpp/sample/recorder/output/video/RecorderVideoOutput.cpp) · [录制释放](entry/src/main/cpp/sample/recorder/core/RecorderRelease.cpp)

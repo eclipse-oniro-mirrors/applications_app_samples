@@ -73,7 +73,8 @@ void OnPlaybackCompleted(void *context, const PlaybackCompletion &result)
 uint64_t ConsumeFrames(OH_NativeImage *image, const std::atomic<bool> &done)
 {
     uint64_t count = 0;
-    while (true) {
+    bool drained = false;
+    while (!drained) {
         OHNativeWindowBuffer *buffer = nullptr;
         int32_t fence = -1;
         if (OH_NativeImage_AcquireNativeWindowBuffer(image, &buffer, &fence) == 0 && buffer != nullptr) {
@@ -82,11 +83,12 @@ uint64_t ConsumeFrames(OH_NativeImage *image, const std::atomic<bool> &done)
             }
             continue;
         }
-        if (done.load()) {
-            return count;
+        drained = done.load();
+        if (!drained) {
+            std::this_thread::sleep_for(POLL_INTERVAL);
         }
-        std::this_thread::sleep_for(POLL_INTERVAL);
     }
+    return count;
 }
 
 bool RunPlayback(Player &player, SampleInfo &config, ProbeCompletion &completion, PlaybackInfo &info)

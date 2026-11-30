@@ -53,7 +53,7 @@
       "value": "异步模式 · buffer模式"
     },
     {
-      "name": "async_surface",
+      "name": "async_encoder_window",
       "value": "异步模式 · Surface模式"
     },
     {
@@ -77,7 +77,7 @@
       "value": "同步模式 · buffer模式"
     },
     {
-      "name": "sync_surface",
+      "name": "sync_encoder_window",
       "value": "同步模式 · Surface模式"
     }
   ]

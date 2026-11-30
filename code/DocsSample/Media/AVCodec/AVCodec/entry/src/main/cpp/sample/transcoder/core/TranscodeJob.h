@@ -205,7 +205,9 @@ private:
     bool CapturePreview();
     bool BuildPreview(const TranscodeFrames::Layout &input, bool original,
         TranscodeFrames::Layout &output, std::vector<uint8_t> &rgba);
+    bool RunCodecPipeline();
     bool RunRemux();
+    bool InitializeRemuxOutput();
     bool CopyVideoSample(bool &advanced);
     bool CheckPipelineProgress(bool advanced, TranscodeMetrics::Clock::time_point &lastProgress, const char *detail);
     double OutputFrameRate() const;

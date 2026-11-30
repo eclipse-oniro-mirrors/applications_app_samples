@@ -403,7 +403,7 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
     // 一次取帧共用同一份等待预算，用单调时钟累计查询和读取格式的耗时。
     const auto started = std::chrono::steady_clock::now();
     int64_t remainingUs = timeoutUs;
-    while (true) {
+    do {
         const int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &info.bufferIndex, remainingUs);
         if (ret == AV_ERR_OK) {
             OH_AVBuffer *buffer = OH_VideoDecoder_GetOutputBuffer(decoder_, info.bufferIndex);
@@ -424,7 +424,7 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
             int32_t height = 0;
             auto format =
                 std::shared_ptr<OH_AVFormat>(OH_VideoDecoder_GetOutputDescription(decoder_), OH_AVFormat_Destroy);
-            CHECK_AND_BREAK_LOG(format != nullptr, "Format is nullptr.");
+            CHECK_AND_RETURN_RET_LOG(format != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Format is nullptr.");
             // 获取到变化后的视频宽、高、跨距。
             bool getIntRet = OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_PIC_WIDTH, &width) &&
                              OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_PIC_HEIGHT, &height);
@@ -437,7 +437,7 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
              * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_LEFT, &cropLeft);
              * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_RIGHT, &cropRight);
              */
-            CHECK_AND_BREAK_LOG(getIntRet, "Decoder get int value failed.");
+            CHECK_AND_RETURN_RET_LOG(getIntRet, AVCODEC_SAMPLE_ERR_ERROR, "Decoder get int value failed.");
             AVCODEC_SAMPLE_LOGI("Stream Changed. Width: %{public}i, height: %{public}i", width, height);
         } else {
             AVCODEC_SAMPLE_LOGE("Query output buffer failed, ret: %{public}d", ret);
@@ -447,14 +447,11 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
         if (timeoutUs >= 0) {
             const auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now() - started).count();
-            if (elapsedUs >= timeoutUs) {
-                // 交回输出线程，先检查停止或Seek，再决定是否重试。
-                return AVCODEC_SAMPLE_ERR_AGAIN;
-            }
             remainingUs = timeoutUs - elapsedUs;
         }
-    }
-    return AVCODEC_SAMPLE_ERR_ERROR;
+    } while (timeoutUs < 0 || remainingUs > 0);
+    // 交回输出线程，先检查停止或Seek，再决定是否重试。
+    return AVCODEC_SAMPLE_ERR_AGAIN;
 }
 // [End decoder_sync_get_outputbuffer]
 

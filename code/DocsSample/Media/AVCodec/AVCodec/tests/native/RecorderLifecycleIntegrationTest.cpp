@@ -453,7 +453,9 @@ void TestSecondaryOutputConfiguration()
     Require(recorder.StopEnd() == 0, "Close both streams with the selected configuration");
     Require(g_outputConfigWrites == 1 && g_videoWrites == DUAL_OUTPUT_COUNT,
         "Write only the final secondary configuration, before the first sample");
-    Require(g_videoFrees == DUAL_OUTPUT_COUNT * 2, "Return both configuration indices and ordinary frames");
+    constexpr int buffersPerOutput = 2;
+    Require(g_videoFrees == DUAL_OUTPUT_COUNT * buffersPerOutput,
+        "Return both configuration indices and ordinary frames");
 }
 
 bool WaitForPendingRelease(const Recorder &recorder)
@@ -961,9 +963,11 @@ void TestCaptureReleaseUnconfirmed()
         Require(recorder.IsSessionActive() && recorder.GetFailure().stage == "recorder.audio.capture.release",
             "Unconfirmed capture release retains the session");
         const auto timeline = recorder.GetSessionReport().timeline;
-        Require(std::none_of(timeline.begin(), timeline.end(), [](const SessionTimelineEvent &event) {
+        const auto isReleased = [](const SessionTimelineEvent &event) {
             return event.stage == "native.released";
-        }), "An unconfirmed release does not authorize ArkTS to close the session");
+        };
+        Require(std::none_of(timeline.begin(), timeline.end(), isReleased),
+            "An unconfirmed release does not authorize ArkTS to close the session");
         Require(recorder.Init(info) != 0, "Retained capture blocks new recording");
     }
     Require(g_retainedCapturer != nullptr && g_audioContext != nullptr && g_audioContext->isDestroyed.load(),

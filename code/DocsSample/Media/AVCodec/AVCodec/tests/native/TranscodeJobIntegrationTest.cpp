@@ -27,6 +27,10 @@
 #include "TestCheck.h"
 #include "sample/transcoder/core/TranscodeJob.h"
 
+namespace {
+constexpr uint32_t REMUX_AUDIO_TRACK_COUNT = 2;
+}
+
 struct OH_AVFormat {
     std::map<std::string, int64_t> numbers;
     std::map<std::string, double> decimals;
@@ -49,7 +53,7 @@ struct OH_AVDemuxer {
     int samples = 0;
     bool checkingOutput = false;
     int64_t targetUs = 0;
-    int audioReads[2] {};
+    int audioReads[REMUX_AUDIO_TRACK_COUNT] {};
 };
 struct OH_AVMuxer {
     int fd;
@@ -80,6 +84,10 @@ constexpr OH_AVErrCode START_FAILURE = AV_ERR_UNKNOWN;
 constexpr OH_AVErrCode FINALIZE_FAILURE = AV_ERR_OPERATE_NOT_PERMIT;
 constexpr OH_AVErrCode DESTROY_FAILURE = AV_ERR_INVALID_VAL;
 constexpr uint32_t VIDEO_TRACK = 0;
+constexpr uint32_t REMUX_TRACK_COUNT = 1 + REMUX_AUDIO_TRACK_COUNT;
+constexpr int REMUX_READS_PER_SAMPLE = 2;
+constexpr auto REMUX_CANCEL_FALLBACK = std::chrono::seconds(2);
+constexpr size_t VALIDATION_SAMPLE_POINT_COUNT = 3;
 constexpr int64_t DEEP_DURATION_US = 12000000;
 constexpr int64_t LATE_FRAME_US = 11500000;
 constexpr int64_t VARIABLE_FRAME_OFFSET_US = 75000;
@@ -217,8 +225,9 @@ void CheckRelease()
     std::vector<std::string> expected;
     const Scenario scenario = g_observation.scenario;
     const bool decoderStartFailed = scenario == Scenario::DECODER_START_FAILURE;
-    const bool validationPassed = scenario == Scenario::SUCCESS || scenario == Scenario::ENCODED_EMPTY_EOS_WITH_PAYLOAD ||
-        scenario == Scenario::ENCODED_TAIL_WITH_EOS || scenario == Scenario::CANCEL_DURING_CLEANUP ||
+    const bool validationPassed = scenario == Scenario::SUCCESS ||
+        scenario == Scenario::ENCODED_EMPTY_EOS_WITH_PAYLOAD || scenario == Scenario::ENCODED_TAIL_WITH_EOS ||
+        scenario == Scenario::CANCEL_DURING_CLEANUP ||
         scenario == Scenario::CANCEL_AFTER_COMPLETION || scenario == Scenario::STOP_FAILURE;
     if (validationPassed || scenario == Scenario::FINALIZE_FAILURE) {
         expected.emplace_back("muxer.stop");
@@ -578,15 +587,17 @@ OH_AVErrCode FakeAVDemuxerReadSampleBuffer(OH_AVDemuxer *demuxer, uint32_t track
     sample->attr = {};
     if (g_observation.scenario == Scenario::REMUX_EMPTY) {
         ++g_observation.remuxReads;
-        if (std::chrono::steady_clock::now() - g_observation.started > std::chrono::seconds(2)) {
+        if (std::chrono::steady_clock::now() - g_observation.started > REMUX_CANCEL_FALLBACK) {
             g_observation.job->Cancel();
         }
         return AV_ERR_OK;
     }
-    if (g_observation.scenario == Scenario::REMUX_INTERMITTENT && ++g_observation.remuxReads % 2 == 1) {
+    if (g_observation.scenario == Scenario::REMUX_INTERMITTENT &&
+        ++g_observation.remuxReads % REMUX_READS_PER_SAMPLE != 0) {
         return AV_ERR_OK;
     }
-    if (g_observation.scenario == Scenario::REMUX_ALL_AUDIO && trackIndex > VIDEO_TRACK && trackIndex <= 2) {
+    if (g_observation.scenario == Scenario::REMUX_ALL_AUDIO &&
+        trackIndex > VIDEO_TRACK && trackIndex < REMUX_TRACK_COUNT) {
         const int reads = ++demuxer->audioReads[trackIndex - 1];
         if (reads > static_cast<int>(trackIndex)) {
             sample->attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
@@ -619,8 +630,8 @@ OH_AVErrCode FakeAVDemuxerSeekToTime(OH_AVDemuxer *demuxer, int64_t timeMs, OH_A
     if (!demuxer->checkingOutput) {
         return AV_ERR_UNSUPPORT;
     }
-    constexpr int64_t US_PER_MS = 1000;
-    demuxer->targetUs = timeMs * US_PER_MS;
+    constexpr int64_t usPerMs = 1000;
+    demuxer->targetUs = timeMs * usPerMs;
     return AV_ERR_OK;
 }
 
@@ -629,8 +640,9 @@ extern "C" OH_AVErrCode FakeAVDemuxerSelectTrackByID(OH_AVDemuxer *, uint32_t tr
 static_assert(std::is_same_v<decltype(&FakeAVDemuxerSelectTrackByID), decltype(&OH_AVDemuxer_SelectTrackByID)>);
 OH_AVErrCode FakeAVDemuxerSelectTrackByID(OH_AVDemuxer *, uint32_t trackIndex)
 {
-    return trackIndex == VIDEO_TRACK || (g_observation.scenario == Scenario::REMUX_ALL_AUDIO && trackIndex <= 2) ?
-        AV_ERR_OK : AV_ERR_INVALID_VAL;
+    const bool selectable = trackIndex == VIDEO_TRACK ||
+        (g_observation.scenario == Scenario::REMUX_ALL_AUDIO && trackIndex < REMUX_TRACK_COUNT);
+    return selectable ? AV_ERR_OK : AV_ERR_INVALID_VAL;
 }
 
 extern "C" OH_AVFormat *FakeAVFormatCreateAudioFormat(const char *, int32_t, int32_t)
@@ -812,7 +824,8 @@ OH_AVErrCode FakeAVMuxerWriteSampleBuffer(OH_AVMuxer *muxer, uint32_t trackIndex
     if (g_observation.scenario == Scenario::CANCEL) {
         Require(g_observation.job->Cancel(), "Accept cancellation before the final result is committed");
     }
-    return write(muxer->fd, sample->bytes.data(), static_cast<size_t>(sample->attr.size)) == FRAME_BYTES ? AV_ERR_OK : AV_ERR_UNKNOWN;
+    const auto written = write(muxer->fd, sample->bytes.data(), static_cast<size_t>(sample->attr.size));
+    return written == FRAME_BYTES ? AV_ERR_OK : AV_ERR_UNKNOWN;
 }
 
 extern "C" OH_AVSource *FakeAVSourceCreateWithFD(int32_t fd, int64_t offset, int64_t size)
@@ -844,7 +857,8 @@ static_assert(std::is_same_v<decltype(&FakeAVSourceGetSourceFormat), decltype(&O
 OH_AVFormat *FakeAVSourceGetSourceFormat(OH_AVSource *)
 {
     auto *format = new OH_AVFormat;
-    format->numbers[OH_MD_KEY_TRACK_COUNT] = g_observation.scenario == Scenario::REMUX_ALL_AUDIO ? 3 : 1;
+    format->numbers[OH_MD_KEY_TRACK_COUNT] =
+        g_observation.scenario == Scenario::REMUX_ALL_AUDIO ? REMUX_TRACK_COUNT : 1;
     format->numbers[OH_MD_KEY_DURATION] = g_observation.scenario >= Scenario::SAMPLE_LATE_FRAME ?
         DEEP_DURATION_US : SOURCE_DURATION_US;
     return format;
@@ -856,7 +870,7 @@ static_assert(std::is_same_v<decltype(&FakeAVSourceGetTrackFormat), decltype(&OH
 OH_AVFormat *FakeAVSourceGetTrackFormat(OH_AVSource *, uint32_t trackIndex)
 {
     if (trackIndex != VIDEO_TRACK) {
-        if (g_observation.scenario != Scenario::REMUX_ALL_AUDIO || trackIndex > 2) {
+        if (g_observation.scenario != Scenario::REMUX_ALL_AUDIO || trackIndex >= REMUX_TRACK_COUNT) {
             return nullptr;
         }
         auto *audio = new OH_AVFormat;
@@ -1305,7 +1319,9 @@ void TestSampleTimeRange()
     const auto late = Run(Scenario::SAMPLE_LATE_FRAME, true);
     Require(late.state == STATE_FINISHED && late.sampleValidation == "warning",
         "A late frame cannot validate the beginning and middle of the output");
-    Require(late.samplePoints.size() == 3 && late.samplePoints[0].find("actualUs=11500000") != std::string::npos,
+    const std::string expectedActualTime = "actualUs=" + std::to_string(LATE_FRAME_US);
+    Require(late.samplePoints.size() == VALIDATION_SAMPLE_POINT_COUNT &&
+        late.samplePoints.front().find(expectedActualTime) != std::string::npos,
         "Report actual and requested sample timestamps");
     const auto variable = Run(Scenario::SAMPLE_VARIABLE_RATE, true);
     Require(variable.sampleValidation == "passed", "Varying frame intervals inside the tolerance are accepted");
@@ -1321,12 +1337,15 @@ void TestSampleCleanupFailure()
         stop.cleanupFailure.stage == "sample.decoder.stop" && stop.cleanupFailure.code == START_FAILURE,
         "Report sample Stop failure and defer publication of the validated video");
     const auto destroy = Run(Scenario::SAMPLE_READ_AND_DESTROY_FAILURE, true);
-    Require(destroy.recoverableOutput && destroy.cleanupUnconfirmed && destroy.cleanupFailure.stage == "sample.decoder.destroy" &&
-        destroy.cleanupFailure.code == DESTROY_FAILURE && g_observation.sampleDecoders == 1 &&
+    Require(destroy.recoverableOutput && destroy.cleanupUnconfirmed &&
+        destroy.cleanupFailure.stage == "sample.decoder.destroy" && destroy.cleanupFailure.code == DESTROY_FAILURE &&
+        g_observation.sampleDecoders == 1 &&
         g_observation.sampleDestroyAttempts == 1, "Preserve the Destroy error and stop further sample decoding");
-    Require(std::any_of(destroy.validationNotes.begin(), destroy.validationNotes.end(), [](const std::string &note) {
+    const auto isDecodeFailure = [](const std::string &note) {
         return note.find("feed compressed sample") != std::string::npos;
-    }), "Decode failure is preserved when Destroy also fails");
+    };
+    Require(std::any_of(destroy.validationNotes.begin(), destroy.validationNotes.end(), isDecodeFailure),
+        "Decode failure is preserved when Destroy also fails");
 }
 
 void TestRemuxProgress()

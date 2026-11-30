@@ -14,6 +14,9 @@
  */
 
 #include "../core/Recorder.h"
+#include <algorithm>
+#include <iterator>
+#include <string_view>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 
@@ -24,6 +27,28 @@ namespace {
 constexpr size_t MAX_STAGE_RESULT_LENGTH = 128;
 constexpr int64_t MICROSECOND = 1000000;
 constexpr uint32_t VIDEO_OUTPUT_LOG_FREQUENCY = 120;
+constexpr std::string_view CAMERA_CLEANUP_PREFIX = "camera.cleanup.";
+
+struct RecorderStage {
+    std::string_view name;
+    const char *stopReason = nullptr;
+};
+
+constexpr RecorderStage RECORDER_STAGES[] = {
+    {"camera.started"},
+    {"camera.failed", "camera_failed"},
+    {"camera.released"},
+    {"files.closed"},
+    {"files.close_failed", "file_close_failed"},
+    {"camera.frame_end"},
+    {"camera.frame_end_timeout", "camera_frame_end_timeout"},
+    {"storage.stop_requested", "low_space"},
+    {"stop.requested", "user_stop"},
+    {"camera.stop_timeout"},
+    {"camera.release_timeout"},
+    {"camera.release_unconfirmed"},
+    {"camera.feed_stop_unconfirmed"},
+};
 }
 
 void Recorder::RefreshStreamStorage(bool primary, bool force)
@@ -54,17 +79,15 @@ void Recorder::MarkStage(const std::string &id, const std::string &stage, const 
     if (id.empty() || id != sessionReport_.Snapshot().id || result.size() > MAX_STAGE_RESULT_LENGTH) {
         return;
     }
-    if (stage == "camera.started" || stage == "camera.failed" || stage == "camera.released" ||
-        stage == "files.closed" || stage == "files.close_failed" || stage == "camera.frame_end" ||
-        stage == "camera.frame_end_timeout" || stage == "storage.stop_requested" || stage == "stop.requested" ||
-        stage == "camera.stop_timeout" || stage == "camera.release_timeout" || stage == "camera.release_unconfirmed" ||
-        stage == "camera.feed_stop_unconfirmed" || stage.compare(0, sizeof("camera.cleanup.") - 1, "camera.cleanup.") == 0) {
-        sessionReport_.Event(stage, result);
-        if (stage == "stop.requested") { sessionReport_.End("user_stop"); }
-        if (stage == "storage.stop_requested") { sessionReport_.End("low_space"); }
-        if (stage == "camera.failed") { sessionReport_.End("camera_failed"); }
-        if (stage == "files.close_failed") { sessionReport_.End("file_close_failed"); }
-        if (stage == "camera.frame_end_timeout") { sessionReport_.End("camera_frame_end_timeout"); }
+    const auto match = std::find_if(std::begin(RECORDER_STAGES), std::end(RECORDER_STAGES),
+        [&stage](const RecorderStage &entry) { return entry.name == stage; });
+    if (match == std::end(RECORDER_STAGES) &&
+        stage.compare(0, CAMERA_CLEANUP_PREFIX.size(), CAMERA_CLEANUP_PREFIX) != 0) {
+        return;
+    }
+    sessionReport_.Event(stage, result);
+    if (match != std::end(RECORDER_STAGES) && match->stopReason != nullptr) {
+        sessionReport_.End(match->stopReason);
     }
 }
 

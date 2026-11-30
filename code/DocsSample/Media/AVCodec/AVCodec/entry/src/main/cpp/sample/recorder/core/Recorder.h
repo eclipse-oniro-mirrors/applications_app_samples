@@ -104,6 +104,7 @@ private:
     bool ProcessAudioOutputBuffer(CodecBufferInfo &bufferInfo);
     void ReleaseThread();
     void Release();
+    void ReleaseMediaPipeline();
     void ReleaseVideoEncoder();
     void ReleaseAudioEncoder();
     bool PrepareReleaseThread();

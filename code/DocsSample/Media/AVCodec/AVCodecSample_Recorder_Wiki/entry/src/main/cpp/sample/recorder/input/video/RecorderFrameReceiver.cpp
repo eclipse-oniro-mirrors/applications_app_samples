@@ -75,7 +75,8 @@ bool CopyPlanes(const OH_ImageBufferData &data, OH_AVBuffer *destination, int32_
     RecorderFrames::Plane u;
     RecorderFrames::Plane v;
     const bool copied = countValid &&
-        RecorderFrames::ResolveYuv420Planes(mapped, planes.planeCount, layout, data.bufferSize, width, height, y, u, v) &&
+        RecorderFrames::ResolveYuv420Planes(mapped, planes.planeCount, layout, data.bufferSize,
+            width, height, y, u, v) &&
         RecorderFrames::CopyNv12(static_cast<const uint8_t *>(address), data.bufferSize, y, u, v,
             OH_AVBuffer_GetAddr(destination), static_cast<size_t>(capacity), width, height, stride, sliceHeight);
     const bool unmapped = CheckResult(OH_NativeBuffer_Unmap(data.nativeBuffer), "Unmap camera image");

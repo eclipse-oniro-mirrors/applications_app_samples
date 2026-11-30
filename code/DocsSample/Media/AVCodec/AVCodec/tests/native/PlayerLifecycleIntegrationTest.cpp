@@ -850,8 +850,8 @@ void TestSeekAndTrackFailures()
 void TestSeekRendererReleaseFailure(bool persistent)
 {
     g_boundary = {};
-    constexpr int FINAL_RELEASE_ATTEMPTS = 2;
-    g_rendererReleaseFailures = persistent ? FINAL_RELEASE_ATTEMPTS : 1;
+    constexpr int finalReleaseAttempts = 2;
+    g_rendererReleaseFailures = persistent ? finalReleaseAttempts : 1;
     {
         Completion done;
         Player player;
@@ -1064,11 +1064,14 @@ void TestBackgroundDuringSeek(bool returnToForeground, bool manualPause)
     auto info = Input(done);
     Require(player.Init(info) == 0 && player.Start() == 0, "Start playback before seek");
     if (manualPause) { Require(player.Pause() == 0, "Pause manually before seek"); }
-    std::promise<void> entered;
+    const auto entered = std::make_shared<std::promise<void>>();
     std::promise<void> unblock;
-    auto enteredFuture = entered.get_future();
-    auto unblocked = unblock.get_future();
-    g_boundary.onSeek = [&entered, &unblocked]() { entered.set_value(); unblocked.wait(); };
+    auto enteredFuture = entered->get_future();
+    const auto unblocked = unblock.get_future().share();
+    g_boundary.onSeek = [entered, unblocked]() {
+        entered->set_value();
+        unblocked.wait();
+    };
     auto seek = std::async(std::launch::async, [&player]() { return player.SeekTo(SEEK_POSITION_US); });
     Require(enteredFuture.wait_for(OUTPUT_TIMEOUT) == std::future_status::ready, "Seek reaches the demuxer");
     auto change = std::async(std::launch::async, [&player, returnToForeground]() {
@@ -1080,6 +1083,7 @@ void TestBackgroundDuringSeek(bool returnToForeground, bool manualPause)
     const auto startsBefore = g_rendererStarts.load();
     unblock.set_value();
     Require(seek.get() == 0, "Finish the seek");
+    g_boundary.onSeek = {};
     const auto expected = returnToForeground && !manualPause ? PLAYER_STATE_PLAYING : PLAYER_STATE_PAUSED;
     WaitForPlaybackState(player, expected);
     if (!returnToForeground && !manualPause) {

@@ -87,8 +87,17 @@ void TranscodeJob::Run()
         Complete(success);
         return;
     }
+    const bool success = RunCodecPipeline();
+    diagnostics_.FinishWaits();
+    PublishDiagnostics();
+    Cleanup();
+    Complete(success);
+}
+
+bool TranscodeJob::RunCodecPipeline()
+{
     bool success = !cancelled_.load() && OpenSource() && InspectCodecs() && CheckStorage(true) &&
-                   InitializeDemuxer() && ConfigureCodecs();
+        InitializeDemuxer() && ConfigureCodecs();
     auto lastProgress = std::chrono::steady_clock::now();
     // 输入EOS只结束输入；编码输出EOS和音轨都处理完，才能停止封装并报告完成。
     while (success && !cancelled_.load() && !(encoderOutputDone_ && audioDone_)) {
@@ -100,7 +109,8 @@ void TranscodeJob::Run()
         if (TranscodeMetrics::Clock::now() - publishedAt_ >= std::chrono::milliseconds(DIAGNOSTIC_INTERVAL_MS)) {
             PublishDiagnostics();
         }
-        if (!success || !CheckPipelineProgress(advanced, lastProgress, "Codec pipeline made no progress for 30 seconds")) {
+        if (!success ||
+            !CheckPipelineProgress(advanced, lastProgress, "Codec pipeline made no progress for 30 seconds")) {
             success = false;
             break;
         }
@@ -121,10 +131,7 @@ void TranscodeJob::Run()
         }
         success = CheckCodecCallbacks() && FinalizeOutput() && CheckCodecCallbacks();
     }
-    diagnostics_.FinishWaits();
-    PublishDiagnostics();
-    Cleanup();
-    Complete(success);
+    return success;
 }
 
 bool TranscodeJob::CheckPipelineProgress(bool advanced, TranscodeMetrics::Clock::time_point &lastProgress,

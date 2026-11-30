@@ -53,7 +53,7 @@
       "value": "Asynchronous mode · Buffer mode"
     },
     {
-      "name": "async_surface",
+      "name": "async_encoder_window",
       "value": "Asynchronous mode · Surface mode"
     },
     {
@@ -77,7 +77,7 @@
       "value": "Synchronous mode · Buffer mode"
     },
     {
-      "name": "sync_surface",
+      "name": "sync_encoder_window",
       "value": "Synchronous mode · Surface mode"
     }
   ]

@@ -83,7 +83,8 @@ void TestTimestampDiscontinuity()
     constexpr int64_t jumpPtsUs = FIRST_PTS_US + 120'000'000;
     constexpr int64_t nextPtsUs = jumpPtsUs + 40'000;
     const auto origin = VideoFramePacer::Clock::time_point(ORIGIN_TIME);
-    VideoFramePacer regular(25.0);
+    constexpr double regularFrameRate = 25.0;
+    VideoFramePacer regular(regularFrameRate);
     CheckDeadline(regular.Deadline(FIRST_PTS_US, NORMAL_SPEED, origin) == origin);
     const auto arrival = origin + FRAME_INTERVAL;
     CheckDeadline(regular.Deadline(jumpPtsUs, NORMAL_SPEED, arrival) == arrival);

@@ -35,7 +35,7 @@ uint64_t Area(const Camera_Size &size)
     return static_cast<uint64_t>(size.width) * size.height;
 }
 
-bool Supports30Fps(const Camera_VideoProfile &profile)
+bool Supports30Fps(const CaptureProfile &profile)
 {
     return profile.range.min <= PREFERRED_FPS && profile.range.max >= PREFERRED_FPS;
 }
@@ -45,9 +45,9 @@ bool Is720p(const Camera_Size &size)
     return size.width == PREFERRED_WIDTH && size.height == PREFERRED_HEIGHT;
 }
 
-const Camera_VideoProfile *SelectVideo(const Camera_OutputCapability &caps)
+const CaptureProfile *SelectVideo(const Camera_OutputCapability &caps)
 {
-    const Camera_VideoProfile *selected = nullptr;
+    const CaptureProfile *selected = nullptr;
     for (uint32_t index = 0; index < caps.videoProfilesSize; ++index) {
         const auto *profile = caps.videoProfiles[index];
         if (profile == nullptr || profile->format != CAMERA_FORMAT_YUV_420_SP || Area(profile->size) == 0 ||
@@ -59,7 +59,8 @@ const Camera_VideoProfile *SelectVideo(const Camera_OutputCapability &caps)
         if (preferred && Supports30Fps(*profile)) {
             return profile;
         }
-        if (selected == nullptr || preferred || (!Is720p(selected->size) && Area(profile->size) < Area(selected->size))) {
+        if (selected == nullptr || preferred ||
+            (!Is720p(selected->size) && Area(profile->size) < Area(selected->size))) {
             selected = profile;
         }
     }
@@ -106,7 +107,7 @@ bool CameraSession::ReadProfiles(Camera_Device &camera)
     const auto *preview = video == nullptr ? nullptr : SelectPreview(*caps, video->size);
     const bool supported = video != nullptr && preview != nullptr;
     if (supported) {
-        videoProfile_ = *video;
+        captureProfile_ = *video;
         previewProfile_ = *preview;
     }
     OH_CameraManager_DeleteSupportedCameraOutputCapability(manager_, caps);
@@ -184,15 +185,16 @@ bool CameraSession::Configure(bool withVideo)
 
 VideoConfig CameraSession::GetVideoConfig(bool synchronous, bool surface) const
 {
-    const auto &range = videoProfile_.range;
-    return {static_cast<int32_t>(videoProfile_.size.width), static_cast<int32_t>(videoProfile_.size.height),
+    const auto &range = captureProfile_.range;
+    return {static_cast<int32_t>(captureProfile_.size.width), static_cast<int32_t>(captureProfile_.size.height),
         static_cast<int32_t>(std::clamp(PREFERRED_FPS, range.min, range.max)), synchronous, surface};
 }
 
 bool CameraSession::AttachVideo(const std::string &surfaceId)
 {
-    if (!sessionRunning_ || !CheckResult(
-        OH_CameraManager_CreateVideoOutput(manager_, &videoProfile_, surfaceId.c_str(), &video_), "Create camera video")) {
+    if (!sessionRunning_ ||
+        !CheckResult(OH_CameraManager_CreateVideoOutput(manager_, &captureProfile_, surfaceId.c_str(), &video_),
+            "Create camera video")) {
         return false;
     }
     if (!ReconfigureVideo(true)) {

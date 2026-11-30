@@ -431,7 +431,8 @@ napi_value StartWork(napi_env env, napi_callback_info info, bool inspect, bool p
         return nullptr;
     }
     auto *state = static_cast<TranscodeModuleState *>(data);
-    if (IsTranscodeCleanupUnconfirmed() || (state->current != nullptr && state->current->Snapshot().cleanupUnconfirmed)) {
+    if (IsTranscodeCleanupUnconfirmed() ||
+        (state->current != nullptr && state->current->Snapshot().cleanupUnconfirmed)) {
         napi_throw_error(env, nullptr, "Restart required after unconfirmed transcode cleanup");
         return nullptr;
     }

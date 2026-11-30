@@ -64,7 +64,7 @@ flowchart LR
 
 ### Preview and camera profile
 
-After the page obtains camera permission and the XComponent Surface ID, C++ starts a normal-video camera session. It prefers a rear camera and selects a 1280×720 video profile when available. Otherwise it uses the 8-bit YUV video profile with the smallest pixel area on the selected camera. The target frame rate is as close to 30 fps as the profile allows. To add or remove the recording output, the session pauses briefly and resumes preview after the configuration change. [Camera session](entry/src/main/cpp/capabilities/camera_session.cpp) · [Camera Native development guide](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/camera-dev-native)
+After the page obtains camera permission and the XComponent Surface ID, C++ starts a normal-video camera session. It prefers a rear camera and selects a 1280×720 video profile when available. Otherwise it uses the 8-bit YUV video profile with the smallest pixel area on the selected camera. The target frame rate is as close to 30 fps as the profile allows. To add or remove the recording output, the session pauses briefly and resumes preview after the configuration change. For the system APIs, see the official Camera Native development guide. [Camera session](entry/src/main/cpp/capabilities/camera_session.cpp)
 
 ### Input and output threads
 

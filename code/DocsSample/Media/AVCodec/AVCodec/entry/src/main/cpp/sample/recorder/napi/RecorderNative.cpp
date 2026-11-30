@@ -321,10 +321,10 @@ void NativeStopStart(void *data)
 
 napi_value RecorderNative::BindCameraInput(napi_env env, napi_callback_info info)
 {
-    constexpr size_t SESSION_ID_CAPACITY = 129;
+    constexpr size_t sessionIdCapacity = 129;
     size_t count = 1;
     napi_value argument = nullptr;
-    char sessionId[SESSION_ID_CAPACITY] = {};
+    char sessionId[sessionIdCapacity] = {};
     size_t length = 0;
     if (napi_get_cb_info(env, info, &count, &argument, nullptr, nullptr) != napi_ok || count != 1 ||
         napi_get_value_string_utf8(env, argument, sessionId, sizeof(sessionId), &length) != napi_ok ||

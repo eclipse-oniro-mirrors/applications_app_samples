@@ -223,18 +223,7 @@ void Recorder::Release()
 
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        const auto muxerStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("muxers.release");
-        ReleaseMuxers();
-        sessionReport_.Event("muxers.released", ElapsedMilliseconds(muxerStarted));
-        const auto videoStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("codec.video.release");
-        ReleaseVideoEncoder();
-        sessionReport_.Event("video.codec.released", ElapsedMilliseconds(videoStarted));
-        const auto audioStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("codec.audio.release");
-        ReleaseAudioEncoder();
-        sessionReport_.Event("audio.codec.released", ElapsedMilliseconds(audioStarted));
+        ReleaseMediaPipeline();
         audioStats_.Stop();
         cleanupProgress_.Enter("output.finalize");
         CloseVideoDumpFiles();
@@ -263,6 +252,22 @@ void Recorder::Release()
     }
     doneCond_.notify_all();
     AVCODEC_SAMPLE_LOGI("Release: Cleanup complete, notifying doneCond");
+}
+
+void Recorder::ReleaseMediaPipeline()
+{
+    const auto muxerStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("muxers.release");
+    ReleaseMuxers();
+    sessionReport_.Event("muxers.released", ElapsedMilliseconds(muxerStarted));
+    const auto videoStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("codec.video.release");
+    ReleaseVideoEncoder();
+    sessionReport_.Event("video.codec.released", ElapsedMilliseconds(videoStarted));
+    const auto audioStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("codec.audio.release");
+    ReleaseAudioEncoder();
+    sessionReport_.Event("audio.codec.released", ElapsedMilliseconds(audioStarted));
 }
 
 void Recorder::CancelWorkerWaits()

@@ -21,13 +21,22 @@
 #include <cmath>
 #include <cstdint>
 
+namespace VideoFrameTiming {
+inline constexpr double MIN_GAP_US = 10'000'000;
+inline constexpr double MAX_GAP_US = 60'000'000;
+inline constexpr double US_PER_SECOND = 1'000'000;
+inline constexpr double NOMINAL_GAP_FRAMES = 4;
+} // namespace VideoFrameTiming
+
 // 仅由视频输出线程使用。PTS决定帧间隔，单调时钟负责等待，不受系统校时影响。
 class VideoFramePacer {
 public:
     using Clock = std::chrono::steady_clock;
     explicit VideoFramePacer(double frameRate = 0)
         : maxGapUs_(std::isfinite(frameRate) && frameRate > 0
-            ? std::clamp(NOMINAL_GAP_FRAMES * US_PER_SECOND / frameRate, MIN_GAP_US, MAX_GAP_US) : MIN_GAP_US)
+            ? std::clamp(VideoFrameTiming::NOMINAL_GAP_FRAMES * VideoFrameTiming::US_PER_SECOND / frameRate,
+                VideoFrameTiming::MIN_GAP_US, VideoFrameTiming::MAX_GAP_US)
+            : VideoFrameTiming::MIN_GAP_US)
     {
     }
 
@@ -73,10 +82,6 @@ private:
         return now;
     }
 
-    static constexpr double MIN_GAP_US = 10'000'000;
-    static constexpr double MAX_GAP_US = 60'000'000;
-    static constexpr double US_PER_SECOND = 1'000'000;
-    static constexpr double NOMINAL_GAP_FRAMES = 4;
     const double maxGapUs_;
     bool initialized_ = false;
     uint64_t revision_ = 0;

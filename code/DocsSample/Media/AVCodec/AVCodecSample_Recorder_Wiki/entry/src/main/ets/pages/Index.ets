@@ -43,7 +43,7 @@ enum RecorderPhase {
 @Component
 struct Index {
   @State private phase: RecorderPhase = RecorderPhase.WAITING;
-  @State private modeLabel: Resource = $r('app.string.async_surface');
+  @State private modeLabel: Resource = $r('app.string.async_encoder_window');
   @State private modeSheetOpen: boolean = false;
   private readonly preview: XComponentController = new XComponentController();
   private surfaceId: string = '';
@@ -146,9 +146,9 @@ struct Index {
         .fontSize(22)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.recorder_text'))
-      this.modeOption($r('app.string.async_surface'), false, true)
+      this.modeOption($r('app.string.async_encoder_window'), false, true)
       this.modeOption($r('app.string.async_buffer'), false, false)
-      this.modeOption($r('app.string.sync_surface'), true, true)
+      this.modeOption($r('app.string.sync_encoder_window'), true, true)
       this.modeOption($r('app.string.sync_buffer'), true, false)
     }
     .padding(24)
@@ -218,7 +218,8 @@ struct Index {
       const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
       this.requestingPermission = true;
       const access: abilityAccessCtrl.AtManager = abilityAccessCtrl.createAtManager();
-      const permissions: PermissionRequestResult = await access.requestPermissionsFromUser(context, [CAMERA_PERMISSION]);
+      const permissions: PermissionRequestResult = await access.requestPermissionsFromUser(
+        context, [CAMERA_PERMISSION]);
       this.requestingPermission = false;
       if (permissions.authResults[0] !== abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED) {
         this.showMessage($r('app.string.camera_permission_needed'));

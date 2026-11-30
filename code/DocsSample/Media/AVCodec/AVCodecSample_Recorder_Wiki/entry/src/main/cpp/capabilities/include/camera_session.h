@@ -17,10 +17,14 @@
 #define WIKI_CAMERA_SESSION_H
 
 #include <string>
+#include <type_traits>
 #include <ohcamera/camera_manager.h>
 #include "video_encoder.h"
 
 namespace RecorderWiki {
+// 与相机能力清单中的录像规格使用同一类型。
+using CaptureProfile = std::remove_reference_t<decltype(**Camera_OutputCapability::videoProfiles)>;
+
 class CameraSession {
 public:
     ~CameraSession();
@@ -47,7 +51,7 @@ private:
     Camera_PreviewOutput *preview_ = nullptr;
     Camera_VideoOutput *video_ = nullptr;
     Camera_Profile previewProfile_ {};
-    Camera_VideoProfile videoProfile_ {};
+    CaptureProfile captureProfile_ {};
     bool inputOpen_ = false;
     bool sessionRunning_ = false;
     bool videoRunning_ = false;

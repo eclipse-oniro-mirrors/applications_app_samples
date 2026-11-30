@@ -24,6 +24,8 @@
 #include <multimedia/player_framework/native_avbuffer.h>
 
 namespace VideoPlayerWiki {
+inline constexpr size_t CODEC_QUEUE_CAPACITY = 32;
+
 enum class BufferPort : uint8_t { INPUT, OUTPUT };
 enum class PlaybackState : uint8_t { RUNNING, STOPPED, FAILED, FINISHED };
 
@@ -47,8 +49,7 @@ public:
 
 private:
     struct BufferQueue {
-        static constexpr size_t MAX_BUFFERS = 32;
-        std::array<CodecBuffer, MAX_BUFFERS> entries {};
+        std::array<CodecBuffer, CODEC_QUEUE_CAPACITY> entries {};
         size_t readIndex = 0;
         size_t count = 0;
     };

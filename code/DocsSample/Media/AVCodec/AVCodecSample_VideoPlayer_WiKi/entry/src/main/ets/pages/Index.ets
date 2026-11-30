@@ -179,7 +179,7 @@ struct Index {
       .onClick((): void => {
         this.modeLabel = label;
         this.synchronous = synchronous;
-        // 解码器接管Surface的生产端。切换送显方式时创建新窗口。
+        // 解码器接管显示窗口的生产端。切换送显方式时创建新窗口。
         if (this.renderDirectly !== renderDirectly) {
           this.surfaceId = '';
           this.renderDirectly = renderDirectly;

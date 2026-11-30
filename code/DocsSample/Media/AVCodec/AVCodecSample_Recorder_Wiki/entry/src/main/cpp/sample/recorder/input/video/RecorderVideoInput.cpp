@@ -33,15 +33,13 @@ void Recorder::VideoInputThread()
     auto lastFrame = std::chrono::steady_clock::now();
     while (data_.IsRunning()) {
         const CameraImage image(receiver_->ReadLatest(), OH_ImageNative_Release);
-        if (image != nullptr) {
-            const auto input = TakeInput();
-            if (input.buffer != nullptr) {
-                if (!SubmitImage(image.get(), input)) {
-                    data_.Finish(OutputState::FAILED);
-                    return;
-                }
-                lastFrame = std::chrono::steady_clock::now();
+        const auto input = image != nullptr ? TakeInput() : CodecBuffer {};
+        if (input.buffer != nullptr) {
+            if (!SubmitImage(image.get(), input)) {
+                data_.Finish(OutputState::FAILED);
+                return;
             }
+            lastFrame = std::chrono::steady_clock::now();
         }
         if (inputStopping_) {
             if (!SubmitInputEos()) {

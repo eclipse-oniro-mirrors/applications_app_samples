@@ -14,6 +14,6 @@
  */
 
 export const openPreview: (surfaceId: string) => Promise<boolean>;
-export const start: (fd: number, synchronous: boolean, surface: boolean) => Promise<boolean>;
+export const start: (fd: number, synchronous: boolean, useEncoderWindow: boolean) => Promise<boolean>;
 export const stop: () => Promise<boolean>;
 export const closePreview: () => Promise<boolean>;

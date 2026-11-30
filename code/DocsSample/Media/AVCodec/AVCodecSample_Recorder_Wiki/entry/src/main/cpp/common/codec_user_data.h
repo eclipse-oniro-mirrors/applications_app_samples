@@ -23,6 +23,8 @@
 #include <multimedia/player_framework/native_avbuffer.h>
 
 namespace RecorderWiki {
+inline constexpr size_t CODEC_QUEUE_CAPACITY = 32;
+
 enum class OutputState { RUNNING, EOS, FAILED };
 enum class BufferPort { INPUT, OUTPUT };
 
@@ -41,8 +43,7 @@ public:
 
 private:
     struct Queue {
-        static constexpr size_t CAPACITY = 32;
-        std::array<CodecBuffer, CAPACITY> buffers {};
+        std::array<CodecBuffer, CODEC_QUEUE_CAPACITY> buffers {};
         size_t first = 0;
         size_t count = 0;
     };

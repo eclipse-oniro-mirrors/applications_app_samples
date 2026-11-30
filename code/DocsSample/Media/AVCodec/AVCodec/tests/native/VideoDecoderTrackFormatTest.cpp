@@ -310,20 +310,20 @@ void TestDecoderStartError()
 
 void TestOutputQueryBudget()
 {
-    constexpr int64_t QUERY_TIMEOUT_US = 1'000'000;
-    constexpr unsigned int FORMAT_CHANGES_BEFORE_OUTPUT = 2;
+    constexpr int64_t queryTimeoutUs = 1'000'000;
+    constexpr unsigned int formatChangesBeforeOutput = 2;
     VideoDecoder decoder;
     Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK, "Create sync decoder");
     CodecBufferInfo output;
-    g_pendingFormatChanges = FORMAT_CHANGES_BEFORE_OUTPUT;
+    g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
-    Require(decoder.GetOutputBuffer(output, QUERY_TIMEOUT_US) == AVCODEC_SAMPLE_ERR_OK,
+    Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_OK,
         "A frame still arrives after format changes");
-    Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == FORMAT_CHANGES_BEFORE_OUTPUT + 1,
+    Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == formatChangesBeforeOutput + 1,
         "Return the frame after handling both notices");
-    Require(g_outputTimeouts[0] == QUERY_TIMEOUT_US && g_outputTimeouts[1] < g_outputTimeouts[0] &&
-        g_outputTimeouts[2] < g_outputTimeouts[1], "Each query consumes the same deadline");
-    g_pendingFormatChanges = FORMAT_CHANGES_BEFORE_OUTPUT;
+    Require(g_outputTimeouts[0] == queryTimeoutUs && g_outputTimeouts[1] < g_outputTimeouts[0] &&
+        g_outputTimeouts.back() < g_outputTimeouts[1], "Each query consumes the same deadline");
+    g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
     Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
         "An exhausted budget returns control to the output worker");
@@ -791,7 +791,8 @@ OH_AVErrCode FakeVideoDecoderStart(OH_AVCodec *)
 
 extern "C" OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *, int64_t)
     __asm__("OH_VideoDecoder_QueryOutputBuffer");
-static_assert(std::is_same_v<decltype(&FakeVideoDecoderQueryOutputBuffer), decltype(&OH_VideoDecoder_QueryOutputBuffer)>);
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderQueryOutputBuffer),
+    decltype(&OH_VideoDecoder_QueryOutputBuffer)>);
 OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *index, int64_t timeoutUs)
 {
     g_outputTimeouts.push_back(timeoutUs);
