@@ -40,7 +40,7 @@ static OH_Huks_Result InitParamSet(struct OH_Huks_ParamSet **paramSet, const str
     return ret;
 }
 
-static OH_Crypto_ErrCode GenRandomNumber(uint32_t randomLength, uint8_t *out)
+static OH_Crypto_ErrCode genRandomNumber(uint32_t randomLength, uint8_t *out)
 {
     // 创建随机数生成器。
     OH_CryptoRand *rand = nullptr;
@@ -62,7 +62,7 @@ static OH_Crypto_ErrCode GenRandomNumber(uint32_t randomLength, uint8_t *out)
 
 static const uint32_t IV_SIZE = 16;
 static uint8_t IV[IV_SIZE] = {0};
-static OH_Crypto_ErrCode ret = GenRandomNumber(IV_SIZE, IV);
+static OH_Crypto_ErrCode ret = genRandomNumber(IV_SIZE, IV);
 static struct OH_Huks_Param g_genEncDecParams[] = {
     {.tag = OH_HUKS_TAG_ALGORITHM, .uint32Param = OH_HUKS_ALG_AES},
     {.tag = OH_HUKS_TAG_PURPOSE, .uint32Param = OH_HUKS_KEY_PURPOSE_ENCRYPT | OH_HUKS_KEY_PURPOSE_DECRYPT},
