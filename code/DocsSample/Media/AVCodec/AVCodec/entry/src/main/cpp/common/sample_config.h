@@ -46,6 +46,14 @@ enum PlaybackCompletionReason : int32_t {
     ERROR,
 };
 
+struct PlaybackCompletion {
+    bool success = false;
+    PlaybackCompletionReason reason = PlaybackCompletionReason::ERROR;
+    bool rendererReleasePending = false;
+};
+
+using PlaybackCompletionCallback = void (*)(void *, const PlaybackCompletion &);
+
 struct MediaTrackFormatInfo {
     int32_t trackIndex = -1;
     int32_t trackType = -1;
@@ -177,7 +185,7 @@ struct AudioPlaybackOptions {
 
 struct PlaybackCallbackInfo {
     // 播放器完成后调用。回调函数和context均由调用方持有，异步播放结束前不得释放其关联对象。
-    void (*playDoneCallback)(void *context, bool success, PlaybackCompletionReason reason) = nullptr;
+    PlaybackCompletionCallback playDoneCallback = nullptr;
     void *playDoneCallbackData = nullptr;
 };
 

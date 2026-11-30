@@ -55,8 +55,9 @@ export struct PlaybackProgressPanel {
               .width('100%')
               .height('100%')
               .objectFit(ImageFit.Contain)
-          } else if (this.model.seekPreviewFailed) {
-            Text($r('app.string.playback_seek_preview_unavailable'))
+          } else if (this.model.seekPreviewFailed || this.model.seekPreviewCleanupPending) {
+            Text(this.model.seekPreviewCleanupPending ? $r('app.string.playback_seek_preview_restart') :
+              $r('app.string.playback_seek_preview_unavailable'))
               .fontSize('12fp').fontColor(Color.White).textAlign(TextAlign.Center)
           } else {
             LoadingProgress().width('24vp').height('24vp').color(Color.White)

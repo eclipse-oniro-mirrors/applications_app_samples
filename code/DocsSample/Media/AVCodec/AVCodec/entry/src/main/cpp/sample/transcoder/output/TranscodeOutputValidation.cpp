@@ -25,8 +25,10 @@ namespace {
 constexpr int64_t TRACK_START_TOLERANCE_US = 100000;
 constexpr int64_t MIN_DURATION_TOLERANCE_US = 250000;
 constexpr int64_t US_PER_SECOND = 1000000;
-constexpr int64_t US_PER_MS = 1000;
 constexpr int64_t MIDPOINT_DIVISOR = 2;
+constexpr double MIN_SAMPLE_TOLERANCE_US = 100000;
+constexpr double MAX_SAMPLE_TOLERANCE_US = 2000000;
+constexpr double SAMPLE_FRAME_INTERVALS = 2;
 }
 
 void TranscodeJob::AddValidationNote(const std::string &note)
@@ -225,41 +227,58 @@ bool TranscodeJob::ValidateOutputDecodeSamples(OH_AVSource *output, int32_t coun
         int32_t type = -1;
         if (track != nullptr && OH_AVFormat_GetIntValue(track.get(), OH_MD_KEY_TRACK_TYPE, &type) &&
             type == MEDIA_TYPE_VID) {
-            return ValidateOutputSamples(index, duration);
+            double frameRate = 0;
+            if (!OH_AVFormat_GetDoubleValue(track.get(), OH_MD_KEY_FRAME_RATE, &frameRate) ||
+                !std::isfinite(frameRate) || frameRate <= 0) {
+                frameRate = OutputFrameRate();
+            }
+            return ValidateOutputSamples(index, duration, frameRate);
         }
     }
     return Fail("Find output video track for decode validation");
 }
 
-bool TranscodeJob::ValidateOutputSamples(int32_t videoTrack, int64_t durationUs)
+bool TranscodeJob::ValidateOutputSamples(int32_t videoTrack, int64_t durationUs, double frameRate)
 {
     std::vector<int64_t> targets {0, durationUs / MIDPOINT_DIVISOR,
         std::max<int64_t>(0, durationUs - US_PER_SECOND)};
     std::sort(targets.begin(), targets.end());
     targets.erase(std::unique(targets.begin(), targets.end()), targets.end());
+    const double rate = std::isfinite(frameRate) && frameRate > 0 ? frameRate : 1;
+    const auto toleranceUs = static_cast<int64_t>(std::clamp(SAMPLE_FRAME_INTERVALS * US_PER_SECOND / rate,
+        MIN_SAMPLE_TOLERANCE_US, MAX_SAMPLE_TOLERANCE_US));
     bool passed = true;
     for (const int64_t targetUs : targets) {
         if (cancelled_.load()) { return false; }
-        std::string failure;
-        const bool decoded = ValidateOutputSampleAt(videoTrack, targetUs, durationUs, failure);
+        const auto sample = ValidateTranscodeOutputSample(options_.outputFd, videoTrack, targetUs, durationUs,
+            toleranceUs, cancelled_);
+        RecordCleanup("sample.decoder.stop", sample.stopCode);
+        RecordCleanup("sample.decoder.destroy", sample.destroyCode, true);
+        const std::string point = "targetUs=" + std::to_string(targetUs) +
+            " actualUs=" + (sample.actualPtsUs < 0 ? "unavailable" : std::to_string(sample.actualPtsUs)) +
+            " toleranceUs=" + std::to_string(toleranceUs);
+        {
+            std::lock_guard<std::mutex> lock(snapshotMutex_);
+            snapshot_.samplePoints.push_back(point);
+        }
         if (cancelled_.load()) {
             std::lock_guard<std::mutex> lock(snapshotMutex_);
             snapshot_.sampleValidation = "cancelled";
             return false;
         }
-        if (!decoded) {
-            AddValidationNote("Decode validation failed at " + std::to_string(targetUs / US_PER_MS) +
-                " ms: " + failure);
-            passed = false;
+        if (!sample.failure.empty()) {
+            AddValidationNote("Decode validation failed: " + point + " " + sample.failure);
+        }
+        if (sample.stopCode != 0 || sample.destroyCode != 0) {
+            AddValidationNote("Sample decoder cleanup failed: " + point + " stopCode=" +
+                std::to_string(sample.stopCode) + " destroyCode=" + std::to_string(sample.destroyCode));
+        }
+        passed = passed && sample.failure.empty() && sample.stopCode == 0 && sample.destroyCode == 0;
+        if (sample.destroyCode != 0) {
+            break;
         }
     }
     std::lock_guard<std::mutex> lock(snapshotMutex_);
     snapshot_.sampleValidation = passed ? "passed" : "warning";
     return true;
-}
-
-bool TranscodeJob::ValidateOutputSampleAt(int32_t videoTrack, int64_t targetUs, int64_t durationUs,
-    std::string &failure)
-{
-    return ValidateTranscodeOutputSample(options_.outputFd, videoTrack, targetUs, durationUs, cancelled_, failure);
 }

@@ -170,6 +170,7 @@ int32_t SampleCallback::OnRenderWriteData(OH_AudioRenderer *renderer, void *user
         return -1;
     }
 
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
     if (codecUserData->isDestroyed.load()) {
         AVCODEC_SAMPLE_LOGD("codecUserData is being destroyed, skip callback");
         return 0;
@@ -217,7 +218,11 @@ void SampleCallback::OnRenderInterrupt(OH_AudioRenderer *renderer, void *userDat
                                        OH_AudioInterrupt_ForceType type, OH_AudioInterrupt_Hint hint)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr) {
+        return;
+    }
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+    if (codecUserData->isDestroyed.load()) {
         return;
     }
     if (codecUserData->audioPlayback == nullptr) {
@@ -264,8 +269,11 @@ int32_t SampleCallback::OnRenderError(OH_AudioRenderer *renderer, void *userData
     (void)renderer;
     (void)error;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData != nullptr && !codecUserData->isDestroyed.load()) {
-        codecUserData->SignalError();
+    if (codecUserData != nullptr) {
+        std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+        if (!codecUserData->isDestroyed.load()) {
+            codecUserData->SignalError();
+        }
     }
     AVCODEC_SAMPLE_LOGE("OnRenderError");
     return 0;

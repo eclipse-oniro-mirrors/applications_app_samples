@@ -451,6 +451,8 @@ export struct Player {
     };
     void this.playbackSessionController.start(hostContext as common.UIAbilityContext, media,
       this.createPlaybackSessionCallbacks());
+    this.playbackSessionController.updateState(this.playbackViewModel.state,
+      this.playbackViewModel.speed, this.playbackViewModel.positionUs, this.playbackViewModel.durationUs);
   }
 
   private handleSessionPlay(): void {
@@ -617,25 +619,21 @@ export struct Player {
       this.showNoMediaSelectedPrompt();
       return;
     }
+    const isCurrent: () => boolean = (): boolean => this.pageActive && session === this.playbackFlowState.session &&
+      this.selectFilePath === sourcePath;
     try {
-      const subtitleName: string = await this.subtitles.selectAndLoad();
-      if (subtitleName.length === 0) { return; }
-      if (session !== this.playbackFlowState.session) { return; }
-      if (!this.pageActive || this.selectFilePath !== sourcePath) {
-        this.subtitles.clear();
-        return;
-      }
-      this.subtitleFileName = subtitleName;
-      this.subtitleSourcePath = sourcePath;
-      this.updateSubtitle(this.playbackViewModel.positionUs);
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.playback_subtitle_loaded'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
+      await this.subtitles.selectAndLoad(isCurrent, (subtitleName: string): void => {
+        this.subtitleFileName = subtitleName;
+        this.subtitleSourcePath = sourcePath;
+        this.updateSubtitle(this.playbackViewModel.positionUs);
+        this.getUIContext().getPromptAction().showToast({
+          message: $r('app.string.playback_subtitle_loaded'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
+        });
       });
     } catch (error) {
-      if (!this.pageActive || session !== this.playbackFlowState.session ||
-        this.selectFilePath !== sourcePath) { return; }
+      if (!isCurrent()) { return; }
       Logger.error(TAG, 'Load SRT subtitle failed: ' + JSON.stringify(error));
       this.getUIContext().getPromptAction().showToast({
         message: $r('app.string.playback_subtitle_failed'), duration: Const.DURATION, bottom: Const.BOTTOM
@@ -847,6 +845,7 @@ export struct Player {
         },
         getPlaybackSession: (): number => this.pageActive && this.playbackFlowState.canControl ?
           this.playbackFlowState.session : -1,
+        getPauseRevision: (): number => this.playbackCommands.getPauseRevision(),
         setPaused: (paused: boolean): boolean => this.playbackCommands.setPaused(paused),
         onBackgroundChanged: (enabled: boolean): void => { this.isBackgroundPlaybackEnabled = enabled; }
       });
@@ -1116,8 +1115,9 @@ export struct Player {
       return;
     }
     const message: Resource = this.getPlaybackFlowMessage(notice);
+    const cleanupWarning: boolean = notice === 'close_unconfirmed' || notice === 'renderer_release_unconfirmed';
     this.getUIContext().getPromptAction().showToast({
-      message: message, duration: notice === 'close_unconfirmed' ? 5000 : Const.DURATION, bottom: Const.BOTTOM
+      message: message, duration: cleanupWarning ? 5000 : Const.DURATION, bottom: Const.BOTTOM
     });
   }
 
@@ -1127,6 +1127,8 @@ export struct Player {
         return $r('app.string.alert');
       case 'close_unconfirmed':
         return $r('app.string.playback_close_unconfirmed');
+      case 'renderer_release_unconfirmed':
+        return $r('app.string.playback_renderer_release_unconfirmed');
       case 'busy':
         return $r('app.string.playback_cleanup_busy');
       case 'empty':
@@ -1524,12 +1526,19 @@ export struct Player {
     MediaInfoPanelComponent({ sections: this.mediaInfoSections })
   }
 
+  private isQueueEntryPlaying(): boolean {
+    return this.playbackFlowState.canControl &&
+      this.playbackViewModel.state === player.PlayerState.PLAYING &&
+      this.playbackFlowState.activePath === this.queueEntries[this.playbackQueue.index];
+  }
+
   @Builder
   MediaLibraryPage() {
     LibraryPage({
       recentEntries: this.recentEntries,
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
+      queuePlaying: this.isQueueEntryPlaying(),
       buttonEnabled: this.playbackFlowState.buttonEnabled,
       recentPositionPrefix: this.getSettingText($r('app.string.playback_recent_position')),
       recentCompletedText: this.getSettingText($r('app.string.playback_recent_completed')),
@@ -1652,6 +1661,7 @@ export struct Player {
     PlayerQueueSheet({
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
+      queuePlaying: this.isQueueEntryPlaying(),
       recentEntries: this.recentEntries,
       playbackMode: this.playbackMode,
       autoRecoveryEnabled: this.autoRecoveryEnabled,

@@ -41,6 +41,8 @@ constexpr int ENCODER_CLEANUP = 2;
 constexpr int DRAIN_DEADLINE_SECONDS = 5;
 constexpr int DRAIN_UPPER_BOUND_MS = 6500;
 constexpr int32_t FRAME_BYTES = 32;
+constexpr int32_t SOURCE_CONFIG_BYTES = 30;
+constexpr int32_t OUTPUT_CONFIG_BYTES = 29;
 constexpr int32_t AUDIO_SAMPLE_RATE = 48'000;
 constexpr int32_t AUDIO_CHANNEL_COUNT = 2;
 constexpr int32_t AUDIO_SAMPLE_FRAME_BYTES = AUDIO_CHANNEL_COUNT * sizeof(int16_t);
@@ -82,6 +84,7 @@ struct Boundary {
     int codecCloses = 0;
     bool eos = true;
     bool videoEosHasData = false;
+    bool secondaryConfigChanges = false;
     bool timeout = false;
     bool writeFails = false;
     bool freeFails = false;
@@ -103,6 +106,7 @@ MuxerReleaseGate *g_muxerReleaseGate = nullptr;
 std::map<const VideoEncoder *, CodecUserData *> g_videoContexts;
 std::atomic<int32_t> g_videoFrees {0};
 std::atomic<int32_t> g_videoWrites {0};
+std::atomic<int32_t> g_outputConfigWrites {0};
 std::atomic<int32_t> g_tailWrites {0};
 std::atomic<int32_t> g_eosFreeAttempts {0};
 std::atomic<int32_t> g_inputEosAttempts {0};
@@ -118,8 +122,15 @@ OH_AVBuffer g_tailBuffer;
 OH_AVFormat g_inputFormat;
 OH_ImageNative g_cameraImage;
 OH_AVBuffer g_audioBuffer;
+constexpr int32_t AUDIO_EOS_SAMPLE_BYTES = 16;
+constexpr int64_t AUDIO_EOS_PTS_US = 20'000;
+bool g_audioEosHasSample = false;
+int32_t g_audioEosWrites = 0;
+int32_t g_audioEosReturns = 0;
 std::array<uint8_t, AUDIO_INPUT_BYTES> g_audioStorage {};
 CodecUserData *g_audioContext = nullptr;
+AudioCapturer *g_retainedCapturer = nullptr;
+int32_t g_captureReleaseResult = AUDIOSTREAM_SUCCESS;
 bool g_audioInputSync = false;
 std::atomic<bool> g_audioInputTryAgain {false};
 struct AudioSubmission {
@@ -333,6 +344,35 @@ void TestReleaseAfterCodecCallbackFailure()
         "Callback failure destroys each resource once");
 }
 
+void TestCameraInputHeldOnFailure(bool startFailure)
+{
+    g_boundary = {};
+    Recorder recorder;
+    SampleInfo info;
+    info.audio.enabled = false;
+    info.codec.codecSyncMode = true;
+    Require(recorder.Init(info) == 0, "Prepare the recorder");
+    const auto id = recorder.GetSessionReport().id;
+    Require(!recorder.BindCameraInput(id + "_stale"), "Reject another session ID");
+    Require(recorder.BindCameraInput(id), "Bind the camera input before it starts producing frames");
+    if (startFailure) {
+        g_boundary.start = START_FAILURE;
+        Require(recorder.Start() == START_FAILURE, "Report startup failure without waiting for camera stop");
+    } else {
+        Require(recorder.Start() == 0, "Start recording");
+        g_boundary.video->hasError.store(true);
+        const auto deadline = std::chrono::steady_clock::now() + INPUT_TEST_TIMEOUT;
+        while (recorder.GetFailure().stage.empty() && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(PENDING_REPORT_POLL_INTERVAL);
+        }
+        Require(recorder.GetFailure().stage == "recorder.output", "Report the encoding failure to the page");
+    }
+    Require(recorder.IsSessionActive(), "Keep the session while the camera owns its input");
+    Require(recorder.StopEnd() != 0 && !recorder.IsSessionActive(), "Complete release upon confirmed camera stop");
+    Require(g_boundary.cleanup == std::vector<int>({ MUXER_CLEANUP, ENCODER_CLEANUP }),
+        "The muxer and encoder are released exactly once");
+}
+
 void TestStopAndImmediateReplay(bool synchronous, bool dual)
 {
     g_boundary = {};
@@ -394,6 +434,26 @@ void TestVideoEosPayload(bool synchronous)
         "Both output frame counts include the recorded tail");
     Require(g_videoFrees == DUAL_OUTPUT_COUNT * ORDINARY_VIDEO_FRAMES_PER_OUTPUT && g_eosFreeAttempts == 0 &&
         g_boundary.codecCloses == DUAL_OUTPUT_COUNT, "Both EOS indices are reclaimed by codec destruction");
+}
+
+void TestSecondaryOutputConfiguration()
+{
+    g_boundary = {};
+    g_boundary.secondaryConfigChanges = true;
+    g_videoFrees = 0;
+    g_videoWrites = 0;
+    g_outputConfigWrites = 0;
+    Recorder recorder;
+    SampleInfo info;
+    info.audio.enabled = false;
+    info.codec.codecSyncMode = false;
+    info.output.enableDualOutput = true;
+    info.output.secondaryOutputFd = MOCK_SECONDARY_FD;
+    Require(recorder.Init(info) == 0 && recorder.Start() == 0, "Start both recording outputs");
+    Require(recorder.StopEnd() == 0, "Close both streams with the selected configuration");
+    Require(g_outputConfigWrites == 1 && g_videoWrites == DUAL_OUTPUT_COUNT,
+        "Write only the final secondary configuration, before the first sample");
+    Require(g_videoFrees == DUAL_OUTPUT_COUNT * 2, "Return both configuration indices and ordinary frames");
 }
 
 bool WaitForPendingRelease(const Recorder &recorder)
@@ -602,6 +662,14 @@ int32_t Muxer::WriteSample(int32_t track, OH_AVBuffer *buffer, OH_AVCodecBufferA
 {
     Require((attr.flags & AVCODEC_BUFFER_FLAGS_EOS) == 0, "Muxer receives media attributes without the EOS marker");
     if (track == AUDIO_TRACK_ID) {
+        Require(attr.size == AUDIO_EOS_SAMPLE_BYTES && attr.pts == AUDIO_EOS_PTS_US &&
+            buffer == &g_audioBuffer, "Preserve the audio tail sample attributes");
+        ++g_audioEosWrites;
+        return AVCODEC_SAMPLE_ERR_OK;
+    }
+    if (g_boundary.secondaryConfigChanges && attr.flags == AVCODEC_BUFFER_FLAGS_CODEC_DATA) {
+        Require(attr.size == OUTPUT_CONFIG_BYTES && attr.pts == 0, "Write the output configuration at zero PTS");
+        ++g_outputConfigWrites;
         return AVCODEC_SAMPLE_ERR_OK;
     }
     if (buffer == &g_tailBuffer) {
@@ -704,6 +772,14 @@ int32_t VideoEncoder::NotifyEndOfStream()
         context->outputBufferQueue.CancelWait();
         return g_boundary.notify;
     }
+    if (g_boundary.secondaryConfigChanges && context == g_boundary.video) {
+        for (const int32_t bytes : {SOURCE_CONFIG_BYTES, OUTPUT_CONFIG_BYTES}) {
+            auto config = std::make_shared<CodecBufferInfo>();
+            config->attr.flags = AVCODEC_BUFFER_FLAGS_CODEC_DATA;
+            config->attr.size = bytes;
+            context->outputBufferQueue.Enqueue(config);
+        }
+    }
     auto frame = std::make_shared<CodecBufferInfo>();
     frame->attr.size = FRAME_BYTES;
     frame->attr.pts = FRAME_PTS_US * NS_PER_US;
@@ -801,11 +877,19 @@ int32_t AudioEncoder::NotifyEndOfStream(CodecBufferInfo &)
     g_audioSubmissions.push_back({0, {}});
     auto output = std::make_shared<CodecBufferInfo>();
     output->attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+    if (g_audioEosHasSample) {
+        output->attr.size = AUDIO_EOS_SAMPLE_BYTES;
+        output->attr.pts = AUDIO_EOS_PTS_US;
+        output->buffer = &g_audioBuffer;
+    }
     g_audioContext->outputBufferQueue.Enqueue(output);
     return AVCODEC_SAMPLE_ERR_OK;
 }
-int32_t AudioEncoder::FreeOutputBuffer(const CodecBufferInfo &)
+int32_t AudioEncoder::FreeOutputBuffer(const CodecBufferInfo &info)
 {
+    if ((info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0) {
+        ++g_audioEosReturns;
+    }
     return AVCODEC_SAMPLE_ERR_OK;
 }
 int32_t AudioEncoder::Release()
@@ -817,7 +901,13 @@ bool AudioCapturer::AudioCapturerStart()
 {
     return true;
 }
-void AudioCapturer::AudioCapturerRelease() { }
+int32_t AudioCapturer::AudioCapturerRelease()
+{
+    if (g_captureReleaseResult != AUDIOSTREAM_SUCCESS) {
+        g_retainedCapturer = this;
+    }
+    return g_captureReleaseResult;
+}
 RecorderFrameReceiver::~RecorderFrameReceiver() = default;
 bool RecorderFrameReceiver::Create(int32_t, int32_t)
 {
@@ -857,6 +947,34 @@ int32_t AudioCapturer::AudioCapturerInit(const SampleInfo &info, CodecUserData *
     return 0;
 }
 namespace {
+
+void TestCaptureReleaseUnconfirmed()
+{
+    g_boundary = {};
+    g_captureReleaseResult = AUDIOSTREAM_ERROR_ILLEGAL_STATE;
+    {
+        Recorder recorder;
+        SampleInfo info;
+        info.audio.enabled = true;
+        Require(recorder.Init(info) == 0, "Prepare audio and video recording");
+        Require(recorder.StopEnd() == AUDIOSTREAM_ERROR_ILLEGAL_STATE, "Propagate the capture release error");
+        Require(recorder.IsSessionActive() && recorder.GetFailure().stage == "recorder.audio.capture.release",
+            "Unconfirmed capture release retains the session");
+        const auto timeline = recorder.GetSessionReport().timeline;
+        Require(std::none_of(timeline.begin(), timeline.end(), [](const SessionTimelineEvent &event) {
+            return event.stage == "native.released";
+        }), "An unconfirmed release does not authorize ArkTS to close the session");
+        Require(recorder.Init(info) != 0, "Retained capture blocks new recording");
+    }
+    Require(g_retainedCapturer != nullptr && g_audioContext != nullptr && g_audioContext->isDestroyed.load(),
+        "Retained callback context stays valid and inactive after the recorder is destroyed");
+    // 替身没有系统回调，断言结束后回收保留对象。
+    delete g_retainedCapturer;
+    delete g_audioContext;
+    g_retainedCapturer = nullptr;
+    g_audioContext = nullptr;
+    g_captureReleaseResult = AUDIOSTREAM_SUCCESS;
+}
 void CheckAudioDrain(const std::vector<uint8_t> &captured, size_t expectedBytes)
 {
     Require(!g_audioSubmissions.empty() && g_audioSubmissions.back().pcm.empty(), "Empty EOS is submitted last");
@@ -874,10 +992,12 @@ void CheckAudioDrain(const std::vector<uint8_t> &captured, size_t expectedBytes)
         [](uint8_t byte) { return byte == 0; }), "Only silence follows the captured samples");
 }
 
-void TestStopDrainsCapturedAudio(bool synchronous, size_t bytes, size_t expectedBytes)
+void TestStopDrainsCapturedAudio(bool synchronous, size_t bytes, size_t expectedBytes, bool dual = false)
 {
     g_boundary = {};
     g_audioSubmissions.clear();
+    g_audioEosWrites = 0;
+    g_audioEosReturns = 0;
     g_audioStorage.fill(AUDIO_UNWRITTEN_BYTE);
     g_audioInputTryAgain.store(synchronous && bytes == AUDIO_SAMPLE_FRAME_BYTES);
     Recorder recorder;
@@ -888,6 +1008,8 @@ void TestStopDrainsCapturedAudio(bool synchronous, size_t bytes, size_t expected
     info.audio.audioSampleRate = AUDIO_SAMPLE_RATE;
     info.audio.audioMaxInputSize = AUDIO_INPUT_BYTES;
     info.codec.codecSyncMode = synchronous;
+    info.output.enableDualOutput = dual;
+    info.output.secondaryOutputFd = dual ? MOCK_SECONDARY_FD : -1;
     Require(recorder.Init(info) == 0 && recorder.Start() == 0, "Start recording with an audio encoder");
     std::vector<uint8_t> pcm(bytes);
     for (size_t index = 0; index < pcm.size(); ++index) {
@@ -900,15 +1022,21 @@ void TestStopDrainsCapturedAudio(bool synchronous, size_t bytes, size_t expected
     }
     Require(recorder.StopEnd() == 0, "Drain audio before normal release");
     CheckAudioDrain(pcm, expectedBytes);
+    Require(g_audioEosWrites == (g_audioEosHasSample ? (dual ? DUAL_OUTPUT_COUNT : 1) : 0),
+        "Mux each effective audio EOS sample once per output");
+    Require(g_audioEosReturns == 1, "Return the single EOS buffer once");
 }
 } // namespace
 
 int main()
 {
+    TestSecondaryOutputConfiguration();
     TestPartialInitializationAndRetry();
     TestStartFailure();
     TestReleaseThreadCreationFailure();
     TestReleaseAfterCodecCallbackFailure();
+    TestCameraInputHeldOnFailure(true);
+    TestCameraInputHeldOnFailure(false);
     for (bool synchronous : {false, true}) {
         for (bool dual : {false, true}) {
             TestStopAndImmediateReplay(synchronous, dual);
@@ -918,6 +1046,10 @@ int main()
         TestStopDrainsCapturedAudio(synchronous, AUDIO_SAMPLE_FRAME_BYTES, AAC_FRAME_BYTES);
         TestStopDrainsCapturedAudio(synchronous, AUDIO_TAIL_BYTES, PADDED_AUDIO_TAIL_BYTES);
         TestStopDrainsCapturedAudio(synchronous, AAC_FRAME_BYTES, AAC_FRAME_BYTES);
+        g_audioEosHasSample = true;
+        TestStopDrainsCapturedAudio(synchronous, AUDIO_TAIL_BYTES, PADDED_AUDIO_TAIL_BYTES);
+        TestStopDrainsCapturedAudio(synchronous, AUDIO_TAIL_BYTES, PADDED_AUDIO_TAIL_BYTES, true);
+        g_audioEosHasSample = false;
     }
     TestVideoOutputFailure(true, false);
     TestVideoOutputFailure(false, true);
@@ -925,6 +1057,7 @@ int main()
     TestCleanupProgressDuringMuxerRelease();
     TestMissingEosAndReleaseFailure();
     TestSharedDrainDeadline();
+    TestCaptureReleaseUnconfirmed();
     for (bool synchronous : {false, true}) {
         TestBufferInputStop(synchronous, false, true);
         TestBufferInputStop(synchronous, true, true);

@@ -37,6 +37,7 @@ public:
     explicit TranscodeAudioPipeline(Error error) : error_(std::move(error)) {}
     ~TranscodeAudioPipeline();
     int32_t Close();
+    bool IsDestroyUnconfirmed() const { return destroyUnconfirmed_; }
     bool Configure(OH_AVFormat *source, OH_AVDemuxer *demuxer, int32_t track, int64_t rangeStartUs = 0,
         int64_t rangeEndUs = 0, int32_t targetRate = 0, int32_t targetChannels = 0, int64_t bitrate = 128000,
         bool lowPass = false, bool asynchronous = false,
@@ -76,6 +77,7 @@ private:
     bool ReleasePcmOutput();
     bool asynchronous_ = false;
     TranscodeCodecCallbacks callbacks_;
+    bool destroyUnconfirmed_ = false;
     Error error_;
     OH_AVDemuxer *demuxer_ = nullptr;
     int32_t track_ = -1;

@@ -45,6 +45,7 @@ export class PlaybackCommandController {
   private host: PlaybackControlHost;
   private runtime: PlaybackFlowRuntime;
   private seekRevision: number = 0;
+  private pauseRevision: number = 0;
 
   constructor(state: PlaybackCommandState, seeks: SeekRequestController, host: PlaybackControlHost,
     runtime: PlaybackFlowRuntime) {
@@ -108,12 +109,15 @@ export class PlaybackCommandController {
   }
 
   // 系统事件表达目标状态，重复暂停或继续不会反向切换。
+  getPauseRevision(): number { return this.pauseRevision; }
+
   setPaused(paused: boolean, showPrompt: boolean = false): boolean {
     if (!this.canControl()) { return false; }
     if (this.seeks.isBusy()) { this.host.onEvent({ type: 'busy' }); return false; }
     const state: number = this.runtime.getState();
     if (state !== this.runtime.playingState && state !== this.runtime.pausedState) { return false; }
     if (paused === (state === this.runtime.pausedState)) {
+      ++this.pauseRevision;
       this.host.onEvent({ type: 'updated' });
       return true;
     }
@@ -121,6 +125,7 @@ export class PlaybackCommandController {
       Logger.error('PlaybackCommand', paused ? 'Pause playback failed' : 'Resume playback failed');
       return false;
     }
+    ++this.pauseRevision;
     this.host.onEvent({ type: paused ? 'paused' : 'resumed', showPrompt: showPrompt });
     return true;
   }

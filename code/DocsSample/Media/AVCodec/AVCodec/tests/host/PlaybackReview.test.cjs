@@ -205,9 +205,10 @@ function seekPreviewFixture(elementaryStream = false) {
     OpenMode: { READ_ONLY: 0 },
     openSync: () => SEEK_PREVIEW_FILE,
     statSync: () => ({ size: SEEK_PREVIEW_FILE_SIZE }),
-    closeSync(file) {
+    async close(file) {
       f.closedFiles.push(file);
       f.events.push('close');
+      await f.close?.();
     }
   };
   const image = {
@@ -219,6 +220,20 @@ function seekPreviewFixture(elementaryStream = false) {
       return f.createPixelMap();
     }
   };
+  const logger = { default: { info() {}, error(...args) { f.logged = args.join(' '); } } };
+  const taskCoordinator = load('model/MediaTaskCoordinator.ets');
+  const activity = load('model/MediaFileActivity.ets', { './MediaTaskCoordinator': taskCoordinator });
+  const closer = load('controller/TranscodeFileCloser.ets', {
+    '@kit.CoreFileKit': { fileIo },
+    '../model/MediaFileActivity': activity,
+    '../common/utils/Logger': logger
+  });
+  const cleanup = load('controller/MediaSourceCleanup.ets', {
+    '../model/MediaFileActivity': activity,
+    '../common/utils/Logger': logger,
+    './TranscodeFileCloser': closer
+  });
+  f.activity = activity.MediaFileActivity;
   const { SeekPreviewController } = load('controller/SeekPreviewController.ets', {
     '@kit.CoreFileKit': { fileIo },
     '@kit.ImageKit': { image },
@@ -232,7 +247,9 @@ function seekPreviewFixture(elementaryStream = false) {
       return f.nativeFrame();
     } } },
     '../common/CommonConstants': { CommonConstants: { DEFAULT_VALUE: 0 } },
-    '../common/utils/Logger': { default: { info() {}, error() {} } }
+    '../common/utils/Logger': logger,
+    '../model/MediaFileActivity': activity,
+    './MediaSourceCleanup': cleanup
   });
   f.model = { isSeeking: true, hasVideo: true, seekPreviewVisible: true, seekPreviewFailed: false,
     seekPreviewRotation: 0, seekPreviewFrame: undefined };
@@ -241,6 +258,31 @@ function seekPreviewFixture(elementaryStream = false) {
     () => ({ elementaryStream, video: { rotation: 0, width: 1280, height: 720 } }));
   return f;
 }
+async function testSeekPreviewCleanupFailure(mode) {
+  const f = seekPreviewFixture();
+  if (mode === 'seekPreviewCloseFailure') {
+    f.close = async () => { throw Error('Close failed'); };
+  } else {
+    f.generator.release = async () => { f.events.push('release'); throw Error('Release failed'); };
+  }
+  if (mode === 'seekPreviewReadAndReleaseFailure') {
+    f.generator.fetchFrameByTime = async () => { throw { code: 71984 }; };
+  }
+  await f.controller.fetchSeekPreview(1000, 0, 0);
+  await f.controller.fetchSeekPreview(2000, 0, 0);
+  check(f.events, mode === 'seekPreviewCloseFailure' ? ['release', 'close'] : ['release'],
+    'Release runs once and the borrowed descriptor stays open if release fails');
+  check(f.systemCreations, 1, 'The next preview does not open another generator');
+  check(f.model.seekPreviewFrame, undefined, 'Cleanup failure discards a generated frame');
+  check(f.model.seekPreviewCleanupPending, true, 'The current drag requests an app restart');
+  check(f.activity.beginLaunch(), false, 'A new media launch is blocked');
+  if (mode === 'seekPreviewReadAndReleaseFailure') {
+    assert.match(f.logged, /71984/);
+  } else {
+    check(f.releasedFrames, 1, 'The discarded frame is released once');
+  }
+}
+
 async function testSeekPreviewCancellation() {
   for (const action of ['cancel', 'source', 'release-drag']) {
     const f = seekPreviewFixture(), gate = deferred(); f.create = () => gate.promise;
@@ -326,9 +368,21 @@ const cases = { audioDialog: testAudioDialogOwnership, subtitleCancellation: tes
   seekPreviewCancellation: testSeekPreviewCancellation, elementarySeekPreview: testElementarySeekPreview,
   staleElementarySeekPreview: testStaleElementarySeekPreview,
   failedElementarySeekPreview: testFailedElementarySeekPreview };
+const cleanupCases = ['seekPreviewReleaseFailure', 'seekPreviewCloseFailure', 'seekPreviewReadAndReleaseFailure'];
 const guard = setTimeout(() => { console.error('Playback review timed out'); process.exit(1); }, 30000);
 (async () => {
   const selected = process.argv[3];
+  if (cleanupCases.includes(selected)) {
+    return await testSeekPreviewCleanupFailure(selected);
+  }
+  if (!selected) {
+    const { spawnSync } = require('node:child_process');
+    for (const name of cleanupCases) {
+      const result = spawnSync(process.execPath, [__filename, process.argv[2], name],
+        { encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    }
+  }
   if (selected && !cases[selected]) { throw Error('Unknown case: ' + selected); }
   for (const [name, test] of Object.entries(cases)) {
     if (!selected || selected === name) { await test(); console.info('Playback review passed: ' + name); }

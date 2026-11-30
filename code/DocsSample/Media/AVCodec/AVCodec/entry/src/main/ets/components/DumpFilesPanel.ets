@@ -16,6 +16,7 @@
 import { LocalizedText } from '../common/LocalizedText';
 import { DumpFileEntry, DumpFilesModel, DumpSessionEntry } from '../model/DumpFilesModel';
 import { DumpPolicyModel } from '../model/DumpPolicyModel';
+import { MediaFileActivity } from '../model/MediaFileActivity';
 import player from 'libplayer.so';
 import recorder from 'librecorder.so';
 
@@ -71,7 +72,7 @@ export struct DumpFilesPanel {
       const saved: boolean = await DumpFilesModel.exportFile(context, entry);
       this.notice = saved ? LocalizedText.get($r('app.string.dump_exported_prefix')) + entry.name : LocalizedText.get($r('app.string.dump_export_cancelled'));
     } catch (error) {
-      this.notice = LocalizedText.get($r('app.string.dump_export_failed_prefix')) + String(error);
+      this.showExportFailure($r('app.string.dump_export_failed_prefix'), error as Error);
     } finally {
       this.busy = false;
     }
@@ -92,9 +93,18 @@ export struct DumpFilesPanel {
       const saved: boolean = await DumpFilesModel.exportSession(context, session);
       this.notice = saved ? LocalizedText.get($r('app.string.dump_group_exported_prefix')) + session.id + '.zip' : LocalizedText.get($r('app.string.dump_export_cancelled'));
     } catch (error) {
-      this.notice = LocalizedText.get($r('app.string.dump_group_failed_prefix')) + String(error);
+      this.showExportFailure($r('app.string.dump_group_failed_prefix'), error as Error);
     } finally {
       this.busy = false;
+    }
+  }
+
+  private showExportFailure(prefix: Resource, error: Error): void {
+    const cleanup: string = LocalizedText.get($r('app.string.dump_close_unconfirmed'));
+    const reason: string = error.message || String(error);
+    this.notice = LocalizedText.get(prefix) + reason;
+    if (MediaFileActivity.isCleanupUnconfirmed() && reason !== cleanup) {
+      this.notice += ' ' + cleanup;
     }
   }
 

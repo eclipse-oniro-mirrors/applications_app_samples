@@ -173,15 +173,18 @@ void Player::FinishAudioOutput(bool stopRenderer)
         audioTrackSwitching_ = false;
         discardAudioUntilSeekTarget_ = false;
     }
-    std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
-    audioDecContext_->renderCond.wait_for(lockRender, 500ms,
-        [this]() { return audioDecContext_->renderQueue.Empty(); });
+    {
+        std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
+        audioDecContext_->renderCond.wait_for(lockRender, 500ms,
+            [this]() { return audioDecContext_->renderQueue.Empty(); });
+    }
     if (seekInProgress_.load()) {
         AVCODEC_SAMPLE_LOGI("Audio output paused for seek after draining wait");
         return;
     }
     AVCODEC_SAMPLE_LOGI("Out buffer end");
     if (stopRenderer) {
+        // Stop可能等待写入回调，回调需要取得PCM队列锁。
         std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
         if (audioRenderer_ != nullptr) {
             OH_AudioRenderer_Stop(audioRenderer_);

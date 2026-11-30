@@ -16,6 +16,7 @@
 #include "video_decoder.h"
 #include "codec_capability.h"
 
+#include <chrono>
 #include <cstring>
 
 #undef LOG_TAG
@@ -399,9 +400,12 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
     info.buffer = nullptr;
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null.");
 
-    int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &info.bufferIndex, timeoutUs);
-    switch (ret) {
-        case AV_ERR_OK: {
+    // 一次取帧共用同一份等待预算，用单调时钟累计查询和读取格式的耗时。
+    const auto started = std::chrono::steady_clock::now();
+    int64_t remainingUs = timeoutUs;
+    while (true) {
+        const int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &info.bufferIndex, remainingUs);
+        if (ret == AV_ERR_OK) {
             OH_AVBuffer *buffer = OH_VideoDecoder_GetOutputBuffer(decoder_, info.bufferIndex);
             CHECK_AND_RETURN_RET_LOG(buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Output buffer is null");
             OH_AVErrCode getBufferRet = OH_AVBuffer_GetBufferAttr(buffer, &info.attr);
@@ -411,10 +415,11 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
             // 开发者可根据业务需要，对输出数据进行送显/保存/释放处理。
             return AVCODEC_SAMPLE_ERR_OK;
         }
-        case AV_ERR_TRY_AGAIN_LATER: {
+        if (ret == AV_ERR_TRY_AGAIN_LATER) {
             return AVCODEC_SAMPLE_ERR_AGAIN;
         }
-        case AV_ERR_STREAM_CHANGED: {
+        if (ret == AV_ERR_STREAM_CHANGED) {
+            // 格式变化通知没有可用的输出索引，读完新格式后继续查询。
             int32_t width = 0;
             int32_t height = 0;
             auto format =
@@ -434,11 +439,19 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
              */
             CHECK_AND_BREAK_LOG(getIntRet, "Decoder get int value failed.");
             AVCODEC_SAMPLE_LOGI("Stream Changed. Width: %{public}i, height: %{public}i", width, height);
-            return GetOutputBuffer(info, timeoutUs);
-        }
-        default: {
+        } else {
             AVCODEC_SAMPLE_LOGE("Query output buffer failed, ret: %{public}d", ret);
             return AVCODEC_SAMPLE_ERR_ERROR;
+        }
+        // SDK约定负值表示无限等待。有限等待只把剩余时间传给下一次查询。
+        if (timeoutUs >= 0) {
+            const auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - started).count();
+            if (elapsedUs >= timeoutUs) {
+                // 交回输出线程，先检查停止或Seek，再决定是否重试。
+                return AVCODEC_SAMPLE_ERR_AGAIN;
+            }
+            remainingUs = timeoutUs - elapsedUs;
         }
     }
     return AVCODEC_SAMPLE_ERR_ERROR;
@@ -450,8 +463,8 @@ int32_t VideoDecoder::Start()
 {
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null");
 
-    int ret = OH_VideoDecoder_Start(decoder_);
-    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Start failed, ret: %{public}d", ret);
+    const int32_t ret = OH_VideoDecoder_Start(decoder_);
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret, "Start failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End decoder_start]

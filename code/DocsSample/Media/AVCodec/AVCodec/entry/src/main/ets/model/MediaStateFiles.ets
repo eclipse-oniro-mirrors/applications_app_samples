@@ -20,6 +20,8 @@ import { MediaFileWriter } from './MediaFileWriter';
 import { MediaFileActivity } from './MediaFileActivity';
 import { TranscodeFileCloser } from '../controller/TranscodeFileCloser';
 
+const FILE_NOT_FOUND: number = 13900002;
+
 export class MediaStateFiles {
   private static writes: Promise<void> = Promise.resolve();
 
@@ -27,8 +29,13 @@ export class MediaStateFiles {
     try {
       await MediaStateFiles.writes;
       const path: string = MediaStateFiles.path(context, name);
-      if (!await fileIo.access(path)) { return fallback; }
-      const stat: fileIo.Stat = await fileIo.lstat(path);
+      let stat: fileIo.Stat;
+      try {
+        stat = await fileIo.lstat(path);
+      } catch (error) {
+        if ((error as BusinessError).code === FILE_NOT_FOUND) { return fallback; }
+        throw error as Error;
+      }
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 8 * 1024 * 1024) {
         throw new Error('Invalid media state file');
       }

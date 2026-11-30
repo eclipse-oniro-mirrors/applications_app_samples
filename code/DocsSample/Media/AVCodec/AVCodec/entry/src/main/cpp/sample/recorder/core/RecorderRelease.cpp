@@ -44,6 +44,7 @@ bool Recorder::PrepareReleaseThread()
         releaseRequested_ = false;
         releaseResult_ = AVCODEC_SAMPLE_ERR_OK;
         releaseCompleted_ = false;
+        cameraInputBound_ = false;
         return true;
     } catch (const std::system_error &error) {
         failure_.Record("recorder.release.thread", error.code().value(), "Start recorder release thread failed");
@@ -62,16 +63,34 @@ void Recorder::WaitForReleaseRequest()
     Release();
 }
 
-void Recorder::StartRelease()
+bool Recorder::BindCameraInput(const std::string &sessionId)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> releaseLock(releaseMutex_);
+    if (sessionId.empty() || sessionId != sampleInfo_.output.sessionId || releaseCompleted_ ||
+        releaseRequested_ || isStopping_) {
+        return false;
+    }
+    cameraInputBound_ = true;
+    return true;
+}
+
+bool Recorder::StartRelease(bool cameraStopped)
 {
     {
         std::lock_guard<std::mutex> releaseLock(releaseMutex_);
-        if (releaseCompleted_ || releaseRequested_) {
-            return;
+        if (cameraInputBound_ && !cameraStopped) {
+            // 编码故障能停止工作线程。相机仍借用输入端时，等待ArkTS确认停止供帧。
+            return false;
         }
+        if (releaseCompleted_ || releaseRequested_) {
+            return true;
+        }
+        cameraInputBound_ = false;
         releaseRequested_ = true;
     }
     doneCond_.notify_all();
+    return true;
 }
 
 void Recorder::ReleaseThread()
@@ -148,11 +167,14 @@ void Recorder::ReleaseVideoEncoder()
 
 void Recorder::ReleaseAudioEncoder()
 {
+    if (audioEncContext_ != nullptr) {
+        // inputMutex保证已有采集回调退出。后续回调读取isDestroyed后直接返回。
+        std::lock_guard<std::mutex> inputLock(audioEncContext_->inputMutex);
+        audioEncContext_->isDestroyed.store(true);
+        audioEncContext_->inputCond.notify_all();
+    }
     if (audioEncoder_ != nullptr) {
         if (audioEncContext_ != nullptr) {
-            // 回调只借用上下文。停止codec前先使迟到回调直接返回。
-            audioEncContext_->isDestroyed.store(true);
-            audioEncContext_->inputCond.notify_all();
             std::unique_lock<std::shared_mutex> codecLock(audioEncContext_->codecMutex);
             audioEncContext_->ClearQueue();
         }
@@ -165,7 +187,15 @@ void Recorder::ReleaseAudioEncoder()
         audioEncoder_.reset();
     }
     if (audioCapturer_ != nullptr) {
-        audioCapturer_->AudioCapturerRelease();
+        const int32_t ret = audioCapturer_->AudioCapturerRelease();
+        if (ret != AUDIOSTREAM_SUCCESS) {
+            if (releaseResult_ == AVCODEC_SAMPLE_ERR_OK) {
+                releaseResult_ = ret;
+            }
+            failure_.Record("recorder.audio.capture.release", ret, "Release audio capturer failed");
+            sessionReport_.Event("audio.capture.release_unconfirmed", std::to_string(ret));
+            return;
+        }
         audioCapturer_.reset();
     }
     if (audioEncContext_ != nullptr) {
@@ -218,13 +248,17 @@ void Recorder::Release()
             // 视频codec已释放且输出线程已join，回调上下文不再会被访问。
             encContext_.reset();
         }
+        const bool released = audioCapturer_ == nullptr;
+        if (released) {
+            sessionReport_.Event("native.released");
+        }
         cleanupProgress_.Complete();
-        sessionReport_.Event("native.released");
         if (releaseResult_ == AVCODEC_SAMPLE_ERR_OK && !failure_.Snapshot().stage.empty()) {
             releaseResult_ = AVCODEC_SAMPLE_ERR_ERROR;
         }
         std::lock_guard<std::mutex> releaseLock(releaseMutex_);
-        sessionActive_.store(false);
+        // 收尾线程可以结束；采集器释放结果不明时继续持有会话，阻止交接给新任务。
+        sessionActive_.store(!released);
         releaseCompleted_ = true;
     }
     doneCond_.notify_all();
@@ -304,8 +338,9 @@ int32_t Recorder::StopEnd()
         std::lock_guard<std::mutex> lock(mutex_);
         isStopping_.store(true);
     }
+    // ArkTS确认停止供帧后才调用StopEnd；未交给相机的初始化回滚也走此入口。
     if (!isStarted_) {
-        StartRelease();
+        StartRelease(true);
         return WaitForDone();
     }
 
@@ -323,7 +358,7 @@ int32_t Recorder::StopEnd()
     }
     ret = WaitForEncoderEndOfStream();
     AVCODEC_SAMPLE_LOGI("StopEnd: Encoder drain finished, ret: %{public}d", ret);
-    StartRelease();
+    StartRelease(true);
     const int32_t releaseRet = WaitForDone();
     return ret == AVCODEC_SAMPLE_ERR_OK ? releaseRet : ret;
 }
@@ -423,7 +458,7 @@ int32_t Recorder::WaitForAudioEndOfStream(std::chrono::steady_clock::time_point 
 int32_t Recorder::AbortAndWait(int32_t errorCode, const char *reason)
 {
     AbortRecording(reason);
-    StartRelease();
+    StartRelease(true);
     (void)WaitForDone();
     return errorCode;
 }

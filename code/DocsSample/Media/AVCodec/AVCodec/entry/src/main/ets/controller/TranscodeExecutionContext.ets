@@ -39,6 +39,7 @@ export class TranscodeExecution {
   public readonly title: string;
   public readonly snapshot: TranscodeTaskSnapshot;
   public readonly lease: MediaTaskLease | undefined;
+  public readonly queueItemId: string | undefined;
   public input: fileIo.File | undefined = undefined;
   public output: fileIo.File | undefined = undefined;
   public status: TranscodeStatus = idleTranscodeStatus();
@@ -46,13 +47,16 @@ export class TranscodeExecution {
   public notice: string = '';
   public entry: TranscodeHistoryEntry | undefined = undefined;
   public closePending: boolean = false;
+  public publicationPending: boolean = false;
+  public publicationErrorCode: number | undefined = undefined;
   public sourceIdentity: MediaInputIdentity | undefined = undefined;
   private artifactId: string = '';
 
   constructor(filesDir: string, sourceUri: string, title: string, snapshot: TranscodeTaskSnapshot,
-    lease: MediaTaskLease | undefined) {
+    lease: MediaTaskLease | undefined, queueItemId?: string) {
     this.directory = `${filesDir}/transcodes`;
     this.lease = lease;
+    this.queueItemId = queueItemId;
     this.sessionId = this.lease?.id ?? `transcoded_${Date.now()}`;
     this.sourceUri = sourceUri;
     this.title = title;
@@ -61,14 +65,15 @@ export class TranscodeExecution {
 
   get id(): string { return this.artifactId; }
   get outputPath(): string { return `${this.directory}/${this.artifactId}.mp4`; }
-  get partialPath(): string { return `${this.outputPath}.part`; }
+  get partialPath(): string { return `${this.outputPath}.pending`; }
 
-  // 在持有转码任务租约时分配文件名。已存在的成品、历史和临时文件都占用编号。
-  allocateArtifactId(existingNames: string[]): void {
+  // 持有转码任务租约时，跳过已有文件及队列已登记的输出路径。
+  allocateArtifactId(existingNames: string[], reservedPaths: Set<string>): void {
     const names: Set<string> = new Set<string>(existingNames);
     let timestamp: number = Date.now();
     let candidate: string = `transcoded_${timestamp}`;
     while (names.has(`${candidate}.mp4`) || names.has(`${candidate}.mp4.part`) ||
+      reservedPaths.has(`${this.directory}/${candidate}.mp4`) || names.has(`${candidate}.mp4.pending`) ||
       names.has(`${candidate}.json`) || names.has(`${candidate}.json.pending`)) {
       timestamp++;
       candidate = `transcoded_${timestamp}`;

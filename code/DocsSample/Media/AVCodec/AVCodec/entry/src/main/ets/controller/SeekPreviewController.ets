@@ -21,6 +21,8 @@ import player, { MediaInfo, NativeSeekPreview } from 'libplayer.so';
 import { PlaybackViewModel } from '../viewmodel/PlaybackViewModel';
 import { CommonConstants as Const } from '../common/CommonConstants';
 import Logger from '../common/utils/Logger';
+import { MediaFileActivity } from '../model/MediaFileActivity';
+import { MediaSourceCleanup, MediaSourceResources } from './MediaSourceCleanup';
 
 const TAG: string = 'SeekPreview';
 const SEEK_PREVIEW_INTERVAL_MS: number = 100;
@@ -66,6 +68,7 @@ export class SeekPreviewController {
     this.seekPreviewRequestId++;
     this.model.seekPreviewVisible = false;
     this.model.seekPreviewFailed = false;
+    this.model.seekPreviewCleanupPending = false;
     if (this.seekPreviewTimer !== 0) {
       clearTimeout(this.seekPreviewTimer);
       this.seekPreviewTimer = 0;
@@ -77,6 +80,9 @@ export class SeekPreviewController {
       return;
     }
     this.model.seekPreviewVisible = true;
+    if (this.showCleanupPending()) {
+      return;
+    }
     this.seekPreviewRequestId++;
     if (this.seekPreviewTimer !== 0 || this.seekPreviewFetchRunning) {
       return;
@@ -97,23 +103,22 @@ export class SeekPreviewController {
       generation !== this.seekPreviewGeneration) {
       return;
     }
+    if (this.showCleanupPending()) {
+      return;
+    }
     this.seekPreviewFetchRunning = true;
-    let previewFile: fileIo.File | undefined = undefined;
     try {
-      const elementary: boolean = this.preparePreviewGeometry();
-      previewFile = fileIo.openSync(source, fileIo.OpenMode.READ_ONLY);
-      const previewFileState = fileIo.statSync(previewFile.fd);
-      const isPortraitPreview = this.model.seekPreviewRotation === 90 ||
-        this.model.seekPreviewRotation === 270;
-      const width: number = isPortraitPreview ? SEEK_PREVIEW_HEIGHT : SEEK_PREVIEW_WIDTH;
-      const height: number = isPortraitPreview ? SEEK_PREVIEW_WIDTH : SEEK_PREVIEW_HEIGHT;
-      const frame: PixelMap | undefined = elementary ?
-        await this.fetchNativeFrame(previewFile.fd, previewFileState.size, targetUs, width, height) :
-        await this.fetchSystemFrame(source, generation, previewFile.fd, previewFileState.size, targetUs, width, height);
+      const frame: PixelMap | undefined = await this.readPreview(source, generation, targetUs);
+      if (this.showCleanupPending()) {
+        if (frame !== undefined) {
+          this.releaseFrame(frame);
+        }
+        return;
+      }
       if (frame === undefined) {
         return;
       }
-      // 同一次拖动中先显示已取到的帧，再处理最新位置，避免连续移动时始终没有预览。
+      // 同一次拖动中先显示已取到的帧，再处理最新位置。
       if (!this.isCurrent(source, generation)) {
         this.releaseFrame(frame);
         return;
@@ -126,20 +131,44 @@ export class SeekPreviewController {
         this.model.seekPreviewFailed = true;
         Logger.error(TAG, 'Fetch seek preview failed: ' + JSON.stringify(error));
       }
+      this.showCleanupPending();
     } finally {
-      if (previewFile !== undefined) {
-        try {
-          fileIo.closeSync(previewFile);
-        } catch (error) {
-          Logger.error(TAG, 'Close seek preview file failed: ' + JSON.stringify(error));
-        }
-      }
       this.seekPreviewFetchRunning = false;
       if (this.model.isSeeking && this.model.seekPreviewVisible &&
-        (generation !== this.seekPreviewGeneration ||
-        requestId !== this.seekPreviewRequestId)) {
+        (generation !== this.seekPreviewGeneration || requestId !== this.seekPreviewRequestId)) {
         this.scheduleSeekPreview();
       }
+    }
+  }
+
+  private showCleanupPending(): boolean {
+    if (!MediaFileActivity.isCleanupUnconfirmed()) {
+      return false;
+    }
+    if (this.model.isSeeking && this.model.seekPreviewVisible) {
+      this.releaseSeekPreviewFrame();
+      this.model.seekPreviewCleanupPending = true;
+    }
+    return true;
+  }
+
+  private async readPreview(source: string, generation: number, targetUs: number): Promise<PixelMap | undefined> {
+    const resources: MediaSourceResources = {};
+    try {
+      const elementary: boolean = this.preparePreviewGeometry();
+      const previewFile: fileIo.File = fileIo.openSync(source, fileIo.OpenMode.READ_ONLY);
+      resources.file = previewFile;
+      const previewFileState = fileIo.statSync(previewFile.fd);
+      const isPortraitPreview = this.model.seekPreviewRotation === 90 ||
+        this.model.seekPreviewRotation === 270;
+      const width: number = isPortraitPreview ? SEEK_PREVIEW_HEIGHT : SEEK_PREVIEW_WIDTH;
+      const height: number = isPortraitPreview ? SEEK_PREVIEW_WIDTH : SEEK_PREVIEW_HEIGHT;
+      return elementary ?
+        await this.fetchNativeFrame(previewFile.fd, previewFileState.size, targetUs, width, height) :
+        await this.fetchSystemFrame(resources, source, generation, previewFile.fd, previewFileState.size,
+          targetUs, width, height);
+    } finally {
+      await MediaSourceCleanup.close(resources, 'playback.seek_preview');
     }
   }
 
@@ -168,27 +197,20 @@ export class SeekPreviewController {
     }
   }
 
-  private async fetchSystemFrame(source: string, generation: number, fd: number, size: number,
-    targetUs: number, width: number, height: number): Promise<PixelMap | undefined> {
+  private async fetchSystemFrame(resources: MediaSourceResources, source: string, generation: number, fd: number,
+    size: number, targetUs: number, width: number, height: number): Promise<PixelMap | undefined> {
     const generator: media.AVImageGenerator = await media.createAVImageGenerator();
-    try {
-      if (!this.isCurrent(source, generation)) {
-        return undefined;
-      }
-      generator.fdSrc = { fd: fd, offset: Const.DEFAULT_VALUE, length: size };
-      const frame: PixelMap = await generator.fetchFrameByTime(targetUs,
-        media.AVImageQueryOptions.AV_IMAGE_QUERY_CLOSEST_SYNC, { width: width, height: height });
-      if (frame === undefined || frame === null) {
-        throw new Error('Image generator returned an empty preview frame');
-      }
-      return frame;
-    } finally {
-      try {
-        await generator.release();
-      } catch (error) {
-        Logger.error(TAG, 'Release image generator failed: ' + JSON.stringify(error));
-      }
+    resources.reader = generator;
+    if (!this.isCurrent(source, generation)) {
+      return undefined;
     }
+    generator.fdSrc = { fd: fd, offset: Const.DEFAULT_VALUE, length: size };
+    const frame: PixelMap = await generator.fetchFrameByTime(targetUs,
+      media.AVImageQueryOptions.AV_IMAGE_QUERY_CLOSEST_SYNC, { width: width, height: height });
+    if (frame === undefined || frame === null) {
+      throw new Error('Image generator returned an empty preview frame');
+    }
+    return frame;
   }
 
   private async fetchNativeFrame(fd: number, size: number, targetUs: number, width: number,

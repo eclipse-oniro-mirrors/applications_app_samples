@@ -77,6 +77,26 @@ void TestVideoAfterAudioEnd()
             resumeTime + std::chrono::microseconds(static_cast<int64_t>(tailFrameIntervalUs / playbackSpeed)));
     }
 }
+
+void TestTimestampDiscontinuity()
+{
+    constexpr int64_t jumpPtsUs = FIRST_PTS_US + 120'000'000;
+    constexpr int64_t nextPtsUs = jumpPtsUs + 40'000;
+    const auto origin = VideoFramePacer::Clock::time_point(ORIGIN_TIME);
+    VideoFramePacer regular(25.0);
+    CheckDeadline(regular.Deadline(FIRST_PTS_US, NORMAL_SPEED, origin) == origin);
+    const auto arrival = origin + FRAME_INTERVAL;
+    CheckDeadline(regular.Deadline(jumpPtsUs, NORMAL_SPEED, arrival) == arrival);
+    CheckDeadline(regular.Deadline(nextPtsUs, NORMAL_SPEED, arrival) == arrival + FRAME_INTERVAL);
+    CheckDeadline(regular.Deadline(std::numeric_limits<int64_t>::max(), NORMAL_SPEED, arrival) == arrival);
+
+    constexpr int64_t longFrameUs = 12'000'000;
+    constexpr double lowFrameRate = 1'000'000.0 / longFrameUs;
+    VideoFramePacer sparse(lowFrameRate);
+    CheckDeadline(sparse.Deadline(FIRST_PTS_US, NORMAL_SPEED, origin) == origin);
+    CheckDeadline(sparse.Deadline(FIRST_PTS_US + longFrameUs, NORMAL_SPEED, arrival) ==
+        origin + std::chrono::microseconds(longFrameUs));
+}
 } // namespace
 
 int main()
@@ -104,5 +124,6 @@ int main()
     pacer.Reset();
     CheckDeadline(pacer.Deadline(RESET_PTS_US, NORMAL_SPEED, origin) == origin);
     TestVideoAfterAudioEnd();
+    TestTimestampDiscontinuity();
     std::cout << "Video frame pacing passed" << std::endl;
 }

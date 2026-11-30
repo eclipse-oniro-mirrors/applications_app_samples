@@ -245,7 +245,6 @@ bool TranscodeAudioPipeline::DecodeSync(bool &advanced)
     const int32_t result = OH_AudioCodec_QueryOutputBuffer(decoder_, &pcmIndex_, 0);
     if (result == AV_ERR_TRY_AGAIN_LATER) { return true; }
     if (result == AV_ERR_STREAM_CHANGED) {
-        advanced = true;
         return ValidatePcm();
     }
     if (!Check(result, "Query decoded PCM")) { return false; }
@@ -266,7 +265,6 @@ bool TranscodeAudioPipeline::DecodeAsync(bool &advanced)
         return true;
     }
     if (result == AV_ERR_STREAM_CHANGED) {
-        advanced = true;
         return ValidatePcm();
     }
     if (!Check(result, "Read asynchronous decoded PCM")) { return false; }
@@ -459,7 +457,6 @@ bool TranscodeAudioPipeline::DrainSync(OH_AVMuxer *muxer, int32_t muxTrack, bool
     if (result == AV_ERR_TRY_AGAIN_LATER) { return true; }
     if (result == AV_ERR_STREAM_CHANGED) {
         ready_ = true;
-        advanced = true;
         return true;
     }
     if (!Check(result, "Query AAC output")) { return false; }
@@ -481,7 +478,6 @@ bool TranscodeAudioPipeline::DrainAsync(OH_AVMuxer *muxer, int32_t muxTrack, boo
     }
     if (result == AV_ERR_STREAM_CHANGED) {
         ready_ = true;
-        advanced = true;
         return true;
     }
     if (!Check(result, "Read asynchronous AAC output")) { return false; }
@@ -561,12 +557,16 @@ int32_t TranscodeAudioPipeline::Close()
     };
     if (decoder_ != nullptr) {
         if (decoderStarted_) { record(OH_AudioCodec_Stop(decoder_)); }
-        record(OH_AudioCodec_Destroy(decoder_));
+        const int32_t destroyed = OH_AudioCodec_Destroy(decoder_);
+        destroyUnconfirmed_ = destroyUnconfirmed_ || destroyed != AV_ERR_OK;
+        record(destroyed);
         decoder_ = nullptr;
     }
     if (encoder_ != nullptr) {
         if (encoderStarted_) { record(OH_AudioCodec_Stop(encoder_)); }
-        record(OH_AudioCodec_Destroy(encoder_));
+        const int32_t destroyed = OH_AudioCodec_Destroy(encoder_);
+        destroyUnconfirmed_ = destroyUnconfirmed_ || destroyed != AV_ERR_OK;
+        record(destroyed);
         encoder_ = nullptr;
     }
     pcm_ = nullptr;

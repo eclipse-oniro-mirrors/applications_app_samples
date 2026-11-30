@@ -56,7 +56,9 @@ void Recorder::MarkStage(const std::string &id, const std::string &stage, const 
     }
     if (stage == "camera.started" || stage == "camera.failed" || stage == "camera.released" ||
         stage == "files.closed" || stage == "files.close_failed" || stage == "camera.frame_end" ||
-        stage == "camera.frame_end_timeout" || stage == "storage.stop_requested" || stage == "stop.requested") {
+        stage == "camera.frame_end_timeout" || stage == "storage.stop_requested" || stage == "stop.requested" ||
+        stage == "camera.stop_timeout" || stage == "camera.release_timeout" || stage == "camera.release_unconfirmed" ||
+        stage == "camera.feed_stop_unconfirmed" || stage.compare(0, sizeof("camera.cleanup.") - 1, "camera.cleanup.") == 0) {
         sessionReport_.Event(stage, result);
         if (stage == "stop.requested") { sessionReport_.End("user_stop"); }
         if (stage == "storage.stop_requested") { sessionReport_.End("low_space"); }

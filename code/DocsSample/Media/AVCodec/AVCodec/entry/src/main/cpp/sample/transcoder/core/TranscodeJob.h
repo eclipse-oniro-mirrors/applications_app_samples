@@ -81,6 +81,8 @@ struct TranscodeSnapshot {
     int32_t outputWidth = 0;
     int32_t outputHeight = 0;
     bool audioCopied = false;
+    bool recoverableOutput = false;
+    bool cleanupUnconfirmed = false;
     double elapsedMs = 0;
     double firstFrameMs = -1;
     double fps = 0;
@@ -113,6 +115,7 @@ struct TranscodeSnapshot {
     std::string outputValidation;
     std::string sampleValidation;
     std::vector<std::string> validationNotes;
+    std::vector<std::string> samplePoints;
     int64_t expectedDurationUs = 0;
     int32_t previewWidth = 0;
     int32_t previewHeight = 0;
@@ -126,14 +129,10 @@ struct TranscodeSnapshot {
 
 class TranscodeJob {
 public:
-    explicit TranscodeJob(TranscodeOptions options);
+    explicit TranscodeJob(TranscodeOptions options, std::chrono::milliseconds stallLimit = std::chrono::seconds(30));
     ~TranscodeJob();
     void Run();
-    void Cancel()
-    {
-        cancelled_.store(true);
-        codecCallbacks_.Close();
-    }
+    bool Cancel();
     TranscodeSnapshot Snapshot() const;
     void DiscardPreviewPixels()
     {
@@ -179,7 +178,7 @@ private:
     bool DrainEncoder(bool &advanced);
     bool CopyAudio(bool &advanced);
     bool CopyRemuxAudio(bool &advanced);
-    bool CopyRemuxAudioSample(size_t index);
+    bool CopyRemuxAudioSample(size_t index, bool &advanced);
     bool InitializeRemuxAudioTracks();
     bool WriteCopiedAudioSample(OH_AVCodecBufferAttr &attr);
     bool ReadLayout(OH_AVFormat *format, TranscodeFrames::Layout &layout);
@@ -189,8 +188,7 @@ private:
     bool ValidateOutput();
     bool ReadOutputDescription(OH_AVSource *output, int32_t &count, int64_t &duration);
     bool ValidateOutputDecodeSamples(OH_AVSource *output, int32_t count, int64_t duration);
-    bool ValidateOutputSamples(int32_t videoTrack, int64_t durationUs);
-    bool ValidateOutputSampleAt(int32_t videoTrack, int64_t targetUs, int64_t durationUs, std::string &failure);
+    bool ValidateOutputSamples(int32_t videoTrack, int64_t durationUs, double frameRate);
     bool ValidateOutputTrack(OH_AVFormat *format, int32_t type, int32_t audioOrdinal);
     bool ValidateOutputTracks(OH_AVSource *source, int32_t count, int32_t expectedTracks);
     void ValidateOutputMetadata(OH_AVFormat *format, int32_t type, int32_t audioOrdinal);
@@ -200,7 +198,7 @@ private:
     bool DiscardOutsideRange(bool &advanced);
     void Complete(bool success);
     void ReleaseCodecs();
-    void RecordCleanup(const char *stage, int32_t result);
+    void RecordCleanup(const char *stage, int32_t result, bool unconfirmed = false);
     void Cleanup();
     void PublishDiagnostics();
     bool RunPreview();
@@ -208,11 +206,13 @@ private:
     bool BuildPreview(const TranscodeFrames::Layout &input, bool original,
         TranscodeFrames::Layout &output, std::vector<uint8_t> &rgba);
     bool RunRemux();
-    bool CopyVideoSample();
+    bool CopyVideoSample(bool &advanced);
+    bool CheckPipelineProgress(bool advanced, TranscodeMetrics::Clock::time_point &lastProgress, const char *detail);
     double OutputFrameRate() const;
     bool DropFrame(bool &advanced);
 
     TranscodeOptions options_;
+    const std::chrono::milliseconds stallLimit_;
     mutable std::mutex snapshotMutex_;
     TranscodeSnapshot snapshot_;
     std::atomic<bool> cancelled_ { false };

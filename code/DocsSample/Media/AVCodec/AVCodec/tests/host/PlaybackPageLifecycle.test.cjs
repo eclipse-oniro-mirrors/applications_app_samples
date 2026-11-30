@@ -32,6 +32,25 @@ async function testPageAdapter() {
   const failed = fixture(); failed.startResult = { started: false, nativeOwnsLease: false }; await failed.start();
   assert.equal(failed.page.playbackViewModel.positionUs, 0); assert.equal(failed.toasts.length, 1);
 }
+async function testQueuePlayingLabel() {
+  const f = fixture();
+  const page = f.page;
+  f.queue.replace(['A', 'B'], 0);
+  page.queueEntries = f.queue.paths;
+  assert.equal(page.isQueueEntryPlaying(), false, 'Selected idle item has no playing label');
+  await f.start();
+  assert.equal(page.isQueueEntryPlaying(), true, 'Active selected item shows playing label');
+  page.playbackViewModel.state = f.states.PAUSED;
+  assert.equal(page.isQueueEntryPlaying(), false, 'Paused item has no playing label');
+  page.playbackViewModel.state = f.states.PLAYING;
+  f.queue.select(1);
+  assert.equal(page.isQueueEntryPlaying(), false, 'Another selected item does not inherit playing status');
+  f.queue.replace(['A'], 0);
+  page.queueEntries = f.queue.paths;
+  f.complete('completed');
+  assert.equal(f.queue.index, 0, 'Natural completion retains the selection for replay');
+  assert.equal(page.isQueueEntryPlaying(), false, 'Completed item has no playing label');
+}
 async function testLateSubtitleFeedback() {
   for (const action of ['leave', 'same-file-replay', 'current']) {
     const f = fixture(), p = f.page, wait = deferred();
@@ -42,6 +61,34 @@ async function testLateSubtitleFeedback() {
     wait.reject(Error('late subtitle failure')); await loading;
     checkEqual(f.toasts.length, action === 'current' ? 1 : 0, action + ': current subtitle feedback');
   }
+}
+
+async function testSubtitleBodyBelongsToCurrentPlayback() {
+  const f = fixture(), p = f.page, wait = deferred();
+  let selected = 'old.srt';
+  const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
+    '@kit.CoreFileKit': { picker: {
+      DocumentSelectOptions: class {}, DocumentViewPicker: class { async select() { return [selected]; } }
+    }, fileIo: { stat: async () => ({ size: 100 }), readText: uri => uri === 'old.srt' ? wait.promise : 'new cue' } },
+    '../model/SubtitleModel': {
+      SubtitleTimeline: class { setCues(cues) { this.cues = cues; } textAt() { return this.cues?.[0]?.text ?? ''; } },
+      parseSubtitle: text => [{ startUs: 0, endUs: 60_000_000, text }]
+    }
+  });
+  p.subtitles = new PlaybackSubtitleController();
+  await f.start();
+  const stale = p.selectSubtitleFile();
+  await settle();
+  f.complete();
+  await f.start();
+  wait.resolve('old cue');
+  await stale;
+  assert.equal(p.subtitles.textAt(0, 0), '');
+  assert.notEqual(p.subtitleFileName, 'old.srt');
+  selected = 'new.srt';
+  await p.selectSubtitleFile();
+  assert.equal(p.subtitleFileName, 'new.srt');
+  assert.equal(p.subtitleText, 'new cue');
 }
 
 async function testLateResumeFeedback() {
@@ -180,7 +227,9 @@ async function testLatePipFeedback() {
 
 (async () => {
   await testHistoryRefresh(); await testNoticeResources(); await testPageAdapter();
+  await testQueuePlayingLabel();
   await testLateSubtitleFeedback(); await testLateResumeFeedback();
+  await testSubtitleBodyBelongsToCurrentPlayback();
   await testControlAdapter(); await testControlNoticeResources();
   await testRejectedStopSettlesView();
   await testFrameStepAdapter(); await testLatePipFeedback();

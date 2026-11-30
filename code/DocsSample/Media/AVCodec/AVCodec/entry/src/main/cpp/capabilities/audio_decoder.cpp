@@ -366,7 +366,7 @@ int32_t AudioDecoder::Release()
         Stop();
         const int32_t ret = OH_AudioCodec_Destroy(decoder_);
         decoder_ = nullptr;
-        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret,
             "Destroy failed, ret: %{public}d", ret);
     }
     return AVCODEC_SAMPLE_ERR_OK;

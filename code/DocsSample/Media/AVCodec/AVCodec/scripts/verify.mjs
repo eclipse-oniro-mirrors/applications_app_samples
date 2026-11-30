@@ -21,6 +21,7 @@ import { runVerification } from './VerificationRunner.mjs';
 import { nativeBuildOptions } from './NativeBuildOptions.mjs';
 import { verifyDeviceRun } from './DeviceVerification.mjs';
 import { DEFAULT_DEVICE_CASES } from './DefaultDeviceCases.mjs';
+import { verifyDeviceMedia } from './DeviceMediaVerification.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -188,10 +189,18 @@ async function device() {
     execute: (logDirectory) => run(process.execPath, values, 'device', buildTimeoutMs, { env, logDirectory }) });
   console.info(`Device: ${result.pass}/${result.run} passed; report: ${result.reportPath}`);
 }
+
+async function media() {
+  await verifyDeviceMedia({ root, output, sdk: required(sdk, '--sdk or OHOS_SDK_HOME'),
+    mediaDir: required(option('--media-dir', ''), '--media-dir'),
+    filename: option('--media-case', ''), target: option('--media-target', '') });
+}
+
 try {
   const stage = option('--only', 'all');
   const stages = { host, native, lint, build };
   if (stage === 'device') { await device(); }
+  else if (stage === 'media') { await media(); }
   else if (stage === 'all') { for (const action of Object.values(stages)) { await action(); } }
   else if (stages[stage]) { await stages[stage](); }
   else { throw new Error('Unknown --only stage: ' + stage); }

@@ -61,7 +61,17 @@ void Player::ReleaseWorker()
     std::unique_lock<std::mutex> lock(doneMutex);
     // 回调错误可能只停止一条流水线；有界等待可检查未发完成通知的线程失败。
     while (!playbackFailed_.load() && !(isAudioDone.load() && isVideoDone.load())) {
-        doneCond_.wait_for(lock, FAILURE_CHECK_INTERVAL);
+        if (!backgroundPolicyChanged_) {
+            doneCond_.wait_for(lock, FAILURE_CHECK_INTERVAL);
+            continue;
+        }
+        backgroundPolicyChanged_ = false;
+        lock.unlock();
+        {
+            std::lock_guard<std::mutex> playerLock(mutex_);
+            ApplyBackgroundPolicy();
+        }
+        lock.lock();
     }
     lock.unlock();
     if (isReleased_.exchange(true)) {
@@ -140,21 +150,30 @@ void Player::ReleaseVideoDecoder(bool trackCleanup)
 }
 // [End player_release]
 
-void Player::ReleaseAudioDecoder(bool trackCleanup)
+int32_t Player::ReleaseAudioDecoderHandle()
 {
-    if (audioDecoder_ != nullptr) {
-        if (trackCleanup) {
-            cleanupProgress_.Enter("codec.audio.destroy");
-        }
-        RecordCleanup("audio.decoder.destroy", audioDecoder_->Release());
-        audioDecoder_.reset();
+    if (audioDecoder_ == nullptr) {
+        return AVCODEC_SAMPLE_ERR_OK;
     }
-    if (audioDecContext_ != nullptr) {
+    const int32_t ret = audioDecoder_->Release();
+    audioDecoder_.reset();
+    return ret;
+}
+
+int32_t Player::ReleaseAudioDecoder(bool trackCleanup)
+{
+    if (trackCleanup && audioDecoder_ != nullptr) {
+        cleanupProgress_.Enter("codec.audio.destroy");
+    }
+    const int32_t ret = ReleaseAudioDecoderHandle();
+    RecordCleanup("audio.decoder.destroy", ret);
+    if (audioDecContext_ != nullptr && audioRenderer_ == nullptr) {
         std::unique_lock<std::shared_mutex> codecLock(audioDecContext_->codecMutex);
         audioDecContext_->ClearQueue();
         codecLock.unlock();
         audioDecContext_.reset();
     }
+    return ret;
 }
 
 PlaybackCompletionReason Player::GetCompletionReason(bool &playbackSucceeded) const
@@ -172,6 +191,19 @@ PlaybackCompletionReason Player::GetCompletionReason(bool &playbackSucceeded) co
     return playbackSucceeded ? PlaybackCompletionReason::COMPLETED : PlaybackCompletionReason::ERROR;
 }
 
+int32_t Player::ReleaseAudioRenderer()
+{
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    if (audioRenderer_ == nullptr) {
+        return AUDIOSTREAM_SUCCESS;
+    }
+    const int32_t ret = OH_AudioRenderer_Release(audioRenderer_);
+    if (ret == AUDIOSTREAM_SUCCESS) {
+        audioRenderer_ = nullptr;
+    }
+    return ret;
+}
+
 void Player::ReleasePlaybackResources()
 {
     audioWorkerRunning_ = false;
@@ -182,13 +214,9 @@ void Player::ReleasePlaybackResources()
     if (audioDecContext_ != nullptr) {
         audioDecContext_->isDestroyed = true;
     }
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            cleanupProgress_.Enter("audio.renderer.release");
-            RecordCleanup("audio.renderer.release", OH_AudioRenderer_Release(audioRenderer_));
-            audioRenderer_ = nullptr;
-        }
+    if (audioRenderer_ != nullptr) {
+        cleanupProgress_.Enter("audio.renderer.release");
+        RecordCleanup("audio.renderer.release", ReleaseAudioRenderer());
     }
 #ifdef DEBUG_DECODE
     if (audioOutputFile_.is_open()) {
@@ -238,8 +266,7 @@ void Player::Release()
     paused_ = false;
     renderSingleFrameAfterSeek_ = false;
     NotifyPlaybackTimingChanged();
-    audioStartPendingAfterVideoSeek_ = false;
-    audioStartCond_.notify_all();
+    CancelAudioStartAfterVideoSeek();
     CancelWorkerWaits();
     JoinWorkerThreads(true);
     bool playbackSucceeded = false;
@@ -254,6 +281,7 @@ void Player::Release()
     // 完成回调在资源释放后到达ArkTS；先保存计数，避免结束报告读取到重置后的零值。
     completedPlaybackInfo_ = GetPlaybackInfo();
     ReleasePlaybackResources();
+    const bool rendererReleasePending = audioRenderer_ != nullptr;
     completedPlaybackInfo_.cleanupFailure = cleanupFailure_.Snapshot();
     cleanupProgress_.Complete();
     completedPlaybackInfo_.cleanupProgress = cleanupProgress_.Snapshot();
@@ -262,10 +290,10 @@ void Player::Release()
     sampleInfo_.playback.playDoneCallback = nullptr;
     sampleInfo_.playback.playDoneCallbackData = nullptr;
     ResetReleasedPlaybackState();
-    stateMachine_.CompleteStop();
+    stateMachine_.CompleteStop(rendererReleasePending);
     lock.unlock();
     if (playDoneCallback != nullptr) {
-        playDoneCallback(playDoneCallbackData, playbackSucceeded, completionReason);
+        playDoneCallback(playDoneCallbackData, {playbackSucceeded, completionReason, rendererReleasePending});
     }
     AVCODEC_SAMPLE_LOGI("Succeed");
 }

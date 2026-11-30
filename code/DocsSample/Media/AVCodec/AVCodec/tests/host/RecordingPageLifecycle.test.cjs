@@ -71,6 +71,9 @@ function journalFileIo(checkpoint) {
     async access(name) { return files.has(name); },
     async lstat(name) {
       const directory = name.endsWith('/media_state');
+      if (!directory && !files.has(name)) {
+        throw Object.assign(new Error('Missing file'), { code: 13900002 });
+      }
       return { isFile: () => !directory, isDirectory: () => directory, isSymbolicLink: () => false,
         size: files.get(name)?.length ?? 0 };
     },
@@ -105,7 +108,7 @@ function journalFileIo(checkpoint) {
   };
 }
 
-function journalFixture(MediaFileActivity, logger, checkpoint) {
+function journalFixture(MediaFileActivity, MediaTaskCoordinator, logger, checkpoint) {
   const fileIo = journalFileIo(checkpoint);
   const { MediaFileWriter } = load('model/MediaFileWriter.ets', {
     '@kit.CoreFileKit': { fileIo }, '@kit.ArkTS': { util: { TextEncoder: class {
@@ -122,7 +125,9 @@ function journalFixture(MediaFileActivity, logger, checkpoint) {
     '../controller/TranscodeFileCloser': { TranscodeFileCloser }
   });
   return load('model/MediaSessionStore.ets', {
-    './MediaStateFiles': { MediaStateFiles }, './MediaSessionReport': { MediaReports: { parseList: JSON.parse } }
+    './MediaStateFiles': { MediaStateFiles }, './MediaSessionReport': { MediaReports: { parseList: JSON.parse } },
+    './MediaTaskCoordinator': { MediaTaskCoordinator },
+    '../common/utils/Logger': { default: logger }
   }).MediaSessionStore;
 }
 function fixture(useRealJournal = false) {
@@ -145,7 +150,7 @@ function fixture(useRealJournal = false) {
     '@kit.CoreFileKit': { fileIo: { close: fd => checkpoint('close', fd) } },
     '../common/utils/Logger': { default: logger }
   });
-  const mediaSessionStore = useRealJournal ? journalFixture(MediaFileActivity, logger, checkpoint) : {
+  const mediaSessionStore = useRealJournal ? journalFixture(MediaFileActivity, MediaTaskCoordinator, logger, checkpoint) : {
     async begin(context, lease) { f.pending.add(lease.id); await checkpoint('begin', lease.id); },
     async finish(context, id) { await checkpoint('finish', id); f.pending.delete(id); }
   };
@@ -159,8 +164,14 @@ function fixture(useRealJournal = false) {
     '../model/CameraDataModel': {},
     './RecorderOutputController': { RecorderOutputController: { async open(context, data) {
       await checkpoint('open');
+      data.outputUri = 'gallery://primary'; data.secondaryOutputUri = 'gallery://secondary';
       data.outputfd = 11; data.secondaryOutputfd = 12; f.active = true;
       await checkpoint('init');
+    }, async discardUnstarted(context, data) {
+      await checkpoint('discard', [data.outputUri, data.secondaryOutputUri]);
+      assert.equal(data.outputfd, -1);
+      assert.equal(data.secondaryOutputfd, -1);
+      return true;
     } } },
     '../common/utils/Logger': { default: logger },
     '@kit.BasicServicesKit': { deviceInfo: { sdkApiVersion: 26 } },
@@ -324,6 +335,7 @@ async function testHandoff() {
   const closeFailed = fixture(); await closeFailed.authorize(); closeFailed.fail = 'route';
   closeFailed.onRoute = () => { closeFailed.fail = 'close'; throw Error('route failed'); };
   await closeFailed.save();
+  assert.equal(closeFailed.count('discard'), 0, 'Unknown closure retains the assets');
   assert.equal(closeFailed.page.cameraData.outputfd, 11);
   assert.equal(closeFailed.page.cameraData.secondaryOutputfd, -1);
   assert.equal(closeFailed.coordinator.busy(), true);
@@ -371,7 +383,10 @@ function cameraFixture(stopFailures) {
       events.push('output.stop');
       if (stopFailures?.output !== undefined) { throw stopFailures.output; }
     },
-    release: async () => events.push('output.release'),
+    async release() {
+      events.push('output.release');
+      if (stopFailures?.outputRelease !== undefined) { throw stopFailures.outputRelease; }
+    },
     on: () => events.push('output.on'),
     off: () => events.push('output.off')
   };
@@ -386,7 +401,10 @@ function cameraFixture(stopFailures) {
       events.push('session.stop');
       if (stopFailures?.session !== undefined) { throw stopFailures.session; }
     },
-    release: async () => events.push('session.release')
+    async release() {
+      events.push('session.release');
+      if (stopFailures?.release !== undefined) { throw stopFailures.release; }
+    }
   };
   const manager = {
     getSupportedCameras: () => [{}], getSupportedSceneModes: () => [0],
@@ -457,7 +475,7 @@ async function testCameraStopFallback() {
     assert.equal(f.warnings.some(entry => entry.message.includes(String(sessionError.code))), stopError !== undefined);
     const released = camera.release();
     assert.equal(camera.release(), released, 'Stop failure cleanup is shared by concurrent release callers');
-    await released;
+    assert.equal((await released).feedStopped, true);
     assert.deepEqual(f.events.slice(-6), [
       'session.stop', 'input.close', 'preview.release', 'output.off', 'output.release', 'session.release'
     ]);
@@ -477,7 +495,8 @@ async function testLateRecorderLoad() {
       const p = new module.exports();
       Object.assign(p, { ending: false, canNavigate: true, phase: 1, data: { bufferInput: true },
         camera: { prepare() { events.push('prepare'); return gate.promise; } },
-        session: { phase: 1, ready: () => events.push('ready'), mark: () => events.push('mark') },
+        session: { phase: 1, bindCameraInput: () => events.push('bind'), ready: () => events.push('ready'),
+          mark: () => events.push('mark') },
         previewController: { getXComponentSurfaceId: () => 'preview' },
         getUIContext: () => ({ getPromptAction: () => ({ showToast: () => events.push('toast') }) }),
         finish: async () => events.push('finish'), beginCapture: async () => events.push('capture') });
@@ -489,10 +508,101 @@ async function testLateRecorderLoad() {
       if (ended) { p.ending = true; } else { p.canNavigate = false; }
       if (rejected) { gate.reject(Error('late camera failure')); } else { gate.resolve(); }
       await preparing;
-      assert.deepEqual(events, ['prepare'], 'Late camera completion does not update or prompt on the old page');
+      assert.deepEqual(events, ['bind', 'prepare'], 'Bind the input before starting camera preparation');
     }
   }
   console.info('Recorder page: late onLoad/start and delayed camera success/failure after exit passed');
+}
+
+async function testCameraReleaseFailure() {
+  const releaseError = Object.assign(new Error('Injected session release failure'), { code: 7400201 });
+  const f = cameraFixture({ release: releaseError });
+  const camera = f.controller;
+  const prepared = camera.prepare(f.ui, f.data, 'preview');
+  f.opening.resolve();
+  await prepared;
+  const result = await camera.release();
+  assert.equal(result.feedStopped, true);
+  assert.equal(result.failures.length, 1);
+  assert.equal(result.failures[0].stage, 'session.release');
+  assert.equal(result.failures[0].code, releaseError.code);
+  assert.equal(result.failures[0].releaseUnconfirmed, true);
+  assert.equal(await camera.release(), result);
+  assert.equal(f.events.filter(stage => stage === 'session.release').length, 1);
+  assert.equal(f.warnings.some(entry => entry.message.includes(String(releaseError.code))), true);
+}
+
+async function testCameraFeedUnconfirmed() {
+  const error = Object.assign(new Error('Injected camera cleanup failure'), { code: 7400201 });
+  const f = cameraFixture({ output: error, session: error, outputRelease: error, release: error });
+  const prepared = f.controller.prepare(f.ui, f.data, 'preview');
+  f.opening.resolve();
+  await prepared;
+  await f.controller.start();
+  await assert.rejects(f.controller.stop(() => {}), failure => failure === error);
+  const result = await f.controller.release();
+  assert.equal(result.feedStopped, false);
+  assert.deepEqual(Array.from(result.failures, failure => failure.stage),
+    ['session.stop', 'output.release', 'session.release']);
+}
+
+async function testCameraStopAndFrameTimers() {
+  const source = fs.readFileSync(path.join(sourceRoot, 'recorder/pages/Recorder.ets'), 'utf8');
+  const compiled = compile('class RecorderPageFixture {' + pageMethod('stopCamera', source) +
+    newline + '} module.exports = RecorderPageFixture;');
+  for (const earlyFrame of [true, false]) {
+    const cameraStop = deferred(), timers = new Map(), events = [], module = { exports: {} };
+    let nextTimer = 0, frameEnd, stopped = false;
+    vm.runInNewContext(compiled, { module, LocalizedText: { get: key => key }, $r: key => key,
+      CAMERA_STOP_NOTICE_MS: 5000, CAMERA_FRAME_END_WAIT_MS: 5000,
+      setTimeout(callback) { timers.set(++nextTimer, callback); return nextTimer; },
+      clearTimeout(id) { timers.delete(id); } });
+    const page = new module.exports();
+    page.session = { mark: stage => events.push(stage) };
+    page.camera = { stop(listener) { frameEnd = listener; return cameraStop.promise; } };
+    page.compact = 'previous status';
+    const stopping = page.stopCamera().then(() => { stopped = true; });
+    if (earlyFrame) { frameEnd(); }
+    timers.get(1)();
+    assert.equal(stopped, false);
+    assert.equal(page.compact, 'app.string.recorder_waiting_camera_stop');
+    cameraStop.resolve(true);
+    await new Promise(resolve => setImmediate(resolve));
+    if (!earlyFrame) {
+      assert.equal(page.compact, 'app.string.recorder_waiting_camera_frame');
+      timers.get(2)();
+      frameEnd();
+    }
+    await stopping;
+    assert.deepEqual(events, earlyFrame ? ['camera.frame_end', 'camera.stop_timeout'] :
+      ['camera.stop_timeout', 'camera.frame_end_timeout']);
+    assert.equal(page.compact, 'previous status');
+    assert.equal(timers.size, 0);
+  }
+}
+
+async function testFinalizeFailurePrompt() {
+  const source = fs.readFileSync(path.join(sourceRoot, 'recorder/pages/Recorder.ets'), 'utf8');
+  const start = source.indexOf('  private async finalize():');
+  const end = source.indexOf('  build() {', start);
+  assert.ok(start >= 0 && end > start, 'Find finalization and navigation methods');
+  const methods = source.slice(start, end);
+  const compiled = compile('class RecorderPageFixture {' + newline + methods +
+    newline + '} module.exports = RecorderPageFixture;');
+  const events = [];
+  const module = { exports: {} };
+  vm.runInNewContext(compiled, { module, RecordingPhase: { FINISHED: 5, FAILED: 6 },
+    LocalizedText: { get: key => key }, $r: key => key, Logger: { error: () => events.push('log') } });
+  const page = new module.exports();
+  Object.assign(page, { canNavigate: true, navigating: false, data: { recordingGroupId: 'group' },
+    showResultOnFinish: true, segments: { result: () => undefined }, session: { nativeReleaseUnconfirmed: true },
+    finalizeSegment: async () => { throw Error('Native recorder release was not confirmed'); },
+    getUIContext: () => ({ getRouter: () => ({ back: () => events.push('back'),
+      replaceUrl: () => { events.push('result'); return Promise.resolve(); } }),
+      getPromptAction: () => ({ showToast: options => events.push(options.message) }) }) });
+  await page.finalize();
+  assert.deepEqual(events, ['log', 'app.string.recorder_native_release_unconfirmed', 'back']);
+  console.info('Recording page: unconfirmed Native release remains visible during navigation');
 }
 
 const completionGuard = setTimeout(() => { console.error('Recording lifecycle tests did not finish'); process.exit(1); }, 30_000);
@@ -500,5 +610,9 @@ const completionGuard = setTimeout(() => { console.error('Recording lifecycle te
   await testPermissions(); await testSaveCancellation(); await testHandoff();
   await testRecordingJournalClosesBeforeNativeInit();
   await testSheetDismissal(); await testClosedCamera(); await testCameraStopFallback(); await testLateRecorderLoad();
+  await testCameraReleaseFailure();
+  await testCameraFeedUnconfirmed();
+  await testCameraStopAndFrameTimers();
+  await testFinalizeFailurePrompt();
 })()
   .catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(completionGuard));

@@ -21,6 +21,7 @@ export enum PlayerState {
   STOPPING = 4,
   SEEKING = 5,
   PAUSED = 6,
+  CLEANUP_PENDING = 7,
 }
 
 export type PlaybackCompletionReason = 'completed' | 'stopped' | 'error'
@@ -58,6 +59,7 @@ export interface PlayOptions {
 export interface PlaybackResult {
   success: boolean;
   reason: PlaybackCompletionReason;
+  rendererReleasePending?: boolean;
 }
 
 export const play: (

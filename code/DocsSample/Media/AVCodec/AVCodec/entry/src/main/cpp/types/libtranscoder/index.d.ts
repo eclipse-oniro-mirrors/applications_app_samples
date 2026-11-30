@@ -57,6 +57,8 @@ export interface TranscodeMeasurement {
 
 export interface TranscodeStatus {
   cleanupStage?: string;
+  recoverableOutput?: boolean;
+  cleanupUnconfirmed?: boolean;
   cleanupCode?: number;
   state: number;
   stage: string;
@@ -101,6 +103,7 @@ export interface TranscodeStatus {
   sampleValidation?: string;
   expectedDurationUs?: number;
   validationNotes?: string[];
+  samplePoints?: string[];
   previewWidth?: number;
   previewHeight?: number;
   previewRgba?: ArrayBuffer;
@@ -115,4 +118,4 @@ export const start: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const inspect: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const preview: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const getStatus: () => TranscodeStatus;
-export const cancel: () => void;
+export const cancel: () => boolean;

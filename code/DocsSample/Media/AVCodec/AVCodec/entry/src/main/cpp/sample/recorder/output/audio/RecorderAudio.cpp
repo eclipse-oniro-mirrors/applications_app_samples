@@ -232,22 +232,24 @@ bool Recorder::ProcessAudioOutputBuffer(CodecBufferInfo &bufferInfo)
 {
     ++audioEncContext_->outputFrameCount;
     const bool eos = (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
-    const bool media = !eos && bufferInfo.attr.size > 0 &&
-        (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_CODEC_DATA) == 0;
+    // EOS可携带最后一个音频样本。只清除写入Muxer的标记，保留归还Buffer时的原始属性。
+    OH_AVCodecBufferAttr sampleAttr = bufferInfo.attr;
+    sampleAttr.flags &= ~static_cast<uint32_t>(AVCODEC_BUFFER_FLAGS_EOS);
+    const bool media = sampleAttr.size > 0 && (sampleAttr.flags & AVCODEC_BUFFER_FLAGS_CODEC_DATA) == 0;
     if (media) {
         if (audioStats_.Output(bufferInfo.attr.pts, bufferInfo.attr.size)) {
             sessionReport_.Event("audio.first_output");
         }
     }
     int32_t writeRet = AVCODEC_SAMPLE_ERR_OK;
-    if (!eos && bufferInfo.attr.size > 0) {
+    if (sampleAttr.size > 0) {
         const int64_t begin = RecorderClockUs();
-        writeRet = muxer_->WriteSample(muxer_->GetAudioTrackId(), bufferInfo.buffer, bufferInfo.attr);
+        writeRet = muxer_->WriteSample(muxer_->GetAudioTrackId(), bufferInfo.buffer, sampleAttr);
         audioStats_.Write(true, RecorderClockUs() - begin, writeRet == AVCODEC_SAMPLE_ERR_OK);
         if (writeRet == AVCODEC_SAMPLE_ERR_OK && secondaryMuxer_ != nullptr) {
             const int64_t secondaryBegin = RecorderClockUs();
             writeRet = secondaryMuxer_->WriteSample(
-                secondaryMuxer_->GetAudioTrackId(), bufferInfo.buffer, bufferInfo.attr);
+                secondaryMuxer_->GetAudioTrackId(), bufferInfo.buffer, sampleAttr);
             audioStats_.Write(false, RecorderClockUs() - secondaryBegin, writeRet == AVCODEC_SAMPLE_ERR_OK);
         }
     }

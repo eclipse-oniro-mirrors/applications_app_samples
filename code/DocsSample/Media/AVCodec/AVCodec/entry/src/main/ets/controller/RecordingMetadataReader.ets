@@ -15,21 +15,30 @@
 
 import { fileIo } from '@kit.CoreFileKit';
 import { media } from '@kit.MediaKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
 import { LocalizedText } from '../common/LocalizedText';
+import { MediaFileActivity } from '../model/MediaFileActivity';
 import { RecordingOutputCheck, RecordingOutputExpectation, RecordingOutputMetadata,
   RecordingOutputValidation } from '../model/RecordingOutputValidation';
+import { MediaSourceCleanup, MediaSourceCleanupResult, MediaSourceResources } from './MediaSourceCleanup';
+
+const METADATA_TIMEOUT_MS: number = 3000;
+
+interface RecordingMetadataInspection {
+  actual?: RecordingOutputMetadata;
+  readError: string;
+  cleanup: MediaSourceCleanupResult;
+}
 
 export class RecordingMetadataReader {
   static async read(uri: string, label: string): Promise<string> {
     if (uri.length === 0) { return ''; }
-    try {
-      const actual: RecordingOutputMetadata = await RecordingMetadataReader.inspect(uri);
-      return label + ': ' + RecordingMetadataReader.values(actual);
-    } catch (error) {
-      return label + ': ' + LocalizedText.get($r('app.string.rec_result_metadata_unavailable')) +
-        ' · ' + String(error);
+    const result: RecordingMetadataInspection = await RecordingMetadataReader.inspect(uri);
+    const error: string = RecordingMetadataReader.describeFailure(result);
+    if (error.length === 0 && result.actual !== undefined) {
+      return label + ': ' + RecordingMetadataReader.values(result.actual);
     }
+    return label + ': ' + LocalizedText.get($r('app.string.rec_result_metadata_unavailable')) + ' · ' + error;
   }
 
   static async validate(uri: string, secondary: boolean, expected: RecordingOutputExpectation,
@@ -37,12 +46,9 @@ export class RecordingMetadataReader {
     if (!closed) {
       return RecordingOutputValidation.compare(uri, secondary, expected, undefined, 'Output file close failed');
     }
-    try {
-      return RecordingOutputValidation.compare(uri, secondary, expected, await RecordingMetadataReader.inspect(uri));
-    } catch (error) {
-      return RecordingOutputValidation.compare(uri, secondary, expected, undefined,
-        String(error) + ' · ' + JSON.stringify(error));
-    }
+    const result: RecordingMetadataInspection = await RecordingMetadataReader.inspect(uri);
+    return RecordingOutputValidation.compare(uri, secondary, expected, result.actual,
+      RecordingMetadataReader.describeFailure(result));
   }
 
   static describe(checks: RecordingOutputCheck[]): string {
@@ -65,33 +71,50 @@ export class RecordingMetadataReader {
       data.fileBytes + ' B · audio=' + (data.hasAudio === undefined ? '--' : data.hasAudio);
   }
 
-  private static async inspect(uri: string): Promise<RecordingOutputMetadata> {
-    let file: fileIo.File | undefined = undefined;
-    let extractor: media.AVMetadataExtractor | undefined = undefined;
+  private static describeFailure(result: RecordingMetadataInspection): string {
+    if (result.cleanup === 'released') {
+      return result.readError;
+    }
+    const message: string = LocalizedText.get($r('app.string.rec_result_metadata_cleanup_unconfirmed'));
+    return result.readError.length === 0 ? message : result.readError + '\n' + message;
+  }
+
+  private static async inspect(uri: string): Promise<RecordingMetadataInspection> {
+    if (MediaFileActivity.isCleanupUnconfirmed()) {
+      return { readError: LocalizedText.get($r('app.string.rec_result_metadata_cleanup_unconfirmed')),
+        cleanup: 'released' };
+    }
+    const resources: MediaSourceResources = {};
+    const result: RecordingMetadataInspection = { readError: '', cleanup: 'released' };
     try {
       if (!canIUse('SystemCapability.Multimedia.Media.AVMetadataExtractor')) {
         throw new Error('Metadata extractor unavailable');
       }
       // 使用独立fd，不与Native Muxer或播放器共享；只在文件关闭后读取成品。
-      file = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      resources.file = file;
       const stat: fileIo.Stat = await fileIo.stat(file.fd);
-      extractor = await media.createAVMetadataExtractor();
+      const extractor: media.AVMetadataExtractor = await media.createAVMetadataExtractor();
+      resources.reader = extractor;
       extractor.fdSrc = { fd: file.fd, offset: 0, length: stat.size };
       const metadata: media.AVMetadata | undefined = deviceInfo.sdkApiVersion >= 26 ?
-        await extractor.fetchMetadataWithTimeout(3000) : await extractor.fetchMetadata();
+        await extractor.fetchMetadataWithTimeout(METADATA_TIMEOUT_MS) : await extractor.fetchMetadata();
       if (metadata === undefined) { throw new Error('Metadata unavailable'); }
       const audio: string = String(metadata.hasAudio ?? '').trim().toLowerCase();
       const singleVideoTrack: boolean = Number(metadata.trackCount) === 1 &&
         String(metadata.hasVideo ?? '').toLowerCase() === 'yes';
-      return { width: RecordingMetadataReader.number(metadata.videoWidth),
+      result.actual = { width: RecordingMetadataReader.number(metadata.videoWidth),
         height: RecordingMetadataReader.number(metadata.videoHeight),
         durationMs: RecordingMetadataReader.number(metadata.duration), fileBytes: stat.size,
         hasAudio: ['yes', 'true', '1'].includes(audio) ? true :
           (['no', 'false', '0'].includes(audio) || (audio.length === 0 && singleVideoTrack) ? false : undefined) };
+    } catch (error) {
+      const failure: BusinessError = error as BusinessError;
+      result.readError = failure?.code === undefined ? String(error) : `${String(error)} (code=${failure.code})`;
     } finally {
-      if (extractor !== undefined) { try { await extractor.release(); } catch (_error) {} }
-      if (file !== undefined) { try { await fileIo.close(file); } catch (_error) {} }
+      result.cleanup = await MediaSourceCleanup.close(resources, 'recording.metadata');
     }
+    return result;
   }
 
   private static number(text: string | undefined): number {

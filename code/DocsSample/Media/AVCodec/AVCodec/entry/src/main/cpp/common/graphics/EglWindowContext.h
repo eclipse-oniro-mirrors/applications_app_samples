@@ -27,8 +27,12 @@ public:
     EglWindowContext &operator=(const EglWindowContext &) = delete;
     ~EglWindowContext();
     bool Initialize(OHNativeWindow *window);
+    bool PrepareFrame(int64_t timestampNs);
     bool Present(int64_t timestampNs);
 private:
+    using PresentationTime = EGLBoolean (*)(EGLDisplay, EGLSurface, int64_t);
+    PresentationTime presentation_ = nullptr;
+    OHNativeWindow *window_ = nullptr;
     EGLDisplay display_ = EGL_NO_DISPLAY;
     EGLSurface surface_ = EGL_NO_SURFACE;
     EGLContext context_ = EGL_NO_CONTEXT;

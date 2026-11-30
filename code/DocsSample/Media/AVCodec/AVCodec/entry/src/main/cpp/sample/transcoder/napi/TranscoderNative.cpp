@@ -47,6 +47,16 @@ constexpr int32_t MAX_AUDIO_BITRATE = 320000;
 struct TranscodeModuleState {
     std::shared_ptr<TranscodeJob> current;
 };
+// 销毁结果不明时，停用的回调上下文需留到进程结束。
+std::mutex g_retainedJobsMutex;
+std::vector<std::shared_ptr<TranscodeJob>> g_retainedJobs;
+
+bool IsTranscodeCleanupUnconfirmed()
+{
+    std::lock_guard<std::mutex> lock(g_retainedJobsMutex);
+    return !g_retainedJobs.empty();
+}
+
 struct TranscodeAsyncWork {
     napi_async_work work = nullptr;
     napi_deferred deferred = nullptr;
@@ -151,16 +161,27 @@ bool SetSubtitleTracks(napi_env env, napi_value result, const TranscodeSnapshot 
     return napi_set_named_property(env, result, "subtitleTracks", tracks) == napi_ok;
 }
 
-bool SetValidationNotes(napi_env env, napi_value result, const TranscodeSnapshot &snapshot)
+bool SetSnapshotFlags(napi_env env, napi_value result, const TranscodeSnapshot &snapshot)
+{
+    napi_value value = nullptr;
+    return napi_get_boolean(env, snapshot.audioCopied, &value) == napi_ok &&
+        napi_set_named_property(env, result, "audioCopied", value) == napi_ok &&
+        napi_get_boolean(env, snapshot.recoverableOutput, &value) == napi_ok &&
+        napi_set_named_property(env, result, "recoverableOutput", value) == napi_ok &&
+        napi_get_boolean(env, snapshot.cleanupUnconfirmed, &value) == napi_ok &&
+        napi_set_named_property(env, result, "cleanupUnconfirmed", value) == napi_ok;
+}
+
+bool SetTextArray(napi_env env, napi_value result, const char *key, const std::vector<std::string> &values)
 {
     napi_value notes = nullptr;
     if (napi_create_array(env, &notes) != napi_ok) { return false; }
-    for (uint32_t index = 0; index < snapshot.validationNotes.size(); ++index) {
+    for (uint32_t index = 0; index < values.size(); ++index) {
         napi_value note = nullptr;
-        if (napi_create_string_utf8(env, snapshot.validationNotes[index].c_str(), NAPI_AUTO_LENGTH, &note) != napi_ok ||
+        if (napi_create_string_utf8(env, values[index].c_str(), NAPI_AUTO_LENGTH, &note) != napi_ok ||
             napi_set_element(env, notes, index, note) != napi_ok) { return false; }
     }
-    return napi_set_named_property(env, result, "validationNotes", notes) == napi_ok;
+    return napi_set_named_property(env, result, key, notes) == napi_ok;
 }
 
 bool SetPixels(napi_env env, napi_value result, const char *key, const std::vector<uint8_t> &bytes)
@@ -176,13 +197,12 @@ bool SetPixels(napi_env env, napi_value result, const char *key, const std::vect
 napi_value ToValue(napi_env env, const TranscodeSnapshot &snapshot)
 {
     napi_value result = nullptr;
-    napi_value audio = nullptr;
     if (napi_create_object(env, &result) != napi_ok || !SetSnapshotFields(env, result, snapshot) ||
         !SetDiagnostics(env, result, snapshot) || !SetAudioTracks(env, result, snapshot) ||
         !SetSubtitleTracks(env, result, snapshot) ||
-        !SetValidationNotes(env, result, snapshot) ||
-        napi_get_boolean(env, snapshot.audioCopied, &audio) != napi_ok ||
-        napi_set_named_property(env, result, "audioCopied", audio) != napi_ok) {
+        !SetTextArray(env, result, "validationNotes", snapshot.validationNotes) ||
+        !SetTextArray(env, result, "samplePoints", snapshot.samplePoints) ||
+        !SetSnapshotFlags(env, result, snapshot)) {
         return nullptr;
     }
     if (!SetPixels(env, result, "previewRgba", snapshot.previewRgba) ||
@@ -381,7 +401,12 @@ void Execute(napi_env env, void *data)
 void Complete(napi_env env, napi_status status, void *data)
 {
     std::unique_ptr<TranscodeAsyncWork> work(static_cast<TranscodeAsyncWork *>(data));
-    napi_value result = ToValue(env, work->job->Snapshot());
+    const TranscodeSnapshot snapshot = work->job->Snapshot();
+    if (snapshot.cleanupUnconfirmed) {
+        std::lock_guard<std::mutex> lock(g_retainedJobsMutex);
+        g_retainedJobs.push_back(work->job);
+    }
+    napi_value result = ToValue(env, snapshot);
     work->job->DiscardPreviewPixels();
     if (status == napi_ok && result != nullptr) {
         (void)napi_resolve_deferred(env, work->deferred, result);
@@ -406,6 +431,10 @@ napi_value StartWork(napi_env env, napi_callback_info info, bool inspect, bool p
         return nullptr;
     }
     auto *state = static_cast<TranscodeModuleState *>(data);
+    if (IsTranscodeCleanupUnconfirmed() || (state->current != nullptr && state->current->Snapshot().cleanupUnconfirmed)) {
+        napi_throw_error(env, nullptr, "Restart required after unconfirmed transcode cleanup");
+        return nullptr;
+    }
     if (!inspect && state->current != nullptr && state->current->Snapshot().state == 1) {
         napi_throw_error(env, nullptr, "A transcode task is already running");
         return nullptr;
@@ -463,11 +492,9 @@ napi_value Cancel(napi_env env, napi_callback_info info)
         return nullptr;
     }
     auto *state = static_cast<TranscodeModuleState *>(data);
-    if (state->current != nullptr) {
-        state->current->Cancel();
-    }
     napi_value result = nullptr;
-    napi_get_undefined(env, &result);
+    const bool accepted = state->current != nullptr && state->current->Cancel();
+    napi_get_boolean(env, accepted, &result);
     return result;
 }
 

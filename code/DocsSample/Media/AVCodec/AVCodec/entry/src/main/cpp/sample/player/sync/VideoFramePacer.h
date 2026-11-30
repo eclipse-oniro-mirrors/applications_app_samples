@@ -16,14 +16,21 @@
 #ifndef AVCODEC_VIDEO_FRAME_PACER_H
 #define AVCODEC_VIDEO_FRAME_PACER_H
 
+#include <algorithm>
 #include <chrono>
-#include <cstdint>
 #include <cmath>
+#include <cstdint>
 
 // 仅由视频输出线程使用。PTS决定帧间隔，单调时钟负责等待，不受系统校时影响。
 class VideoFramePacer {
 public:
     using Clock = std::chrono::steady_clock;
+    explicit VideoFramePacer(double frameRate = 0)
+        : maxGapUs_(std::isfinite(frameRate) && frameRate > 0
+            ? std::clamp(NOMINAL_GAP_FRAMES * US_PER_SECOND / frameRate, MIN_GAP_US, MAX_GAP_US) : MIN_GAP_US)
+    {
+    }
+
     void Reset() { initialized_ = false; }
     void SetRevision(uint64_t revision)
     {
@@ -39,19 +46,38 @@ public:
             Reset();
             return now;
         }
-        if (!initialized_ || speed != speed_ || ptsUs < lastPtsUs_) {
-            anchorPtsUs_ = ptsUs;
-            anchorTime_ = now;
-            speed_ = speed;
-            initialized_ = true;
+        const double gapUs = static_cast<double>(ptsUs) - static_cast<double>(lastPtsUs_);
+        if (!initialized_ || speed != speed_ || ptsUs < lastPtsUs_ || gapUs > maxGapUs_) {
+            return Reanchor(ptsUs, speed, now);
         }
         lastPtsUs_ = ptsUs;
         const auto elapsed = std::chrono::duration<double, std::micro>(
             (static_cast<double>(ptsUs) - static_cast<double>(anchorPtsUs_)) / speed_);
+        using Microseconds = std::chrono::duration<double, std::micro>;
+        const auto maxElapsed = Microseconds(Clock::duration::max());
+        const auto available = maxElapsed - Microseconds(anchorTime_.time_since_epoch());
+        if (!std::isfinite(elapsed.count()) || elapsed >= std::min(available, maxElapsed)) {
+            return Reanchor(ptsUs, speed, now);
+        }
         return anchorTime_ + std::chrono::duration_cast<Clock::duration>(elapsed);
     }
 
 private:
+    Clock::time_point Reanchor(int64_t ptsUs, double speed, Clock::time_point now)
+    {
+        anchorPtsUs_ = ptsUs;
+        lastPtsUs_ = ptsUs;
+        anchorTime_ = now;
+        speed_ = speed;
+        initialized_ = true;
+        return now;
+    }
+
+    static constexpr double MIN_GAP_US = 10'000'000;
+    static constexpr double MAX_GAP_US = 60'000'000;
+    static constexpr double US_PER_SECOND = 1'000'000;
+    static constexpr double NOMINAL_GAP_FRAMES = 4;
+    const double maxGapUs_;
     bool initialized_ = false;
     uint64_t revision_ = 0;
     double speed_ = 1;

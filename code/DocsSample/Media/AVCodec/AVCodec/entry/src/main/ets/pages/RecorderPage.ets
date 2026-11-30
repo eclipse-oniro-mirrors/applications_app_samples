@@ -15,6 +15,7 @@
 
 import { RecorderOverview } from '../components/recorder/RecorderOverview';
 import { RecordingHistoryEntry, RecordingHistoryModel } from '../model/RecordingHistoryModel';
+import { MediaSessionStore } from '../model/MediaSessionStore';
 import { common } from '@kit.AbilityKit';
 import Logger from '../common/utils/Logger';
 
@@ -39,9 +40,13 @@ export struct RecorderPage {
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     try {
       await this.history.load(context);
+      await MediaSessionStore.recoverRecordingHistory(context,
+        (entry: RecordingHistoryEntry, groupId: string): Promise<boolean> => this.history.restoreEntry(entry, groupId))
+        .catch((_error: Error): void => Logger.warn('RecorderPage', 'Restore pending recording history failed'));
       if (request === this.loading) { this.recordingEntries = this.history.getEntries(); }
     } catch (error) { Logger.warn('RecorderPage', JSON.stringify(error)); }
   }
+
   onOpenSettings: () => void = (): void => {};
   onStartRecording: () => void = (): void => {};
   onPlayRecording: (uri: string) => void = (_uri: string): void => {};
