@@ -19,26 +19,26 @@
 static napi_value NAPI_Global_doTestHmacOnce(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestHmacOnce(), &ret);
+    napi_create_int32(env, DoTestHmacOnce(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_doTestHmacBySegments(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestHmacBySegments(), &ret);
+    napi_create_int32(env, DoTestHmacBySegments(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestCmacOnce(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestCmacOnce(), &ret);
+    napi_create_int32(env, DoTestCmacOnce(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_doTestCmacBySegments(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestCmacBySegments(), &ret);
+    napi_create_int32(env, DoTestCmacBySegments(), &ret);
     return ret;
 }
 

@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doNativeTest(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doNativeTest(), &ret);
+    napi_create_int32(env, DoNativeTest(), &ret);
     return ret;
 }
 

@@ -17,9 +17,9 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestHmacOnce();
-OH_Crypto_ErrCode doTestHmacBySegments();
-OH_Crypto_ErrCode doTestCmacOnce();
-OH_Crypto_ErrCode doTestCmacBySegments();
+OH_Crypto_ErrCode DoTestHmacOnce();
+OH_Crypto_ErrCode DoTestHmacBySegments();
+OH_Crypto_ErrCode DoTestCmacOnce();
+OH_Crypto_ErrCode DoTestCmacBySegments();
 
 #endif // FILE_H

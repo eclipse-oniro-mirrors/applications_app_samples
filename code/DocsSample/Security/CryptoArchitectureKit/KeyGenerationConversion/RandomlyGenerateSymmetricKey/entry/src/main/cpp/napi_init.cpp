@@ -19,14 +19,14 @@
 static napi_value NAPI_Global_testGenerateSM4Key(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, testGenerateSymKey(), &ret);
+    napi_create_int32(env, TestGenerateSymKey(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_testGenerateSymKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, testGenerateSM4Key(), &ret);
+    napi_create_int32(env, TestGenerateSM4Key(), &ret);
     return ret;
 }
 

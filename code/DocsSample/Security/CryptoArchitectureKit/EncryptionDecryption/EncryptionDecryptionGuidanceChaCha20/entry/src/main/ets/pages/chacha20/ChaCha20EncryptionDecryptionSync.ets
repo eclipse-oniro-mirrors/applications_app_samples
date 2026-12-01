@@ -40,16 +40,26 @@ let ivSpec = genIvParamsSpec();
 function encryptMessage(symKey: cryptoFramework.SymKey, plainText: cryptoFramework.DataBlob) {
   let cipher = cryptoFramework.createCipher('ChaCha20');
   cipher.initSync(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, ivSpec);
-  let encryptUpdata = cipher.doFinalSync(plainText);
-  return encryptUpdata;
+  let encryptUpdate = cipher.updateSync(plainText);
+  // ChaCha20加密时已通过update传入数据，此处doFinal传入null。
+  let encryptData = cipher.doFinalSync(null);
+  if (encryptData === null) {
+    console.info('ChaCha20 encrypt result: success, encryptData is null.');
+  }
+  return encryptUpdate;
 }
 
 // 解密消息。
 function decryptMessage(symKey: cryptoFramework.SymKey, cipherText: cryptoFramework.DataBlob) {
   let decoder = cryptoFramework.createCipher('ChaCha20');
   decoder.initSync(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, ivSpec);
-  let decryptData = decoder.doFinalSync(cipherText);
-  return decryptData;
+  let decryptUpdate = decoder.updateSync(cipherText);
+  // ChaCha20解密时已通过update传入数据，此处doFinal传入null。
+  let decryptData = decoder.doFinalSync(null);
+  if (decryptData === null) {
+    console.info('ChaCha20 decrypt result: success, decryptData is null.');
+  }
+  return decryptUpdate;
 }
 
 function genSymKeyByData(symKeyData: Uint8Array) {

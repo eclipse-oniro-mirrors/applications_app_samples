@@ -19,11 +19,49 @@
 #include <cstring>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestAesEcb()
+// 加密函数
+static OH_Crypto_ErrCode DoAesEcbEncrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+    Crypto_DataBlob *input, Crypto_DataBlob *outUpdate)
+{
+    OH_CryptoSymCipher *encCtx = nullptr;
+    OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("AES128|ECB|PKCS7", &encCtx); // 加密操作
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    ret = OH_CryptoSymCipher_Init(encCtx, CRYPTO_ENCRYPT_MODE, keyCtx, params);
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    ret = OH_CryptoSymCipher_Final(encCtx, input, outUpdate);
+
+end:
+    OH_CryptoSymCipher_Destroy(encCtx);
+    return ret;
+}
+
+// 解密函数
+static OH_Crypto_ErrCode DoAesEcbDecrypt(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+    Crypto_DataBlob *outUpdate, Crypto_DataBlob *decUpdate)
+{
+    OH_CryptoSymCipher *decCtx = nullptr;
+    OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("AES128|ECB|PKCS7", &decCtx); // 解密操作
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    ret = OH_CryptoSymCipher_Init(decCtx, CRYPTO_DECRYPT_MODE, keyCtx, params);
+    if (ret != CRYPTO_SUCCESS) {
+        goto end;
+    }
+    ret = OH_CryptoSymCipher_Final(decCtx, outUpdate, decUpdate);
+
+end:
+    OH_CryptoSymCipher_Destroy(decCtx);
+    return ret;
+}
+
+OH_Crypto_ErrCode DoTestAesEcb()
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
-    OH_CryptoSymCipher *encCtx = nullptr;
-    OH_CryptoSymCipher *decCtx = nullptr;
     OH_CryptoSymKey *keyCtx = nullptr;
     OH_CryptoSymCipherParams *params = nullptr;
     char *plainText = const_cast<char *>("this is test");
@@ -45,39 +83,14 @@ OH_Crypto_ErrCode doTestAesEcb()
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-
-    // 加密操作
-    ret = OH_CryptoSymCipher_Create("AES128|ECB|PKCS7", &encCtx);
+    ret = DoAesEcbEncrypt(keyCtx, params, &input, &outUpdate);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymCipher_Init(encCtx, CRYPTO_ENCRYPT_MODE, keyCtx, params);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
-    ret = OH_CryptoSymCipher_Final(encCtx, &input, &outUpdate);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
-
-    // 解密操作
-    ret = OH_CryptoSymCipher_Create("AES128|ECB|PKCS7", &decCtx);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
-    ret = OH_CryptoSymCipher_Init(decCtx, CRYPTO_DECRYPT_MODE, keyCtx, params);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
-    ret = OH_CryptoSymCipher_Final(decCtx, &outUpdate, &decUpdate);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
+    ret = DoAesEcbDecrypt(keyCtx, params, &outUpdate, &decUpdate);
 
 end:
     OH_CryptoSymCipherParams_Destroy(params);
-    OH_CryptoSymCipher_Destroy(encCtx);
-    OH_CryptoSymCipher_Destroy(decCtx);
     OH_CryptoSymKeyGenerator_Destroy(genCtx);
     OH_CryptoSymKey_Destroy(keyCtx);
     OH_Crypto_FreeDataBlob(&outUpdate);

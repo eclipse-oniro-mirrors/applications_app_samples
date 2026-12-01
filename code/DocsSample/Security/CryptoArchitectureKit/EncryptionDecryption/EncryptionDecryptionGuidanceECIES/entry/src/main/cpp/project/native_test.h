@@ -18,6 +18,6 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doNativeTest();
+OH_Crypto_ErrCode DoNativeTest();
 
 #endif // NATIVE_TEST_H
