@@ -51,7 +51,7 @@ import { addNum } from 'sharedlibrary';
 addNum(1, 2);
 // [End call_hsp]
 
-// [StartExclude call_NApi]
+// [EndExclude call_NApi]
 testNapi.addNum(1, 2);
 // [End call_NApi]
 
