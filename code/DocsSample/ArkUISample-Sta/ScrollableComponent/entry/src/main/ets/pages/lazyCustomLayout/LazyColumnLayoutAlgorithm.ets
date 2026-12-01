@@ -115,6 +115,7 @@ export class LazyColumnLayoutAlgorithm extends LazyCustomLayoutAlgorithm {
     this.uiContext = context;
   }
 
+  // [Start lazy_custom_layout_algorithm_update_padding_convert]
   private convertToPx(lengthMetrics: LengthMetrics | undefined, referenceSize?: double): double {
     if (!lengthMetrics) {
       return 0;
@@ -149,6 +150,7 @@ export class LazyColumnLayoutAlgorithm extends LazyCustomLayoutAlgorithm {
     this.topPadding = this.convertToPx(padding.top, containerWidth);
     this.bottomPadding = this.convertToPx(padding.bottom, containerWidth);
   }
+  // [End lazy_custom_layout_algorithm_update_padding_convert]
 
   flushLayoutParamChange(): void {
     // 处理间距变化：调整所有元素位置
