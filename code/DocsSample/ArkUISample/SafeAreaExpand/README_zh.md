@@ -32,11 +32,15 @@
 - 两个模块的 `ohosTest` 各自提供基础UI自动化用例。操作步骤和结果见 [ohosTest 记录](ohosTest.md)。
 - `coast.svg` 和 `trail_map.svg` 是本工程的原创矢量图。`coast.mp4` 是原创静音动画，使用 [生成源码](media_source/generate_coast_video.py) 和 Pillow、imageio-ffmpeg 可重新导出。
 
+## 相关权限
+
+无。
+
 ## 约束与依赖
 
 - 使用 Stage 模型和动态 ArkTS。公开、系统目标均使用 API 26.1.0 配套的 OpenHarmony SDK。系统目标需支持 `safeAreaInset` 系统声明，并使用目标设备允许的系统应用签名。
 - 使用支持上述 SDK 的 DevEco Studio。示例可用于标准系统，设备和镜像的实际验证信息见 [ohosTest 记录](ohosTest.md)。
-- 两个目标使用独立包名，分别为 `com.samples.safeareaexpand` 和 `com.samples.safeareaexpand.system`。功能页面无需申请额外的运行时权限。测试依赖 `@ohos/hypium`，图片和视频均随本工程提供。
+- 两个目标使用独立包名，分别为 `com.samples.safeareaexpand` 和 `com.samples.safeareaexpand.system`。测试依赖 `@ohos/hypium`，图片和视频均随本工程提供。
 
 ## 下载
 
