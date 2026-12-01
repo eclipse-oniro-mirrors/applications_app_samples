@@ -188,7 +188,7 @@ struct Index {
     return this.resStr($r('app.string.err_unknown')) + code.toString();
   }
 
-  // 占位符水合状态枚举值与展示文案的映射（OH_CloudDisk_PlaceholderState）
+  // 占位符状态枚举值与展示文案的映射（OH_CloudDisk_PlaceholderState）
   private placeholderStateMap: Record<number, Resource> = {
     0: $r('app.string.state_none'),
     1: $r('app.string.state_unhydrated'),
@@ -757,7 +757,7 @@ struct Index {
                         });
                       })
                   }.margin(10)
-                  // 云侧文件内容变化后按云侧最新元数据重置占位符：组合"查询占位符水合状态"与
+                  // 云侧文件内容变化后按云侧最新元数据重置占位符：组合"查询占位符状态"与
                   // "更新占位符元数据"两个既有接口。先确认目标文件为占位符文件（非占位符无法更新），
                   // 更新会清空本地已水合数据，占位符回到未水合状态，后续打开文件时重新水合获取
                   // 云侧最新内容。

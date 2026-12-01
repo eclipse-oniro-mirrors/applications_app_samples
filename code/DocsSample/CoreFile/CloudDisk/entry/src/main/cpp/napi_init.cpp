@@ -14,14 +14,14 @@
  */
 
 // ============================================================================
-// napi_init.cpp — CloudDisk云盘能力C-API封装（NAPI原生模块）
+// napi_init.cpp — CloudDisk网盘能力C-API封装（NAPI原生模块）
 // ----------------------------------------------------------------------------
-// 本文件将OpenHarmony云盘管理C API（oh_cloud_disk_manager.h）封装为
-// 可供ArkTS/ETS调用的NAPI接口，供鸿蒙开发者学习云盘能力时参考。
+// 本文件将OpenHarmony网盘管理C API（oh_cloud_disk_manager.h）封装为
+// 可供ArkTS/ETS调用的NAPI接口，供鸿蒙开发者学习网盘能力时参考。
 // 涉及的核心能力：
-//   同步根管理：注册/注销同步根、激活/去激活、变更订阅、同步状态查询
+//   同步根管理：注册/取消注册同步根、激活/取消激活、变更订阅、同步状态查询
 //   占位符与水合：占位符创建/查询/更新、文件与占位符互转、
-//                 水合/去水合、回调表（CallbackTable）与Execute
+//                 水合/脱水、回调表（CallbackTable）与Execute
 // ============================================================================
 
 #include "napi/native_api.h"
@@ -444,7 +444,7 @@ static bool MakeCustomInfoArg(napi_env env, napi_value arg,
 // ============================================================================
 // 1. registerSyncFolder(path: string, displayName: string): number
 //    注册同步根目录。同步根是云侧与本地文件系统同步的根目录，
-//    只有注册过的目录才能使用云盘能力。
+//    只有注册过的目录才能使用网盘能力。
 //    OH_CloudDisk_RegisterSyncFolder(const CloudDisk_SyncFolder *syncFolder)
 // ============================================================================
 // [Start register_sync_folder]
@@ -474,7 +474,7 @@ static napi_value RegisterSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude register_sync_folder]
     LOGW("OH_CloudDisk_RegisterSyncFolder path: %{public}s.", path);
     // [EndExclude register_sync_folder]
-    // 调用云盘SDK注册同步根
+    // 调用网盘SDK注册同步根
     auto ret = OH_CloudDisk_RegisterSyncFolder(&syncFolder);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_RegisterSyncFolder failed, errorCode: %{public}d.", ret);
@@ -493,7 +493,7 @@ static napi_value RegisterSyncFolder(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 2. unRegisterSyncFolder(path: string): number
-//    注销同步根目录。注销后该目录将不再参与云盘同步。
+//    取消注册同步根。取消注册后该目录将不再参与网盘同步。
 //    OH_CloudDisk_UnregisterSyncFolder(const CloudDisk_SyncFolderPath syncFolderPath)
 // ============================================================================
 // [Start unregister_sync_folder]
@@ -512,7 +512,7 @@ static napi_value UnregisterSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude unregister_sync_folder]
     LOGW("OH_CloudDisk_UnregisterSyncFolder path: %{public}s.", path);
     // [EndExclude unregister_sync_folder]
-    // 调用云盘SDK取消注册同步根
+    // 调用网盘SDK取消注册同步根
     auto ret = OH_CloudDisk_UnregisterSyncFolder(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_UnregisterSyncFolder failed, errorCode: %{public}d.", ret);
@@ -530,7 +530,7 @@ static napi_value UnregisterSyncFolder(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 3. unRegisterAllSyncFolder(): number
-//    注销全部同步根。实现方式：先查询所有同步根，再逐个注销。
+//    取消注册全部同步根。实现方式：先查询所有同步根，再逐个取消注册。
 //    OH_CloudDisk_GetSyncFolders + OH_CloudDisk_UnregisterSyncFolder
 // ============================================================================
 static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
@@ -551,11 +551,11 @@ static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
         return result;
     }
 
-    // 遍历所有同步根并逐个注销（count为0时循环不执行）
+    // 遍历所有同步根并逐个取消注册（count为0时循环不执行）
     for (size_t i = 0; i < count; i++) {
         auto unregRet = OH_CloudDisk_UnregisterSyncFolder(syncFolders[i].path);
         if (unregRet != CLOUD_DISK_OK) {
-            // 单个同步根注销失败，记录日志后继续注销其余同步根
+            // 单个同步根取消注册失败，记录日志后继续取消注册其余同步根
             LOGE("UnregisterAllSyncFolder: unregister[%{public}zu] path=%{public}s failed, errorCode: %{public}d.",
                  i, syncFolders[i].path.value, unregRet);
         } else {
@@ -579,7 +579,7 @@ static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 4. activeSyncFolder(path: string): number
-//    激活同步根。激活后云盘才会对该目录进行同步（如元数据拉取、占位符下发等）。
+//    激活同步根。激活后网盘才会对该目录进行同步（如元数据拉取、占位符下发等）。
 //    OH_CloudDisk_ActiveSyncFolder(const CloudDisk_SyncFolderPath syncFolderPath)
 // ============================================================================
 // [Start active_sync_folder]
@@ -597,7 +597,7 @@ static napi_value ActiveSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude active_sync_folder]
     LOGW("OH_CloudDisk_ActiveSyncFolder path: %{public}s.", path);
     // [EndExclude active_sync_folder]
-    // 调用云盘SDK激活同步根
+    // 调用网盘SDK激活同步根
     auto ret = OH_CloudDisk_ActiveSyncFolder(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_ActiveSyncFolder failed, errorCode: %{public}d.", ret);
@@ -615,7 +615,7 @@ static napi_value ActiveSyncFolder(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 5. deactiveSyncFolder(path: string): number
-//    去激活同步根。去激活后停止对该目录的同步，但已注册关系保留。
+//    取消激活同步根。取消激活后停止对该目录的同步，但已注册关系保留。
 //    OH_CloudDisk_DeactiveSyncFolder(const CloudDisk_SyncFolderPath syncFolderPath)
 // ============================================================================
 // [Start deactive_sync_folder]
@@ -633,7 +633,7 @@ static napi_value DeactiveSyncFolder(napi_env env, napi_callback_info info)
     // [StartExclude deactive_sync_folder]
     LOGW("OH_CloudDisk_DeactiveSyncFolder path: %{public}s.", path);
     // [EndExclude deactive_sync_folder]
-    // 调用云盘SDK取消激活同步根
+    // 调用网盘SDK取消激活同步根
     auto ret = OH_CloudDisk_DeactiveSyncFolder(syncFolderPath);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_DeactiveSyncFolder failed, errorCode: %{public}d.", ret);
@@ -717,7 +717,7 @@ static napi_value UpdateDisplayName(napi_env env, napi_callback_info info)
     // [StartExclude update_custom_alias]
     LOGW("OH_CloudDisk_UpdateCustomAlias path: %{public}s, alias: %{public}s.", path, alias);
     // [EndExclude update_custom_alias]
-    // 调用云盘SDK更新别名（需要同时传入别名与长度）
+    // 调用网盘SDK更新别名（需要同时传入别名与长度）
     auto ret = OH_CloudDisk_UpdateCustomAlias(syncFolderPath, alias, strlen(alias));
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_UpdateCustomAlias failed, errorCode: %{public}d.", ret);
@@ -737,7 +737,7 @@ static napi_value UpdateDisplayName(napi_env env, napi_callback_info info)
 // ============================================================================
 // 线程安全回调 — registerSyncFolderChanges的C层回调
 // ----------------------------------------------------------------------------
-// 该回调由云盘SDK在内部线程触发，用于上报同步目录内的变更事件。
+// 该回调由网盘SDK在内部线程触发，用于上报同步目录内的变更事件。
 // 因为回调不在JS主线程，这里仅通过napi_call_threadsafe_function
 // 把一条消息投递到JS线程，由CallJs在JS主线程调用注册的JS回调。
 // ============================================================================
@@ -1591,7 +1591,7 @@ static napi_value GetPlaceholderCustomInfo(napi_env env, napi_callback_info info
 
 // ============================================================================
 // 19. dehydrateFile(syncPath, relativePath): number
-//     去水合：将已水合的占位符文件回退为未水合状态，释放本地数据块
+//     脱水：将已水合的占位符文件回退为未水合状态，释放本地数据块
 //     （逻辑大小等元数据保留，内容仍保留在云侧）。
 //     OH_CloudDisk_DehydrateFile(const CloudDisk_SyncFolderPath *syncFolderPath,
 //         const CloudDisk_PathInfo *filePath)
@@ -1814,12 +1814,12 @@ static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_Callb
         copiedContext.cancelFetchData = &g_lastCancelFetchDataPathInfo;
         LOGI("  CANCEL_FETCH_DATA: filePath=%{public}s.", g_lastCancelFetchDataPathStr.c_str());
     } else if (reqHead.callbackType == OH_CLOUD_DISK_CALLBACK_TYPE_DEHYDRATE && reqContext.dehydrateData) {
-        // DEHYDRATE：去水合授权
+        // DEHYDRATE：脱水授权
         g_lastDehydratePathStr =
             std::string(reqContext.dehydrateData->filePath.value, reqContext.dehydrateData->filePath.length);
         g_lastDehydrateInfo.filePath.value = const_cast<char *>(g_lastDehydratePathStr.c_str());
         g_lastDehydrateInfo.filePath.length = g_lastDehydratePathStr.length();
-        // 自动授权去水合（allow=true，允许SDK删除本地真实内容）
+        // 自动授权脱水（allow=true，允许SDK删除本地真实内容）
         reqContext.dehydrateData->allow = true;
         g_lastDehydrateInfo.allow = true;
         copiedContext.dehydrateData = &g_lastDehydrateInfo;
@@ -1831,7 +1831,7 @@ static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_Callb
 // ============================================================================
 // CallbackTable C层回调 — registerCallbackTable的回调入口
 // ----------------------------------------------------------------------------
-// 这是"回调表"机制的核心：SDK在水合/去水合等操作需要应用介入时调用此回调，
+// 这是"回调表"机制的核心：SDK在水合/脱水等操作需要应用介入时调用此回调，
 // 应用在此回调中拿到reqHead（含reqKey）与reqContext（请求上下文），
 // 然后通过Execute把数据（如文件内容）回传给SDK。
 // 自动水合：注册回调表时若填写了"水合数据文件"，回调到达后自动读取该文件
@@ -2000,7 +2000,7 @@ static void OnCallbackTableCallback(const OH_CloudDisk_CallbackReqHead reqHead,
 
 // ============================================================================
 // 20. registerCallbackTable(syncPath): number
-//     注册回调表。注册后，水合/去水合等需要应用介入的操作会通过回调表
+//     注册回调表。注册后，水合/脱水等需要应用介入的操作会通过回调表
 //     通知应用（回调函数OnCallbackTableCallback）。
 //     OH_CloudDisk_RegisterCallbackTable(const CloudDisk_SyncFolderPath syncFolderPath,
 //         void (*callback)(const OH_CloudDisk_CallbackReqHead, OH_CloudDisk_CallbackContext))
@@ -2058,7 +2058,7 @@ static napi_value RegisterCallbackTable(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 21. unregisterCallbackTable(syncPath): number
-//     注销回调表。注销后该同步根不再接收回调表回调。
+//     取消注册回调表。取消注册后该同步根不再接收回调表回调。
 //     OH_CloudDisk_UnregisterCallbackTable(const CloudDisk_SyncFolderPath syncFolderPath)
 // ============================================================================
 // [Start unregister_callback_table]
@@ -2118,7 +2118,7 @@ struct ExecuteContext {
     size_t contentLen;          // 文件内容字节长度
     OH_CloudDisk_FetchDataRequest fetchDataReq;  // 取数据请求
     CloudDisk_PathInfo cancelFetchPath;           // 取消取数据路径
-    OH_CloudDisk_DehydrateInfo dehydrateInfo;     // 去水合信息
+    OH_CloudDisk_DehydrateInfo dehydrateInfo;     // 脱水信息
 };
 
 // ============================================================================
@@ -2143,7 +2143,7 @@ static void BuildReqContext(OH_CloudDisk_CallbackContext &reqContext,
             reqContext.cancelFetchData = &ctx.cancelFetchPath;
             break;
         case OH_CLOUD_DISK_CALLBACK_TYPE_DEHYDRATE:
-            // 去水合：allow表示是否允许云侧删除本地真实内容（这里复用isComplete参数）
+            // 脱水：allow表示是否允许云侧删除本地真实内容（这里复用isComplete参数）
             ctx.dehydrateInfo.filePath = MakePathInfo(ctx.filePath);
             ctx.dehydrateInfo.allow = ctx.isComplete;
             reqContext.dehydrateData = &ctx.dehydrateInfo;
@@ -2230,7 +2230,7 @@ static void BuildCallbackResponse(OH_CloudDisk_CallbackResponse &rsp,
 
 // ============================================================================
 // 22. execute(callbackType, reqKey, syncPath, filePath, fileContent, offset, size, isComplete, totalSize): number
-//     执行回调响应：把应用准备好的数据（如文件内容）回传给云盘SDK。
+//     执行回调响应：把应用准备好的数据（如文件内容）回传给网盘SDK。
 //     这是水合流程的"最后一环"：
 //       1) hydratePlaceholder发起水合 -> 2) 回调表通知应用提供内容
 //       -> 3) 应用调用Execute回传内容 -> 4) 云侧把内容写入本地文件
@@ -2275,7 +2275,7 @@ static napi_value Execute(napi_env env, napi_callback_info info)
     LOGW("OH_CloudDisk_Execute callbackType: %{public}lld, syncPath: %{public}s, filePath: %{public}s.",
          (long long)ctx.callbackType, ctx.syncPath, ctx.filePath);
     // [EndExclude execute]
-    // 执行回调响应，把内容回传给云盘SDK
+    // 执行回调响应，把内容回传给网盘SDK
     auto ret = OH_CloudDisk_Execute(reqHead, reqContext, rsp);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_Execute failed, errorCode: %{public}d.", ret);
