@@ -74,7 +74,7 @@ struct Index {
   // [EndExclude ImmersiveLayoutInsets_start]
   build() {
     Column() {
-      // 避让顶部
+      // [StartExclude ImmersiveLayoutInsets_start]
       Row() {
         Text($r('app.string.top_container'))
           .fontSize(40)
@@ -82,14 +82,7 @@ struct Index {
           .width('100%')
       }
       .backgroundColor($r('app.color.top_container_background'))
-      .padding({
-        top: this.getUIContext().px2vp(this.topAvoidHeight),
-        bottom: 0,
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
-      })
 
-      // [StartExclude ImmersiveLayoutInsets_start]
       Scroll() {
         Column({ space: 12 }) {
           Row() {
@@ -139,13 +132,7 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      .margin({
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
-      })
       .layoutWeight(1)
-      // [EndExclude ImmersiveLayoutInsets_start]
-      // 避让底部
       Row() {
         Text($r('app.string.bottom_container'))
           .fontSize(40)
@@ -153,16 +140,13 @@ struct Index {
           .width('100%')
       }
       .backgroundColor($r('app.color.bottom_container_background'))
-      .padding({
-        top: 0,
-        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight),
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
-      })
+      // [EndExclude ImmersiveLayoutInsets_start]
     }
     .width('100%')
     .height('100%')
     .padding({
+      top: this.getUIContext().px2vp(this.topAvoidHeight),
+      bottom: this.getUIContext().px2vp(this.bottomAvoidHeight),
       left: this.getUIContext().px2vp(this.leftAvoidWidth),
       right: this.getUIContext().px2vp(this.rightAvoidWidth)
     })
