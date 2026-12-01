@@ -14,23 +14,23 @@
  */
 
 import { describe, beforeAll, it, expect } from '@ohos/hypium';
-import { abilityDelegatorRegistry, Driver, ON, MatchPattern } from '@kit.TestKit';
+import { abilityDelegatorRegistry, Component, Driver, MatchPattern, ON } from '@kit.TestKit';
 import { UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const TAG = '[Sample_UiInfoCollectionAndInjection]';
-const DOMAIN = 0xF811;
-const BUNDLE = 'uiinfocollectionandinjection_';
+const TAG: string = '[Sample_UiInfoCollectionAndInjection]';
+const DOMAIN: number = 0xF811;
+const BUNDLE: string = 'uiinfocollectionandinjection_';
 const delegator: abilityDelegatorRegistry.AbilityDelegator = abilityDelegatorRegistry.getAbilityDelegator();
-const bundleName = abilityDelegatorRegistry.getArguments().bundleName;
+const bundleName: string = abilityDelegatorRegistry.getArguments().bundleName;
 let want: Want;
 let driver: Driver;
 
 // Returns to the home page before a case runs. Back navigation needs time to complete, so every
 // attempt waits; the app is started again if it was left, because a failed case may have exited it.
 async function ensureHomePage(): Promise<boolean> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const navButton = await driver.findComponent(ON.id('navImageButton'));
+  for (let attempt: number = 0; attempt < 3; attempt++) {
+    const navButton: Component | null = await driver.findComponent(ON.id('navImageButton'));
     if (navButton !== null) {
       return true;
     }
@@ -46,7 +46,7 @@ async function openImagePage(): Promise<boolean> {
   if (!await ensureHomePage()) {
     return false;
   }
-  const navButton = await driver.findComponent(ON.id('navImageButton'));
+  const navButton: Component | null = await driver.findComponent(ON.id('navImageButton'));
   await navButton!.click();
   await driver.delayMs(2000);
   return await driver.findComponent(ON.id('captureImageButton')) !== null;
@@ -63,7 +63,7 @@ export default function ImageTest() {
       driver = Driver.create();
       await driver.delayMs(2000);
       const ability: UIAbility = await delegator.getCurrentTopAbility();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'get top ability');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}get top ability: ${ability.context.abilityInfo.name}`);
       expect(ability.context.abilityInfo.name).assertEqual('EntryAbility');
     });
 
@@ -72,14 +72,14 @@ export default function ImageTest() {
      * @tc.name IndexImage_001
      * @tc.desc 测试从主页进入节点图片采集页面
      */
-    it(BUNDLE + 'IndexImage_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexImage_001, begin');
-      const opened = await openImagePage();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexImage_001, opened: ' + opened);
+    it(`${BUNDLE}IndexImage_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexImage_001, begin`);
+      const opened: boolean = await openImagePage();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexImage_001, opened: ${opened}`);
       expect(opened).assertTrue();
       await driver.pressBack();
       await driver.delayMs(1500);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexImage_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexImage_001, end`);
       done();
     });
 
@@ -88,21 +88,22 @@ export default function ImageTest() {
      * @tc.name ImageSingle_001
      * @tc.desc 测试采集单个Image节点，回调整体错误码为0
      */
-    it(BUNDLE + 'ImageSingle_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageSingle_001, begin');
-      const opened = await openImagePage();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageSingle_001, opened: ' + opened);
+    it(`${BUNDLE}ImageSingle_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageSingle_001, begin`);
+      const opened: boolean = await openImagePage();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageSingle_001, opened: ${opened}`);
       expect(opened).assertTrue();
-      const captureButton = await driver.findComponent(ON.id('captureImageButton'));
+      const captureButton: Component | null = await driver.findComponent(ON.id('captureImageButton'));
       await captureButton!.click();
       await driver.delayMs(4000);
       // 整体错误码为0，说明请求被受理并且采集成功
-      const statusElement = await driver.findComponent(ON.text('overallError=0', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageSingle_001, status: ' + (statusElement !== null));
+      const statusElement: Component | null =
+        await driver.findComponent(ON.text('overallError=0', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageSingle_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
       await driver.delayMs(1500);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageSingle_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageSingle_001, end`);
       done();
     });
 
@@ -111,20 +112,20 @@ export default function ImageTest() {
      * @tc.name ImageBatch_001
      * @tc.desc 测试一次请求采集三个节点，结果项数量为3
      */
-    it(BUNDLE + 'ImageBatch_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageBatch_001, begin');
-      const opened = await openImagePage();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageBatch_001, opened: ' + opened);
+    it(`${BUNDLE}ImageBatch_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageBatch_001, begin`);
+      const opened: boolean = await openImagePage();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageBatch_001, opened: ${opened}`);
       expect(opened).assertTrue();
-      const captureButton = await driver.findComponent(ON.id('captureBatchButton'));
+      const captureButton: Component | null = await driver.findComponent(ON.id('captureBatchButton'));
       await captureButton!.click();
       await driver.delayMs(4000);
-      const statusElement = await driver.findComponent(ON.text('items=3', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageBatch_001, status: ' + (statusElement !== null));
+      const statusElement: Component | null = await driver.findComponent(ON.text('items=3', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageBatch_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
       await driver.delayMs(1500);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageBatch_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageBatch_001, end`);
       done();
     });
 
@@ -133,21 +134,22 @@ export default function ImageTest() {
      * @tc.name ImageStale_001
      * @tc.desc 测试请求中包含已移除节点时，该结果项报告节点不存在且其他项仍返回图片
      */
-    it(BUNDLE + 'ImageStale_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageStale_001, begin');
-      const opened = await openImagePage();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageStale_001, opened: ' + opened);
+    it(`${BUNDLE}ImageStale_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageStale_001, begin`);
+      const opened: boolean = await openImagePage();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageStale_001, opened: ${opened}`);
       expect(opened).assertTrue();
-      const captureButton = await driver.findComponent(ON.id('captureStaleButton'));
+      const captureButton: Component | null = await driver.findComponent(ON.id('captureStaleButton'));
       await captureButton!.click();
       await driver.delayMs(5000);
       // 已移除节点的结果项带节点不存在错误码，其余项不受影响
-      const itemElement = await driver.findComponent(ON.text('itemError=106410', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageStale_001, item: ' + (itemElement !== null));
+      const itemElement: Component | null =
+        await driver.findComponent(ON.text('itemError=106410', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageStale_001, item: ${itemElement !== null}`);
       expect(itemElement === null).assertFalse();
       await driver.pressBack();
       await driver.delayMs(1500);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'ImageStale_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ImageStale_001, end`);
       done();
     });
   })

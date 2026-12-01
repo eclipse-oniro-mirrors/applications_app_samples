@@ -15,6 +15,26 @@
     {
       "name": "image_capture_result_background",
       "value": "#F1F3F5"
+    },
+    {
+      "name": "swiper_item_background",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "swiper_item_background_alt",
+      "value": "#E8EAED"
+    },
+    {
+      "name": "scroll_area_background",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "panel_border_color",
+      "value": "#D0D0D0"
+    },
+    {
+      "name": "event_record_background",
+      "value": "#F5F6F7"
     }
   ]
 }

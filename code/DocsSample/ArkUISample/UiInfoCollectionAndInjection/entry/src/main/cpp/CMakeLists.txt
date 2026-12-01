@@ -29,11 +29,17 @@ file(GLOB_RECURSE ENTRY_SOURCES CONFIGURE_DEPENDS
 
 add_library(entry SHARED ${ENTRY_SOURCES})
 
+# [Start ui_change_event_link]
 find_library(libace-lib ace_ndk.z)
 
 find_library(libnapi-lib ace_napi.z)
 
+find_library(libhilog-lib hilog_ndk.z)
+
+target_link_libraries(entry PUBLIC ${libace-lib} ${libnapi-lib} ${libhilog-lib})
+# [End ui_change_event_link]
+
 # Node image collection converts the collected PixelMap into an ArkTS image object.
 find_library(libpixelmap-lib pixelmap)
 
-target_link_libraries(entry PUBLIC ${libace-lib} ${libnapi-lib} ${libpixelmap-lib})
+target_link_libraries(entry PUBLIC ${libpixelmap-lib})

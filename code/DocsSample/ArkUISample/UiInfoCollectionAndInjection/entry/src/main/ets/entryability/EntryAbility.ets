@@ -17,8 +17,8 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
-const DOMAIN = 0xF811;
-const TAG = '[Sample_UiInfoCollectionAndInjection]';
+const DOMAIN: number = 0xF811;
+const TAG: string = '[Sample_UiInfoCollectionAndInjection]';
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
