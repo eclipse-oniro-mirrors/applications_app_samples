@@ -1003,7 +1003,7 @@ When building with an older Native SDK that does not provide these APIs, disable
 
 The player looks up `OH_VideoDecoder_RegisterReclaimCallback`, introduced in 26.1.0, at runtime. Older Native SDKs can build the player. On systems that lack the symbol, the player skips registration. To turn off registration for all devices, set `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`.
 
-Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance and wakes the workers. The player stops submitting data and waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
+Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance as reclaimed, sets the playback failure flag, and wakes workers waiting on codec buffers. The release worker checks the failure flag on wakeup or after its 100 ms wait. It waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
 
 <a id="playback-entry"></a>
 

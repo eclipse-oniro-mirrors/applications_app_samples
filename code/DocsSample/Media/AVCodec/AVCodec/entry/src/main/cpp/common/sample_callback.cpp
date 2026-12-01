@@ -294,6 +294,16 @@ void SampleCallback::OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *us
 }
 // [End SampleCallback::OnCodecError]
 
+void SampleCallback::OnReclaim(OH_AVCodec *codec, void *userData)
+{
+    (void)codec;
+    auto *codecUserData = static_cast<CodecUserData *>(userData);
+    if (codecUserData->isDestroyed.load() || codecUserData->isReclaimed.exchange(true)) {
+        return;
+    }
+    codecUserData->SignalError();
+}
+
 // [Start SampleCallback::OnCodecFormatChange]
 void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format, void *userData)
 {

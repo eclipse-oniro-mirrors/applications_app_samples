@@ -1136,6 +1136,8 @@ CONCURRENT-018至027对应后续10轮修复，均先通过Host断言复现，再
 
 本次提交对应的回归用例全部通过，结果为 Pass。
 
+移除回收回调对播放器收尾线程的专用通知后，使用实际回调实现复验注册、同步和异步播放暂停时的销毁及再次播放。两项 Native 宿主测试的 Debug 和 Release 均通过，Release 负向断言检查和签名 HAP 构建通过。回收事件由宿主注入。
+
 <a id="storage-audio-subtitle-queue-regression"></a>
 
 ## 录制空间、播放尾音、字幕和转码队列回归

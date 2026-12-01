@@ -724,7 +724,6 @@ int32_t Player::ConfigureVideoDecoder(const SampleInfo &configureInfo, int32_t d
     videoDecContext_ = std::make_unique<CodecUserData>();
     videoDecContext_->runningFlag = &isStarted_;
     videoDecContext_->playbackFailure = &playbackFailed_;
-    videoDecContext_->playbackDone = &doneCond_;
     videoDecContext_->sampleInfo = &sampleInfo_;
     videoDecContext_->failureDetails = &failure_;
     videoDecContext_->isDecFirstFrame = true;

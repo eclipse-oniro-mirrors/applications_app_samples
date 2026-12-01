@@ -290,26 +290,6 @@ OH_AVErrCode OH_AVBuffer_GetBufferAttr(OH_AVBuffer *buffer, OH_AVCodecBufferAttr
     return AV_ERR_OK;
 }
 }
-int32_t SampleCallback::OnRenderWriteData(OH_AudioRenderer *, void *, void *, int32_t)
-{
-    return 0;
-}
-int32_t SampleCallback::OnRenderStreamEvent(OH_AudioRenderer *, void *, OH_AudioStream_Event)
-{
-    return 0;
-}
-int32_t SampleCallback::OnRenderInterruptEvent(
-    OH_AudioRenderer *, void *, OH_AudioInterrupt_ForceType, OH_AudioInterrupt_Hint)
-{
-    return 0;
-}
-void SampleCallback::OnRenderInterrupt(OH_AudioRenderer *, void *, OH_AudioInterrupt_ForceType, OH_AudioInterrupt_Hint)
-{
-}
-int32_t SampleCallback::OnRenderError(OH_AudioRenderer *, void *, OH_AudioStream_Result)
-{
-    return 0;
-}
 
 namespace {
 using TestSupport::Require;

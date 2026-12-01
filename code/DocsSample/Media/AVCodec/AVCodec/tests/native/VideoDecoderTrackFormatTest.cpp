@@ -459,6 +459,8 @@ const char *OH_MD_KEY_BITRATE = "bitrate";
 const char *OH_MD_KEY_WIDTH = "width";
 const char *OH_MD_KEY_VIDEO_PIC_WIDTH = "picture_width";
 const char *OH_MD_KEY_VIDEO_PIC_HEIGHT = "picture_height";
+const char *OH_MD_KEY_VIDEO_STRIDE = "stride";
+const char *OH_MD_KEY_VIDEO_SLICE_HEIGHT = "slice_height";
 const char *OH_MD_KEY_HEIGHT = "height";
 const char *OH_MD_KEY_FRAME_RATE = "frame_rate";
 const char *OH_MD_KEY_ROTATION = "rotation_angle";
@@ -498,20 +500,13 @@ bool ValidateVideoFeatureConfiguration(const SampleInfo &)
 }
 }
 
-void SampleCallback::OnCodecError(OH_AVCodec *, int32_t, void *)
+extern "C" OH_AVFormat *FakeVideoEncoderGetInputDescription(OH_AVCodec *)
+    __asm__("OH_VideoEncoder_GetInputDescription");
+static_assert(std::is_same_v<decltype(&FakeVideoEncoderGetInputDescription),
+    decltype(&OH_VideoEncoder_GetInputDescription)>);
+OH_AVFormat *FakeVideoEncoderGetInputDescription(OH_AVCodec *)
 {
-}
-
-void SampleCallback::OnCodecFormatChange(OH_AVCodec *, OH_AVFormat *, void *)
-{
-}
-
-void SampleCallback::OnNeedInputBuffer(OH_AVCodec *, uint32_t, OH_AVBuffer *, void *)
-{
-}
-
-void SampleCallback::OnNewOutputBuffer(OH_AVCodec *, uint32_t, OH_AVBuffer *, void *)
-{
+    return nullptr;
 }
 
 extern "C" OH_AVSource *FakeAVSourceCreateWithFD(int32_t, int64_t, int64_t) __asm__("OH_AVSource_CreateWithFD");

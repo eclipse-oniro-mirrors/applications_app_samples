@@ -1044,7 +1044,7 @@ Native 构建默认开启以下可选能力。
 
 播放器在运行时查找 26.1.0 引入的 `OH_VideoDecoder_RegisterReclaimCallback`，旧版 Native SDK 也可构建。系统库没有该符号时跳过注册。若要在所有设备上关闭注册，在 CMake 参数中设置 `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`。
 
-同步和异步解码器都在 `Prepare` 前注册。回调标记当前实例并唤醒工作线程。播放器停止送流，等在途解码操作退出后直接调用 `OH_VideoDecoder_Destroy`，原实例的 Buffer 随实例回收。重试时创建新实例，重新配置和注册。SDK 返回的错误码按各接口原有的失败路径处理，包括 `AV_ERR_RECLAIM`（13）。回调触发收尾时，可在播放报告中查看 `video.decoder.reclaim`。
+同步和异步解码器都在 `Prepare` 前注册。回调标记当前实例和播放失败状态，停止继续送流，并唤醒等待解码 Buffer 的线程。收尾线程在被唤醒或 100 毫秒等待到期后检查失败状态，等在途解码操作退出后直接调用 `OH_VideoDecoder_Destroy`。原实例的 Buffer 随实例回收。重试时创建新实例，重新配置和注册。SDK 返回的错误码按各接口原有的失败路径处理，包括 `AV_ERR_RECLAIM`（13）。回调触发收尾时，可在播放报告中查看 `video.decoder.reclaim`。
 
 <a id="playback-entry"></a>
 

@@ -78,7 +78,6 @@ struct CodecUserData {
     // 注册音频/codec回调前必须完成赋值，并保证其指向的状态晚于回调注销和工作线程退出才销毁。
     std::atomic<bool> *runningFlag = nullptr;
     std::atomic<bool> *playbackFailure = nullptr;
-    std::condition_variable *playbackDone = nullptr;
     // 仅音频播放借用，注册回调前绑定；Player在renderer释放和工作线程退出后销毁。
     AudioPlaybackCallbackContext *audioPlayback = nullptr;
 
@@ -106,16 +105,6 @@ struct CodecUserData {
         renderCond.notify_all();
     }
 
-    void SignalDecoderReclaimed()
-    {
-        if (isReclaimed.exchange(true)) {
-            return;
-        }
-        SignalError();
-        if (playbackDone != nullptr) {
-            playbackDone->notify_all();
-        }
-    }
     // [Start buffer_clean]
     void ClearQueue()
     {
