@@ -41,7 +41,7 @@ function testBackTraceJsFrame(i : number) : void {
   return testNapi.testBackTrace();
 }
 
-function testBackTrace() : void {
+function testHiDebugBackTrace() : void {
   testBackTraceJsFrame(3);
 }
 
