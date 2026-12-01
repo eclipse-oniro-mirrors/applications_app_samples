@@ -18,6 +18,10 @@ This Stage-model ArkTS sample shows how to extend a background, component layout
 - Open **Default list strategy** and tap the restart button to compare both clipping modes on the same three-list page. For command-line launch settings, see the [Chinese README](README_zh.md#使用说明).
 - Build the `system` product with the OpenHarmony system SDK and install it using a system application profile. Scroll to the last item with the action area collapsed and again after expanding it to compare where the last item stops.
 
+## Permissions
+
+None.
+
 ## Source and verification
 
 The project needs OpenHarmony API 26.1.0 and a compatible version of DevEco Studio. The `default` product uses public APIs. The `system` product also needs the `safeAreaInset` system API. The apps use bundled images and video generated for this sample. The [video generation source](media_source/generate_coast_video.py) uses Pillow and imageio-ffmpeg.
