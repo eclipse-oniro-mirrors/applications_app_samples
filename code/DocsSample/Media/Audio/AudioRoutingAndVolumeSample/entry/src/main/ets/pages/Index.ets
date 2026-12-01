@@ -29,6 +29,7 @@ struct Index {
         this.buttonComponent('音频输出设备路由切换', 'pages/AudioOutputDeviceSwitcher');
         this.buttonComponent('响应输出设备变更时合理暂停', 'pages/AudioOutputDeviceChange');
         this.buttonComponent('播放音量管理', 'pages/VolumeManagement');
+        this.buttonComponent('测试voip投播', 'pages/VoipPlaybackTest');
       }.size({ width: '100%', height: '100%' })
     }
     .width('100%')
