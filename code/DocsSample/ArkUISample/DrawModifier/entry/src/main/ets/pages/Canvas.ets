@@ -97,7 +97,7 @@ class MyDrawModifier extends DrawModifier {
 @Component
 struct Index {
   myDrawModifier: MyDrawModifier = new MyDrawModifier();
-  myDrawModifier1: MyDrawModifier = new MyDrawModifier1();
+  myDrawModifier1: MyDrawModifier1 = new MyDrawModifier1();
 
   build() {
     Row() {
