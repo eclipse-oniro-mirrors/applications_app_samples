@@ -252,14 +252,7 @@ void Player::ReleasePlaybackResources()
     if (!videoReclaimed) {
         ReleaseVideoDecoder(true);
     }
-    // 每个sink持有当前解码器和XComponent的送显资源。全部释放后再创建新的Surface解码器。
-    if (videoSink_ != nullptr) {
-        completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
-        cleanupProgress_.Enter("gpu.reset");
-        videoSink_->Reset();
-        videoSink_.reset();
-        videoSinkRunMode_ = -1;
-    }
+    ReleaseVideoSink();
     ReleaseAudioDecoder(true);
     if (outputFile_ != nullptr && outputFile_->is_open()) {
         cleanupProgress_.Enter("dump.close");
@@ -274,6 +267,19 @@ void Player::ReleasePlaybackResources()
         builder_ = nullptr;
     }
     doneCond_.notify_all();
+}
+
+void Player::ReleaseVideoSink()
+{
+    if (videoSink_ == nullptr) {
+        return;
+    }
+    // 先保存诊断，再释放解码输出和XComponent使用的送显资源。
+    completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
+    cleanupProgress_.Enter("gpu.reset");
+    videoSink_->Reset();
+    videoSink_.reset();
+    videoSinkRunMode_ = -1;
 }
 
 void Player::Release()

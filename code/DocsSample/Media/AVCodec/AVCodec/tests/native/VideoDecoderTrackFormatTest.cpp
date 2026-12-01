@@ -383,7 +383,8 @@ void TestReclaimRegistrationFailure()
     Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK &&
         decoder.Config(info, &context) == AV_ERR_INVALID_STATE, "Surface registration failure to the caller");
     Require(g_reclaim.prepares == 0, "Registration failure must not prepare the instance");
-    Require(decoder.Release() == AVCODEC_SAMPLE_ERR_OK && g_reclaim.destroys == 1, "Clean up after registration failure");
+    Require(decoder.Release() == AVCODEC_SAMPLE_ERR_OK && g_reclaim.destroys == 1,
+        "Clean up after registration failure");
     g_reclaim = {};
 }
 

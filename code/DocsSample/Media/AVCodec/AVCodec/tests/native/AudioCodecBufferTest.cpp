@@ -65,6 +65,8 @@ namespace {
 constexpr int64_t QUERY_TIMEOUT_US = 100000;
 constexpr uint32_t BUFFER_INDEX = 9;
 constexpr int32_t FRAME_BYTES = 32;
+constexpr int64_t TAIL_PTS = 20000;
+constexpr int32_t TAIL_OFFSET = 1;
 constexpr int32_t STOP_CALLS_AFTER_RELEASE = 2;
 constexpr int32_t ENCODER_STOP_FLUSHES = 1;
 constexpr int32_t ENCODER_RELEASE_FLUSHES = 3;
@@ -280,10 +282,18 @@ bool ProcessPlaybackOutput(AudioOutputPump &pump, CodecUserData &context, bool a
     return pump.ProcessSyncOutput();
 }
 
+void VerifyTailPcm(CodecUserData &context, int32_t expectedBytes)
+{
+    Require(context.renderQueue.Size() == static_cast<size_t>(expectedBytes), "EOS preserves all PCM bytes");
+    for (int32_t i = 0; i < expectedBytes; ++i) {
+        uint8_t value = 0;
+        Require(context.renderQueue.Read(&value, 1) == 1 && value == static_cast<uint8_t>(i),
+            "Tail PCM order is preserved");
+    }
+}
+
 void TestPlaybackEos(bool asynchronous, int32_t eosSize)
 {
-    constexpr int64_t TAIL_PTS = 20000;
-    constexpr int32_t TAIL_OFFSET = 1;
     g_codec = {};
     AudioDecoder decoder;
     Require(decoder.Create("audio/mp4a-latm") == AVCODEC_SAMPLE_ERR_OK, "Create playback decoder");
@@ -326,15 +336,11 @@ void TestPlaybackEos(bool asynchronous, int32_t eosSize)
     Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !playbackFailed && running,
         "Normal EOS ends audio output without marking playback as failed");
     const int32_t expectedFrames = eosSize > 0 ? PCM_AND_EOS_FREE_CALLS : 1;
-    Require(g_codec.frees == PCM_AND_EOS_FREE_CALLS && prepareCalls == expectedFrames && outputCalls == expectedFrames &&
-        dumpCalls == (asynchronous ? expectedFrames : 0) && context.outputFrameCount == expectedFrames,
+    Require(g_codec.frees == PCM_AND_EOS_FREE_CALLS && prepareCalls == expectedFrames &&
+        outputCalls == expectedFrames && dumpCalls == (asynchronous ? expectedFrames : 0) &&
+        context.outputFrameCount == expectedFrames,
         "Each output is returned once and only PCM payloads are prepared, queued and counted");
-    Require(context.renderQueue.Size() == static_cast<size_t>(FRAME_BYTES + eosSize), "EOS preserves all PCM bytes");
-    for (int32_t i = 0; i < FRAME_BYTES + eosSize; ++i) {
-        uint8_t value = 0;
-        Require(context.renderQueue.Read(&value, 1) == 1 && value == static_cast<uint8_t>(i),
-            "Tail PCM order is preserved");
-    }
+    VerifyTailPcm(context, FRAME_BYTES + eosSize);
 }
 
 void TestPlaybackQueryStatus()
@@ -393,6 +399,20 @@ void TestPlaybackStoppedDuringQuery(OH_AVErrCode queryStatus, bool eos, bool fre
         "Stop bypasses PCM callbacks and preserves query and PCM return errors");
 }
 
+void VerifyAudioReplay(AudioOutputPump &pump, CodecUserData &context, bool asynchronous,
+    const std::atomic<bool> &failed, const int32_t &rendered)
+{
+    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_NONE;
+    g_codec.output.attr.size = FRAME_BYTES;
+    Require(ProcessPlaybackOutput(pump, context, asynchronous) && rendered == PCM_AND_EOS_FREE_CALLS,
+        "Replay does not inherit the previous EOS state");
+    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+    g_codec.output.attr.size = 0;
+    const int32_t beforeReplayEos = g_codec.frees;
+    Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !failed &&
+        g_codec.frees == beforeReplayEos + 1, "Replay returns its own EOS exactly once");
+}
+
 void TestTailOutputActions(bool asynchronous, TailOutputAction action)
 {
     g_codec = {};
@@ -440,15 +460,7 @@ void TestTailOutputActions(bool asynchronous, TailOutputAction action)
     discard = false;
     stopOnPrepare = false;
     g_codec.stopOnOutputQuery = nullptr;
-    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_NONE;
-    g_codec.output.attr.size = FRAME_BYTES;
-    Require(ProcessPlaybackOutput(pump, context, asynchronous) && rendered == PCM_AND_EOS_FREE_CALLS,
-        "Replay does not inherit the previous EOS state");
-    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
-    g_codec.output.attr.size = 0;
-    const int32_t beforeReplayEos = g_codec.frees;
-    Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !failed &&
-        g_codec.frees == beforeReplayEos + 1, "Replay returns its own EOS exactly once");
+    VerifyAudioReplay(pump, context, asynchronous, failed, rendered);
 }
 } // namespace
 

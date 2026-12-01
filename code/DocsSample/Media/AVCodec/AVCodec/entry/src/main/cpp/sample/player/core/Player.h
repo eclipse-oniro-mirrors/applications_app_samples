@@ -173,6 +173,7 @@ private:
     void ConfigureAudioRendererCallbacks();
     PlaybackCompletionReason GetCompletionReason(bool &playbackSucceeded) const;
     void ReleasePlaybackResources();
+    void ReleaseVideoSink();
     int32_t CreateAudioDecoder();
     void InitializeAudioDecoderContext();
     int32_t ConfigureVideoDecoder(const SampleInfo &configureInfo, int32_t decoderType);
@@ -192,6 +193,7 @@ private:
     int32_t StartSelectedAudioTrack(bool resumeRenderer, float speedSnapshot);
     int32_t RestoreAudioTrack(int32_t oldTrackIndex, bool resumeRenderer, float speedSnapshot);
     int32_t CreateVideoDecoder();
+    int32_t TrySoftwareDecoderFallback(int32_t initialError);
     bool CanUseSoftwareVideoDecoder() const;
     void RecordSoftwareDecoderSelection();
     int32_t CreateVideoDecoderForType(int32_t decoderType);
@@ -203,6 +205,7 @@ private:
     void WriteOutputFileWithStrideYUV420SP(uint8_t *bufferAddr);
     void WriteOutputFileWithStrideRGBA(uint8_t *bufferAddr);
     bool PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp);
+    void RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs);
     void ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo);
     bool EnsureVideoSink();
     int32_t PresentVideoBuffer(const VideoPresentRequest &request, bool measureBufferPresent);

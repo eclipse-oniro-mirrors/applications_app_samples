@@ -16,9 +16,10 @@
 #include "TestCheck.h"
 #include "sample/player/output/video/renderer/HdrMetadataHelper.h"
 
+#include <algorithm>
 #include <cstdlib>
-#include <cstring>
 #include <new>
+#include <type_traits>
 
 struct OH_NativeBuffer {};
 struct OH_AVBuffer {};
@@ -58,28 +59,44 @@ void operator delete[](void *memory) noexcept
     std::free(memory);
 }
 
-extern "C" OH_NativeBuffer *OH_AVBuffer_GetNativeBuffer(OH_AVBuffer *)
+extern "C" OH_NativeBuffer *FakeAvBufferGetNativeBuffer(OH_AVBuffer *)
+    __asm__("OH_AVBuffer_GetNativeBuffer");
+static_assert(std::is_same_v<decltype(&FakeAvBufferGetNativeBuffer), decltype(&OH_AVBuffer_GetNativeBuffer)>);
+OH_NativeBuffer *FakeAvBufferGetNativeBuffer(OH_AVBuffer *)
 {
     return &g_source;
 }
 
-extern "C" int32_t OH_NativeBuffer_Unreference(OH_NativeBuffer *)
+extern "C" int32_t FakeNativeBufferUnreference(OH_NativeBuffer *)
+    __asm__("OH_NativeBuffer_Unreference");
+static_assert(std::is_same_v<decltype(&FakeNativeBufferUnreference), decltype(&OH_NativeBuffer_Unreference)>);
+int32_t FakeNativeBufferUnreference(OH_NativeBuffer *)
 {
     return 0;
 }
-extern "C" int32_t OH_NativeBuffer_GetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace *value)
+extern "C" int32_t FakeNativeBufferGetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace *)
+    __asm__("OH_NativeBuffer_GetColorSpace");
+static_assert(std::is_same_v<decltype(&FakeNativeBufferGetColorSpace), decltype(&OH_NativeBuffer_GetColorSpace)>);
+int32_t FakeNativeBufferGetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace *value)
 {
     *value = OH_COLORSPACE_BT2020_HLG_LIMIT;
     return 0;
 }
 
-extern "C" int32_t OH_NativeBuffer_SetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace color)
+extern "C" int32_t FakeNativeBufferSetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace)
+    __asm__("OH_NativeBuffer_SetColorSpace");
+static_assert(std::is_same_v<decltype(&FakeNativeBufferSetColorSpace), decltype(&OH_NativeBuffer_SetColorSpace)>);
+int32_t FakeNativeBufferSetColorSpace(OH_NativeBuffer *, OH_NativeBuffer_ColorSpace color)
 {
     Require(color == OH_COLORSPACE_BT2020_HLG_LIMIT, "Copy the source color space");
     return 0;
 }
 
-extern "C" int32_t OH_NativeBuffer_GetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey key,
+extern "C" int32_t FakeNativeBufferGetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey,
+    int32_t *, uint8_t **)
+    __asm__("OH_NativeBuffer_GetMetadataValue");
+static_assert(std::is_same_v<decltype(&FakeNativeBufferGetMetadataValue), decltype(&OH_NativeBuffer_GetMetadataValue)>);
+int32_t FakeNativeBufferGetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey key,
     int32_t *size, uint8_t **value)
 {
     if (g_missingDynamic && key == OH_HDR_DYNAMIC_METADATA) {
@@ -88,30 +105,41 @@ extern "C" int32_t OH_NativeBuffer_GetMetadataValue(OH_NativeBuffer *, OH_Native
     const OH_NativeBuffer_MetadataType type = OH_VIDEO_HDR_VIVID;
     *size = METADATA_PAYLOAD_SIZE;
     *value = new uint8_t[*size];
-    std::memcpy(*value, &type, sizeof(type));
+    std::copy_n(reinterpret_cast<const uint8_t *>(&type), sizeof(type), *value);
     return g_failRead ? SDK_FAILURE : 0;
 }
 
-extern "C" int32_t OH_NativeBuffer_SetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey key,
+extern "C" int32_t FakeNativeBufferSetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey,
+    int32_t, uint8_t *)
+    __asm__("OH_NativeBuffer_SetMetadataValue");
+static_assert(std::is_same_v<decltype(&FakeNativeBufferSetMetadataValue), decltype(&OH_NativeBuffer_SetMetadataValue)>);
+int32_t FakeNativeBufferSetMetadataValue(OH_NativeBuffer *, OH_NativeBuffer_MetadataKey key,
     int32_t size, uint8_t *value)
 {
     Require(size == METADATA_PAYLOAD_SIZE && value != nullptr, "Write the complete metadata payload");
     if (key == OH_HDR_METADATA_TYPE) {
-        std::memcpy(&g_writtenType, value, sizeof(g_writtenType));
+        std::copy_n(value, sizeof(g_writtenType), reinterpret_cast<uint8_t *>(&g_writtenType));
     }
     ++g_metadataWrites;
     return g_failWrite ? SDK_FAILURE : 0;
 }
 
-extern "C" int32_t OH_NativeWindow_SetColorSpace(OHNativeWindow *, OH_NativeBuffer_ColorSpace color)
+extern "C" int32_t FakeNativeWindowSetColorSpace(OHNativeWindow *, OH_NativeBuffer_ColorSpace)
+    __asm__("OH_NativeWindow_SetColorSpace");
+static_assert(std::is_same_v<decltype(&FakeNativeWindowSetColorSpace), decltype(&OH_NativeWindow_SetColorSpace)>);
+int32_t FakeNativeWindowSetColorSpace(OHNativeWindow *, OH_NativeBuffer_ColorSpace color)
 {
-    return OH_NativeBuffer_SetColorSpace(&g_target, color);
+    return FakeNativeBufferSetColorSpace(&g_target, color);
 }
 
-extern "C" int32_t OH_NativeWindow_SetMetadataValue(OHNativeWindow *, OH_NativeBuffer_MetadataKey key,
+extern "C" int32_t FakeNativeWindowSetMetadataValue(OHNativeWindow *, OH_NativeBuffer_MetadataKey,
+    int32_t, uint8_t *)
+    __asm__("OH_NativeWindow_SetMetadataValue");
+static_assert(std::is_same_v<decltype(&FakeNativeWindowSetMetadataValue), decltype(&OH_NativeWindow_SetMetadataValue)>);
+int32_t FakeNativeWindowSetMetadataValue(OHNativeWindow *, OH_NativeBuffer_MetadataKey key,
     int32_t size, uint8_t *value)
 {
-    return OH_NativeBuffer_SetMetadataValue(&g_target, key, size, value);
+    return FakeNativeBufferSetMetadataValue(&g_target, key, size, value);
 }
 
 void TestCopyRepeatedFrames()

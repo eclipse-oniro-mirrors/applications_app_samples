@@ -338,16 +338,21 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         return false;
     }
     ProbeHdrVividFromSurface(render, outputFrameCount);
+    RecordVideoPresentation(bufferInfo.attr.pts, render,
+        std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+    return true;
+}
+
+void Player::RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs)
+{
     hasDecodedOutput_ = true;
     if (render) {
         videoRenderedFrames_.fetch_add(1);
-        diagnostics_.RecordVideoSubmission(bufferInfo.attr.pts,
-            std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+        diagnostics_.RecordVideoSubmission(pts, elapsedUs);
     }
     if (render && (!hasAudioTrack_.load() || isAudioDone.load())) {
-        playbackPositionUs_.store(bufferInfo.attr.pts);
+        playbackPositionUs_.store(pts);
     }
-    return true;
 }
 
 void Player::ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo)

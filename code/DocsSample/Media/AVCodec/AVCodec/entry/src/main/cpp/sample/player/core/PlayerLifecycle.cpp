@@ -181,18 +181,22 @@ int32_t Player::CreateVideoDecoder()
         isVideoDone.store(true);
         return ret;
     }
+    return TrySoftwareDecoderFallback(ret);
+}
 
+int32_t Player::TrySoftwareDecoderFallback(int32_t initialError)
+{
     AVCODEC_SAMPLE_LOGW("Automatic video decoder configuration failed, ret: %{public}d, run mode: %{public}d, "
-        "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", ret,
+        "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", initialError,
         sampleInfo_.codec.codecRunMode, sampleInfo_.codec.convertHdrVividToBt709,
         sampleInfo_.video.videoCodecMime.c_str());
     if (!CanUseSoftwareVideoDecoder()) {
         isVideoDone.store(true);
         AVCODEC_SAMPLE_LOGW("Software decoder fallback is unsupported for this media, skip fallback, mime: %{public}s",
             sampleInfo_.video.videoCodecMime.c_str());
-        return ret;
+        return initialError;
     }
-    ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
+    const int32_t ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
         RecordSoftwareDecoderSelection();
         return AVCODEC_SAMPLE_ERR_OK;
