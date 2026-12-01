@@ -14,7 +14,6 @@
  */
 // [Start ImmersiveLayoutEnv_start]
 // [Start ImmersiveLayoutEnv3_start]
- // [StartExclude ImmersiveLayoutEnv3_start]
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
@@ -35,6 +34,7 @@ struct Index {
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
   // [StartExclude ImmersiveLayoutEnv_start]
+  // [StartExclude ImmersiveLayoutEnv3_start]
   @State orientationText: string = 'Unknown';
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas and cutout handling.';
 
@@ -171,5 +171,5 @@ struct Index {
   }
   // [EndExclude ImmersiveLayoutEnv_start]
 }
-// [End ImmersiveLayoutEnv_start]
 // [End ImmersiveLayoutEnv3_start]
+// [End ImmersiveLayoutEnv_start]
