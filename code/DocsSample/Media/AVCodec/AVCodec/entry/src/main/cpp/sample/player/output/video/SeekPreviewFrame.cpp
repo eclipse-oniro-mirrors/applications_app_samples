@@ -140,7 +140,7 @@ bool DecodeSeekPreviewFrame(const ElementaryVideoStream &stream, const SeekPrevi
     }
     const bool decoded = PushSyncSample(decoder, stream, request) && PushEndOfStream(decoder) &&
         ReadSeekPreview(decoder, request, info, frame);
-    const bool stopped = decoder.Stop() == AVCODEC_SAMPLE_ERR_OK;
+    const bool stopped = !context.isReclaimed.load() && decoder.Stop() == AVCODEC_SAMPLE_ERR_OK;
     const bool released = decoder.Release() == AVCODEC_SAMPLE_ERR_OK;
     return decoded && stopped && released;
 }

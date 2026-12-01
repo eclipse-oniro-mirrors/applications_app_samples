@@ -427,6 +427,30 @@ void StartVideoPlayback(Player &player, Completion &done, bool synchronous, Code
     Require(player.Start() == 0, "Start the production audio and video workers");
 }
 
+void TestVideoReclaimWhilePaused(bool synchronous)
+{
+    ResetVideoBoundary();
+    Player player;
+    Completion done;
+    StartVideoPlayback(player, done, synchronous);
+    Require(player.Pause() == AVCODEC_SAMPLE_ERR_OK, "Pause so a pending frame remains with the decoder");
+    const uint32_t index = QueueVideoFrame(0);
+    CodecUserData *context = g_video.context;
+    SampleCallback::OnReclaim(reinterpret_cast<OH_AVCodec *>(&g_video), context);
+    done.Wait();
+    Require(!done.success && done.reason == PlaybackCompletionReason::ERROR, "Report reclaimed playback as failed");
+    const auto report = player.GetCompletedPlaybackInfo();
+    Require(report.failure.stage == "video.decoder.reclaim" &&
+        report.failure.code == AVCODEC_SAMPLE_ERR_ERROR, "Report the reclaim callback as a playback failure");
+    Require(g_video.returns[index] == BufferReturn::DESTROYED && g_video.rendered.empty(),
+        "Destroy returns pending output without rendering, freeing or flushing it");
+    Completion replay;
+    StartVideoPlayback(player, replay, synchronous);
+    Require(!g_video.context->isReclaimed.load(), "A new decoder has a fresh callback context");
+    Require(player.Stop() == AVCODEC_SAMPLE_ERR_OK, "The fresh decoder can stop normally");
+    replay.Wait();
+}
+
 void TestAvcProfileDetection()
 {
     Require(HasExtendedAvcProfile({std::begin(AVC_HIGH_422_CONFIG), std::end(AVC_HIGH_422_CONFIG)}),
@@ -1186,7 +1210,7 @@ int32_t AudioDecoder::PushInputBuffer(CodecBufferInfo &)
 {
     return 0;
 }
-int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs)
+int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs, const EosOutputCallback &onEosOutput)
 {
     if (g_video.enabled) {
         const auto timeoutMs = static_cast<int32_t>(timeoutUs / MILLISECOND_US);
@@ -1195,6 +1219,11 @@ int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs
             return AVCODEC_SAMPLE_ERR_AGAIN;
         }
         if (result->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
+            output = *result;
+            if (output.attr.size > 0 && onEosOutput) {
+                onEosOutput(output);
+            }
+            output.buffer = nullptr;
             return AVCODEC_SAMPLE_ERR_END;
         }
         output = *result;
@@ -1405,6 +1434,8 @@ bool HdrMetadataHelper::IsLastFlushedBufferHdrVivid(OHNativeWindow *)
 }
 int main()
 {
+    TestVideoReclaimWhilePaused(true);
+    TestVideoReclaimWhilePaused(false);
     TestAvcProfileDetection();
     TestAvcDecoderSelection();
     TestInitializationFailure();

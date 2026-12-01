@@ -73,10 +73,12 @@ struct CodecUserData {
     // 渲染器释放失败时，销毁Player前用此锁等待在途回调退出。
     std::shared_mutex rendererCallbackMutex;
     std::atomic<bool> hasError { false };
+    std::atomic<bool> isReclaimed { false };
     // 以下状态均由播放器持有，CodecUserData只保存非拥有指针。
     // 注册音频/codec回调前必须完成赋值，并保证其指向的状态晚于回调注销和工作线程退出才销毁。
     std::atomic<bool> *runningFlag = nullptr;
     std::atomic<bool> *playbackFailure = nullptr;
+    std::condition_variable *playbackDone = nullptr;
     // 仅音频播放借用，注册回调前绑定；Player在renderer释放和工作线程退出后销毁。
     AudioPlaybackCallbackContext *audioPlayback = nullptr;
 
@@ -102,6 +104,17 @@ struct CodecUserData {
         outputBufferQueue.CancelWait();
         inputCond.notify_all();
         renderCond.notify_all();
+    }
+
+    void SignalDecoderReclaimed()
+    {
+        if (isReclaimed.exchange(true)) {
+            return;
+        }
+        SignalError();
+        if (playbackDone != nullptr) {
+            playbackDone->notify_all();
+        }
     }
     // [Start buffer_clean]
     void ClearQueue()

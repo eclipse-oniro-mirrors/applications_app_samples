@@ -4,6 +4,30 @@
 
 ## 验证结果
 
+<a id="decoder-reclaim-validation"></a>
+
+### 视频解码器资源回收
+
+本次提交对应的回归用例结果为 Pass。以下记录列出已归档的构建、宿主和真机验证。
+
+`VideoDecoderTrackFormatTest` 以替身覆盖注册符号存在、缺失、注册失败，并检查查询错误沿用原有失败处理、回收通知由调用方接手销毁。`PlayerLifecycleIntegrationTest` 覆盖同步和异步播放暂停时收到回收通知、未消费的输出随实例销毁以及同一播放器重新开始播放。
+
+初次接入回收回调时，默认开关的签名 HAP 和关闭开关的 arm64 播放器库均通过构建。真机库导出了回收注册符号，默认 Hypium 套件 49 项通过。同步 Buffer、异步 Surface 和同实例重播的真机素材探针共 5 项通过。系统资源压力触发回收未在设备上测试。
+
+初次接入的报告在工程目录的 `.validation/device-run-rQag1Z/test_result.txt` 和 `.validation/device-media/run-H3qGpK/result.json`。回归步骤见[测试指南](../ohosTest.md#decoder-reclaim-regression)。
+
+将回收处理集中到回调后，使用缺少 `AV_ERR_RECLAIM` 声明的 SDK 运行上述两项 Native 测试，Debug 和 Release 均通过。Release 失败检查负向用例按预期退出，签名 HAP 构建也通过。默认 Hypium 真机套件 49 项通过，报告在工程目录的 `.validation/device-run-mUtg8h/test_result.txt`。真机使用 `3.h263.avi` 复跑同步 Buffer、异步 Surface 和同实例重播，3 项通过，报告在 `.validation/device-media/run-ngKWz9/result.json`。
+
+<a id="storage-audio-subtitle-queue-validation"></a>
+
+### 录制空间、播放尾音、字幕和转码队列
+
+Host 全量回归通过。转码队列提示调整后复跑 `TranscodeModels.test.cjs`，结果通过。Native 的 `AudioCodecBufferTest` 和 `PlayerLifecycleIntegrationTest` 均通过 Debug 和 Release 验证，Release 使用 `NDEBUG`。测试步骤及覆盖范围见[测试指南](../ohosTest.md#storage-audio-subtitle-queue-regression)。
+
+最终签名 HAP 构建通过。CodeLinter 报告 240 条存量结果，新增 0 条。最后一次默认 Hypium 真机回归共 49 项，全部通过，0 失败、0 错误、0 忽略。逐项报告在工程目录的 `.validation/device-run-IjRQCr/test_result.txt`。构建和扫描日志在同目录的 `.validation/` 下，文件名分别为 `optimization-queue-build.log` 和 `optimization-queue-lint.log`。
+
+真机素材探针执行 3 项，覆盖同步 Buffer、异步 Surface 和异步 Surface 同实例重播。每次播放均自然结束，视频输出、送显和离屏接收各 63 帧，音频输出 203 次，丢帧数为 0。报告位于工程目录下的 `.validation/device-media/run-8Eta6p/result.json`。带 PCM 的 EOS 和录制时校时通过宿主注入验证。
+
 <a id="track-queue-and-subtitle-validation"></a>
 
 ### 切轨、队列成品和字幕
@@ -508,3 +532,10 @@ Muxer按本地版本保留直接调用Destroy、清空句柄并返回成功的�
 - Native转码集成测试通过Debug、Release和Release UBSan。转封装回归覆盖连续空样本超时、偶发空样本后继续写入以及双音轨先后到达EOS。生产超时为30秒，空样本宿主用例使用150毫秒等待预算。音频管线Release通过，Debug和Release的失败检查负向控制均按预期退出1。
 - 签名HAP构建成功，CodeLinter报告241条存量告警、0条新增。默认真机套件49项通过，报告位于工程根目录的 `.validation/device-run-He3247/test_result.txt`。写入、关闭和Native清理异常由宿主替身注入。
 - 真机手工补验同名导出。使用 59 帧 H.264 素材执行仅转封装，第 1 次导出的 MP4 和 TXT 均有内容。准备不同内容的同名目标，再次导出时系统提示“已有同名文件，是否替换？”。选择“替换”后，应用提示“目标文件已有内容，请使用新文件名另存”，两个原目标的 SHA-256 均保持一致。改用新文件名重试，导出的 MP4 与第 1 次成功导出的 MP4 校验值一致。
+
+
+## HDR 元数据、报告导出与分段历史回归
+
+- Native 专项在 Debug、Release 和 AddressSanitizer 下通过。连续复制 60 帧时，每帧返回后待释放的元数据数组为 0。另覆盖动态元数据缺失、读取失败及窗口或 Buffer 写入失败。
+- Host 全量通过。报告导出覆盖部分写入失败、同步失败、回滚被拒绝、同一目标重试和并发写入。录制历史重载 1,001 段后再次保存，核对所有段的文件关联和汇总时长。
+- 签名 HAP 构建通过。CodeLinter 有 240 条存量告警、0 条新增。默认真机套件 49 项全部通过。专项故障注入和超长历史使用宿主替身验证。

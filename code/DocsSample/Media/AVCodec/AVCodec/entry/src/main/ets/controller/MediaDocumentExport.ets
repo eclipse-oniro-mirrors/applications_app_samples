@@ -13,13 +13,28 @@
  * limitations under the License.
  */
 
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { LocalizedText } from '../common/LocalizedText';
+import Logger from '../common/utils/Logger';
 import { MediaFileActivity } from '../model/MediaFileActivity';
 import { MediaFileWriter } from '../model/MediaFileWriter';
 import { TranscodeFileCloser } from './TranscodeFileCloser';
 
 export class MediaDocumentExport {
+  private static activeDestinations: Set<string> = new Set<string>();
+
+  static claimDestination(destination: string): void {
+    if (MediaDocumentExport.activeDestinations.has(destination)) {
+      throw new Error(LocalizedText.get($r('app.string.media_export_target_busy')));
+    }
+    MediaDocumentExport.activeDestinations.add(destination);
+  }
+
+  static releaseDestination(destination: string): void {
+    MediaDocumentExport.activeDestinations.delete(destination);
+  }
+
   static async checkDestination(file: fileIo.File): Promise<void> {
     const stat: fileIo.Stat = await fileIo.stat(file.fd);
     if (MediaFileActivity.isCleanupUnconfirmed()) {
@@ -35,15 +50,39 @@ export class MediaDocumentExport {
     if (MediaFileActivity.isCleanupUnconfirmed()) {
       throw new Error(LocalizedText.get($r('app.string.transcode_close_unconfirmed')));
     }
-    const target: fileIo.File = await fileIo.open(destination, fileIo.OpenMode.WRITE_ONLY);
+    MediaDocumentExport.claimDestination(destination);
+    let target: fileIo.File | undefined;
     let closed: boolean = false;
     try {
+      target = await fileIo.open(destination, fileIo.OpenMode.WRITE_ONLY);
       await MediaDocumentExport.checkDestination(target);
-      await MediaFileWriter.writeAll(target.fd, content);
-      await fileIo.fsync(target.fd);
+      await MediaDocumentExport.writeEmptyTarget(target.fd, content);
     } finally {
-      closed = await TranscodeFileCloser.close(target, 'document.export.close');
+      try {
+        closed = await TranscodeFileCloser.close(target, 'document.export.close');
+      } finally {
+        MediaDocumentExport.releaseDestination(destination);
+      }
     }
     return closed;
+  }
+
+  private static async writeEmptyTarget(fd: number, content: string): Promise<void> {
+    try {
+      await MediaFileWriter.writeAll(fd, content);
+      await fileIo.fsync(fd);
+    } catch (error) {
+      try {
+        await fileIo.truncate(fd, 0);
+        await fileIo.fsync(fd);
+      } catch (rollbackError) {
+        const failure: Error = error as Error;
+        const rollback: BusinessError = rollbackError as BusinessError;
+        Logger.warn('MediaFiles', `Report export rollback failed, code=${rollback?.code ?? 'unknown'}`);
+        throw new Error((failure?.message || String(error)) + ' · ' +
+          LocalizedText.get($r('app.string.media_export_incomplete')));
+      }
+      throw error as Error;
+    }
   }
 }

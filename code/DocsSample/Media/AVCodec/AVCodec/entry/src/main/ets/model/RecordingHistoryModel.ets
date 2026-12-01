@@ -219,7 +219,7 @@ export class RecordingHistoryModel {
       typeof segment === 'object' && typeof segment.uri === 'string' && typeof segment.title === 'string' &&
       typeof segment.secondaryUri === 'string' && typeof segment.sessionId === 'string' &&
       typeof segment.complete === 'boolean' && Number.isFinite(segment.recordedAt) && segment.recordedAt > 0 &&
-      Number.isFinite(segment.durationSeconds) && segment.durationSeconds >= 0).slice(0, 1000)
+      Number.isFinite(segment.durationSeconds) && segment.durationSeconds >= 0)
       .map((segment: RecordingSegmentInfo): RecordingSegmentInfo => ({ sessionId: segment.sessionId,
         uri: segment.uri, title: segment.title, secondaryUri: segment.secondaryUri, recordedAt: segment.recordedAt,
         durationSeconds: segment.durationSeconds, complete: segment.complete,

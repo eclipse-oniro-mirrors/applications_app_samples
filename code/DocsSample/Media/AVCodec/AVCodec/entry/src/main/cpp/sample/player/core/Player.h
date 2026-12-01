@@ -160,6 +160,7 @@ private:
     void JoinWorkerThreads(bool trackCleanup = false);
     bool HasWorkerThreads() const;
     void ReleaseVideoDecoder(bool trackCleanup = false);
+    bool RecordVideoDecoderReclaim();
     int32_t ReleaseAudioDecoderHandle();
     int32_t ReleaseAudioDecoder(bool trackCleanup = false);
     void PrepareForInitialization(const SampleInfo &sampleInfo);
@@ -213,7 +214,7 @@ private:
     int32_t StartAudioDecoder();
     int32_t StartPlaybackDecoders(bool &videoStarted);
     void CleanupAfterStartFailure(bool videoStarted);
-    bool ProcessAudioOutput(CodecBufferInfo &bufferInfo);
+    void OnAudioOutputQueued(int32_t size, int64_t pts);
     void StartAudioAfterVideoSeek();
     void CancelAudioStartAfterVideoSeek();
     AudioOutputPump CreateAudioOutputPump();
@@ -227,7 +228,7 @@ private:
     bool ProcessVideoWithAudioWithoutTimestamp(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     bool ProcessVideoAfterSeek(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     bool ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
-    void InitSyncVideoOutputContext();
+    void InitVideoOutputContext();
     void FinishVideoOutput(bool reachedEos);
     void CancelWorkerWaits();
     void WaitIfPaused(bool audioWorker = false);

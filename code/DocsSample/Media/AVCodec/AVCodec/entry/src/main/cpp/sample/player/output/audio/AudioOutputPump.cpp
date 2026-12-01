@@ -14,6 +14,7 @@
  */
 
 #include <cinttypes>
+#include <optional>
 #include <shared_mutex>
 #include <utility>
 #include "AudioOutputPump.h"
@@ -93,28 +94,37 @@ bool AudioOutputPump::EnqueueOutput(CodecBufferInfo &bufferInfo)
     return true;
 }
 
-bool AudioOutputPump::HandleOutputBuffer(CodecBufferInfo &bufferInfo, bool dumpOutput)
+bool AudioOutputPump::QueueOutputBuffer(CodecBufferInfo &bufferInfo, bool dumpOutput)
 {
     context_.outputFrameCount++;
     if (outputPrepareCallback_ && !outputPrepareCallback_(bufferInfo)) {
-        // 当前帧不送往渲染器时也必须归还codec Buffer，否则后续输出回调会停住。
-        return ReleaseOutputBuffer(bufferInfo, "discard audio output") && running_ && !playbackFailed_;
+        return false;
     }
-    if (!EnqueueOutput(bufferInfo)) {
-        // PCM未进入渲染队列，后续回调也不会接管该索引，须在此处归还。
-        (void)ReleaseOutputBuffer(bufferInfo, "enqueue audio output failed");
+    if (!outputCallback_) {
+        MarkPlaybackFailed("Audio output callback is empty");
+        return false;
+    }
+    if (!running_ || !EnqueueOutput(bufferInfo)) {
         return false;
     }
     if (dumpOutput && dumpCallback_) {
         dumpCallback_(bufferInfo);
     }
-    if (!outputCallback_) {
-        MarkPlaybackFailed("Audio output callback is empty");
-        (void)ReleaseOutputBuffer(bufferInfo, "audio output callback is empty");
+    return true;
+}
+
+bool AudioOutputPump::HandleOutputBuffer(CodecBufferInfo &bufferInfo, bool dumpOutput)
+{
+    const bool queued = QueueOutputBuffer(bufferInfo, dumpOutput);
+    const int32_t size = bufferInfo.attr.size;
+    const int64_t pts = bufferInfo.attr.pts;
+    if (!ReleaseOutputBuffer(bufferInfo, "audio output")) {
         return false;
     }
-    // 输出回调负责将正常PCM Buffer归还给解码器；其返回后不能再次释放同一索引。
-    return outputCallback_(bufferInfo);
+    if (queued) {
+        outputCallback_(size, pts);
+    }
+    return running_ && !playbackFailed_;
 }
 
 // [Start AudioOutputPump::ProcessAsyncOutput]
@@ -132,7 +142,11 @@ bool AudioOutputPump::ProcessAsyncOutput()
         return false;
     }
     if (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-        (void)ReleaseOutputBuffer(*bufferInfo, "audio output EOS");
+        if (bufferInfo->attr.size > 0) {
+            (void)HandleOutputBuffer(*bufferInfo, true);
+        } else {
+            (void)ReleaseOutputBuffer(*bufferInfo, "audio output EOS");
+        }
         AVCODEC_SAMPLE_LOGI("Catch EOS, audio output thread out");
         return false;
     }
@@ -145,9 +159,27 @@ bool AudioOutputPump::ProcessSyncOutput()
 {
     CHECK_AND_RETURN_RET_LOG(running_, false, "Audio decoder output sync thread out");
     CodecBufferInfo bufferInfo;
-    const int32_t ret = decoder_.GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
+    std::optional<OH_AVCodecBufferAttr> queuedTail;
+    const int32_t ret = decoder_.GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US,
+        [this, &queuedTail](const CodecBufferInfo &eosOutput) {
+            // 同步EOS在解码器内归还，只能在这次回调里复制尾帧。
+            if (!running_) {
+                return;
+            }
+            CodecBufferInfo output = eosOutput;
+            if (QueueOutputBuffer(output, false)) {
+                queuedTail = output.attr;
+            }
+        });
     if (ret != AVCODEC_SAMPLE_ERR_OK && ret != AVCODEC_SAMPLE_ERR_AGAIN && ret != AVCODEC_SAMPLE_ERR_END) {
         MarkPlaybackFailed("Audio decoder output failed");
+        return false;
+    }
+    if (ret == AVCODEC_SAMPLE_ERR_END) {
+        if (queuedTail.has_value()) {
+            outputCallback_(queuedTail->size, queuedTail->pts);
+        }
+        AVCODEC_SAMPLE_LOGI("Catch EOS, audio output thread out");
         return false;
     }
     if (!running_) {
@@ -158,16 +190,6 @@ bool AudioOutputPump::ProcessSyncOutput()
     }
     if (ret == AVCODEC_SAMPLE_ERR_AGAIN) {
         return true;
-    }
-    if (ret == AVCODEC_SAMPLE_ERR_END) {
-        // 同步解码器已调用Free处理EOS，END只表示正常结束，不再归还同一索引。
-        AVCODEC_SAMPLE_LOGI("Catch EOS, audio output thread out");
-        return false;
-    }
-    if (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-        (void)ReleaseOutputBuffer(bufferInfo, "audio output EOS");
-        AVCODEC_SAMPLE_LOGI("Catch EOS, audio output thread out");
-        return false;
     }
     return HandleOutputBuffer(bufferInfo, false);
 }

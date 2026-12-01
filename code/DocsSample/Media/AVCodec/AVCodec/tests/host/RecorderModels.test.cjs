@@ -44,6 +44,7 @@ let failPreferenceOpen = false;
 let failPlaybackAssetLookup = false;
 let failPlaybackResultClose = false;
 const playbackUriAccessEvents = [];
+let diagnosticTick;
 const mocks = {
   '@kit.ArkData': { dataSharePredicates: { DataSharePredicates: class {
     equalTo(key, value) { this.key = key; this.value = value; playbackUriAccessEvents.push('query:' + key + ':' + value); }
@@ -135,6 +136,8 @@ function load(file) {
   vm.runInNewContext(compiled.outputText, {
     module, exports: module.exports, Observed: (target) => target, Date, canIUse: () => true,
     setTimeout, clearTimeout,
+    setInterval: (callback) => { diagnosticTick = callback; return 1; },
+    clearInterval: () => { diagnosticTick = undefined; },
     $r: (name) => ({ id: name }),
     require: (name) => {
       if (mocks[name]) { return mocks[name]; }
@@ -586,6 +589,36 @@ async function testRecordingHistory() {
   console.info('Recording history: legacy diagnostics stripped, file associations and result state retained');
 }
 
+async function testLargeRecordingHistory() {
+  const { RecordingHistoryModel } = load(path.join(sourceRoot, 'model/RecordingHistoryModel.ets'));
+  const segmentCount = 1001;
+  const segmentDuration = 60;
+  const segments = Array.from({ length: segmentCount }, (_, index) => ({
+    sessionId: 'recording_' + index,
+    uri: 'file://primary-' + index,
+    secondaryUri: 'file://secondary-' + index,
+    title: 'segment-' + index,
+    recordedAt: index + 1,
+    durationSeconds: segmentDuration,
+    complete: true,
+  }));
+  const durationSeconds = segmentDuration * segmentCount;
+  const sessionId = 'long_recording';
+  preferenceValues.set('entries', JSON.stringify([{ ...segments[0], sessionId, durationSeconds, segments }]));
+  const history = new RecordingHistoryModel();
+  await history.load({ filesDir: '/long-recording-history' });
+  const group = history.getEntries().find(entry => entry.sessionId === sessionId);
+  assert.equal(group.segments.length, segmentCount);
+  assert.equal(group.segments.at(-1).secondaryUri, segments.at(-1).secondaryUri);
+  assert.equal(group.durationSeconds, group.segments.reduce((total, item) => total + item.durationSeconds, 0));
+
+  await history.add('file://later', 'later.mp4', '', segmentCount + 1, 1);
+  const persisted = JSON.parse(preferenceValues.get('entries')).find(entry => entry.sessionId === sessionId);
+  assert.equal(persisted.durationSeconds, durationSeconds);
+  assert.deepEqual(persisted.segments, segments);
+  console.info('Recording history: reload and save preserve all 1,001 legacy segments');
+}
+
 function testStorageProtection() {
   const { RecorderDiagnosticsController } = load(path.join(sourceRoot, 'controller/RecorderDiagnosticsController.ets'));
   const controller = new RecorderDiagnosticsController();
@@ -621,6 +654,54 @@ function testStorageProtection() {
   assert.equal(estimate.remainingSeconds, (1024 - 400) / 40, 'Estimate must use the ten-second reserve at high bitrate');
   console.info('Storage protection: warm-up, shared volume, both files/Dump growth, ' +
     'default-off and unknown-space handling passed');
+}
+
+function testStorageProtectionClock() {
+  const { RecorderDiagnosticsController } = load(path.join(sourceRoot, 'controller/RecorderDiagnosticsController.ets'));
+  const controller = new RecorderDiagnosticsController();
+  const api = mocks['librecorder.so'].default;
+  const uptime = mocks['@kit.BasicServicesKit'].systemDateTime;
+  const originalDiagnostics = api.getDiagnostics;
+  const originalUptime = uptime.getUptime;
+  const originalNow = Date.now;
+  const mib = 1048576;
+  const diagnostics = { active: true, failure: { stage: '' },
+    primary: { fileBytes: 0, freeBytes: 300 * mib, dumpBytes: 0 } };
+  const liveDiagnostics = load(path.join(sourceRoot, 'model/RecorderLiveDiagnosticsModel.ets'))
+    .RecorderLiveDiagnosticsModel;
+  const originalCompact = liveDiagnostics.compact;
+  const originalReport = liveDiagnostics.report;
+  let wallTime = 1_000_000;
+  let monotonicTime = 1000;
+  let stops = 0;
+  let updates = 0;
+  try {
+    api.getDiagnostics = () => diagnostics;
+    uptime.getUptime = () => monotonicTime;
+    Date.now = () => wallTime;
+    liveDiagnostics.compact = () => '';
+    liveDiagnostics.report = () => '';
+    controller.start(false, true, () => { updates++; }, () => { stops++; });
+    for (const wallOffset of [0, 1000, 2000, 3000, 3010]) {
+      wallTime = 1_000_000 + wallOffset;
+      diagnosticTick();
+      monotonicTime += 1000;
+      diagnostics.primary.fileBytes += 16 * mib;
+    }
+    assert.equal(updates, 5, 'All diagnostics ticks report progress when the wall clock moves backward');
+    assert.equal(stops, 0, 'Wall clock adjustment does not trigger storage protection');
+    diagnostics.primary.freeBytes = 100 * mib;
+    diagnosticTick();
+    assert.equal(stops, 1, 'Actual low space still stops recording');
+    assert.equal(diagnosticTick, undefined);
+  } finally {
+    controller.stop();
+    api.getDiagnostics = originalDiagnostics;
+    uptime.getUptime = originalUptime;
+    Date.now = originalNow;
+    liveDiagnostics.compact = originalCompact;
+    liveDiagnostics.report = originalReport;
+  }
 }
 
 
@@ -908,6 +989,26 @@ function testSubtitleTimeline() {
   }
   style.reset(); assert.equal(style.delayMs, 0); assert.equal(style.delayInput, '0');
   console.info('Subtitle timeline: overlaps, 10,000 cues, forward/backward seeks and signed offset validation passed');
+}
+
+function testWebVttBlocks() {
+  const { parseSubtitle } = load(path.join(sourceRoot, 'model/SubtitleModel.ets'));
+  const vtt = [
+    '\uFEFFWEBVTT - Example\r\n00:00.000 --> 00:10.000\r\nheader metadata',
+    'NOTE\ttranslator\r\n00:00.000 --> 00:10.000\r\ninternal note',
+    'STYLE\r\n00:00.000 --> 00:10.000\r\nstyle content',
+    'REGION\r\n00:00.000 --> 00:10.000\r\nregion content',
+    'malformed\r\nextra line\r\n00:00.000 --> 00:10.000\r\nignored',
+    'NOTEworthy\r\n00:01.000 --> 00:02.000 align:start\r\n<b>First</b>',
+    '00:02.000 --> 00:03.000\r\nSecond'
+  ].join('\r\n\r\n');
+  const cues = parseSubtitle(vtt, 'caption.VTT?source=local');
+  assert.equal(cues.length, 2);
+  assert.equal(cues[0].text, 'First');
+  assert.equal(cues[0].startUs, 1000000);
+  assert.equal(cues[1].text, 'Second');
+  assert.equal(parseSubtitle('WEBVTTX\n\n00:01.000 --> 00:02.000\nText', 'caption.vtt').length, 0);
+  assert.equal(parseSubtitle('1\r\n00:00:01,000 --> 00:00:02,000\r\nText', 'caption.srt').length, 1);
 }
 
 async function testOutputValidation() {
@@ -1232,6 +1333,7 @@ async function main() {
   await testPlaybackStartup();
   await testPlaybackUriAccess();
   testSubtitleTimeline();
+  testWebVttBlocks();
   await testRecordingPause();
   testLiveDiagnostics();
   await testConfiguration();
@@ -1243,7 +1345,9 @@ async function main() {
   await testDumpCleanup();
   await testMediaFileWriter();
   await testRecordingHistory();
+  await testLargeRecordingHistory();
   testStorageProtection();
+  testStorageProtectionClock();
   await testRecordingLifecycle();
   await testCameraLifecycle();
   await testRecordingSegments();

@@ -458,6 +458,7 @@ export struct TranscodePage {
           running: this.model.queueRunning,
           queueReady: this.model.queueReady,
           queueLoading: this.model.queueLoading,
+          additionNotice: this.model.queueAdditionNotice,
           canBatch: this.model.queueReady && !this.model.busy && !this.model.queueRunning &&
             !this.model.picking && !this.model.exporting &&
             !this.model.inspecting,

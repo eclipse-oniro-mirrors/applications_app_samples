@@ -290,6 +290,9 @@ void Player::WriteDecodedDumpFrame(OH_AVPixelFormat pixelFormat, uint8_t *buffer
 
 bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp)
 {
+    if (videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
     const uint64_t outputFrameCount = videoOutputFrames_.fetch_add(1) + 1;
     if (!render) {
         videoDroppedFrames_.fetch_add(1);
@@ -325,7 +328,9 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
     const int32_t result = PresentVideoBuffer(request, measureBufferPresent);
     const auto presentElapsed = PlaybackDiagnostics::Clock::now() - presentStartedAt;
     if (result != AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        if (!RecordVideoDecoderReclaim()) {
+            failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        }
         diagnostics_.RecordEvent("sink.present.failed", bufferInfo.attr.pts);
         AVCODEC_SAMPLE_LOGE("Present video output failed: %{public}d", result);
         playbackFailed_ = true;

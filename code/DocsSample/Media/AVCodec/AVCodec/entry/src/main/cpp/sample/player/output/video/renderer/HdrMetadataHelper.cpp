@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include <native_fence/native_fence.h>
 
@@ -32,17 +33,30 @@ struct NativeBufferUnreferencer {
 
 using NativeBufferReference = std::unique_ptr<OH_NativeBuffer, NativeBufferUnreferencer>;
 
+struct MetadataValue {
+    std::unique_ptr<uint8_t[]> bytes;
+    int32_t size = 0;
+};
+
 NativeBufferReference GetNativeBuffer(OH_AVBuffer *buffer)
 {
     return NativeBufferReference(buffer == nullptr ? nullptr : OH_AVBuffer_GetNativeBuffer(buffer));
 }
 
-bool GetMetadata(OH_NativeBuffer *buffer, OH_NativeBuffer_MetadataKey key, int32_t &size, uint8_t *&data)
+MetadataValue ReadMetadata(OH_NativeBuffer *buffer, OH_NativeBuffer_MetadataKey key)
 {
-    size = 0;
-    data = nullptr;
-    return buffer != nullptr && OH_NativeBuffer_GetMetadataValue(buffer, key, &size, &data) == 0 &&
-        size > 0 && data != nullptr;
+    if (buffer == nullptr) {
+        return {};
+    }
+    int32_t size = 0;
+    uint8_t *data = nullptr;
+    const int32_t result = OH_NativeBuffer_GetMetadataValue(buffer, key, &size, &data);
+    // SDK为元数据分配数组，当前调用负责释放。
+    std::unique_ptr<uint8_t[]> bytes(data);
+    if (result != 0 || size <= 0 || bytes == nullptr) {
+        return {};
+    }
+    return {std::move(bytes), size};
 }
 
 bool SetMetadataType(OH_NativeBuffer *buffer, OH_NativeBuffer_MetadataType type)
@@ -57,14 +71,12 @@ bool IsHdrVividNativeBuffer(OH_NativeBuffer *nativeBuffer)
         return false;
     }
 
-    int32_t typeSize = 0;
-    uint8_t *typeData = nullptr;
-    if (!GetMetadata(nativeBuffer, OH_HDR_METADATA_TYPE, typeSize, typeData) ||
-        typeSize < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
+    const auto metadata = ReadMetadata(nativeBuffer, OH_HDR_METADATA_TYPE);
+    if (metadata.size < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
         return false;
     }
     OH_NativeBuffer_MetadataType type = OH_VIDEO_NONE;
-    std::copy_n(typeData, sizeof(type), reinterpret_cast<uint8_t *>(&type));
+    std::copy_n(metadata.bytes.get(), sizeof(type), reinterpret_cast<uint8_t *>(&type));
     if (type != OH_VIDEO_HDR_VIVID) {
         return false;
     }
@@ -91,12 +103,9 @@ bool SetNativeWindowMetadata(OHNativeWindow *window, OH_NativeBuffer_ColorSpace 
 
 bool CopyMetadata(OH_NativeBuffer *source, OH_NativeBuffer *target, OH_NativeBuffer_MetadataKey key)
 {
-    int32_t size = 0;
-    uint8_t *data = nullptr;
-    if (!GetMetadata(source, key, size, data)) {
-        return true;
-    }
-    return OH_NativeBuffer_SetMetadataValue(target, key, size, data) == 0;
+    const auto metadata = ReadMetadata(source, key);
+    return metadata.bytes == nullptr ||
+        OH_NativeBuffer_SetMetadataValue(target, key, metadata.size, metadata.bytes.get()) == 0;
 }
 } // 匿名命名空间
 
@@ -150,17 +159,15 @@ bool HdrMetadataHelper::CopyToNativeBuffer(OH_AVBuffer *sourceBuffer, OH_NativeB
         succeeded = OH_NativeBuffer_SetColorSpace(targetBuffer, colorSpace) == 0 && succeeded;
     }
 
-    int32_t typeSize = 0;
-    uint8_t *typeData = nullptr;
-    if (!GetMetadata(sourceNativeBuffer.get(), OH_HDR_METADATA_TYPE, typeSize, typeData) ||
-        typeSize < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
+    const auto metadata = ReadMetadata(sourceNativeBuffer.get(), OH_HDR_METADATA_TYPE);
+    if (metadata.size < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
         return SetMetadataType(targetBuffer, OH_VIDEO_NONE) && succeeded;
     }
 
     succeeded = CopyMetadata(sourceNativeBuffer.get(), targetBuffer, OH_HDR_STATIC_METADATA) && succeeded;
     succeeded = CopyMetadata(sourceNativeBuffer.get(), targetBuffer, OH_HDR_DYNAMIC_METADATA) && succeeded;
     return OH_NativeBuffer_SetMetadataValue(targetBuffer, OH_HDR_METADATA_TYPE,
-        typeSize, typeData) == 0 && succeeded;
+        metadata.size, metadata.bytes.get()) == 0 && succeeded;
 }
 
 bool HdrMetadataHelper::SetBt709OutputMetadata(OH_NativeBuffer *targetBuffer)
@@ -181,25 +188,19 @@ bool HdrMetadataHelper::SetNativeWindowMetadataFromBuffer(OHNativeWindow *window
     if (OH_NativeBuffer_GetColorSpace(sourceBuffer, &colorSpace) != 0) {
         return false;
     }
-    int32_t typeSize = 0;
-    uint8_t *typeData = nullptr;
-    if (!GetMetadata(sourceBuffer, OH_HDR_METADATA_TYPE, typeSize, typeData) ||
-        typeSize < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
+    const auto type = ReadMetadata(sourceBuffer, OH_HDR_METADATA_TYPE);
+    if (type.size < static_cast<int32_t>(sizeof(OH_NativeBuffer_MetadataType))) {
         return SetNativeWindowMetadata(window, colorSpace, OH_VIDEO_NONE);
     }
     const int32_t colorSpaceRet = OH_NativeWindow_SetColorSpace(window, colorSpace);
     const int32_t metadataRet = OH_NativeWindow_SetMetadataValue(window, OH_HDR_METADATA_TYPE,
-        typeSize, typeData);
-    int32_t staticSize = 0;
-    uint8_t *staticData = nullptr;
-    const bool hasStaticMetadata = GetMetadata(sourceBuffer, OH_HDR_STATIC_METADATA, staticSize, staticData);
-    const int32_t staticRet = hasStaticMetadata ? OH_NativeWindow_SetMetadataValue(window,
-        OH_HDR_STATIC_METADATA, staticSize, staticData) : 0;
-    int32_t dynamicSize = 0;
-    uint8_t *dynamicData = nullptr;
-    const bool hasDynamicMetadata = GetMetadata(sourceBuffer, OH_HDR_DYNAMIC_METADATA, dynamicSize, dynamicData);
-    const int32_t dynamicRet = hasDynamicMetadata ? OH_NativeWindow_SetMetadataValue(window,
-        OH_HDR_DYNAMIC_METADATA, dynamicSize, dynamicData) : 0;
+        type.size, type.bytes.get());
+    const auto staticMetadata = ReadMetadata(sourceBuffer, OH_HDR_STATIC_METADATA);
+    const int32_t staticRet = staticMetadata.bytes == nullptr ? 0 : OH_NativeWindow_SetMetadataValue(window,
+        OH_HDR_STATIC_METADATA, staticMetadata.size, staticMetadata.bytes.get());
+    const auto dynamicMetadata = ReadMetadata(sourceBuffer, OH_HDR_DYNAMIC_METADATA);
+    const int32_t dynamicRet = dynamicMetadata.bytes == nullptr ? 0 : OH_NativeWindow_SetMetadataValue(window,
+        OH_HDR_DYNAMIC_METADATA, dynamicMetadata.size, dynamicMetadata.bytes.get());
     return colorSpaceRet == 0 && metadataRet == 0 && staticRet == 0 && dynamicRet == 0;
 }
 

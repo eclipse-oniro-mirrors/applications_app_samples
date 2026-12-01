@@ -449,6 +449,9 @@ int32_t Player::RebuildPlaybackForSeek(bool hadVideo, bool hadAudio, float speed
     diagnostics_.BeginSeek(seekStartedAt, targetUs);
     StopWorkersForSeek();
     diagnostics_.RecordEvent("seek.workers.stopped", targetUs);
+    if (RecordVideoDecoderReclaim()) {
+        return HandleSeekFailure();
+    }
     const bool retainVideoDecoder = ShouldRetainVideoDecoderForSeek();
     int32_t ret = ReleaseCodecResourcesForSeek(retainVideoDecoder);
     if (ret != AVCODEC_SAMPLE_ERR_OK) {

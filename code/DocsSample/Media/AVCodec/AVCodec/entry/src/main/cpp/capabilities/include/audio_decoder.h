@@ -16,6 +16,8 @@
 #ifndef AUDIODECODER_H
 #define AUDIODECODER_H
 
+#include <functional>
+
 // [Start AudioDecoder::IncludeHeaders]
 #include "multimedia/player_framework/native_avcodec_audiocodec.h"
 #include "multimedia/player_framework/native_avcapability.h"
@@ -27,6 +29,8 @@
 
 class AudioDecoder {
 public:
+    using EosOutputCallback = std::function<void(const CodecBufferInfo &)>;
+
     AudioDecoder() = default;
     ~AudioDecoder();
 
@@ -47,7 +51,8 @@ public:
     // 同步取Buffer返回OK、AGAIN或ERROR；成功时由info保存Buffer和原索引。
     int32_t GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs);
     // 输出返回OK时由调用方归还Buffer；END表示EOS已调用Free，info.buffer为空，不可重复归还。
-    int32_t GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs);
+    // 有效EOS数据在归还前同步交给回调，回调仅在本次调用中使用，不得保存或归还Buffer。
+    int32_t GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs, const EosOutputCallback &onEosOutput = {});
     // 释放codec及其内部资源。该操作后此前获得的Buffer和索引均不再有效。
     int32_t Release();
 

@@ -4,7 +4,9 @@ project(videoCodecSample)
 
 set(CMAKE_CXX_STANDARD 17)
 set(NATIVERENDER_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
+add_definitions(-DOHOS_PLATFORM)
 option(AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY "Enable smart fluency video decoding" ON)
+option(AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM "Register video decoder resource reclaim notifications" ON)
 option(AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID "Read temporal layer ID from encoded video output" ON)
 
 # Keep the official native-library suffix in one place without duplicating it in the list below.
@@ -122,6 +124,10 @@ endif()
 
 if(AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
     target_compile_definitions(recorder PRIVATE AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
+endif()
+
+if(AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM)
+    target_compile_definitions(player PRIVATE AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM)
 endif()
 
 target_link_libraries(player PUBLIC ${BASE_LIBRARY})

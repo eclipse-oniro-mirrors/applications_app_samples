@@ -300,7 +300,8 @@ void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format,
     (void)codec;
     AVCODEC_SAMPLE_LOGI("On codec format change");
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || format == nullptr) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load() ||
+        format == nullptr) {
         return;
     }
     // 音频码流信息变化：采样率/声道数/采样格式。应用可据此判断变化并做对应处理。
@@ -332,7 +333,7 @@ void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format,
 void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
     }
     UpdateEncoderFirstInputDescription(codec, codecUserData);
@@ -368,17 +369,10 @@ static int32_t GetTemporalLayerID(OH_AVBuffer *buffer)
 void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     // [StartExclude quick_start]
+    (void)codec;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
-    }
-    if (codecUserData->isDecFirstFrame) {
-        OH_AVFormat *format = OH_VideoDecoder_GetOutputDescription(codec);
-        if (format != nullptr) {
-            UpdateVideoOutputInfo(format, codecUserData);
-            OH_AVFormat_Destroy(format);
-        }
-        codecUserData->isDecFirstFrame = false;
     }
     if (index % LIMIT_LOGD_FREQUENCY == 0) {
         const int32_t layerID = GetTemporalLayerID(buffer);

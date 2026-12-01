@@ -195,7 +195,7 @@ int32_t AudioDecoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 // [End AudioDecoder::GetInputBuffer]
 
 // [Start AudioDecoder::GetOutputBuffer]
-int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs, const EosOutputCallback &onEosOutput)
 {
     info.buffer = nullptr;
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null");
@@ -218,6 +218,9 @@ int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
         "Get output buffer attr failed, ret: %{public}d", ret);
     info.buffer = outputBuf;
 
+    if ((info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) && info.attr.size > 0 && onEosOutput) {
+        onEosOutput(info);
+    }
     if (info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
         // EOS输出也必须归还，之后不再访问outputBuf或该索引。
         OH_AudioCodec_FreeOutputBuffer(decoder_, info.bufferIndex);

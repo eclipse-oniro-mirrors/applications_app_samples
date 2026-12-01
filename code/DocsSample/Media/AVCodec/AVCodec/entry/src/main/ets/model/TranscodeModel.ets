@@ -38,7 +38,7 @@ import { MediaTaskCoordinator, MediaTaskLease } from './MediaTaskCoordinator';
 import { TranscodeQueueStore, TranscodeQueueSnapshot } from './TranscodeQueueStore';
 import { TranscodeQueueModel, TranscodeQueueItem, TranscodeQueueSettings } from './TranscodeQueueModel';
 import { TranscodeSourcePicker } from './TranscodeSourcePicker';
-import { TranscodeAudioMode, TranscodeQualityModel } from './TranscodeQualityModel';
+import { TranscodeAudioMode, TranscodeQualityModel, TranscodeQualitySnapshot } from './TranscodeQualityModel';
 import { TranscodeTaskSnapshot } from './TranscodeTaskSnapshot';
 import { idleTranscodeStatus } from './TranscodeStatusModel';
 import type { TranscodeExecutionResult } from '../controller/TranscodeExecutionContext';
@@ -52,6 +52,7 @@ export class TranscodeModel {
   public previewConfiguration: string = '';
   public queue: TranscodeQueueModel = new TranscodeQueueModel();
   public queueRunning: boolean = false;
+  public queueAdditionNotice: string = '';
   public exports: TranscodeExportController = new TranscodeExportController();
   private queueRunner: TranscodeQueueRunner = new TranscodeQueueRunner();
   public sourceUri: string = '';
@@ -618,9 +619,9 @@ export class TranscodeModel {
       this.notice = LocalizedText.get($r('app.string.transcode_range_invalid')); return;
     }
     const request: TranscodeRequest = this.request(0, 0);
-    this.queue.add(this.sourceUri, this.sourceTitle, this.queueSettings(), this.grayscale,
+    const added: boolean = this.queue.add(this.sourceUri, this.sourceTitle, this.queueSettings(), this.grayscale,
       request.startTimeMs ?? 0, request.endTimeMs ?? 0, this.quality.snapshot());
-    await this.persistQueue(ui);
+    await this.reportQueueAddition(ui, revision, added ? 1 : 0, 1);
   }
 
   async enqueueMany(ui: UIContext, gallery: boolean): Promise<void> {
@@ -628,23 +629,52 @@ export class TranscodeModel {
     if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
     if (this.busy || this.queueRunning || this.picking || this.exporting || this.inspecting || this.disposed ||
       !this.validRange()) { return; }
+    const capacity: number = this.queue.remainingCapacity();
+    if (capacity === 0) {
+      this.queueAdditionNotice = '';
+      return;
+    }
     this.picking = true;
     try {
-      const uris: string[] = await TranscodeSourcePicker.selectMany(ui, gallery, 30 - this.queue.items.length);
-      if (revision !== this.pageRevision) { return; }
+      const uris: string[] = await TranscodeSourcePicker.selectMany(ui, gallery, capacity);
+      if (revision !== this.pageRevision || uris.length === 0) { return; }
       const request: TranscodeRequest = this.request(0, 0);
-      uris.forEach((uri: string): void => {
-        this.queue.add(uri, getPlaybackTitle(uri), this.queueSettings(), this.grayscale,
-          request.startTimeMs ?? 0, request.endTimeMs ?? 0, this.quality.snapshot());
-      });
-      await this.persistQueue(ui);
+      const settings: TranscodeQueueSettings = this.queueSettings();
+      const quality: TranscodeQualitySnapshot = this.quality.snapshot();
+      let added: number = 0;
+      for (const uri of uris) {
+        if (!this.queue.add(uri, getPlaybackTitle(uri), settings, this.grayscale,
+          request.startTimeMs ?? 0, request.endTimeMs ?? 0, quality)) { break; }
+        added++;
+      }
+      await this.reportQueueAddition(ui, revision, added, uris.length);
     } catch (error) { this.notice = JSON.stringify(error); } finally { this.picking = false; }
+  }
+
+  private async reportQueueAddition(ui: UIContext, revision: number, added: number, selected: number): Promise<void> {
+    if (added === 0) {
+      this.queueAdditionNotice = '';
+      return;
+    }
+    const saved: boolean = await this.persistQueue(ui);
+    if (revision !== this.pageRevision) { return; }
+    if (!saved) {
+      this.queueAdditionNotice = LocalizedText.get($r('app.string.transcode_queue_add_save_failed'));
+      return;
+    }
+    if (added < selected) {
+      this.queueAdditionNotice = LocalizedText.format($r('app.string.transcode_queue_added_partial'),
+        added.toString(), (selected - added).toString());
+    } else {
+      this.queueAdditionNotice = LocalizedText.format($r('app.string.transcode_queue_added'), added.toString());
+    }
   }
 
   async changeQueue(ui: UIContext, change: (queue: TranscodeQueueModel) => void): Promise<void> {
     const revision: number = this.pageRevision;
     if (!await this.restoreQueue(ui) || revision !== this.pageRevision || this.exporting) { return; }
     change(this.queue);
+    this.queueAdditionNotice = '';
     await this.persistQueue(ui);
   }
 

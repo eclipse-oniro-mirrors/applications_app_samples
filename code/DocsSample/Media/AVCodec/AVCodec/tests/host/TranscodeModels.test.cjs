@@ -87,6 +87,7 @@ const io = {
     return length;
   },
   close: async () => {}, fsync: async () => {}, readText: async file => files.get(file).text,
+  truncate: async (fd, length) => { files.get(fd).text = files.get(fd).text.slice(0, length); },
   rename: async (from, to) => { files.set(to, files.get(from)); files.delete(from); },
   unlink: async file => { removed.push(file); files.delete(file); }, copyFile: async () => {}
 };
@@ -632,6 +633,74 @@ async function testSessionTasks() {
   console.info('Session tasks: stale lease, cancellation, atomic journals, report validation/redaction and partial recovery passed');
 }
 
+async function testQueueCapacity() {
+  const { TranscodeSourcePicker } = load('TranscodeSourcePicker');
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const selectMany = TranscodeSourcePicker.selectMany;
+  const save = TranscodeQueueStore.save;
+  const model = new TranscodeModel();
+  model.queueReady = true;
+  model.sourceUri = '/private/source.mp4';
+  model.sourceTitle = 'source.mp4';
+  model.analysis = status();
+  const settings = { codecIndex: 0, modeIndex: 0, sizeIndex: 0, bitrateIndex: 2,
+    encoderCategory: 0, audioMode: 0, audioTrack: 0, resizeMode: 0 };
+  const capacity = model.queue.remainingCapacity();
+  let writes = 0;
+  try {
+    TranscodeQueueStore.save = async () => { writes++; };
+    for (let i = 0; i < capacity - 2; i++) {
+      assert.equal(model.queue.add(`/private/${i}.mp4`, `${i}.mp4`, settings, false), true);
+    }
+    const opened = deferred();
+    const picked = deferred();
+    TranscodeSourcePicker.selectMany = async (context, gallery, limit) => {
+      assert.equal(context, ui);
+      assert.equal(gallery, false);
+      assert.equal(limit, 2);
+      opened.resolve();
+      return picked.promise;
+    };
+    const adding = model.enqueueMany(ui, false);
+    await opened.promise;
+    assert.equal(model.queue.add('/private/concurrent.mp4', 'concurrent.mp4', settings, false), true);
+    picked.resolve(['/private/first.mp4', '/private/second.mp4']);
+    await adding;
+    assert.equal(model.queue.remainingCapacity(), 0);
+    assert.equal(model.queue.items.at(-1).title, 'first.mp4');
+    assert.equal(model.queueAdditionNotice, 'app.string.transcode_queue_added_partial:1:1');
+    assert.equal(writes, 1);
+    assert.equal(model.queue.add('/private/extra.mp4', 'extra.mp4', settings, false), false);
+    await model.enqueue(ui);
+    assert.equal(model.queueAdditionNotice, '');
+    TranscodeSourcePicker.selectMany = async () => assert.fail('A full queue must not open a picker');
+    await model.enqueueMany(ui, false);
+    assert.equal(writes, 1);
+    await checkQueueAdditionAfterRemoval(model, ui, TranscodeSourcePicker, TranscodeQueueStore);
+  } finally {
+    TranscodeSourcePicker.selectMany = selectMany;
+    TranscodeQueueStore.save = save;
+  }
+  assert.equal(writes, 2);
+}
+
+async function checkQueueAdditionAfterRemoval(model, ui, picker, store) {
+  model.queue.remove(model.queue.items[0].id);
+  assert.equal(model.queue.remainingCapacity(), 1);
+  picker.selectMany = async () => [];
+  await model.enqueueMany(ui, true);
+  assert.equal(model.queue.remainingCapacity(), 1);
+  assert.equal(model.queueAdditionNotice, '');
+  await model.enqueue(ui);
+  assert.equal(model.queue.remainingCapacity(), 0);
+  assert.equal(model.queueAdditionNotice, 'app.string.transcode_queue_added:1');
+  model.queue.remove(model.queue.items[0].id);
+  store.save = async () => { throw { message: 'queue write failed' }; };
+  await model.enqueue(ui);
+  assert.equal(model.queueAdditionNotice, 'app.string.transcode_queue_add_save_failed');
+  assert.equal(model.notice, '{"message":"queue write failed"}');
+}
+
 async function testQueue() {
   files.set('/private/source.mp4', { kind: 'file' });
   const model = new TranscodeModel();
@@ -1025,6 +1094,66 @@ async function testMediaSessionsRefresh() {
   assert.equal(panel.baselinesAvailable, true);
   assert.equal(panel.working, false);
   console.info('Session refresh isolates failed sections and clears errors after retry');
+}
+
+async function testReportExportRollback() {
+  const { MediaDocumentExport } = load('../controller/MediaDocumentExport');
+  const target = 'file://rollback-report';
+  const original = { write: mediaWriter.writeAll, truncate: io.truncate, fsync: io.fsync };
+  const failure = new Error('Report write ran out of space');
+  const fixture = { kind: 'file', text: '' };
+  files.set(target, fixture);
+  try {
+    mediaWriter.writeAll = async () => {
+      fixture.text = 'prefix';
+      throw failure;
+    };
+    await assert.rejects(MediaDocumentExport.writeText(target, 'full report'), error => error === failure);
+    assert.equal(fixture.text, '');
+
+    mediaWriter.writeAll = original.write;
+    io.fsync = async () => { io.fsync = original.fsync; throw failure; };
+    await assert.rejects(MediaDocumentExport.writeText(target, 'full report'), error => error === failure);
+    assert.equal(fixture.text, '');
+    assert.equal(await MediaDocumentExport.writeText(target, 'full report'), true);
+    assert.equal(fixture.text, 'full report');
+    await assert.rejects(MediaDocumentExport.writeText(target, 'other'), /media_export_target_has_contents/);
+    assert.equal(fixture.text, 'full report');
+
+    fixture.text = '';
+    mediaWriter.writeAll = async () => {
+      fixture.text = 'prefix';
+      throw failure;
+    };
+    io.truncate = async () => { throw new Error('Truncate rejected'); };
+    await assert.rejects(MediaDocumentExport.writeText(target, 'full report'),
+      /Report write ran out of space.*media_export_incomplete/);
+    assert.equal(fixture.text, 'prefix');
+
+    fixture.text = '';
+    const writeStarted = deferred();
+    const resumeWrite = deferred();
+    mediaWriter.writeAll = async () => {
+      writeStarted.resolve();
+      await resumeWrite.promise;
+      fixture.text = 'owned report';
+    };
+    const firstWrite = MediaDocumentExport.writeText(target, 'owned report');
+    await writeStarted.promise;
+    try {
+      await assert.rejects(MediaDocumentExport.writeText(target, 'competing report'), /media_export_target_busy/);
+    } finally {
+      resumeWrite.resolve();
+      assert.equal(await firstWrite, true);
+    }
+    assert.equal(fixture.text, 'owned report');
+  } finally {
+    mediaWriter.writeAll = original.write;
+    io.truncate = original.truncate;
+    io.fsync = original.fsync;
+    files.delete(target);
+  }
+  console.info('Report export: write and sync rollback, retry, protected destination and concurrent save passed');
 }
 
 async function testMediaSessionExport(mode) {
@@ -3010,6 +3139,7 @@ function runFocusedTest(mode) {
   .then(() => testQueueExecutionRejection('pause'))
   .then(() => testQueueExecutionRejection('continue'))
   .then(testMediaSessionsRefresh)
+  .then(testReportExportRollback)
   .then(() => testMediaSessionExport('success'))
   .then(testRecoveredVideo)
   .then(testHistorySelectionRaces)
@@ -3027,6 +3157,7 @@ function runFocusedTest(mode) {
   .then(testProtectedExportTarget)
   .then(testTaskSnapshot)
   .then(testQueueSnapshotRaces)
+  .then(testQueueCapacity)
   .then(testExecutionDirect)
   .then(testExecutionDisplayOwnership)
   .then(testExecutionCancellationCutoff)

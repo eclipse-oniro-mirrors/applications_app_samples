@@ -73,6 +73,9 @@
     "sample/recorder/input/video/RecorderFrameEffects.cpp"
   ],
   "VideoFramePacerTest": [],
+  "HdrMetadataHelperTest": [
+    "sample/player/output/video/renderer/HdrMetadataHelper.cpp"
+  ],
   "PlaybackLifecycleTest": [
     "sample/player/output/pipeline/VideoPipeline.cpp",
     "sample/player/sync/PlayerStateMachine.cpp"

@@ -21,12 +21,14 @@ import { RecordingMetadataReader } from '../../controller/RecordingMetadataReade
 import { RecordingSegmentInfo } from '../../model/RecordingHistoryModel';
 
 const CAMERA_RELEASE_REFRESH_MS: number = 1000;
+const SEGMENTS_PER_PAGE: number = 20;
 
 @Entry
 @Component
 struct RecordingResult {
   @State private result: RecordingResultInfo | undefined = undefined;
   @State private fileMetadata: string = '';
+  @State private segmentPage: number = 0;
   @State private cameraReleaseState: 'waiting' | 'released' | 'failed' = 'released';
   private alive: boolean = true;
   private releaseTimer: number = -1;
@@ -37,6 +39,7 @@ struct RecordingResult {
   private async load(): Promise<void> {
     const params = this.getUIContext().getRouter().getParams() as RecordingResultInfo;
     const context = this.getUIContext().getHostContext();
+    this.segmentPage = 0;
     this.result = params;
     this.cameraReleaseState = params.cameraCleanupPending === true ? 'failed' : 'released';
     if (params.cameraReleaseSessionId !== undefined) {
@@ -84,6 +87,62 @@ struct RecordingResult {
     this.getUIContext().getRouter().back({ url: 'pages/Index' });
   }
 
+  private segmentPageCount(): number {
+    return Math.ceil((this.result?.segments?.length ?? 0) / SEGMENTS_PER_PAGE);
+  }
+
+  @Builder
+  private segmentList(): void {
+    Text($r('app.string.rec_segments_group')).fontSize(16)
+    if (this.segmentPageCount() > 1) {
+      Row({ space: 8 }) {
+        Button($r('app.string.rec_segments_previous_page')).fontSize(12)
+          .enabled(this.segmentPage > 0)
+          .onClick((): void => { this.segmentPage--; })
+        Text(LocalizedText.format($r('app.string.rec_segments_page_number'),
+          (this.segmentPage + 1).toString(), this.segmentPageCount().toString())).fontSize(12)
+        Button($r('app.string.rec_segments_next_page')).fontSize(12)
+          .enabled(this.segmentPage + 1 < this.segmentPageCount())
+          .onClick((): void => { this.segmentPage++; })
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.SpaceBetween)
+    }
+    ForEach(this.result?.segments?.slice(this.segmentPage * SEGMENTS_PER_PAGE,
+      (this.segmentPage + 1) * SEGMENTS_PER_PAGE) ?? [],
+      (segment: RecordingSegmentInfo, index: number): void => {
+        this.segmentRow(segment, this.segmentPage * SEGMENTS_PER_PAGE + index + 1)
+      }, (segment: RecordingSegmentInfo): string => segment.sessionId)
+  }
+
+  @Builder
+  private segmentRow(segment: RecordingSegmentInfo, numberInGroup: number): void {
+    Column({ space: 4 }) {
+      Text(LocalizedText.get($r('app.string.rec_segments_number')) + ' ' + numberInGroup +
+        ' · ' + segment.durationSeconds.toFixed(1) + ' s').fontSize(13)
+      Text(segment.title).fontSize(12).width('100%')
+      Text(segment.complete ? $r('app.string.rec_result_complete') :
+        $r('app.string.rec_result_partial')).fontSize(12)
+      if (segment.validation !== undefined) {
+        Text(RecordingMetadataReader.describe(segment.validation)).fontSize(12).width('100%')
+      }
+      Row({ space: 8 }) {
+        Button($r('app.string.rec_result_primary')).fontSize(12)
+          .enabled(segment.uri.length > 0 && this.cameraReleaseState === 'released')
+          .onClick((): void => this.play(segment.uri))
+        if (segment.secondaryUri.length > 0) {
+          Button($r('app.string.rec_result_secondary')).fontSize(12)
+            .enabled(this.cameraReleaseState === 'released')
+            .onClick((): void => this.play(segment.secondaryUri))
+        }
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(8)
+    .backgroundColor(Color.White)
+  }
+
   build() {
     Column({ space: 12 }) {
       Text($r('app.string.rec_result_title')).fontSize(24).fontWeight(FontWeight.Bold).width('100%')
@@ -113,29 +172,7 @@ struct RecordingResult {
               .fontSize(13).width('100%')
             Text($r('app.string.rec_result_metadata_note')).fontSize(12).fontColor('#667085').width('100%')
             if ((this.result.segments?.length ?? 0) > 1) {
-              Text($r('app.string.rec_segments_group')).fontSize(16)
-              ForEach(this.result.segments ?? [], (segment: RecordingSegmentInfo, index: number) => {
-                Column({ space: 4 }) {
-                  Text(LocalizedText.get($r('app.string.rec_segments_number')) + ' ' + (index + 1) +
-                    ' · ' + segment.durationSeconds.toFixed(1) + ' s').fontSize(13)
-                  Text(segment.title).fontSize(12).width('100%')
-                  Text(segment.complete ? $r('app.string.rec_result_complete') :
-                    $r('app.string.rec_result_partial')).fontSize(12)
-                  if (segment.validation !== undefined) {
-                    Text(RecordingMetadataReader.describe(segment.validation)).fontSize(12).width('100%')
-                  }
-                  Row({ space: 8 }) {
-                    Button($r('app.string.rec_result_primary')).fontSize(12)
-                      .enabled(segment.uri.length > 0 && this.cameraReleaseState === 'released')
-                      .onClick((): void => this.play(segment.uri))
-                    if (segment.secondaryUri.length > 0) {
-                      Button($r('app.string.rec_result_secondary')).fontSize(12)
-                        .enabled(this.cameraReleaseState === 'released')
-                        .onClick((): void => this.play(segment.secondaryUri))
-                    }
-                  }
-                }.width('100%').alignItems(HorizontalAlign.Start).padding(8).backgroundColor(Color.White)
-              }, (segment: RecordingSegmentInfo): string => segment.sessionId)
+              this.segmentList()
             }
             Flex({ wrap: FlexWrap.Wrap }) {
               Button($r('app.string.rec_result_primary')).margin(4).fontSize(13)

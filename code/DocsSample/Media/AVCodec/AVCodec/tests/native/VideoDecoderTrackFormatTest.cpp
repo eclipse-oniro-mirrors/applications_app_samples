@@ -16,6 +16,7 @@
 #include <array>
 #include <chrono>
 #include <cstdio>
+#include <dlfcn.h>
 #include <memory>
 #include <optional>
 #include <string>
@@ -84,6 +85,17 @@ std::vector<int64_t> g_outputTimeouts;
 unsigned int g_pendingFormatChanges = 0;
 OH_AVBuffer g_outputBuffer;
 std::optional<OH_AVCodecBufferAttr> g_containerSample;
+struct ReclaimStub {
+    bool available = false;
+    bool failOutputQuery = false;
+    bool failRegistration = false;
+    int32_t registrations = 0;
+    int32_t prepares = 0;
+    int32_t destroys = 0;
+    OH_AVCodec *codec = nullptr;
+    decltype(&SampleCallback::OnReclaim) callback = nullptr;
+    void *data = nullptr;
+} g_reclaim;
 
 // AVI的单条AMR-NB轨道。strh含每秒50个变长样本，strf的块对齐为2字节。movi含一个32字节的AMR帧。
 constexpr uint8_t AVI_AMR_HEADER[] = {
@@ -328,6 +340,51 @@ void TestOutputQueryBudget()
     Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
         "An exhausted budget returns control to the output worker");
     Require(g_outputTimeouts.size() == 1, "A zero budget only allows the initial nonblocking query");
+}
+
+void TestDecoderReclaim(bool synchronous)
+{
+    g_reclaim = {};
+    g_reclaim.available = true;
+    CodecUserData context;
+    std::atomic<bool> running {true};
+    std::atomic<bool> failed {false};
+    context.runningFlag = &running;
+    context.playbackFailure = &failed;
+    VideoDecoder decoder;
+    SampleInfo info;
+    info.codec.codecSyncMode = synchronous;
+    Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK &&
+        decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_OK, "Configure the decoder with reclaim registration");
+    Require(g_reclaim.callback != nullptr && g_reclaim.data == &context && g_reclaim.prepares == 1,
+        "Register before Prepare with the current instance context");
+    g_outputTimeouts.clear();
+    g_reclaim.failOutputQuery = true;
+    uint32_t index = 0;
+    Require(decoder.QueryOutputBuffer(index, 0) == AVCODEC_SAMPLE_ERR_ERROR && g_outputTimeouts.size() == 1 &&
+        !context.isReclaimed && running && !failed, "An SDK query error follows the ordinary error path");
+    g_reclaim.callback(g_reclaim.codec, g_reclaim.data);
+    g_reclaim.callback(g_reclaim.codec, g_reclaim.data);
+    Require(context.isReclaimed && !running && failed && context.hasError, "The callback stops decoder workers");
+    Require(g_reclaim.destroys == 0, "Reclaim callback only signals the application");
+    Require(decoder.Release() == AVCODEC_SAMPLE_ERR_OK && decoder.Release() == AVCODEC_SAMPLE_ERR_OK &&
+        g_reclaim.destroys == 1, "Destroy is dispatched once by the caller");
+    g_reclaim = {};
+}
+
+void TestReclaimRegistrationFailure()
+{
+    g_reclaim = {};
+    g_reclaim.available = true;
+    g_reclaim.failRegistration = true;
+    CodecUserData context;
+    VideoDecoder decoder;
+    const SampleInfo info;
+    Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK &&
+        decoder.Config(info, &context) == AV_ERR_INVALID_STATE, "Surface registration failure to the caller");
+    Require(g_reclaim.prepares == 0, "Registration failure must not prepare the instance");
+    Require(decoder.Release() == AVCODEC_SAMPLE_ERR_OK && g_reclaim.destroys == 1, "Clean up after registration failure");
+    g_reclaim = {};
 }
 
 void CheckElementarySample(Demuxer &demuxer, OH_AVBuffer &buffer, int64_t pts, uint32_t flags)
@@ -745,6 +802,7 @@ extern "C" OH_AVErrCode FakeVideoDecoderDestroy(OH_AVCodec *codec) __asm__("OH_V
 static_assert(std::is_same_v<decltype(&FakeVideoDecoderDestroy), decltype(&OH_VideoDecoder_Destroy)>);
 OH_AVErrCode FakeVideoDecoderDestroy(OH_AVCodec *codec)
 {
+    ++g_reclaim.destroys;
     delete codec;
     return AV_ERR_OK;
 }
@@ -779,7 +837,32 @@ extern "C" OH_AVErrCode FakeVideoDecoderPrepare(OH_AVCodec *) __asm__("OH_VideoD
 static_assert(std::is_same_v<decltype(&FakeVideoDecoderPrepare), decltype(&OH_VideoDecoder_Prepare)>);
 OH_AVErrCode FakeVideoDecoderPrepare(OH_AVCodec *)
 {
+    if (g_reclaim.available) {
+        Require(g_reclaim.registrations == 1, "Resource reclaim is registered exactly once before Prepare");
+        ++g_reclaim.prepares;
+    }
     return AV_ERR_OK;
+}
+
+extern "C" OH_AVErrCode FakeVideoDecoderRegisterReclaim(OH_AVCodec *codec,
+    decltype(&SampleCallback::OnReclaim) callback, void *data)
+{
+    ++g_reclaim.registrations;
+    g_reclaim.codec = codec;
+    g_reclaim.callback = callback;
+    g_reclaim.data = data;
+    return g_reclaim.failRegistration ? AV_ERR_INVALID_STATE : AV_ERR_OK;
+}
+
+extern "C" void *RealLookup(void *, const char *) noexcept __asm__("__real_dlsym");
+extern "C" void *FakeLookup(void *, const char *) noexcept __asm__("__wrap_dlsym");
+static_assert(std::is_same_v<decltype(&FakeLookup), decltype(&dlsym)>);
+void *FakeLookup(void *handle, const char *name) noexcept
+{
+    if (std::string_view(name) == "OH_VideoDecoder_RegisterReclaimCallback") {
+        return g_reclaim.available ? reinterpret_cast<void *>(&FakeVideoDecoderRegisterReclaim) : nullptr;
+    }
+    return RealLookup(handle, name);
 }
 
 extern "C" OH_AVErrCode FakeVideoDecoderStart(OH_AVCodec *) __asm__("OH_VideoDecoder_Start");
@@ -796,6 +879,9 @@ static_assert(std::is_same_v<decltype(&FakeVideoDecoderQueryOutputBuffer),
 OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *index, int64_t timeoutUs)
 {
     g_outputTimeouts.push_back(timeoutUs);
+    if (g_reclaim.failOutputQuery) {
+        return AV_ERR_INVALID_STATE;
+    }
     if (g_pendingFormatChanges > 0) {
         --g_pendingFormatChanges;
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -844,6 +930,9 @@ int main()
     TestRejectedInputPixelFormat();
     TestDecoderStartError();
     TestOutputQueryBudget();
+    TestDecoderReclaim(true);
+    TestDecoderReclaim(false);
+    TestReclaimRegistrationFailure();
     TestElementaryFallback();
     std::cout << "Video track metadata and elementary playback fallback passed" << std::endl;
     return EXIT_SUCCESS;

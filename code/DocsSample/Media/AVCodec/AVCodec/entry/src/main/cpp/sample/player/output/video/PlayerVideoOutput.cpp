@@ -46,7 +46,7 @@ void Player::VideoDecInputSyncThread()
         int32_t ret = videoDecoder_->GetInputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
         // [StartExclude decoder_sync_input_buffer]
         CHECK_AND_CONTINUE_LOG(ret != AVCODEC_SAMPLE_ERR_AGAIN, "Get input buffer timeout, retry");
-        CHECK_AND_BREAK_LOG(isStarted_, "Work done, thread out");
+        CHECK_AND_BREAK_LOG(isStarted_ && !videoDecContext_->isReclaimed.load(), "Work done, thread out");
         if (ret != AVCODEC_SAMPLE_ERR_OK) {
             AVCODEC_SAMPLE_LOGE("Get video input buffer failed, ret: %{public}d", ret);
             playbackFailed_ = true;
@@ -117,7 +117,7 @@ void Player::VideoDecInputAsyncThread()
          *
          */
         // [StartExclude decoder_input_buffer]
-        CHECK_AND_BREAK_LOG(isStarted_, "Work done, thread out");
+        CHECK_AND_BREAK_LOG(isStarted_ && !videoDecContext_->isReclaimed.load(), "Work done, thread out");
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
         videoDecContext_->inputFrameCount++;
         int32_t ret = demuxer_->ReadSample(demuxer_->GetVideoTrackId(), bufferInfo->buffer, bufferInfo->attr);
@@ -384,12 +384,13 @@ bool Player::ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo,
     return true;
 }
 
-void Player::InitSyncVideoOutputContext()
+void Player::InitVideoOutputContext()
 {
     if (!videoDecContext_->isDecFirstFrame) {
         return;
     }
     OH_AVFormat *format = videoDecoder_->GetOutputDescription();
+    std::unique_lock<std::shared_mutex> codecLock(videoDecContext_->codecMutex);
     if (format != nullptr) {
         OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_WIDTH, &videoDecContext_->width);
         OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_HEIGHT, &videoDecContext_->height);
@@ -402,7 +403,7 @@ void Player::InitSyncVideoOutputContext()
         OH_AVFormat_Destroy(format);
     }
     videoDecContext_->isDecFirstFrame = false;
-    AVCODEC_SAMPLE_LOGI("Sync mode init: %{public}d*%{public}d, stride: %{public}d*%{public}d, "
+    AVCODEC_SAMPLE_LOGI("Initial video output: %{public}d*%{public}d, stride: %{public}d*%{public}d, "
         "pixel format: %{public}d", videoDecContext_->width, videoDecContext_->height,
         videoDecContext_->widthStride, videoDecContext_->heightStride, videoDecContext_->outputPixelFormat);
 }
@@ -426,8 +427,8 @@ void Player::FinishVideoOutput(bool reachedEos)
 
 bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pacer)
 {
-    if (sampleInfo_.codec.codecSyncMode) {
-        InitSyncVideoOutputContext();
+    if (videoDecContext_->isReclaimed.load()) {
+        return false;
     }
     videoDecContext_->outputFrameCount++;
     AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
@@ -464,8 +465,11 @@ void Player::VideoDecOutputSyncThread()
         }
         const bool eos = (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
         // [StartExclude decoder_sync_output_buffer]
-        if ((!eos || bufferInfo.attr.size > 0) && !ProcessVideoOutput(bufferInfo, pacer)) {
-            break;
+        if (!eos || bufferInfo.attr.size > 0) {
+            InitVideoOutputContext();
+            if (!ProcessVideoOutput(bufferInfo, pacer)) {
+                break;
+            }
         }
         // [EndExclude decoder_sync_output_buffer]
         if (eos) {
@@ -490,7 +494,6 @@ void Player::VideoDecOutputAsyncThread()
         // [Start decoder_output_buffer]
         // 获取输出buffer。
         std::shared_ptr<CodecBufferInfo> bufferInfo = videoDecContext_->outputBufferQueue.Dequeue();
-        std::shared_lock<std::shared_mutex> codecLock(videoDecContext_->codecMutex);
         // 开发者可根据业务需要，对输出数据进行送显/保存/释放处理。
         // [End decoder_output_buffer]
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
@@ -499,8 +502,12 @@ void Player::VideoDecOutputAsyncThread()
             break;
         }
         const bool eos = (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
-        if ((!eos || bufferInfo->attr.size > 0) && !ProcessVideoOutput(*bufferInfo, pacer)) {
-            break;
+        if (!eos || bufferInfo->attr.size > 0) {
+            InitVideoOutputContext();
+            std::shared_lock<std::shared_mutex> codecLock(videoDecContext_->codecMutex);
+            if (!ProcessVideoOutput(*bufferInfo, pacer)) {
+                break;
+            }
         }
         if (eos) {
             // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
