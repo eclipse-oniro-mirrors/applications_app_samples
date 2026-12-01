@@ -273,7 +273,7 @@ void RejectSubmission(uintptr_t token, ArkUI_ErrorCode code)
 }
 
 // [Start ui_tree_create_request]
-// 遮挡过滤及其判定阈值只支持可见树请求：对全量树调用会返回
+// 遮挡过滤及其不透明度阈值只支持可见树请求：对全量树调用会返回
 // ARKUI_ERROR_CODE_ATTRIBUTE_OR_EVENT_NOT_SUPPORTED，因此两项配置都放在可见树分支内。
 bool ApplyOcclusion(napi_env env, OH_ArkUI_NativeModule_UIAgentTreeRequest* request,
     bool visible, bool occluded, double threshold)
