@@ -152,26 +152,6 @@
   - 点击'释放播放'按钮，调用`OH_AudioRenderer_Stop`与`OH_AudioRenderer_Release`释放播放资源。
   - 点击'检查能力'按钮，弹窗显示当前版本是否支持`SystemCapability.Multimedia.Audio.PlaybackCapture`，以及`AudioPrivacyType`（`PRIVACY_TYPE_SHARED`）设置是否成功。
 
-### 编译与运行
-
-1. 使用DevEco Studio 26.0.0及以上版本打开工程，等待Sync完成（Sync过程中会执行`ohpm install`）。
-2. 命令行编译：
-
-   ```bash
-   hvigorw --mode module -p module=entry@default -p product=default assembleHap --no-daemon
-   ```
-
-3. 在DevEco Studio中选择设备或模拟器运行，模拟器需启用Hyper-V/Windows Hypervisor Platform。
-
-### 模拟器验证
-
-已在OpenHarmony 7.0.0(26.0.0)模拟器（x86_64）上完成以下验证：
-
-- 通常播放：创建VoIP流（`AUDIOSTREAM_USAGE_VOICE_COMMUNICATION`），重复播放蜂鸣声。
-- share播放：检测到支持`SystemCapability.Multimedia.Audio.PlaybackCapture`，设置`AUDIO_STREAM_PRIVACY_TYPE_SHARED`后正常起播。
-- 检查能力：弹窗显示PlaybackCapture系统能力与AudioPrivacyType设置均支持。
-- 释放播放：播放资源释放成功。
-
 ## 相关权限
 
 音频录制涉及的权限包括：
@@ -184,7 +164,7 @@
 
 ### 约束与限制
 
-1. 本示例仅支持标准系统上运行，支持设备：RK3568或标准系统模拟器（模拟器需启用Hyper-V/Windows Hypervisor Platform）；
+1. 本示例仅支持标准系统上运行，支持设备：RK3568；
 
 2. 本示例使用compileSdkVersion 26.0.0、compatibleSdkVersion 23，SDK版本号：26.0.0.105；
 
