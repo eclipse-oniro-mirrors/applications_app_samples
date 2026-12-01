@@ -40,6 +40,7 @@ constexpr int32_t BEEP_ON_MS = 200;
 constexpr int32_t BEEP_OFF_MS = 300;
 constexpr int32_t AMPLITUDE = INT16_MAX / 3;
 constexpr double PI = 3.14159265358979323846;
+constexpr double TWO_PI = PI + PI;
 
 constexpr int32_t BEEP_ON_FRAMES = SAMPLE_RATE * BEEP_ON_MS / MS_PER_SECOND;
 constexpr int32_t BEEP_CYCLE_FRAMES = SAMPLE_RATE * (BEEP_ON_MS + BEEP_OFF_MS) / MS_PER_SECOND;
@@ -62,7 +63,7 @@ OH_AudioData_Callback_Result WriteBeepData(OH_AudioRenderer *renderer, void *use
         int16_t value = 0;
         if (cycleIndex < BEEP_ON_FRAMES) {
             double time = static_cast<double>(cycleIndex) / SAMPLE_RATE;
-            value = static_cast<int16_t>(std::sin(2.0 * PI * BEEP_FREQUENCY * time) * AMPLITUDE);
+            value = static_cast<int16_t>(std::sin(TWO_PI * BEEP_FREQUENCY * time) * AMPLITUDE);
         }
         for (int32_t channel = 0; channel < CHANNEL_COUNT; ++channel) {
             samples[i * CHANNEL_COUNT + channel] = value;
@@ -82,16 +83,9 @@ void ReleaseRendererLocked()
     g_audioRenderer = nullptr;
 }
 
-int32_t CreateVoipRendererLocked(bool privacyShared)
+OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, bool privacyShared)
 {
-    OH_AudioStreamBuilder *builder = nullptr;
-    OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_RENDERER);
-    if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
-        OH_LOG_ERROR(LOG_APP, "Create audio stream builder failed, result: %{public}d", static_cast<int32_t>(result));
-        return static_cast<int32_t>(result != AUDIOSTREAM_SUCCESS ? result : AUDIOSTREAM_ERROR_INVALID_PARAM);
-    }
-
-    result = OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLE_RATE);
+    OH_AudioStream_Result result = OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLE_RATE);
     if (result == AUDIOSTREAM_SUCCESS) {
         result = OH_AudioStreamBuilder_SetChannelCount(builder, CHANNEL_COUNT);
     }
@@ -119,6 +113,19 @@ int32_t CreateVoipRendererLocked(bool privacyShared)
     if (result == AUDIOSTREAM_SUCCESS) {
         result = OH_AudioStreamBuilder_GenerateRenderer(builder, &g_audioRenderer);
     }
+    return result;
+}
+
+int32_t CreateVoipRendererLocked(bool privacyShared)
+{
+    OH_AudioStreamBuilder *builder = nullptr;
+    OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_RENDERER);
+    if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
+        OH_LOG_ERROR(LOG_APP, "Create audio stream builder failed, result: %{public}d", static_cast<int32_t>(result));
+        return static_cast<int32_t>(result != AUDIOSTREAM_SUCCESS ? result : AUDIOSTREAM_ERROR_INVALID_PARAM);
+    }
+
+    result = ConfigureRendererBuilder(builder, privacyShared);
 
     OH_AudioStreamBuilder_Destroy(builder);
     builder = nullptr;

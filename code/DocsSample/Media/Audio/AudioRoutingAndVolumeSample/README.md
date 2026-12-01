@@ -154,7 +154,7 @@
 
 ### 编译与运行
 
-1. 使用DevEco Studio 26.0.0及以上版本打开工程，等待Sync完成（首次会执行`ohpm install`）。
+1. 使用DevEco Studio 26.0.0及以上版本打开工程，等待Sync完成（Sync过程中会执行`ohpm install`）。
 2. 命令行编译：
 
    ```bash
@@ -165,7 +165,7 @@
 
 ### 模拟器验证
 
-已在HarmonyOS 7.0.0(26.0.0)模拟器（x86_64）上完成以下验证：
+已在OpenHarmony 7.0.0(26.0.0)模拟器（x86_64）上完成以下验证：
 
 - 通常播放：创建VoIP流（`AUDIOSTREAM_USAGE_VOICE_COMMUNICATION`），重复播放蜂鸣声。
 - share播放：检测到支持`SystemCapability.Multimedia.Audio.PlaybackCapture`，设置`AUDIO_STREAM_PRIVACY_TYPE_SHARED`后正常起播。
@@ -184,7 +184,7 @@
 
 ### 约束与限制
 
-1. 本示例仅支持标准系统上运行，支持设备：RK3568或HarmonyOS模拟器（模拟器需启用Hyper-V/Windows Hypervisor Platform）；
+1. 本示例仅支持标准系统上运行，支持设备：RK3568或标准系统模拟器（模拟器需启用Hyper-V/Windows Hypervisor Platform）；
 
 2. 本示例使用compileSdkVersion 26.0.0、compatibleSdkVersion 23，SDK版本号：26.0.0.105；
 
