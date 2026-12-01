@@ -19,7 +19,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 const DOMAIN = 0xF811;
 const EMPTY_RECT: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
 const EMPTY_AVOID_AREA: window.AvoidArea = {
-  topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
+  visible: false, topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
 };
 
 // 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段精确计算
@@ -44,7 +44,7 @@ struct Index {
 
   @State orientationText: string = 'Unknown';
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
-  @State private padding: window.AvoidAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+  @State private avoidPadding: window.AvoidAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
   private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
   // 从挖孔避让区按方位精确计算padding
@@ -55,7 +55,7 @@ struct Index {
     return this.mainWindow?.getWindowProperties().windowRect.height ?? 0;
   }
   private updatePadding(): void {
-    this.padding = extractPadding(this.cutoutAvoidArea, this.winWidth(), this.winHeight());
+    this.avoidPadding = extractPadding(this.cutoutAvoidArea, this.winWidth(), this.winHeight());
   }
 
   aboutToAppear(): void {
@@ -101,10 +101,7 @@ struct Index {
       }
       .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.getUIContext().px2vp(this.padding.top),
-        bottom: 0,
-        left: this.getUIContext().px2vp(this.padding.left),
-        right: this.getUIContext().px2vp(this.padding.right)
+        top: this.getUIContext().px2vp(this.avoidPadding.top)
       })
 
       // [StartExclude ImmersiveLayout_start]
@@ -160,10 +157,6 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      .margin({
-        left: this.getUIContext().px2vp(this.padding.left),
-        right: this.getUIContext().px2vp(this.padding.right)
-      })
       .layoutWeight(1)
       // [EndExclude ImmersiveLayout_start]
 
@@ -175,17 +168,14 @@ struct Index {
       }
       .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: 0,
-        bottom: this.getUIContext().px2vp(this.padding.bottom),
-        left: this.getUIContext().px2vp(this.padding.left),
-        right: this.getUIContext().px2vp(this.padding.right)
+        bottom: this.getUIContext().px2vp(this.avoidPadding.bottom)
       })
     }
     .width('100%')
     .height('100%')
     .padding({
-      left: this.getUIContext().px2vp(this.padding.left),
-      right: this.getUIContext().px2vp(this.padding.right)
+      left: this.getUIContext().px2vp(this.avoidPadding.left),
+      right: this.getUIContext().px2vp(this.avoidPadding.right)
     })
     .alignItems(HorizontalAlign.Center)
     .backgroundColor($r('app.color.page_background'))

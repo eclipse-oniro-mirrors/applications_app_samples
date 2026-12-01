@@ -47,6 +47,7 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageDestroy(): void {
     this.mainWindow?.off('avoidAreaChange');
+    this.mainWindow?.off('windowSizeChange');
     AppStorage.delete('mainWindow');
     hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onWindowStageDestroy');
   }
@@ -72,8 +73,24 @@ export default class EntryAbility extends UIAbility {
           AppStorage.setOrCreate('cutoutAvoidArea', option.area);
         }
       });
+
+      // 旋转/折叠开合时多种避让区同时变化，avoidAreaChange每次只回调一种类型会产生中间态，
+      // 通过windowSizeChange一次性重新查询挖孔避让区，确保各方向避让值同步更新
+      this.mainWindow.on('windowSizeChange', () => {
+        if (!this.mainWindow) {
+          return;
+        }
+        try {
+          AppStorage.setOrCreate('cutoutAvoidArea',
+            this.mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
+        } catch (err) {
+          hilog.error(DOMAIN, '[Sample_ImmersiveLayout]',
+            'Failed to refresh cutout area on size change. Cause: %{public}s', JSON.stringify(err));
+        }
+      });
     } catch (err) {
-      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to initialize avoid area listener. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]',
+        'Failed to initialize avoid area listener. Cause: %{public}s', JSON.stringify(err));
     }
   }
 
