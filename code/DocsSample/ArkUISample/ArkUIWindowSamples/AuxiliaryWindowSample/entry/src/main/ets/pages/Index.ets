@@ -36,17 +36,17 @@ let subWindowClass: window.Window | undefined = undefined;
 struct Index {
   @State message: string = '辅助窗口demo';
 
-  // 使用createSubWindow接口创建子窗
+  // 使用createSubWindow()接口创建子窗
   async createSubWindow() {
     try {
       // [EndExclude create_subWindow]
-      // 获取windowStage（EntryAbility已在onWindowStageCreate中将windowStage存入AppStorage）。
+      // 获取windowStage（EntryAbility已在onWindowStageCreate()中将windowStage存入AppStorage）。
       windowStage_ = AppStorage.get('windowStage');
       // 创建应用子窗口。
       if (windowStage_ == null) {
         console.error('Failed to create the subwindow. Cause: windowStage_ is null');
       } else {
-        // 1.使用createSubWindow接口创建子窗
+        // 1.使用createSubWindow()接口创建子窗
         windowStage_.createSubWindow('SubWindow', (err, data) => {
           if (err?.code) {
             console.error(`Failed to create the subwindow. Cause code: ${err.code}, message: ${err.message}`);
@@ -106,7 +106,7 @@ struct Index {
       console.error('Failed to destroy the window. Cause: subWindowClass is null');
       return;
     }
-    // 4.销毁子窗口。当不再需要子窗口时，可根据具体实现逻辑，使用destroyWindow对其进行销毁。
+    // 4.销毁子窗口。当不再需要子窗口时，可根据具体实现逻辑，使用destroyWindow()对其进行销毁。
     subWindowClass.destroyWindow((err) => {
       if (err?.code) {
         console.error(`Failed to destroy the window. Cause code: ${err.code}, message: ${err.message}`);
@@ -116,10 +116,10 @@ struct Index {
     });
   }
 
-  // 使用createSubWindowWithOptions接口创建独立子窗，仅自由多窗模式下支持
+  // 使用createSubWindowWithOptions()接口创建独立子窗，仅自由多窗模式下支持
   createIndependentSubWindow() {
     // [EndExclude create_independent_subWindow]
-    // 获取windowStage（EntryAbility已在onWindowStageCreate中将windowStage存入AppStorage）。
+    // 获取windowStage（EntryAbility已在onWindowStageCreate()中将windowStage存入AppStorage）。
     windowStage_ = AppStorage.get('windowStage');
     // 1.创建独立子窗口。
     // [StartExclude create_independent_subWindow]
@@ -195,7 +195,7 @@ struct Index {
       return;
     }
     // [Start destroy_independent_subWindow]
-    // 4.销毁子窗口。当不再需要子窗口时，可根据具体实现逻辑，使用destroyWindow对其进行销毁。
+    // 4.销毁子窗口。当不再需要子窗口时，可根据具体实现逻辑，使用destroyWindow()对其进行销毁。
     independentWindowClass.destroyWindow((err) => {
       if (err?.code) {
         console.error(`Failed to destroy the window. Cause code: ${err.code}, message: ${err.message}`);
@@ -272,7 +272,7 @@ struct Index {
       return;
     }
     // [Start destroy_floating_window]
-    // 4.销毁全局悬浮窗。当不再需要全局悬浮窗时，可根据具体实现逻辑，使用destroyWindow对其进行销毁。
+    // 4.销毁全局悬浮窗。当不再需要全局悬浮窗时，可根据具体实现逻辑，使用destroyWindow()对其进行销毁。
     floatWindowClass.destroyWindow((err) => {
       if (err?.code) {
         console.error(`Failed to destroy the window. Cause code: ${err.code}, message: ${err.message}`);
