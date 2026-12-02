@@ -44,9 +44,11 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
     });
 
+    // [Start dialog_window_store_windowStage]
     // 给Index页面传递windowStage、context
     AppStorage.setOrCreate('windowStage', windowStage);
     AppStorage.setOrCreate('context', this.context);
+    // [End dialog_window_store_windowStage]
   }
 
   onWindowStageDestroy(): void {
