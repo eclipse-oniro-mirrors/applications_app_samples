@@ -76,9 +76,9 @@ struct Index {
                     let buffer = typedArray.buffer;
                     let result = testNapi.getArrayBufferInfo(buffer) as testNapi.ArrayBufferInfo;
                     let resBuffer = new Uint8Array(result.buffer);
-                    hilog.info(0x0000, 'testTag', 'Test Node-API get_arrayBuffer_info byteLength: %{public}d buffer: %{public}s', result.byteLength, JSON.stringify(resBuffer));
+                    hilog.info(0x0000, 'testTag', 'Test Node-API napi_get_arraybuffer_info byteLength: %{public}d buffer: %{public}s', result.byteLength, JSON.stringify(resBuffer));
                   } catch (error) {
-                    hilog.error(0x0000, 'testTag', 'Test Node-API get_arrayBuffer_info error: %{public}s', error.message);
+                    hilog.error(0x0000, 'testTag', 'Test Node-API napi_get_arraybuffer_info error: %{public}s', error.message);
                   }
                   // [End ark_napi_get_arraybuffer_info]
                   this.result = 'napiGetArraybufferInfoSuccess';

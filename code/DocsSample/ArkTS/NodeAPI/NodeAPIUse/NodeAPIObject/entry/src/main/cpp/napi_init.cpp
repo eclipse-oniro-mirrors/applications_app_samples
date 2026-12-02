@@ -50,7 +50,7 @@ napi_value NewObject(napi_env env, napi_callback_info info)
 // napi_object_freeze
 static napi_value ObjectFreeze(napi_env env, napi_callback_info info)
 {
-    // 接受一个ArkTS侧传入的object
+    // 接收一个ArkTS侧传入的object
     size_t argc = 1;
     napi_value argv[1] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -67,7 +67,7 @@ static napi_value ObjectFreeze(napi_env env, napi_callback_info info)
 // napi_object_seal
 static napi_value ObjectSeal(napi_env env, napi_callback_info info)
 {
-    // 接受一个ArkTS侧传入的object
+    // 接收一个ArkTS侧传入的object
     size_t argc = 1;
     napi_value argv[1] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -83,7 +83,7 @@ static napi_value ObjectSeal(napi_env env, napi_callback_info info)
 // napi_typeof
 static napi_value NapiTypeof(napi_env env, napi_callback_info info)
 {
-    // 接受一个入参
+    // 接收一个入参
     size_t argc = 1;
     napi_value args[1] = {nullptr};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -130,7 +130,7 @@ static napi_value NapiTypeof(napi_env env, napi_callback_info info)
 // napi_instanceof
 static napi_value NapiInstanceof(napi_env env, napi_callback_info info)
 {
-    // 接受两个入参
+    // 接收两个入参
     size_t argc = 2;
     napi_value args[2] = {nullptr};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
