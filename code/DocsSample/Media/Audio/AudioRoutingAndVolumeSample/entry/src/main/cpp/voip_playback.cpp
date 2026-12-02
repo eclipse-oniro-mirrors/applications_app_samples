@@ -83,8 +83,10 @@ void ReleaseRendererLocked()
     g_audioRenderer = nullptr;
 }
 
-OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, bool privacyShared)
+OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, bool privacyShared,
+                                              bool &privacyApplied)
 {
+    privacyApplied = false;
     OH_AudioStream_Result result = OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLE_RATE);
     if (result == AUDIOSTREAM_SUCCESS) {
         result = OH_AudioStreamBuilder_SetChannelCount(builder, CHANNEL_COUNT);
@@ -102,9 +104,12 @@ OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, b
         result = OH_AudioStreamBuilder_SetFrameSizeInCallback(builder, SAMPLE_RATE * FRAME_SIZE_MS / MS_PER_SECOND);
     }
     if (result == AUDIOSTREAM_SUCCESS && privacyShared) {
-        result = OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED);
-        if (result != AUDIOSTREAM_SUCCESS) {
-            OH_LOG_ERROR(LOG_APP, "Set renderer privacy failed, result: %{public}d", static_cast<int32_t>(result));
+        OH_AudioStream_Result privacyResult =
+            OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED);
+        privacyApplied = privacyResult == AUDIOSTREAM_SUCCESS;
+        if (!privacyApplied) {
+            OH_LOG_WARN(LOG_APP, "Set renderer privacy failed, result: %{public}d, use default privacy",
+                static_cast<int32_t>(privacyResult));
         }
     }
     if (result == AUDIOSTREAM_SUCCESS) {
@@ -116,8 +121,9 @@ OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, b
     return result;
 }
 
-int32_t CreateVoipRendererLocked(bool privacyShared)
+int32_t CreateVoipRendererAttempt(bool applyPrivacy, bool &privacyApplied)
 {
+    privacyApplied = false;
     OH_AudioStreamBuilder *builder = nullptr;
     OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_RENDERER);
     if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
@@ -125,7 +131,7 @@ int32_t CreateVoipRendererLocked(bool privacyShared)
         return static_cast<int32_t>(result != AUDIOSTREAM_SUCCESS ? result : AUDIOSTREAM_ERROR_INVALID_PARAM);
     }
 
-    result = ConfigureRendererBuilder(builder, privacyShared);
+    result = ConfigureRendererBuilder(builder, applyPrivacy, privacyApplied);
 
     OH_AudioStreamBuilder_Destroy(builder);
     builder = nullptr;
@@ -144,6 +150,17 @@ int32_t CreateVoipRendererLocked(bool privacyShared)
         g_audioRenderer = nullptr;
     }
     return static_cast<int32_t>(result);
+}
+
+int32_t CreateVoipRendererLocked(bool privacyShared, bool &privacyApplied)
+{
+    int32_t result = CreateVoipRendererAttempt(privacyShared, privacyApplied);
+    if (privacyShared && privacyApplied && result != static_cast<int32_t>(AUDIOSTREAM_SUCCESS)) {
+        OH_LOG_WARN(LOG_APP, "Create shared privacy renderer failed, retry with default privacy");
+        ReleaseRendererLocked();
+        result = CreateVoipRendererAttempt(false, privacyApplied);
+    }
+    return result;
 }
 
 bool IsPrivacySupported()
@@ -172,10 +189,17 @@ napi_value PlayVoip(napi_env env, napi_callback_info info)
 
     std::lock_guard<std::mutex> lock(g_rendererMutex);
     ReleaseRendererLocked();
-    int32_t result = CreateVoipRendererLocked(privacyShared);
+    bool privacyApplied = false;
+    int32_t result = CreateVoipRendererLocked(privacyShared, privacyApplied);
 
     napi_value ret = nullptr;
-    napi_create_int32(env, result, &ret);
+    napi_create_object(env, &ret);
+    napi_value code = nullptr;
+    napi_create_int32(env, result, &code);
+    napi_set_named_property(env, ret, "code", code);
+    napi_value applied = nullptr;
+    napi_get_boolean(env, privacyApplied, &applied);
+    napi_set_named_property(env, ret, "privacyApplied", applied);
     return ret;
 }
 

@@ -35,20 +35,20 @@ struct VoipPlaybackTest {
   }
 
   private play(privacyShared: boolean): void {
-    if (privacyShared && !canIUse(PLAYBACK_CAPTURE_SYSCAP)) {
-      this.runningResult = '当前版本不支持 SystemCapability.Multimedia.Audio.PlaybackCapture';
-      this.showTip('提示', '当前版本不支持 SystemCapability.Multimedia.Audio.PlaybackCapture，无法设置 AudioPrivacyType。');
+    const capabilitySupported: boolean = !privacyShared || canIUse(PLAYBACK_CAPTURE_SYSCAP);
+    let result = voipAudio.playVoip(privacyShared && capabilitySupported);
+    if (result.code === RESULT_SUCCESS) {
+      if (privacyShared && (!capabilitySupported || !result.privacyApplied)) {
+        this.runningResult = 'AudioPrivacyType(PRIVACY_TYPE_SHARED)设置失败，已按默认隐私参数播放，重复播放蜂鸣声';
+      } else if (privacyShared) {
+        this.runningResult = 'share播放已启动，AudioPrivacyType=PRIVACY_TYPE_SHARED，重复播放蜂鸣声';
+      } else {
+        this.runningResult = '通常播放已启动，重复播放蜂鸣声';
+      }
       return;
     }
-    let result: number = voipAudio.playVoip(privacyShared);
-    if (result === RESULT_SUCCESS) {
-      this.runningResult = privacyShared ?
-        'share播放已启动，AudioPrivacyType=PRIVACY_TYPE_SHARED，重复播放蜂鸣声' :
-        '通常播放已启动，重复播放蜂鸣声';
-    } else {
-      this.runningResult = `启动播放失败，错误码：${result}`;
-      this.showTip('提示', `启动播放失败，错误码：${result}`);
-    }
+    this.runningResult = `启动播放失败，错误码：${result.code}`;
+    this.showTip('提示', `启动播放失败，错误码：${result.code}`);
   }
 
   private releasePlay(): void {
@@ -62,7 +62,7 @@ struct VoipPlaybackTest {
 
   private checkCapability(): void {
     const syscapSupported: boolean = canIUse(PLAYBACK_CAPTURE_SYSCAP);
-    const privacySupported: boolean = voipAudio.checkPrivacySupported();
+    const privacySupported: boolean = syscapSupported && voipAudio.checkPrivacySupported();
     const message: string = `SystemCapability.Multimedia.Audio.PlaybackCapture：${syscapSupported ? '支持' : '不支持'}\n` +
       `AudioPrivacyType(PRIVACY_TYPE_SHARED) 设置：${privacySupported ? '支持' : '不支持'}`;
     this.runningResult = `PlaybackCapture 能力：${syscapSupported ? '支持' : '不支持'}，` +

@@ -148,9 +148,11 @@
 - 使用流程：
   - 本页面使用OHAudio Native API（`libohaudio.so`）实现，ArkTS通过NAPI调用`libentry.so`完成播放控制。
   - 点击'通常播放'按钮，Native侧创建`AUDIOSTREAM_USAGE_VOICE_COMMUNICATION`类型的音频渲染流，重复播放1kHz蜂鸣声（响200ms、停300ms循环）。
-  - 点击'share播放'按钮，先通过`canIUse('SystemCapability.Multimedia.Audio.PlaybackCapture')`检查系统能力；支持时调用`OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED)`设置投播隐私后起播，不支持时弹窗提示。
+  - 点击'share播放'按钮，尝试通过`OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED)`设置投播隐私；当系统能力缺失或旧版本不支持SHARED时，忽略该设置并按默认隐私参数播放，运行结果中提示“shared设置失败”。
   - 点击'释放播放'按钮，调用`OH_AudioRenderer_Stop`与`OH_AudioRenderer_Release`释放播放资源。
   - 点击'检查能力'按钮，弹窗显示当前版本是否支持`SystemCapability.Multimedia.Audio.PlaybackCapture`，以及`AudioPrivacyType`（`PRIVACY_TYPE_SHARED`）设置是否成功。
+
+> 说明：`AUDIO_STREAM_PRIVACY_TYPE_SHARED`自API 21起支持；更早版本的接口仅接受`PUBLIC`/`PRIVATE`，传入`SHARED`会返回`AUDIOSTREAM_ERROR_INVALID_PARAM`。本示例会自动降级为默认隐私策略播放，不中断播放。
 
 ## 相关权限
 

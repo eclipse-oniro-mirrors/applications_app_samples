@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
-export const playVoip: (privacyShared: boolean) => number;
+export interface PlayResult {
+  code: number;
+  privacyApplied: boolean;
+}
+
+export const playVoip: (privacyShared: boolean) => PlayResult;
 export const releaseVoip: () => number;
 export const checkPrivacySupported: () => boolean;
