@@ -162,7 +162,7 @@ try {
   const err = error as BusinessError;
   console.info('get installTime failed, code: ' + err.code + ', message: ' + err.message);
 }
-// [End  JSApiInitDeviceInfo]
+// [End JSApiInitDeviceInfo]
 }
 
   build() {
