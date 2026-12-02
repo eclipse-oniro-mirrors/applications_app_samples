@@ -1791,6 +1791,14 @@ static void FreeHeapFetchContext(OH_CloudDisk_CallbackContext *p)
 // DEHYDRATE三类上下文拷贝到全局静态字符串/结构体中，
 // 供后续Execute手动执行时安全读取。
 // ============================================================================
+static bool CheckUploadState(const CloudDisk_PathInfo &filePath)
+{
+    // 应用侧决策：是否允许对该文件执行脱水
+    // 生产实践应结合自身同步状态判断（如查询是否存在未上传的本地修改）
+    // 示例默认返回true（允许脱水）
+    return true;
+}
+
 static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_CallbackReqHead &reqHead,
                                                         OH_CloudDisk_CallbackContext &reqContext)
 {
@@ -1819,11 +1827,12 @@ static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_Callb
             std::string(reqContext.dehydrateData->filePath.value, reqContext.dehydrateData->filePath.length);
         g_lastDehydrateInfo.filePath.value = const_cast<char *>(g_lastDehydratePathStr.c_str());
         g_lastDehydrateInfo.filePath.length = g_lastDehydratePathStr.length();
-        // 自动授权脱水（allow=true，允许SDK删除本地真实内容）
-        reqContext.dehydrateData->allow = true;
-        g_lastDehydrateInfo.allow = true;
+        // 在此判断是否可以执行脱水（例如目标文件存在未上传的本地修改时应返回false）
+        reqContext.dehydrateData->allow = CheckUploadState(reqContext.dehydrateData->filePath);
+        g_lastDehydrateInfo.allow = reqContext.dehydrateData->allow;
         copiedContext.dehydrateData = &g_lastDehydrateInfo;
-        LOGI("  DEHYDRATE: filePath=%{public}s, allow=true (auto-authorized).", g_lastDehydratePathStr.c_str());
+        LOGI("  DEHYDRATE: filePath=%{public}s, allow=%{public}d.",
+            g_lastDehydratePathStr.c_str(), static_cast<int>(reqContext.dehydrateData->allow));
     }
     return copiedContext;
 }
