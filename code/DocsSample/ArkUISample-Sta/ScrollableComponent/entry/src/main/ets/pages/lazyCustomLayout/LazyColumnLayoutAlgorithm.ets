@@ -116,6 +116,16 @@ export class LazyColumnLayoutAlgorithm extends LazyCustomLayoutAlgorithm {
   }
 
   // [Start lazy_custom_layout_algorithm_update_padding_convert]
+  private updatePadding(self: FrameNode, constraint: LayoutConstraint): void {
+    const padding = self.getUserConfigPadding();
+    const containerWidth = constraint.percentReference.width;
+
+    this.leftPadding = this.convertToPx(padding.left, containerWidth);
+    this.rightPadding = this.convertToPx(padding.right, containerWidth);
+    this.topPadding = this.convertToPx(padding.top, containerWidth);
+    this.bottomPadding = this.convertToPx(padding.bottom, containerWidth);
+  }
+
   private convertToPx(lengthMetrics: LengthMetrics | undefined, referenceSize?: double): double {
     if (!lengthMetrics) {
       return 0;
@@ -139,16 +149,6 @@ export class LazyColumnLayoutAlgorithm extends LazyCustomLayoutAlgorithm {
       default:
         return value;
     }
-  }
-
-  private updatePadding(self: FrameNode, constraint: LayoutConstraint): void {
-    const padding = self.getUserConfigPadding();
-    const containerWidth = constraint.percentReference.width;
-
-    this.leftPadding = this.convertToPx(padding.left, containerWidth);
-    this.rightPadding = this.convertToPx(padding.right, containerWidth);
-    this.topPadding = this.convertToPx(padding.top, containerWidth);
-    this.bottomPadding = this.convertToPx(padding.bottom, containerWidth);
   }
   // [End lazy_custom_layout_algorithm_update_padding_convert]
 
