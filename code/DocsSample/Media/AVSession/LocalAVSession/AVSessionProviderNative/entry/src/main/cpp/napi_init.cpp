@@ -146,12 +146,39 @@ static napi_value RegisterPlayCallback(napi_env env, napi_callback_info info)
     return result;
 }
 
+static napi_value RegisterOccupiedCallback(napi_env env, napi_callback_info info)
+{
+    napi_value result;
+    OH_AVSession* avsession;
+    OH_AVSession_Create(SESSION_TYPE_AUDIO, "testsession",
+        "com.samples.AVSessionProviderNative", "EntryAbility", &avsession);
+    OH_AVSession_Activate(avsession);
+
+    // [Start occupy]
+    // 模块A：注册抢占监听。
+    OH_AVSessionCallback_SessionOccupiedLost occupiedCallback =
+        [](OH_AVSession* session, const char* moduleName) -> AVSessionCallback_Result {
+        // 模块A收到抢占通知，停止当前业务。
+        return AVSESSION_CALLBACK_RESULT_SUCCESS;
+    };
+    OH_AVSession_RegisterOccupiedLost(avsession, occupiedCallback);
+
+    // 模块B：抢占会话。
+    OH_AVSession_Occupy(avsession, "video_module");
+    // [End occupy]
+
+    OH_AVSession_Destroy(avsession);
+    napi_create_string_utf8(env, "注册抢占回调成功", NAPI_AUTO_LENGTH, &result);
+    return result;
+}
+
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
     napi_property_descriptor desc[] = {
         {"SetMetadata", nullptr, SetMetadata, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"SetPlaybackState", nullptr, SetPlaybackState, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"RegisterPlayCallback", nullptr, RegisterPlayCallback, nullptr, nullptr, nullptr, napi_default, nullptr }
+        {"RegisterPlayCallback", nullptr, RegisterPlayCallback, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"RegisterOccupiedCallback", nullptr, RegisterOccupiedCallback, nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
