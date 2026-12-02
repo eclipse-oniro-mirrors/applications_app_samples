@@ -62,7 +62,7 @@ export default function abilityTest() {
       let abilityDelegator = AbilityDelegatorRegistry.getAbilityDelegator();
       try {
         await abilityDelegator.startAbility({
-          bundleName: 'com.example.myapplication',
+          bundleName: 'com.example.backgroundloader',
           abilityName: 'EntryAbility'
         })
         expect(true).assertTrue();
@@ -76,15 +76,14 @@ export default function abilityTest() {
 
     /**
      * 测试检查界面控件是否存在
-     * 验证主界面上的"Register Task"、"Get Task Info"、"Finish Task"、"Unregister Task"按钮是否正常显示
+     * 验证主界面上的"Register Task"、"Get Task Info"、"Unregister Task"按钮是否正常显示
      */
     it('CheckUIComponents_001', 0, async (done: Function) => {
       Logger.info('CheckUIComponents_001 begin');
       await DRIVER.delayMs(1000);
       await DRIVER.assertComponentExist(ON.text('Register Task'));
       await DRIVER.assertComponentExist(ON.text('Get Task Info'));
-      await DRIVER.assertComponentExist(ON.text('Finish Task'));
-      await DRIVER.assertComponentExist(ON.text('Unegister Task'));
+      await DRIVER.assertComponentExist(ON.text('Unregister Task'));
       expect(true).assertTrue();
       Logger.info('CheckUIComponents_001 end');
       done();
@@ -103,8 +102,11 @@ export default function abilityTest() {
       await DRIVER.delayMs(1000);
       let okBtn = await DRIVER.findComponent(ON.text('OK'));
       await okBtn.click();
+      await DRIVER.delayMs(2000);
+      await DRIVER.assertComponentExist(ON.text('registerTask Result'));
+      let closeBtn = await DRIVER.findComponent(ON.text('OK'));
+      await closeBtn.click();
       await DRIVER.delayMs(1000);
-      expect(true).assertTrue();
       Logger.info('RegisterTask_001 end');
       done();
     })
@@ -122,46 +124,33 @@ export default function abilityTest() {
       await DRIVER.delayMs(1000);
       let okBtn = await DRIVER.findComponent(ON.text('OK'));
       await okBtn.click();
+      await DRIVER.delayMs(2000);
+      await DRIVER.assertComponentExist(ON.text('getTaskInfo Result'));
+      let closeBtn = await DRIVER.findComponent(ON.text('OK'));
+      await closeBtn.click();
       await DRIVER.delayMs(1000);
-      expect(true).assertTrue();
       Logger.info('GetTaskInfo_001 end');
       done();
     })
 
     /**
-     * 测试完成后台加载任务
-     * 点击"Finish Task"按钮，弹出对话框后输入abilityName和taskId，确认完成
-     * 预期：完成任务成功，返回结果包含"Success"
-     */
-    it('FinishTask_001', 0, async (done: Function) => {
-      Logger.info('FinishTask_001 begin');
-      await DRIVER.delayMs(1000);
-      let finishBtn = await DRIVER.findComponent(ON.text('Finish Task'));
-      await finishBtn.click();
-      await DRIVER.delayMs(1000);
-      let okBtn = await DRIVER.findComponent(ON.text('OK'));
-      await okBtn.click();
-      await DRIVER.delayMs(1000);
-      expect(true).assertTrue();
-      Logger.info('FinishTask_001 end');
-      done();
-    })
-
-    /**
      * 测试注销后台加载任务
-     * 点击"Unegister Task"按钮，弹出对话框后输入abilityName和taskId，确认注销
+     * 点击"Unregister Task"按钮，弹出对话框后输入abilityName和taskId，确认注销
      * 预期：注销成功，返回结果包含"Success"
      */
     it('UnregisterTask_001', 0, async (done: Function) => {
       Logger.info('UnregisterTask_001 begin');
       await DRIVER.delayMs(1000);
-      let unregisterBtn = await DRIVER.findComponent(ON.text('Unegister Task'));
+      let unregisterBtn = await DRIVER.findComponent(ON.text('Unregister Task'));
       await unregisterBtn.click();
       await DRIVER.delayMs(1000);
       let okBtn = await DRIVER.findComponent(ON.text('OK'));
       await okBtn.click();
+      await DRIVER.delayMs(2000);
+      await DRIVER.assertComponentExist(ON.text('unregisterTask Result'));
+      let closeBtn = await DRIVER.findComponent(ON.text('OK'));
+      await closeBtn.click();
       await DRIVER.delayMs(1000);
-      expect(true).assertTrue();
       Logger.info('UnregisterTask_001 end');
       done();
     })

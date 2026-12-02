@@ -13,38 +13,22 @@
  * limitations under the License.
  */
 
-/**
- * @file Index.ets
- * @brief 后台加载任务示例的主界面
- *
- * 本文件提供了BackgroundLoader示例的用户交互界面，包含以下功能按钮：
- * - Register Task: 注册后台加载任务，弹出对话框输入abilityName和taskId
- * - Get Task Info: 查询后台加载任务信息，弹出对话框输入taskId
- * - Finish Task: 完成后台加载任务，弹出对话框输入abilityName和taskId
- * - Unregister Task: 注销后台加载任务，弹出对话框输入abilityName和taskId
- *
- * 自定义对话框：
- * - TaskInfoDialog: 输入abilityName和taskId的对话框
- * - TaskIdDialog: 输入taskId的对话框
- * - ResultDialog: 显示操作结果的对话框
- */
-
-import { testCases } from '../entryability/EntryAbility'
+import { backgroundLoaderModel } from '../feature/BackgroundLoaderFeature';
 
 /**
  * TaskInfoDialog 自定义对话框
- * 用于输入abilityName和taskId，支持注册/完成/注销任务时使用
+ * 用于输入abilityName和taskId，支持注册/注销任务时使用
  */
 @CustomDialog
 struct TaskInfoDialog {
-  controller!: CustomDialogController
-  @State abilityName: string = 'EntryAbility'
+  controller!: CustomDialogController;
+  @State abilityName: string = 'EntryAbility';
   @State taskId: string = '0';
-  onConfirm!: (abilityName: string, taskId: number) => void
+  onConfirm!: (abilityName: string, taskId: number) => void;
 
   build() {
     Column() {
-      Text('abilityName')
+      Text($r('app.string.label_ability_name'))
         .fontSize(14)
         .margin({ top: 10, bottom: 4 })
       TextInput({ text: this.abilityName })
@@ -53,7 +37,7 @@ struct TaskInfoDialog {
           this.abilityName = value;
         })
 
-      Text('taskId')
+      Text($r('app.string.label_task_id'))
         .fontSize(14)
         .margin({ top: 10, bottom: 4 })
       TextInput({ text: this.taskId })
@@ -64,13 +48,13 @@ struct TaskInfoDialog {
         })
 
       Flex({ justifyContent: FlexAlign.SpaceAround }) {
-        Button('Cancel')
+        Button($r('app.string.button_cancel'))
           .onClick(() => {
             this.controller.close();
           })
           .backgroundColor('#cccccc')
           .fontColor('#333333')
-        Button('OK')
+        Button($r('app.string.button_ok'))
           .onClick(() => {
             this.onConfirm(this.abilityName, Number(this.taskId));
             this.controller.close();
@@ -88,13 +72,13 @@ struct TaskInfoDialog {
  */
 @CustomDialog
 struct TaskIdDialog {
-  controller!: CustomDialogController
+  controller!: CustomDialogController;
   @State taskId: string = '0';
-  onConfirm!: (abilityName: string, taskId: number) => void
+  onConfirm!: (taskId: number) => void;
 
   build() {
     Column() {
-      Text('taskId')
+      Text($r('app.string.label_task_id'))
         .fontSize(14)
         .margin({ top: 10, bottom: 4 })
       TextInput({ text: this.taskId })
@@ -105,13 +89,13 @@ struct TaskIdDialog {
         })
 
       Flex({ justifyContent: FlexAlign.SpaceAround }) {
-        Button('Cancel')
+        Button($r('app.string.button_cancel'))
           .onClick(() => {
             this.controller.close();
           })
           .backgroundColor('#cccccc')
           .fontColor('#333333')
-        Button('OK')
+        Button($r('app.string.button_ok'))
           .onClick(() => {
             this.onConfirm(Number(this.taskId));
             this.controller.close();
@@ -129,7 +113,7 @@ struct TaskIdDialog {
  */
 @CustomDialog
 struct ResultDialog {
-  controller!: CustomDialogController
+  controller!: CustomDialogController;
   @State title: string = '';
   @State result: string = '';
 
@@ -149,7 +133,7 @@ struct ResultDialog {
       .width('100%')
       .constraintSize({ maxHeight: 200})
 
-      Button('OK')
+      Button($r('app.string.button_ok'))
         .margin({ top: 16 })
         .onClick(() => {
           this.controller.close();
@@ -161,14 +145,17 @@ struct ResultDialog {
 
 /**
  * Index 主页面
- * 提供四个操作按钮，分别对应注册、查询、完成、注销后台加载任务
- * 每个按钮点击后弹出对应的输入对话框，确认后调用TestCases中的API并显示结果
+ * 提供三个操作按钮，分别对应注册、查询、注销后台加载任务
+ * 每个按钮点击后弹出对应的输入对话框，确认后调用BackgroundLoaderModel中的API并显示结果
  */
 @Entry
 @Component
 struct Index {
-  @State resultTitle: string = ''
-  @State resultContent: string = ''
+  @State resultTitle: string = '';
+  @State resultContent: string = '';
+  @StorageLink('onStartCount') onStartCount: number = 0;
+  @StorageLink('onStopCount') onStopCount: number = 0;
+  @StorageLink('skipFinish') skipFinish: boolean = false;
   resultDialogController: CustomDialogController = new CustomDialogController({
     builder: ResultDialog({
       title: this.resultTitle,
@@ -178,7 +165,9 @@ struct Index {
   registerDialogController: CustomDialogController = new CustomDialogController({
     builder: TaskInfoDialog({
       onConfirm: (abilityName: string, taskId: number) => {
-        testCases.registerTask(abilityName, taskId).then((result: string) => {
+        AppStorage.setOrCreate('taskAbilityName', abilityName);
+        AppStorage.setOrCreate('taskId', taskId);
+        backgroundLoaderModel.registerTask(abilityName, taskId).then((result: string) => {
           this.resultTitle = 'registerTask Result';
           this.resultContent = `abilityName: ${abilityName}\ntaskId: ${taskId}\n\n${result}`;
           this.resultDialogController.open();
@@ -189,20 +178,9 @@ struct Index {
   getTaskInfoDialogController: CustomDialogController = new CustomDialogController({
     builder: TaskIdDialog({
       onConfirm: (taskId: number) => {
-        testCases.getTaskInfo(taskId).then((result: string) => {
+        backgroundLoaderModel.getTaskInfo(taskId).then((result: string) => {
           this.resultTitle = 'getTaskInfo Result';
           this.resultContent = `taskId: ${taskId}\n\n${result}`;
-          this.resultDialogController.open();
-        });
-      }
-    })
-  })
-  finishTaskDialogController: CustomDialogController = new CustomDialogController({
-    builder: TaskInfoDialog({
-      onConfirm: (abilityName: string, taskId: number) => {
-        testCases.finishTask(abilityName, taskId).then((result: string) => {
-          this.resultTitle = 'finishTask Result';
-          this.resultContent = `abilityName: ${abilityName}\ntaskId: ${taskId}\n\n${result}`;
           this.resultDialogController.open();
         });
       }
@@ -211,7 +189,7 @@ struct Index {
   unregisterTaskDialogController: CustomDialogController = new CustomDialogController({
     builder: TaskInfoDialog({
       onConfirm: (abilityName: string, taskId: number) => {
-        testCases.unregisterTask(abilityName, taskId).then((result: string) => {
+        backgroundLoaderModel.unregisterTask(abilityName, taskId).then((result: string) => {
           this.resultTitle = 'unregisterTask Result';
           this.resultContent = `abilityName: ${abilityName}\ntaskId: ${taskId}\n\n${result}`;
           this.resultDialogController.open();
@@ -222,14 +200,34 @@ struct Index {
 
   build() {
     Column() {
-      Text('Test')
+      Text($r('app.string.title_test'))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .margin({ top: 20, bottom: 20})
 
+      Text(`ON_START count: ${this.onStartCount}`)
+        .fontSize(16)
+        .margin({ bottom: 8 })
+
+      Text(`ON_STOP count: ${this.onStopCount}`)
+        .fontSize(16)
+        .margin({ bottom: 16 })
+
+      Row() {
+        Text($r('app.string.label_skip_finish'))
+          .fontSize(16)
+        Blank()
+        Toggle({ type: ToggleType.Switch, isOn: this.skipFinish })
+          .onChange((isOn: boolean) => {
+            this.skipFinish = isOn;
+          })
+      }
+      .width('100%')
+      .margin({ bottom: 16 })
+
       Grid() {
         GridItem() {
-          Button('Register Task')
+          Button($r('app.string.button_register_task'))
             .width('100%')
             .onClick(() => {
               this.registerDialogController.open();
@@ -237,7 +235,7 @@ struct Index {
         }
 
         GridItem() {
-          Button('Get Task Info')
+          Button($r('app.string.button_get_task_info'))
             .width('100%')
             .onClick(() => {
               this.getTaskInfoDialogController.open();
@@ -245,15 +243,7 @@ struct Index {
         }
 
         GridItem() {
-          Button('Finish Task')
-            .width('100%')
-            .onClick(() => {
-              this.finishTaskDialogController.open();
-            })
-        }
-
-        GridItem() {
-          Button('Unegister Task')
+          Button($r('app.string.button_unregister_task'))
             .width('100%')
             .onClick(() => {
               this.unregisterTaskDialogController.open();
