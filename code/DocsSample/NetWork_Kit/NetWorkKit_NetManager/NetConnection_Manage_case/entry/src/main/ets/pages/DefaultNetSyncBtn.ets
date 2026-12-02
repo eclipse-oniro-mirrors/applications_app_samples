@@ -48,38 +48,43 @@ export default struct DefaultNetSyncBtn {
     this.defaultNetSync = 'Retrieving...';
     // [EndExclude NetConnection_manage_case_default_net_sync]
     // 获取默认激活的数据网络。
-    let netHandle = connection.getDefaultNetSync();
-    if (!netHandle || netHandle.netId === 0) {
-      hilog.error(0x0000, 'testTag', 'getDefaultNetSync fail');
-      // [StartExclude NetConnection_manage_case_default_net_sync]
-      this.defaultNetSync = 'getDefaultNetSync fail';
-      // [EndExclude NetConnection_manage_case_default_net_sync]
-    } else {
-      hilog.info(0x0000, 'testTag', 'default network: ' + JSON.stringify(netHandle));
-      // 获取netHandle对应网络的能力信息。
-      let netCapabilities = connection.getNetCapabilitiesSync(netHandle);
-      let cap = netCapabilities.networkCap;
-      hilog.info(0x0000, 'testTag', 'network capabilities: ' + JSON.stringify(netCapabilities));
-      // 判断网络是否可以访问互联网。
-      if (cap?.includes(connection.NetCap.NET_CAPABILITY_CHECKING_CONNECTIVITY)) {
-        // 正在验证网络连通性，请稍后重试。
-        hilog.info(0x0000, 'testTag', 'default network is checking, please try again later');
+    try {
+      let netHandle = connection.getDefaultNetSync();
+      if (!netHandle || netHandle.netId === 0) {
+        hilog.error(0x0000, 'testTag', 'getDefaultNetSync fail');
+        // [StartExclude NetConnection_manage_case_default_net_sync]
+        this.defaultNetSync = 'getDefaultNetSync fail';
+        // [EndExclude NetConnection_manage_case_default_net_sync]
       } else {
-        if (cap?.includes(connection.NetCap.NET_CAPABILITY_VALIDATED)) {
-          // 网络连通性验证成功，当前默认网络可以访问互联网。
-          hilog.info(0x0000, 'testTag', 'default network is validated');
-          // [StartExclude NetConnection_manage_case_default_net_sync]
-          this.defaultNetSync = 'default network is validated';
-          // [EndExclude NetConnection_manage_case_default_net_sync]
+        hilog.info(0x0000, 'testTag', 'default network: ' + JSON.stringify(netHandle));
+        // 获取netHandle对应网络的能力信息。
+        let netCapabilities = connection.getNetCapabilitiesSync(netHandle);
+        let cap = netCapabilities.networkCap;
+        hilog.info(0x0000, 'testTag', 'network capabilities: ' + JSON.stringify(netCapabilities));
+        // 判断网络是否可以访问互联网。
+        if (cap?.includes(connection.NetCap.NET_CAPABILITY_CHECKING_CONNECTIVITY)) {
+          // 正在验证网络连通性，请稍后重试。
+          hilog.info(0x0000, 'testTag', 'default network is checking, please try again later');
         } else {
-          // 网络连通性验证失败，当前默认网络不可以访问互联网。
-          hilog.info(0x0000, 'testTag', 'default network is not validated');
-          // [StartExclude NetConnection_manage_case_default_net_sync]
-          this.defaultNetSync = 'default network is not validated';
-          // [EndExclude NetConnection_manage_case_default_net_sync]
+          if (cap?.includes(connection.NetCap.NET_CAPABILITY_VALIDATED)) {
+            // 网络连通性验证成功，当前默认网络可以访问互联网。
+            hilog.info(0x0000, 'testTag', 'default network is validated');
+            // [StartExclude NetConnection_manage_case_default_net_sync]
+            this.defaultNetSync = 'default network is validated';
+            // [EndExclude NetConnection_manage_case_default_net_sync]
+          } else {
+            // 网络连通性验证失败，当前默认网络不可以访问互联网。
+            hilog.info(0x0000, 'testTag', 'default network is not validated');
+            // [StartExclude NetConnection_manage_case_default_net_sync]
+            this.defaultNetSync = 'default network is not validated';
+            // [EndExclude NetConnection_manage_case_default_net_sync]
+          }
         }
       }
+    } catch (error) {
+      hilog.error(0x0000, 'testTag', 'getDefaultNetSync/getNetCapabilitiesSync error: ' + error.code.toString(), error.msg());
     }
+
     // [End NetConnection_manage_case_default_net_sync]
   }
 }
