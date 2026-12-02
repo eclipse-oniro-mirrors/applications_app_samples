@@ -55,10 +55,12 @@ struct ImagePage {
 
   // The integer node id differs from the string id configured by .id(). Each request reads it again,
   // because the id is only valid while the node exists.
+  // [Start ndk_image_node_id]
   private nodeId(componentId: string): number {
     const node: FrameNode | null = this.getUIContext().getFrameNodeById(componentId);
     return node === null ? -1 : node.getUniqueId();
   }
+  // [End ndk_image_node_id]
 
   private async wait(millis: number): Promise<void> {
     await new Promise<void>((resolve) => {
