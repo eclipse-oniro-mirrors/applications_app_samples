@@ -167,7 +167,9 @@ static napi_value RegisterOccupiedCallback(napi_env env, napi_callback_info info
     OH_AVSession_Occupy(avsession, "video_module");
     // [End occupy]
 
+    // [Start destroy]
     OH_AVSession_Destroy(avsession);
+    // [End destroy]
     napi_create_string_utf8(env, "注册抢占回调成功", NAPI_AUTO_LENGTH, &result);
     return result;
 }
@@ -178,7 +180,8 @@ static napi_value Init(napi_env env, napi_value exports) {
         {"SetMetadata", nullptr, SetMetadata, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"SetPlaybackState", nullptr, SetPlaybackState, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"RegisterPlayCallback", nullptr, RegisterPlayCallback, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"RegisterOccupiedCallback", nullptr, RegisterOccupiedCallback, nullptr, nullptr, nullptr, napi_default, nullptr}
+        {"RegisterOccupiedCallback", nullptr, RegisterOccupiedCallback,
+            nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
