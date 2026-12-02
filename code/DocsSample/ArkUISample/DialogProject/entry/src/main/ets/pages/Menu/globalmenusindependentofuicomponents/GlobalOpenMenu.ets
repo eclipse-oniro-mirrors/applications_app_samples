@@ -33,57 +33,18 @@ class Params {
   }
 }
 
-let message = new Params('hello');
-let uiContext = AppStorage.get('UIContext') as UIContext;
-
 // [Start build_text]
 @Builder
 export function buildText(params: Params) {
-  Popup({
-    // 设置图标内容
-    icon: {
-      // 请将$r('app.media.app_icon')替换为实际资源文件
-      image: $r('app.media.app_icon'),
-      width: 32,
-      height: 32,
-      fillColor: Color.White,
-      borderRadius: 10
-    } as PopupIconOptions,
-    // 设置文字内容
-    title: {
-      text: `This is a Popup title 1`,
-      fontSize: 20,
-      fontColor: Color.Black,
-      fontWeight: FontWeight.Normal
-    } as PopupTextOptions,
-    // 设置消息内容
-    message: {
-      text: `This is a Popup message 1`,
-      fontSize: 15,
-      fontColor: Color.Black
-    } as PopupTextOptions,
-    // 设置按钮内容
-    buttons: [{
-      text: 'confirm',
-      action: () => {
-        hilog.info(0xFF00, 'globalOpenMenu', 'confirm button click');
-      },
-      fontSize: 15,
-      fontColor: Color.Black,
-    },
-      {
-        text: 'cancel',
-        action: () => {
-          hilog.info(0xFF00, 'globalOpenMenu', 'cancel button click');
-        },
-        fontSize: 15,
-        fontColor: Color.Black
-      },] as [PopupButtonOptions?, PopupButtonOptions?]
-  })
+  Column() {
+    Menu() {
+      MenuItem({ startIcon: $r('app.media.startIcon'), content: '菜单选项1' })
+      MenuItem({ startIcon: $r('app.media.startIcon'), content: '菜单选项2' })
+    }
+  }
+  .width('80%')
+  .padding('20lpx')
 }
-
-let contentNode: ComponentContent<Object> =
-  new ComponentContent(uiContext, wrapBuilder(buildText), message, { nestingBuilderSupported: true });
 
 // [End build_text]
 
@@ -107,7 +68,7 @@ export struct OpenPopup {
     let targetId = frameNode?.getChild(0)?.getUniqueId();
     // [Start open_menu]
     this.getUIContext().getPromptAction()
-      .openMenu(this.contentNode, { id: targetId }, {
+      .openMenu(this.contentNode, { id: 'button' }, {
         enableArrow: true
       })
       .then(() => {
@@ -117,6 +78,12 @@ export struct OpenPopup {
         hilog.error(0xFF00, 'globalOpenMenu', 'openMenu error: ' + err.code + ' ' + err.message);
       });
     // [End open_menu]
+    setTimeout(() => {
+      this.updateMenu();
+    }, 2000);
+    setTimeout(() => {
+      this.closeMenu();
+    }, 4000);
   }
 
   updateMenu() {
@@ -150,8 +117,10 @@ export struct OpenPopup {
   build() {
     NavDestination() {
       Column() {
-        Button('openMenu')
-          .margin({ top: 50, left: 100 })
+        Button('OpenMenu', { type: ButtonType.Normal, stateEffect: true })
+          .borderRadius('16lpx')
+          .width('80%')
+          .margin(10)
           .onClick(() => {
             // [Start frame_node]
             let frameNode: FrameNode | null = this.getUIContext().getFrameNodeByUniqueId(this.getUniqueId());
@@ -159,6 +128,7 @@ export struct OpenPopup {
             // [End frame_node]
             this.openMenu();
           })
+          .id('button')
       }
     }
   }
