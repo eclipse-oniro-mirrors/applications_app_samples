@@ -1,0 +1,368 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Assessment sample entry module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Assessment sample ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Assessment"
+    },
+    {
+      "name": "index_title",
+      "value": "Assessment"
+    },
+    {
+      "name": "index_intro",
+      "value": "Call begin to enter assessment mode. The system shows a confirmation dialog and restricts some system capabilities after the user confirms."
+    },
+    {
+      "name": "config_title",
+      "value": "Assessment Config"
+    },
+    {
+      "name": "duration_label",
+      "value": "Duration"
+    },
+    {
+      "name": "duration_default",
+      "value": "Default duration"
+    },
+    {
+      "name": "duration_minutes",
+      "value": "%d min"
+    },
+    {
+      "name": "allowed_apps_label",
+      "value": "Allowed Apps"
+    },
+    {
+      "name": "allowed_apps_placeholder",
+      "value": "Bundle name"
+    },
+    {
+      "name": "allowed_apps_add",
+      "value": "Add"
+    },
+    {
+      "name": "allowed_apps_remove",
+      "value": "Remove"
+    },
+    {
+      "name": "allowed_apps_empty",
+      "value": "The whitelist is empty"
+    },
+    {
+      "name": "allowed_apps_collapsed",
+      "value": "Whitelist apps (%d)"
+    },
+    {
+      "name": "allowed_apps_expand",
+      "value": "Expand"
+    },
+    {
+      "name": "allowed_apps_collapse",
+      "value": "Collapse"
+    },
+    {
+      "name": "operation_title",
+      "value": "Operations"
+    },
+    {
+      "name": "begin_button",
+      "value": "begin"
+    },
+    {
+      "name": "end_button",
+      "value": "end"
+    },
+    {
+      "name": "query_state_button",
+      "value": "isActive"
+    },
+    {
+      "name": "query_config_button",
+      "value": "getConfiguration"
+    },
+    {
+      "name": "status_title",
+      "value": "Status"
+    },
+    {
+      "name": "state_active",
+      "value": "Assessment state: active"
+    },
+    {
+      "name": "state_inactive",
+      "value": "Assessment state: inactive"
+    },
+    {
+      "name": "current_config_label",
+      "value": "Current config"
+    },
+    {
+      "name": "current_config_none",
+      "value": "No active assessment"
+    },
+    {
+      "name": "current_config_value",
+      "value": "duration: %1$d ms, allowedApps: %2$s"
+    },
+    {
+      "name": "event_log_label",
+      "value": "Event log"
+    },
+    {
+      "name": "event_log_empty",
+      "value": "No event yet"
+    },
+    {
+      "name": "exam_title",
+      "value": "Exam"
+    },
+    {
+      "name": "exam_remaining_label",
+      "value": "Remaining"
+    },
+    {
+      "name": "exam_progress",
+      "value": "Question %1$d/%2$d"
+    },
+    {
+      "name": "exam_previous",
+      "value": "Previous"
+    },
+    {
+      "name": "exam_next",
+      "value": "Next"
+    },
+    {
+      "name": "exam_submit",
+      "value": "Submit"
+    },
+    {
+      "name": "exam_finish_title",
+      "value": "Exam Finished"
+    },
+    {
+      "name": "exam_finish_message",
+      "value": "You answered %1$d of %2$d questions. The assessment is ended."
+    },
+    {
+      "name": "exam_interrupt_title",
+      "value": "Assessment Interrupted"
+    },
+    {
+      "name": "exam_end_title",
+      "value": "Assessment Ended"
+    },
+    {
+      "name": "dialog_confirm",
+      "value": "OK"
+    },
+    {
+      "name": "reason_user_cancel",
+      "value": "The user canceled the assessment."
+    },
+    {
+      "name": "reason_timeout",
+      "value": "The assessment timed out."
+    },
+    {
+      "name": "reason_system_error",
+      "value": "A system error occurred."
+    },
+    {
+      "name": "reason_env_anomaly",
+      "value": "An environment anomaly was detected."
+    },
+    {
+      "name": "reason_unknown",
+      "value": "The assessment exited."
+    },
+    {
+      "name": "question_stem_1",
+      "value": "Which API starts an assessment session?"
+    },
+    {
+      "name": "question_option_1_1",
+      "value": "assessment.begin"
+    },
+    {
+      "name": "question_option_1_2",
+      "value": "assessment.end"
+    },
+    {
+      "name": "question_option_1_3",
+      "value": "assessment.isActive"
+    },
+    {
+      "name": "question_stem_2",
+      "value": "Which API queries whether an assessment session is active?"
+    },
+    {
+      "name": "question_option_2_1",
+      "value": "assessment.getConfiguration"
+    },
+    {
+      "name": "question_option_2_2",
+      "value": "assessment.isActive"
+    },
+    {
+      "name": "question_option_2_3",
+      "value": "assessment.begin"
+    },
+    {
+      "name": "question_stem_3",
+      "value": "What does the duration value 0 mean in AssessmentConfig?"
+    },
+    {
+      "name": "question_option_3_1",
+      "value": "The assessment ends immediately"
+    },
+    {
+      "name": "question_option_3_2",
+      "value": "No time limit"
+    },
+    {
+      "name": "question_option_3_3",
+      "value": "The default duration is used"
+    },
+    {
+      "name": "hardening_title",
+      "value": "Assessment hardening"
+    },
+    {
+      "name": "question_stem_4",
+      "value": "The English name of the HarmonyOS distributed soft bus is ____"
+    },
+    {
+      "name": "question_stem_5",
+      "value": "In ArkUI state management V2, the decorator for deep observation of class property changes is ____"
+    },
+    {
+      "name": "question_fill_placeholder",
+      "value": "Type your answer"
+    },
+    {
+      "name": "setting_clear_clipboard",
+      "value": "Clear clipboard when entering exam"
+    },
+    {
+      "name": "setting_privacy_mode",
+      "value": "Enable privacy mode when entering exam"
+    },
+    {
+      "name": "setting_simple_keyboard",
+      "value": "Use simple keyboard when entering exam"
+    },
+    {
+      "name": "setting_allow_developer_mode",
+      "value": "Allow entering exam in USB debug mode"
+    },
+    {
+      "name": "setting_allow_emulator",
+      "value": "Allow entering exam on emulator"
+    },
+    {
+      "name": "setting_screen_record",
+      "value": "Record screen during exam"
+    },
+    {
+      "name": "debug_panel_title",
+      "value": "API Calls & Status Info"
+    },
+    {
+      "name": "debug_panel_arrow",
+      "value": "▲"
+    },
+    {
+      "name": "whitelist_help_icon",
+      "value": "?"
+    },
+    {
+      "name": "whitelist_popup_description",
+      "value": "Apps in the whitelist can still run during assessment mode. Apps not in the whitelist will be restricted. Click Expand to view the full list."
+    },
+    {
+      "name": "whitelist_default_apps_label",
+      "value": "Default whitelist apps:"
+    },
+    {
+      "name": "whitelist_app_self",
+      "value": "This app"
+    },
+    {
+      "name": "whitelist_app_emergency",
+      "value": "Emergency alert"
+    },
+    {
+      "name": "whitelist_app_screenreader",
+      "value": "Screen reader"
+    },
+    {
+      "name": "whitelist_app_privacy_center",
+      "value": "Privacy center"
+    },
+    {
+      "name": "whitelist_app_scene_board",
+      "value": "Scene board"
+    },
+    {
+      "name": "whitelist_app_screen_recorder",
+      "value": "Screen recorder"
+    },
+    {
+      "name": "whitelist_app_calculator",
+      "value": "Calculator"
+    },
+    {
+      "name": "whitelist_app_calendar",
+      "value": "Calendar"
+    },
+    {
+      "name": "whitelist_app_call_log",
+      "value": "Call log"
+    },
+    {
+      "name": "whitelist_app_form_render",
+      "value": "Form render service"
+    },
+    {
+      "name": "toast_developer_mode_blocked",
+      "value": "USB debugging mode is active, exam entry is not allowed"
+    },
+    {
+      "name": "toast_emulator_blocked",
+      "value": "Emulator environment detected, exam entry is not allowed"
+    },
+    {
+      "name": "toast_error_code",
+      "value": "%s error code: %d"
+    },
+    {
+      "name": "reason_microphone",
+      "value": "Microphone permission is required for screen recording with audio"
+    },
+    {
+      "name": "exam_submit_confirm_title",
+      "value": "Submit Exam"
+    },
+    {
+      "name": "exam_submit_confirm_message",
+      "value": "Are you sure you want to submit? You have answered %1$d of %2$d questions."
+    },
+    {
+      "name": "exam_submit_confirm_yes",
+      "value": "Submit"
+    },
+    {
+      "name": "exam_submit_confirm_no",
+      "value": "Cancel"
+    }
+  ]
+}

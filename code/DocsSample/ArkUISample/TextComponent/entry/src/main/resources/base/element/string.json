@@ -1277,7 +1277,7 @@
       "value": "运动45分钟"
     },
     {
-      "name": "CreateApply_Text_Third_Five",
+      "name": "CreateApply_Text_Thirty_Five",
       "value": "运动35分钟"
     },
     {
@@ -1757,7 +1757,7 @@
       "value": "文本超长时如何展示1"
     },
     {
-      "name": "Text_Long_Tow",
+      "name": "Text_Long_Two",
       "value": "文本超长时如何展示2"
     },
     {
@@ -1769,7 +1769,7 @@
       "value": "Text组件中内容太多，超出父组件容器Column的高度，导致显示混乱。如何让文本显示在父组件容器的区域内"
     },
     {
-      "name": "Text_Long_Tow_description",
+      "name": "Text_Long_Two_description",
       "value": "可以把Text组件放在滚动容器Scroll里面，通过手势滑动来浏览全部文本。"
     },
     {
@@ -1879,6 +1879,142 @@
     {
       "name": "TextMenuShow_description",
       "value": "通过设置TextMenuShowMode实现文本菜单在子窗口显示"
+    },
+    {
+      "name": "RequestFocusShowKeyboard_title",
+      "value": "通过requestFocus请求焦点弹出软键盘"
+    },
+    {
+      "name": "TabKeyFocusShowKeyboard_title",
+      "value": "通过Tab键走焦显示物理键盘悬浮栏"
+    },
+    {
+      "name": "CloseButtonClickKeyboard_title",
+      "value": "点击软键盘关闭按钮收起软键盘"
+    },
+    {
+      "name": "DragTextCloseKeyboard_title",
+      "value": "拖拽文本收起软键盘"
+    },
+    {
+      "name": "PageChangeSource_title",
+      "value": "页面跳转收起软键盘"
+    },
+    {
+      "name": "ListScrollClearFocus_title",
+      "value": "List滚动时clearFocus收起软键盘"
+    },
+    {
+      "name": "EmptyCustomKeyboard_title",
+      "value": "通过空自定义键盘阻止弹出软键盘"
+    },
+    {
+      "name": "KeepEditableStateOnSubmit_title",
+      "value": "通过keepEditableState点击发送不收起软键盘"
+    },
+    {
+      "name": "How_To_Disable_Text_Long_Press",
+      "value": "如何屏蔽文本的长按手势"
+    },
+    {
+      "name": "How_To_Disable_Text_Long_Press_description",
+      "value": "设置触发时间小于系统菜单触发时间的自定义长按手势使长按不生效"
+    },
+    {
+      "name": "GradientTextFlowEffect_title",
+      "value": "渐变文本流式显示效果"
+    },
+    {
+      "name": "GradientTextFlowEffect_description",
+      "value": "实现渐变文本的流式显示效果"
+    },
+    {
+      "name": "GradientTextFlowEffect_replay",
+      "value": "重新播放"
+    },
+    {
+      "name": "MarqueeRerun_title",
+      "value": "跑马灯重跑"
+    },
+    {
+      "name": "MarqueeRerun_description",
+      "value": "实现跑马灯重跑效果"
+    },
+    {
+      "name": "MarqueeRerun_button",
+      "value": "重跑"
+    },
+    {
+      "name": "SelectionContainer_Demo",
+      "value": "跨节点选中文本"
+    },
+    {
+      "name": "SelectionContainer_title",
+      "value": "跨节点选中"
+    },
+    {
+      "name": "SelectionContainer_description",
+      "value": "通过SelectionContainer组件实现跨多个Text组件的文本选中、复制及菜单扩展能力"
+    },
+    {
+      "name": "SelectionContainer_Demo_description",
+      "value": "通过SelectionContainer实现跨多个Text组件的文本选中、复制及选中样式自定义"
+    },
+    {
+      "name": "SelectionContainer_JoinStyle",
+      "value": "配置文本拼接方式"
+    },
+    {
+      "name": "SelectionContainer_JoinStyle_description",
+      "value": "通过textJoinStyle设置跨节点选中文本的拼接方式"
+    },
+    {
+      "name": "SelectionContainer_CustomMenu",
+      "value": "绑定自定义选择菜单"
+    },
+    {
+      "name": "SelectionContainer_CustomMenu_description",
+      "value": "通过bindSelectionMenu绑定跨节点选中自定义菜单"
+    },
+    {
+      "name": "SelectionContainer_ExtendMenu",
+      "value": "扩展系统菜单选项"
+    },
+    {
+      "name": "SelectionContainer_ExtendMenu_description",
+      "value": "通过editMenuOptions扩展系统菜单并添加自定义菜单项"
+    },
+    {
+      "name": "SelectionContainer_Controller",
+      "value": "控制器管理选中状态"
+    },
+    {
+      "name": "SelectionContainer_Controller_description",
+      "value": "通过控制器关闭选择菜单与清除文本选中"
+    },
+    {
+      "name": "SelectedDataDetector_title",
+      "value": "设置文本选择的AI菜单"
+    },
+    {
+      "name": "SelectedDataDetector_description",
+      "value": "通过enableSelectedDataDetector属性配置文本选择AI菜单功能"
+    },
+    {
+      "name": "SelectedDataDetector_Text_One",
+      "value": "示例网址：www.example.com"
+    },
+    {
+      "name": "Auto_Fill_TextArea_description",
+      "value": "TextArea通过contentType和enableAutoFill属性设置自动填充类型"
+    },
+    {
+      "name": "Auto_Fill_Email_PlaceHolder",
+      "value": "input your email..."
+    },
+    {
+      "name": "Auto_Fill_Street_PlaceHolder",
+      "value": "input your street address..."
     }
   ]
 }

@@ -21,6 +21,7 @@
       {
         "name": "default",
         "signingConfig": "default",
+        "targetSdkVersion": "26.0.0",
         "runtimeOS": "OpenHarmony",
         "arkTSVersion": "1.0",
         "compatibleSdkVersion": "26.0.0",

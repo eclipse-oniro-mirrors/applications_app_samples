@@ -14,8 +14,7 @@
 */
 // [Start define_worker]
 // Worker.ets
-import { MessageEvents, ThreadWorkerGlobalScope, worker } from '@kit.ArkTS';
-import { taskpool } from '@kit.ArkTS';
+import { MessageEvents, ThreadWorkerGlobalScope, worker, taskpool } from '@kit.ArkTS';
 
 const workerPort: ThreadWorkerGlobalScope = worker.workerPort;
 workerPort.onmessage = async (e: MessageEvents) => {
@@ -26,7 +25,7 @@ workerPort.onmessage = async (e: MessageEvents) => {
     // 调用TaskPool执行并发任务
     const task = new taskpool.Task(parallelTask, processedData);
     const result = await taskpool.execute(task);
-    console.info('Worker线程返回结果: ', result);
+    console.info('TaskPool线程返回结果: ', result);
 
     // 将最终结果返回主线程
     workerPort.postMessage({

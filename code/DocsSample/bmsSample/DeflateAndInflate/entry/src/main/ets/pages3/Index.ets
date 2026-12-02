@@ -15,7 +15,7 @@
 
 // [Start deflate_and_inflate_004]
 import { fileIo as fs} from '@kit.CoreFileKit';
-import { zlib } from '@kit.BasicServicesKit';
+import { BusinessError, zlib } from '@kit.BasicServicesKit';
 
 @Entry
 @Component
@@ -31,6 +31,8 @@ struct Index {
           console.info('deflateFile success');
           fs.closeSync(inFile.fd);
           fs.closeSync(outFile.fd);
+        }).catch((error: BusinessError) => {
+          console.error(`deflateFile failed, code: ${error.code}, message: ${error.message}`);
         })
       })
 
@@ -43,6 +45,8 @@ struct Index {
           console.info('inflateFile success');
           fs.closeSync(inFile.fd);
           fs.closeSync(outFile.fd);
+        }).catch((error: BusinessError) => {
+          console.error(`inflateFile failed, code: ${error.code}, message: ${error.message}`);
         })
       })
     }
@@ -65,7 +69,7 @@ async function deflateFile(src: fs.File, dest: fs.File) {
     let initStatus = zip.deflateInit(strm, zlib.CompressLevel.COMPRESS_LEVEL_BEST_SPEED);
     console.info('deflateInit ret: ' + (await initStatus).valueOf());
   } catch (err) {
-    console.info('deflateInit err: ' + JSON.stringify(err));
+    console.error('deflateInit err: ' + JSON.stringify(err));
   }
   do {
     try {
@@ -77,7 +81,7 @@ async function deflateFile(src: fs.File, dest: fs.File) {
       strm.availableIn = readLen;
       strm.nextIn = inBuf;
     } catch (err) {
-      console.info('readSync err: ' + JSON.stringify(err));
+      console.error('readSync err: ' + JSON.stringify(err));
     }
     do {
       // 设置输出缓冲区
@@ -109,9 +113,9 @@ async function deflateFile(src: fs.File, dest: fs.File) {
   } while (flush != zlib.CompressFlushMode.FINISH); // 循环从文件中读取数据，直到数据全部读取
   try {
     // 释放资源
-    zip.deflateEnd(strm);
+    await zip.deflateEnd(strm);
   } catch (err) {
-    console.info('deflateEnd err: ' + JSON.stringify(err));
+    console.error('deflateEnd err: ' + JSON.stringify(err));
   }
 }
 
@@ -129,7 +133,7 @@ async function inflateFile(src: fs.File, dest: fs.File) {
     let initStatus = zip.inflateInit(strm);
     console.info('inflateInit ret: ' + (await initStatus).valueOf());
   } catch (err) {
-    console.info('inflateInit err: ' + JSON.stringify(err));
+    console.error('inflateInit err: ' + JSON.stringify(err));
   }
   do {
     try {
@@ -143,7 +147,7 @@ async function inflateFile(src: fs.File, dest: fs.File) {
       strm.availableIn = readLen;
       strm.nextIn = inBuf;
     } catch (err) {
-      console.info('readSync err: ' + JSON.stringify(err));
+      console.error('readSync err: ' + JSON.stringify(err));
     }
     do {
       // 设置输出缓冲区
@@ -176,9 +180,9 @@ async function inflateFile(src: fs.File, dest: fs.File) {
   } while (status != zlib.ReturnStatus.STREAM_END.valueOf())  // 循环从文件中读取数据，直到数据全部读取
   try {
     // 释放资源
-    zip.inflateEnd(strm);
+    await zip.inflateEnd(strm);
   } catch (err) {
-    console.info('inflateEnd err: ' + JSON.stringify(err));
+    console.error('inflateEnd err: ' + JSON.stringify(err));
   }
 }
 // [End deflate_and_inflate_004]

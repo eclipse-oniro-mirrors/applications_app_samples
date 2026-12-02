@@ -148,7 +148,7 @@ struct Index {
                     testNapi.napiGetElement<number | string | null | Object>(arr, 3));
                   hilog.info(0x0000, 'testTag', 'Test Node-API napi_get_element arr[4]: %{public}s',
                     JSON.stringify(testNapi.napiGetElement(arr, 4)));
-                  hilog.info(0x0000, 'testTag', 'Test Node-API napi_get_element arr[null]: %{public}s',
+                  hilog.info(0x0000, 'testTag', 'Test Node-API napi_get_element arr[5]: %{public}s',
                     testNapi.napiGetElement<number | string | null | Object>(arr, 5));
                   // [End ark_napi_get_element]
                   this.result = 'napiGetElementSuccess';
@@ -233,7 +233,7 @@ struct Index {
                     // 将arraybuffer转为数组
                     let arr = new Array(new Int8Array(arrBuffer));
                     hilog.info(0x0000, 'Node-API', 'get_typedarray_info_arraybuffer: %{public}s', arr.toString());
-                    hilog.info(0x0000, 'Node-API', 'get_typedarray_info_isIn8Array: %{public}s', testNapi.getTypedarrayInfo(int8Array, InfoType.TYPE).toString());
+                    hilog.info(0x0000, 'Node-API', 'get_typedarray_info_isInt8Array: %{public}s', testNapi.getTypedarrayInfo(int8Array, InfoType.TYPE).toString());
                     hilog.info(0x0000, 'Node-API', 'get_typedarray_info_length: %{public}d', testNapi.getTypedarrayInfo(int8Array, InfoType.LENGTH));
                     hilog.info(0x0000, 'Node-API', 'get_typedarray_info_byte_offset: %{public}d', testNapi.getTypedarrayInfo(int8Array, InfoType.BYTE_OFFSET));
                   } catch (error) {

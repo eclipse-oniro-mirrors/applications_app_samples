@@ -17,8 +17,11 @@
 import { audio } from '@kit.AudioKit'; // 导入audio模块。
 import { BusinessError } from '@kit.BasicServicesKit'; // 导入BusinessError。
 import { fileIo as fs } from '@kit.CoreFileKit'; // 导入文件操作模块。
-import { common, abilityAccessCtrl, PermissionRequestResult } from '@kit.AbilityKit'; // 导入UIAbilityContext。
-// 与使用AudioCapturer开发音频录制功能过程相似,关键区别在于audioCapturerInfo参数和音频数据流向。
+import { common, abilityAccessCtrl } from '@kit.AbilityKit'; // 导入UIAbilityContext。
+// [StartExclude all_VoIPDemoForAudioCapturer]
+import { PermissionRequestResult } from '@kit.AbilityKit';
+// [EndExclude all_VoIPDemoForAudioCapturer]
+// 与使用AudioCapturer开发音频录制功能过程相似，关键区别在于audioCapturerInfo参数和音频数据流向。
 const TAG = 'VoIPDemoForAudioCapturer';
 
 class Options {
@@ -36,8 +39,8 @@ let audioStreamInfo: audio.AudioStreamInfo = {
 };
 let audioCapturerInfo: audio.AudioCapturerInfo = {
   // 需使用通话场景相应的参数。
-  source: audio.SourceType.SOURCE_TYPE_VOICE_COMMUNICATION, // 音源类型:语音通话。
-  capturerFlags: 0 // 音频采集器标志:默认为0即可。
+  source: audio.SourceType.SOURCE_TYPE_VOICE_COMMUNICATION, // 音源类型：语音通话。
+  capturerFlags: 0 // 音频采集器标志：默认为0即可。
 };
 let audioCapturerOptions: audio.AudioCapturerOptions = {
   streamInfo: audioStreamInfo,
@@ -88,7 +91,7 @@ async function initArguments(context: common.UIAbilityContext) {
   }
 }
 
-// 初始化,创建实例,设置监听事件。
+// 初始化，创建实例，设置监听事件。
 async function init() {
   audio.createAudioCapturer(audioCapturerOptions, (err, capturer) => { // 创建AudioCapturer实例。
     if (err) {
@@ -159,7 +162,7 @@ async function stop() {
     // 只有采集器状态为STATE_RUNNING或STATE_PAUSED的时候才可以停止。
     if (audioCapturer.state.valueOf() !== audio.AudioState.STATE_RUNNING &&
       audioCapturer.state.valueOf() !== audio.AudioState.STATE_PAUSED) {
-      console.info('Capturer is not running or paused');
+      console.error('Capturer is not running or paused');
       // [StartExclude all_VoIPDemoForAudioCapturer]
       const infoMsg = `Capturer is not running or paused - Current state: ${audioCapturer.state}`;
       if (globalLogUpdate) {
@@ -193,13 +196,13 @@ async function stop() {
   }
 }
 
-// 销毁实例,释放资源。
+// 销毁实例，释放资源。
 async function release() {
   if (audioCapturer !== undefined) {
-    // 采集器状态不是STATE_RELEASED或STATE_NEW状态,才能release。
+    // 采集器状态不是STATE_RELEASED或STATE_NEW状态，才能release。
     if (audioCapturer.state.valueOf() === audio.AudioState.STATE_RELEASED ||
       audioCapturer.state.valueOf() === audio.AudioState.STATE_NEW) {
-      console.info('Capturer already released');
+      console.error('Capturer already released');
       // [StartExclude all_VoIPDemoForAudioCapturer]
       if (globalLogUpdate) {
         globalLogUpdate('Capturer already released', false);

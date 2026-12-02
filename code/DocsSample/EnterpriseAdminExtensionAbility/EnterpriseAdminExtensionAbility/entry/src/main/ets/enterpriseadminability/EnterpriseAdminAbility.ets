@@ -93,7 +93,7 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
   private async setWifi(isDisallow: boolean) {
     // [EndExclude set_disallowed_policy_wifi]
     try {
-      restrictions.setDisallowedPolicy(this.wantTemp, 'wifi', isDisallow);
+      restrictions.setDisallowedPolicy(this.wantTemp, restrictions.FeatureForDevice.WIFI, isDisallow);
       console.info(isDisallow ? 'disable wifi success.' : 'enable wifi success.');
       // [StartExclude set_disallowed_policy_wifi]
       this.sendResult(CommonEventValue.STATUS_RESULT, isDisallow ?
@@ -114,7 +114,7 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
 
   private async getWifiStatus() {
     try {
-      let ret = restrictions.getDisallowedPolicy(this.wantTemp, 'wifi');
+      let ret = restrictions.getDisallowedPolicy(this.wantTemp, restrictions.FeatureForDevice.WIFI);
       this.sendResult(CommonEventValue.STATUS_WIFI, ret ?
         this.getStringByResource($r('app.string.disabled').id) :
         this.getStringByResource($r('app.string.enabled').id));
@@ -193,7 +193,7 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
 
   // 应用卸载回调方法，应用可在此回调函数中进行事件上报，通知企业管理员。
   onBundleRemoved(bundleName: string) {
-    console.info('EnterpriseAdminAbility onBundleRemoved bundleName' + bundleName);
+    console.info('EnterpriseAdminAbility onBundleRemoved bundleName:' + bundleName);
   }
 
   // 普通设备管理应用激活回调方法，应用可在此回调函数中进行初始化策略设置。
@@ -203,7 +203,7 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
 
   // 普通设备管理应用解除激活回调方法，应用可在此回调函数中通知企业管理员设备已脱管。
   onDeviceAdminDisabled(bundleName: string) {
-    console.info('EnterpriseAdminAbility onDeviceAdminDisabled bundleName' + bundleName);
+    console.info('EnterpriseAdminAbility onDeviceAdminDisabled bundleName:' + bundleName);
   }
 };
 // [End enterprise_admin_extension_ability]

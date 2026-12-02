@@ -22,8 +22,7 @@
 #include "hilog/log.h"
 #include "inputmethod/inputmethod_controller_capi.h"
 
- constexpr int32_t TEXTSIZE = 1024;
-
+constexpr int32_t TEXTSIZE = 1024;
 static std::string g_strText;
 char g_strTextChar[TEXTSIZE];
 int32_t g_strTextCharLen = 0;
@@ -33,7 +32,7 @@ InputMethod_TextEditorProxy *textEditorProxy = nullptr;
 InputMethod_AttachOptions *attachOptions = nullptr;
 InputMethod_InputMethodProxy *inputMethodProxy = nullptr;
 
-void InputMethodDestroy();
+static napi_value InputMethodDestroy(napi_env env, napi_callback_info info);
 
 void InitText()
 {
@@ -167,7 +166,7 @@ int32_t GetTextIndexAtCursorFunc(InputMethod_TextEditorProxy *proxy)
 int32_t ReceivePrivateCommandFunc(InputMethod_TextEditorProxy *proxy, InputMethod_PrivateCommand *privateCommand[],
     size_t size)
 {
-    SetText("处理扩展编辑请求");
+    SetText("处理私有命令请求");
     return 0;
 }
 

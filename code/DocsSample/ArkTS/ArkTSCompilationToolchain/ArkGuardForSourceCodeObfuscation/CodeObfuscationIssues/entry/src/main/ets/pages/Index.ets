@@ -31,24 +31,29 @@ import { Want } from '@kit.AbilityKit';
 import jsonData from './ImportJson.json';
 // [StartExclude import_json]
 // [Start call_myInfo]
-// FileOutside.ts
+// Index.ets
 import { MyInfo } from './FileInside';
   // [StartExclude call_myInfo]
 // [Start ns_import]
-// import.ts
+// Index.ets
 import { NS } from './ExportNs';
   // [StartExclude ns_import]
-// [Start call_addNum]
+// [Start call_NApi]
 // example.ets
 // 混淆前
 import testNapi from 'libentry.so';
-  // [StartExclude call_addNum]
+// [StartExclude call_NApi]
+
 // [Start call_hsp]
 // entry模块
 import { addNum } from 'sharedlibrary';
 
 addNum(1, 2);
 // [End call_hsp]
+
+// [StartExclude call_NApi]
+testNapi.addNum(1, 2);
+// [End call_NApi]
 
 let globalLogUpdate: ((msg: string, isError: boolean) => void) | undefined;
 
@@ -92,7 +97,7 @@ function testPropertyObfuscation() {
 }
 
 // [Start add_call]
-// main.ts
+// Index.ets
 async function loadAndUseAdd() {
   let result: number = 0;
   try {

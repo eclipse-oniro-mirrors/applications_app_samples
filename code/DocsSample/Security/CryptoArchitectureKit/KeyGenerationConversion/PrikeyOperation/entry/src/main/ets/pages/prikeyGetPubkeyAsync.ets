@@ -14,6 +14,7 @@
  */
 // [Start prikey_get_pubkey_async]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { buffer } from '@kit.ArkTS';
 
 function compareUint8Array(a: Uint8Array, b: Uint8Array): boolean {
@@ -69,13 +70,17 @@ async function prikeyGetPubKeyAsync() {
   try {
     let keyPair = rsaGenerator.convertKeySync(null, skDataBlob);
     let priKey = keyPair.priKey;
-    let pubkey = await priKey.getPubKey();
-    let pkBlob = pubkey.getEncoded();
+    let pubKey = await priKey.getPubKey();
+    let pkBlob = pubKey.getEncoded();
     console.info('pk1 bin data: ' + pkBlob.data);
     let ret: boolean = compareUint8Array(pkBlob.data, expectPkdata);
     console.info('result: ' + ret);
-  } catch (e) {
+  } catch (err) {
+    let e: BusinessError = err as BusinessError;
     console.error(`get pubkey from prikey failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude prikey_get_pubkey_async]
+    throw new Error(`get pubkey from prikey failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude prikey_get_pubkey_async]
   }
 }
 // [End prikey_get_pubkey_async]

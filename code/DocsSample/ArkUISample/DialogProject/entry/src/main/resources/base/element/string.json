@@ -134,7 +134,7 @@
     },
     {
       "name": "CustomDialog_ActionSheet",
-      "value": "列表选择弹窗"
+      "value": "列表选择弹出框"
     },
     {
       "name": "CustomDialog_AlertDialog",
@@ -316,6 +316,14 @@
     {
       "name": "OverlayManager_withOrder_des",
       "value": "从API version 18开始，可以通过调用UIContext中getOverlayManager方法获取OverlayManager对象，并利用该对象在指定层级上新增指定节点（addComponentContentWithOrder），层次高的浮层会覆盖在层级低的浮层之上。"
+    },
+    {
+      "name": "OverlayManager_onBackPress_title",
+      "value": "拦截侧滑返回onBackPress"
+    },
+    {
+      "name": "OverlayManager_onBackPress_des",
+      "value": "从API版本 26.0.0开始，在获取OverlayManager时传入OverlayManagerOptions，设置enableBackPressedEvent为true并注册onBackPress回调，即可拦截Overlay的侧滑返回事件，由回调返回值决定事件是否向下层组件传递。"
     },
     {
       "name": "close_dialog",
@@ -610,6 +618,30 @@
       "value": "完整示例。"
     },
     {
+      "name": "CustomdialogWithSystemMaterial_title",
+      "value": "系统材质CustomDialog"
+    },
+    {
+      "name": "CustomdialogWithSystemMaterial_desc",
+      "value": "组件沉浸光感效果会根据设备算力与用户在系统中设置的沉浸光感效果自适应调整，开发者无需额外适配。。"
+    },
+    {
+      "name": "CustomDialogHoverModeExample_title",
+      "value": "悬停态设置dialog"
+    },
+    {
+      "name": "CustomDialogHoverModeExample_desc",
+      "value": "通过CustomDialogControllerOptions中的enableHoverMode属性控制弹出框是否启用悬停态，并通过hoverModeArea属性指定悬停区域。在折叠屏等设备悬停态下，弹出框会显示在指定的半屏区域。"
+    },
+    {
+      "name": "CustomDialogHoverMode_change_text",
+      "value": "Change text"
+    },
+    {
+      "name": "CustomDialogHoverMode_change_text_question",
+      "value": "Whether to change a text?"
+    },
+    {
       "name": "open_windows",
       "value": "打开弹窗"
     },
@@ -746,7 +778,7 @@
       "value": "点我查询弹窗状态:通过自定义组件自带controller"
     },
     {
-      "name": "close_widows",
+      "name": "close_windows",
       "value": "点我关闭弹窗"
     },
     {
@@ -808,6 +840,18 @@
     {
       "name": "BuilderCustomMenu_title",
       "value": "使用@Builder自定义菜单内容"
+    },
+    {
+      "name": "OpenACustomDialog_Title",
+      "value": "打开了一个弹窗"
+    },
+    {
+      "name": "cancel_text",
+      "value": "取消"
+    },
+    {
+      "name": "confirm_text",
+      "value": "确定"
     }
   ]
 }

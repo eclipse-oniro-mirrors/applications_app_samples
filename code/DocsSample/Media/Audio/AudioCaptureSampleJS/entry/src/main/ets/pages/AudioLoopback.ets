@@ -39,14 +39,12 @@ import { BusinessError } from '@kit.BasicServicesKit'; // 导入BusinessError。
 // [StartExclude enable]
 import { common, abilityAccessCtrl, PermissionRequestResult } from '@kit.AbilityKit'; // 导入UIAbilityContext。
 
-const TAG = 'AudioLoopbackDemo';
 // [EndExclude create_AudioLoopback]
 let mode: audio.AudioLoopbackMode = audio.AudioLoopbackMode.HARDWARE;
 let audioLoopback: audio.AudioLoopback | undefined = undefined;
 // [StartExclude create_AudioLoopback]
 let currentReverbPreset: audio.AudioLoopbackReverbPreset = audio.AudioLoopbackReverbPreset.THEATER;
 let currentEqualizerPreset: audio.AudioLoopbackEqualizerPreset = audio.AudioLoopbackEqualizerPreset.FULL;
-// [StartExclude all_audioLoopback]
 let statusChangeCallback = (status: audio.AudioLoopbackStatus) => {
   if (status == audio.AudioLoopbackStatus.UNAVAILABLE_DEVICE) {
     console.info('Audio loopback status is: UNAVAILABLE_DEVICE');
@@ -58,16 +56,13 @@ let statusChangeCallback = (status: audio.AudioLoopbackStatus) => {
     console.info('Audio loopback status is: AVAILABLE_RUNNING');
   }
 };
-// [EndExclude all_audioLoopback]
 
-// [StartExclude all_audioLoopback]
 async function requestMicrophonePermission(context: common.UIAbilityContext): Promise<boolean> {
   let atManager = abilityAccessCtrl.createAtManager();
   let result: PermissionRequestResult = await atManager
     .requestPermissionsFromUser(context, ['ohos.permission.MICROPHONE']);
   return result.authResults[0] === 0;
 }
-// [EndExclude all_audioLoopback]
 
 // 查询能力，创建实例。
 function init(updateCallback?: (msg: string, isError: boolean) => void): void {
@@ -164,6 +159,7 @@ async function setReverbPreset(preset: audio.AudioLoopbackReverbPreset, updateCa
         }
         // [EndExclude set_ReverbPreset]
         // [EndExclude all_audioLoopback]
+        // 获取当前的混响模式，防止设置失败。
         currentReverbPreset = preset;
       } else {
         console.error('Failed to set reverb preset.');
@@ -215,6 +211,7 @@ async function setEqualizerPreset(preset: audio.AudioLoopbackEqualizerPreset, up
         }
         // [EndExclude set_EqualizerPreset]
         // [EndExclude all_audioLoopback]
+        // 获取当前的均衡器类型，防止设置失败。
         currentEqualizerPreset = preset;
       } else {
         console.error('Failed to set equalizer preset.');

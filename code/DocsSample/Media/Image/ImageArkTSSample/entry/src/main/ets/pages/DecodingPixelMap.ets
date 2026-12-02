@@ -26,9 +26,9 @@ import { UIComponentsBuilder } from '../tools/components';
 import { Router } from '@ohos.arkui.UIContext';
 
 const router = new Router();
-// 创建 UIComponentsBuilder 实例
+// 创建 UIComponentsBuilder 实例。
 const uiComponents = new UIComponentsBuilder();
-let fileName: string = 'test.jpeg'; // 根据解码需求选择不同的解码资源进行解码
+let fileName: string = 'test.jpeg'; // 根据解码需求选择不同的解码资源进行解码。
 
 @Entry
 @Component
@@ -42,13 +42,36 @@ struct DecodingPixelmap {
   @State visible: Visibility = Visibility.Hidden;
 
   // [Start release_pixelMapDecoder]
-  async release(pixelMap: image.PixelMap | undefined, imageSource: image.ImageSource | undefined) {
-    await pixelMap?.release();
-    pixelMap = undefined;
-    await imageSource?.release();
-    imageSource = undefined;
+  async release() {
+    try {
+      await this.pixelMap?.release();
+    } catch (error) {
+      console.error(`Failed to release PixelMap: ${error}.`);
+    } finally {
+      this.pixelMap = undefined;
+    }
+
+    try {
+      await this.imageSource?.release();
+    } catch (error) {
+      console.error(`Failed to release ImageSource: ${error}.`);
+    } finally {
+      this.imageSource = undefined;
+    }
   }
   // [End release_pixelMapDecoder]
+
+  // [Start release_imageSource]
+  async release_imageSource() {
+    try {
+      await this.imageSource?.release();
+    } catch (error) {
+      console.error(`Failed to release ImageSource: ${error}.`);
+    } finally {
+      this.imageSource = undefined;
+    }
+  }
+  // [End release_imageSource]
 
   build() {
     Column() {
@@ -159,7 +182,7 @@ struct DecodingPixelmap {
           .width('50%')
           .margin(10)
         Button('资源释放').onClick(async () => {
-          this.release(this.pixelMap, this.imageSource);
+          await this.release();
           this.visible = Visibility.None;
           this.infoVisible = Visibility.None;
         })

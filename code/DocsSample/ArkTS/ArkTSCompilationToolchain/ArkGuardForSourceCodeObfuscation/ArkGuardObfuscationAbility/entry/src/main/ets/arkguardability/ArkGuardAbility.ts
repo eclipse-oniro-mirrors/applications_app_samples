@@ -127,7 +127,7 @@ function add(a: number, b: number) {
 // [End optionExample_removeLog1]
 
 // [Start optionExample_removeLog2]
-console.info("in tolevel");
+console.info("in toplevel");
 // [End optionExample_removeLog2]
 
 // [Start optionExample_removeLog3]
@@ -226,7 +226,7 @@ enum Color01 {
   BLUE01
 }
 
-// 保留枚举名指定的枚举成员名
+// 保留枚举名和指定的枚举成员名
 enum Color02 {
   RED02,
   // @KeepSymbol
@@ -318,12 +318,12 @@ export class MyClass08 {
 // [EndExclude optionExample_keepPropertyName3]
 let jsonProp = jsonData.jsonProperty; // jsonProperty应该被保留
 
-class jsonTest {
+class JsonTest {
   prop1: string = '';
-  prop2: number = 0
+  prop2: number = 0;
 }
 
-let obj = new jsonTest();
+let obj = new JsonTest();
 const jsonStr = JSON.stringify(obj); // prop1 和 prop2 会被混淆，应该被保留
 // [End optionExample_keepPropertyName3]
 
@@ -373,7 +373,7 @@ export namespace Ns {
 // [End optionExample_keepGlobalName]
 
 // [Start optionExample_keepFileName]
-// main.ts
+// ArkGuardAbility.ts
 const moduleName = './DynamicImportFile'; // moduleName对应的路径名DynamicImportFile应该被保留
 async function func2() {
   const modules = await import(moduleName);

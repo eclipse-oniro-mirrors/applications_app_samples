@@ -14,8 +14,7 @@
  */
 
 // /pages/Index.ets
-import { NodeController, FrameNode, RenderNode, DrawContext } from '@kit.ArkUI';
-import { UIContext } from '@kit.ArkUI';
+import { NodeController, FrameNode, RenderNode, DrawContext, UIContext } from '@kit.ArkUI';
 // [Start arkts_theme_font_import]
 import { text } from '@kit.ArkGraphics2D';
 // [End arkts_theme_font_import]
@@ -38,19 +37,19 @@ class MyRenderNode extends RenderNode {
     // 创建一个段落样式对象，以设置排版风格
     let myParagraphStyle: text.ParagraphStyle = {
       textStyle: myTextStyle,
-      align: 3,
-      wordBreak:text.WordBreak.NORMAL
+      align: text.TextAlign.JUSTIFY,
+      wordBreak: text.WordBreak.NORMAL
     };
     // 创建一个段落生成器
-    let paragraphGraphBuilder = new text.ParagraphBuilder(myParagraphStyle, fontCollection);
+    let paragraphBuilder = new text.ParagraphBuilder(myParagraphStyle, fontCollection);
     // [End arkts_theme_font_text_style]
     // [Start arkts_theme_font_build]
     // 在段落生成器中设置文本样式
-    paragraphGraphBuilder.pushStyle(myTextStyle);
+    paragraphBuilder.pushStyle(myTextStyle);
     // 在段落生成器中设置文本内容
-    paragraphGraphBuilder.addText("Hello World. \nThis is the theme font.");
+    paragraphBuilder.addText("Hello World. \nThis is the theme font.");
     // 通过段落生成器生成段落
-    let paragraph = paragraphGraphBuilder.build();
+    let paragraph = paragraphBuilder.build();
     // [End arkts_theme_font_build]
     // 布局
     paragraph.layoutSync(2500);

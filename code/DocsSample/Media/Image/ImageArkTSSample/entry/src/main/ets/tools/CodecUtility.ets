@@ -39,7 +39,8 @@ export function isFormatSupported(format: string): boolean {
 // [Start create_picturePackOpts]
 let packOpts: image.PackingOption = {
   format: 'image/jpeg',
-  quality: 95,
+  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  quality: 90,
   needsPackProperties: true
 };
 // [End create_picturePackOpts]
@@ -102,7 +103,8 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
   const imagePackerApi = image.createImagePacker();
   // [End create_packer]
   // [Start create_packOpts]
-  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 95 };
+  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   // [End create_packOpts]
   // [Start packOpts_isHdr]
   // 资源本身为hdr且设备支持HDR编码则会编码为hdr内容(需要资源本身为hdr且设备支持HDR编码，支持jpeg格式)。
@@ -110,7 +112,7 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
   // [End packOpts_isHdr]
   try{
     let data = await imagePackerApi.packToData(pixelMap, packOpts);
-    // data 为编码获取到的文件流，写入文件保存即可得到一张图片。
+    // data为编码获取到的文件流，写入文件保存即可得到一张图片。
     // [StartExclude copyData_toShow]
     copyData = new ArrayBuffer(0);
     copyData = data;
@@ -124,7 +126,8 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
 // [Start packToData_imageSource]
 async function packToDataFromImageSource(imageSource : image.ImageSource) {
   const imagePackerApi = image.createImagePacker();
-  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 95 };
+  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   try {
     let data = await imagePackerApi.packToData(imageSource, packOpts);
     // data 为编码获取到的文件流，写入文件保存即可得到一张图片。
@@ -141,7 +144,8 @@ async function packToDataFromImageSource(imageSource : image.ImageSource) {
 // [Start packToFile_pixelMap]
 async function packToFileFromPixelMap(context : Context, pixelMap : image.PixelMap) {
   const imagePackerApi = image.createImagePacker();
-  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 95 };
+  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   const path : string = context.cacheDir + '/pixel_map.jpg';
   let file: fileIo.File | undefined = undefined;
   try {
@@ -160,7 +164,8 @@ async function packToFileFromPixelMap(context : Context, pixelMap : image.PixelM
 // [Start packToFile_imageSource]
 async function packToFileFromImageSource(context : Context, imageSource : image.ImageSource) {
   const imagePackerApi = image.createImagePacker();
-  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 95 };
+  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   const filePath : string = context.cacheDir + '/image_source.jpg';
   let file: fileIo.File | undefined = undefined;
   try {
@@ -285,7 +290,7 @@ export class ImageInterfaceCalled {
     };
 
     try {
-      // 生成 pixelMap 并返回
+      // 生成pixelMap并返回。
       const pixelMap = await imageSource.createPixelMap(decodingOptions);
       if (pixelMap) {
         console.info('Create PixelMap successfully.');
@@ -294,7 +299,7 @@ export class ImageInterfaceCalled {
         console.info(`Create PixelMap successfully with imageInfo.isHdr: ${imageInfo.isHdr}.`);
         return pixelMap;
       } else {
-        console.info('Create PixelMap failed.');
+        console.error('Create PixelMap failed.');
         return undefined;
       }
     } catch (error) {
@@ -305,7 +310,7 @@ export class ImageInterfaceCalled {
   // [End create_pixelMap]
 
   // [Start create_picture]
-  async createPicture(imageSource : image.ImageSource | undefined, isReturnAux: Boolean)
+  async createPicture(imageSource : image.ImageSource | undefined, isReturnAux: boolean)
     : Promise<image.PixelMap | undefined | image.Picture> {
     // 配置解码选项参数。
     let options: image.DecodingOptionsForPicture = {
@@ -316,9 +321,9 @@ export class ImageInterfaceCalled {
     try {
       let picture = await imageSource?.createPicture(options);
       if (picture) {
-        // 返回解码后获取到的辅助图
+        // 返回解码后获取到的辅助图。
         if (isReturnAux) {
-          // type为解码参数中包含的辅助图类型
+          // type为解码参数中包含的辅助图类型。
           let type: image.AuxiliaryPictureType = image.AuxiliaryPictureType.GAINMAP;
           let auxPicture: image.AuxiliaryPicture | null = picture.getAuxiliaryPicture(type);
           // 获取辅助图信息。
@@ -346,7 +351,7 @@ export class ImageInterfaceCalled {
           }
           return returnPixelMap;
         } else {
-          return picture; // 返回解码后获取到的picture
+          return picture; // 返回解码后获取到的picture。
         }
       }
       return returnPixelMap;
@@ -481,7 +486,7 @@ export class ImageInterfaceCalled {
       packing(picture, packOpts);
     }
     let packedSource: image.ImageSource | undefined = undefined;
-    // 将编码获取到的文件流data进行解码，用于显示编码后解码的pixelMap
+    // 将编码获取到的文件流data进行解码，用于显示编码后解码的pixelMap。
     if (copyData && imageInfo) {
       let ops: image.SourceOptions = {
         sourceDensity: 95,
@@ -511,7 +516,7 @@ export class ImageInterfaceCalled {
       filePath = context.cacheDir + '/picture.jpg';
     }
     let packedImageSource: image.ImageSource | undefined = undefined;
-    // 将编码获取到的文件file进行解码，用于显示编码后解码的pixelMap
+    // 将编码获取到的文件file进行解码，用于显示编码后解码的pixelMap。
     if (filePath) {
       packedImageSource = image.createImageSource(filePath);
       return await packedImageSource.createPixelMap();
@@ -525,24 +530,23 @@ export class ImageInterfaceCalled {
       console.error('imageSource is undefined.');
       return undefined;
     }
-    await imageSource.createImageRawData().then((data: image.ImageRawData) => {
-      let array: Uint16Array = new Uint16Array();
+    try {
+      const data = await imageSource.createImageRawData();
       if (data.bitsPerPixel == 16 && data.buffer) {
-        array = new Uint16Array(data.buffer);
+        let array: Uint16Array = new Uint16Array(data.buffer);
+        let length = array.byteLength.valueOf();
+        console.info(`uint16Array length: ${length}`);
+        let value: string = '';
+        for (let i = 0; i < array.length && i < 10; i++) {
+          value += array[i] + ', ';
+        }
+        console.info(`get dng rawdata is:${value}.`);
       }
-      let length = array.byteLength.valueOf();
-      console.info(`uint16Array length: ${length}`);
-      let value: string = '';
-      for (let i = 0; i < array.length && i < 10; i++) {
-        value += array[i] + ', ';
-      }
-      console.info(`get dng rawdata is:${value}.`);
       return data;
-    }).catch((err: BusinessError) => {
+    } catch (err) {
       console.error(`get dng rawdata failed.err: ${JSON.stringify(err)}`);
       return undefined;
-    })
-    return undefined;
+    }
   }
   // [End createImageRawData]
 
@@ -559,10 +563,10 @@ export class ImageInterfaceCalled {
       if (imageMetadata.gifMetadata != undefined) {
         console.info(`GIF_DELAY_TIME: ${JSON.stringify(imageMetadata.gifMetadata?.delayTime)}`);
       }
-      return imageMetadata
+      return imageMetadata;
     } catch (error) {
       console.error(`ReadImageMetadata failed, error.code: ${error.code},
-                 error.message: ${error.message}`)
+                 error.message: ${error.message}`);
       return undefined;
     }
   }
@@ -584,7 +588,7 @@ export class ImageInterfaceCalled {
       return imageMetadata;
     } catch (error) {
       console.error(`ReadImageMetadataByType failed, error.code: ${error.code},
-                 error.message: ${error.message}`)
+                 error.message: ${error.message}`);
       return undefined;
     }
   }

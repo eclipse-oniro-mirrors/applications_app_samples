@@ -15,7 +15,10 @@
 
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+// [Start hiretrieval_import_sample_code]
+import { BusinessError } from '@kit.BasicServicesKit';
 import { hiRetrieval } from '@kit.PerformanceAnalysisKit';
+// [End hiretrieval_import_sample_code]
 import { window } from '@kit.ArkUI';
 
 const DOMAIN = 0x0000;
@@ -61,7 +64,7 @@ export default class EntryAbility extends UIAbility {
         deviceModel: "M70",
       };
       hiRetrieval.participate(cfg);
-      // 执行应用报告灰度采集任务
+      // 执行应用灰度采集任务
       hiRetrieval.run();
     } catch (err) {
       hilog.error(DOMAIN, 'testTag', 'hiretrieval error: %{public}s', JSON.stringify(err));

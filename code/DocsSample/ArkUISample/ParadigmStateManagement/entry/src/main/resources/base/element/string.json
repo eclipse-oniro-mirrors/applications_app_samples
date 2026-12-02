@@ -101,6 +101,14 @@
       "value": "@Extend使用场景2"
     },
     {
+      "name": "extend_version_condition",
+      "value": "@Extend使用版本隔离"
+    },
+    {
+      "name": "extend_nested",
+      "value": "@Extend同类嵌套"
+    },
+    {
       "name": "local",
       "value": "@Local装饰器：组件内部状态"
     },
@@ -171,6 +179,14 @@
     {
       "name": "local_question_expected_effect",
       "value": "状态管理V2中使用animateTo动画效果异常--使用applySync接口实现预期的显示效果"
+    },
+    {
+      "name": "local_animate_to_v2_problem",
+      "value": "状态管理V2中使用animateTo动画效果异常示例"
+    },
+    {
+      "name": "local_apply_sync_effect",
+      "value": "使用applySync接口实现预期动画效果"
     },
     {
       "name": "persistenceV2",
@@ -325,6 +341,10 @@
       "value": "传入undefined时，@Provide装饰的变量使用本地默认值进行初始化"
     },
     {
+      "name": "provide_consume_builder_node",
+      "value": "@Provide/@Consume跨BuilderNode支持"
+    },
+    {
       "name": "link",
       "value": "@Link装饰器：父子双向同步"
     },
@@ -347,6 +367,10 @@
     {
       "name": "migration_data_object_variables",
       "value": "数据对象状态变量的迁移指导"
+    },
+    {
+      "name": "migration_sync_dollar_dollar",
+      "value": "系统组件参数双向同步V1实现（$$语法）"
     },
     {
       "name": "migration_nested_object_properties",
@@ -487,6 +511,10 @@
     {
       "name": "monitor_problem_state_change_use_addMonitor",
       "value": "@Monitor常见问题：无法监听变量从可访问变为不可访问和从不可访问变为可访问"
+    },
+    {
+      "name": "state_management_introduce",
+      "value": "状态管理原理介绍"
     },
     {
       "name": "state",

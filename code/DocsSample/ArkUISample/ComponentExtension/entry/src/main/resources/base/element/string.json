@@ -35,6 +35,14 @@
     {
       "name": "StylesDecorator2",
       "value": "StylesDecoratorTwo"
+    },
+    {
+      "name": "StylesVersionCondition",
+      "value": "StylesVersionCondition"
+    },
+    {
+      "name": "StylesNested",
+      "value": "StylesNested"
     }
   ]
 }

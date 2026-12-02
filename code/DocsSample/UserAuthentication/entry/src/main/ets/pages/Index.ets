@@ -73,6 +73,7 @@ enum PageIndex {
   CREDENTIAL_QUERIES = 6, // 查询凭据页面的索引值
   SIMULATION_VALIDATION = 7, // 模拟认证页面的索引值
   AUTH_LOCK_STATE_QUERIES = 8, // 查询认证冻结状态页面的索引值
+  USER_RECOGNITION = 9, // 用户识别页面的索引值
 };
 
 enum ResultIndex {
@@ -84,18 +85,20 @@ enum ResultIndex {
   CANCEL = 5, // 实例5结果的索引值
   CUSTOMIZE = 6, // 实例6结果的索引值
   QUERY_CREDENTIALS = 7, // 能力查询结果的索引值
-  PERCEIVE_ADJUST = 8 // 感知和调整认证过程的索引值
+  PERCEIVE_ADJUST = 8, // 感知和调整认证过程的索引值
+  USER_RECOGNITION = 9 // 用户识别的索引值
 };
 
 @Entry
 @Component
 struct Index {
   @State currentIndex: number = 0; // 最开始索引页面为第一页
-  @State result: string[] = new Array(8).fill('wait');
+  @State result: string[] = new Array(10).fill('wait');
   @State credentialDigest: string = '';
   @State whetherSupport: Resource = $r('app.string.waitQuery');
   @State credentialValue: string = '';
   @State authLockStateContent : string = '';
+  @State recognitionResult : string = '';
   SPACE_GAP: number = 5; // Row组件间隙
 
   /*
@@ -430,11 +433,9 @@ struct Index {
         try {
           Logger.info('userAuthInstance callback.');
           this.result[ResultIndex.PERCEIVE_ADJUST] = (`${authTipInfo.tipType}`);
-          // 认证完成后取消订阅
-          userAuthInstance.off('result');
         } catch (error) {
           const err: BusinessError = error as BusinessError;
-          Logger.error(`onResult failed, code: ${err?.code}, Message: ${err?.message}`);
+          Logger.error(`onAuthTip failed, code: ${err?.code}, Message: ${err?.message}`);
         }
       });
       // 开始认证
@@ -566,7 +567,7 @@ struct Index {
     try {
       Logger.info(`get auth lock state start`);
       const authLockState : userAuth.AuthLockState = await userAuth.getAuthLockState(userAuth.UserAuthType.PIN);
-      if (authLockState.lockoutDuration === userAuth.PERMANENT_LOCKOUT_DURATION) {
+      if (authLockState.isLocked && authLockState.lockoutDuration === userAuth.PERMANENT_LOCKOUT_DURATION) {
         Logger.info('the authentication of given authType is permanent locked.');
       }
       const authLockStateContent : string = JSON.stringify(authLockState);
@@ -580,6 +581,22 @@ struct Index {
   }
 
   // [End obtain_auth_lock_state_capabilities]
+
+  /*
+   * obtain-user-recognition-result.md
+   * 查询和订阅用户识别结果
+   * */
+  // [Start user_recognition_result]
+  // The API 26 public SDK removed getUserRecognitionMgr / UserRecognitionResult /
+  // UserRecognitionResultCallback (passive recognition); keep the entry and report unsupported.
+  async obtainingUserRecognitionResult(): Promise<string> {
+    const message: string = 'user recognition is not supported by current SDK (API 26).';
+    Logger.info(message);
+    return message;
+  }
+
+  // [End user_recognition_result]
+
   comprehensiveFeatures() {
     let reuseUnlockResult: userAuth.ReuseUnlockResult = {
       reuseMode: userAuth.ReuseMode.AUTH_TYPE_RELEVANT,
@@ -637,6 +654,7 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.query'))
+              .id('queryCapabilityBtn')
               .onClick(() => {
                 if (this.obtainingSupported()) {
                   this.result[ResultIndex.WHETHER_SUPPORTED] = 'Support';
@@ -645,6 +663,7 @@ struct Index {
                 }
               })
             Text(this.result[ResultIndex.WHETHER_SUPPORTED])
+              .id('capabilityResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -657,10 +676,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example1'))
+              .id('example1Btn')
               .onClick(async () => {
                 this.initiatingUserAuthentication1();
               })
             Text(this.result[ResultIndex.EXAMPLE_1])
+              .id('example1Result')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
             Blank()
@@ -670,10 +691,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example2'))
+              .id('example2Btn')
               .onClick(async () => {
                 this.initiatingUserAuthentication2();
               })
             Text(this.result[ResultIndex.EXAMPLE_2])
+              .id('example2Result')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -686,10 +709,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example3'))
+              .id('example3Btn')
               .onClick(() => {
                 this.initiatingUserAuthentication3();
               })
             Text(this.result[ResultIndex.EXAMPLE_3])
+              .id('example3Result')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
             Blank()
@@ -699,10 +724,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example4'))
+              .id('example4Btn')
               .onClick(() => {
                 this.initiatingUserAuthentication4();
               })
             Text(this.result[ResultIndex.EXAMPLE_4])
+              .id('example4Result')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -715,10 +742,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example5'))
+              .id('cancelAuthBtn')
               .onClick(async () => {
                 this.cancelingUserAuthentication();
               })
             Text(this.result[ResultIndex.CANCEL])
+              .id('cancelResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -731,10 +760,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example6'))
+              .id('perceiveAdjustBtn')
               .onClick(async () => {
                 this.perceiveAndAdjustAuthentication();
               })
             Text(this.result[ResultIndex.PERCEIVE_ADJUST])
+              .id('perceiveResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -747,10 +778,12 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.example6'))
+              .id('customAuthBtn')
               .onClick(() => {
                 this.applyingCustomAuthentication();
               })
             Text(this.result[ResultIndex.CUSTOMIZE])
+              .id('customResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -763,6 +796,7 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.query'))
+              .id('queryCredentialBtn')
               .onClick(() => {
                 if (this.obtainingEnrolledCredentialInformation()) {
                   this.credentialDigest = 'credentialDigest is ' + this.obtainingEnrolledCredentialInformation();
@@ -771,6 +805,7 @@ struct Index {
                 }
               })
             Text(this.credentialDigest)
+              .id('credentialResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
@@ -779,6 +814,7 @@ struct Index {
         TabContent() {
           Column() {
             Button($r('app.string.refreshSupported'))
+              .id('refreshSupportBtn')
               .onClick(() => {
                 if (this.obtainingSupported()) {
                   this.whetherSupport = $r('app.string.queryPass');
@@ -788,16 +824,19 @@ struct Index {
               })
               .margin($r('app.float.size_10'))
             Text(this.whetherSupport)
+              .id('supportResult')
               .fontSize($r('app.float.size_20'))
               .textAlign(TextAlign.Center)
             Blank()
               .height('10%')
             Row({ space: this.SPACE_GAP }) {
               Button($r('app.string.customLogin'))
+                .id('customLoginBtn')
                 .onClick(() => {
                   this.comprehensiveFeatures();
                 })
               Button($r('app.string.simpleLogin'))
+                .id('simpleLoginBtn')
                 .onClick(() => {
                   this.initiatingUserAuthentication2();
                 })
@@ -811,6 +850,7 @@ struct Index {
               .fontSize($r('app.float.size_20'))
               .textAlign(TextAlign.Center)
             Button($r('app.string.refreshTheCredentials'))
+              .id('refreshCredentialBtn')
               .onClick(() => {
                 try {
                   let enrolledState = userAuth.getEnrolledState(userAuth.UserAuthType.PIN);
@@ -823,6 +863,7 @@ struct Index {
               })
               .margin($r('app.float.size_10'))
             Text(this.credentialValue)
+              .id('credentialValueResult')
               .fontSize($r('app.float.size_20'))
               .textAlign(TextAlign.Center)
           }
@@ -837,16 +878,38 @@ struct Index {
               .textAlign(TextAlign.Center)
               .fontSize($r('app.float.size_20'))
             Button($r('app.string.query'))
+              .id('queryLockStateBtn')
               .onClick(() => {
                 this.obtainingAuthLockState().then((result : string) => {
                   this.authLockStateContent = result;
                 })
               })
             Text(this.authLockStateContent)
+              .id('lockStateResult')
               .fontSize($r('app.float.size_40'))
               .textAlign(TextAlign.Center)
           }
         }.tabBar(this.tabBuilder($r('app.string.queryAuthLockStateTitle'), PageIndex.AUTH_LOCK_STATE_QUERIES, 'queryAuthLockState'))
+
+        TabContent() {
+          Column() {
+            Text($r('app.string.userRecognition'))
+              .width('70%')
+              .textAlign(TextAlign.Center)
+              .fontSize($r('app.float.size_20'))
+            Button($r('app.string.query'))
+              .id('queryRecognitionBtn')
+              .onClick(() => {
+                this.obtainingUserRecognitionResult().then((result : string) => {
+                  this.recognitionResult = result;
+                })
+              })
+            Text(this.recognitionResult)
+              .id('recognitionResult')
+              .fontSize($r('app.float.size_40'))
+              .textAlign(TextAlign.Center)
+          }
+        }.tabBar(this.tabBuilder($r('app.string.userRecognitionTitle'), PageIndex.USER_RECOGNITION, 'userRecognition'))
       }
       .vertical(false)
       .barMode(BarMode.Fixed)

@@ -17,8 +17,16 @@ import { CompletedRoutableCard } from '../../common/Card';
 
 import { Route } from '../../common/Route';
 import resource from '../../common/resource';
-import { textInputControllerCloseKeyboard } from './TextInputControllerCloseKeyboard';
-import { requestFocusCloseKeyBoard } from './RequestFocusCloseKeyBoard';
+import { TextInputControllerCloseKeyboard } from './TextInputControllerCloseKeyboard';
+import { RequestFocusCloseKeyBoard } from './RequestFocusCloseKeyBoard';
+import { RequestFocusShowKeyboard } from './RequestFocusShowKeyboard';
+import { TabKeyFocusShowKeyboard } from './TabKeyFocusShowKeyboard';
+import { CloseButtonClickKeyboard } from './CloseButtonClickKeyboard';
+import { DragTextCloseKeyboard } from './DragTextCloseKeyboard';
+import { PageChangeSource } from './PageChangeSource';
+import { ListScrollClearFocus } from './ListScrollClearFocus';
+import { EmptyCustomKeyboard } from './EmptyCustomKeyboard';
+import { KeepEditableStateOnSubmit } from './KeepEditableStateOnSubmit';
 
 export const KEYBOARD_ROUTE_PREFIX: string = 'KeyBoard';
 
@@ -32,6 +40,46 @@ const routes: Route[] = [
     name: `${KEYBOARD_ROUTE_PREFIX}/RequestFocusCloseKeyBoard`,
     title: resource.resourceToString($r('app.string.RequestFocusCloseKeyBoard_title')),
     description: $r('app.string.RequestFocusCloseKeyBoard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/RequestFocusShowKeyboard`,
+    title: resource.resourceToString($r('app.string.RequestFocusShowKeyboard_title')),
+    description: $r('app.string.RequestFocusShowKeyboard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/TabKeyFocusShowKeyboard`,
+    title: resource.resourceToString($r('app.string.TabKeyFocusShowKeyboard_title')),
+    description: $r('app.string.TabKeyFocusShowKeyboard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/CloseButtonClickKeyboard`,
+    title: resource.resourceToString($r('app.string.CloseButtonClickKeyboard_title')),
+    description: $r('app.string.CloseButtonClickKeyboard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/DragTextCloseKeyboard`,
+    title: resource.resourceToString($r('app.string.DragTextCloseKeyboard_title')),
+    description: $r('app.string.DragTextCloseKeyboard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/PageChangeSource`,
+    title: resource.resourceToString($r('app.string.PageChangeSource_title')),
+    description: $r('app.string.PageChangeSource_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/ListScrollClearFocus`,
+    title: resource.resourceToString($r('app.string.ListScrollClearFocus_title')),
+    description: $r('app.string.ListScrollClearFocus_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/EmptyCustomKeyboard`,
+    title: resource.resourceToString($r('app.string.EmptyCustomKeyboard_title')),
+    description: $r('app.string.EmptyCustomKeyboard_title')
+  },
+  {
+    name: `${KEYBOARD_ROUTE_PREFIX}/KeepEditableStateOnSubmit`,
+    title: resource.resourceToString($r('app.string.KeepEditableStateOnSubmit_title')),
+    description: $r('app.string.KeepEditableStateOnSubmit_title')
   }
 ];
 
@@ -40,9 +88,25 @@ export function ManageKeyBoardDestination(name: string) {
   if (name === KEYBOARD_ROUTE_PREFIX) {
     ManageKeyBoardExample();
   } else if (name === routes[0].name) {
-    textInputControllerCloseKeyboard();
+    TextInputControllerCloseKeyboard();
   } else if (name === routes[1].name) {
-    requestFocusCloseKeyBoard();
+    RequestFocusCloseKeyBoard();
+  } else if (name === routes[2].name) {
+    RequestFocusShowKeyboard();
+  } else if (name === routes[3].name) {
+    TabKeyFocusShowKeyboard();
+  } else if (name === routes[4].name) {
+    CloseButtonClickKeyboard();
+  } else if (name === routes[5].name) {
+    DragTextCloseKeyboard();
+  } else if (name === routes[6].name) {
+    PageChangeSource();
+  } else if (name === routes[7].name) {
+    ListScrollClearFocus();
+  } else if (name === routes[8].name) {
+    EmptyCustomKeyboard();
+  } else if (name === routes[9].name) {
+    KeepEditableStateOnSubmit();
   }
 }
 

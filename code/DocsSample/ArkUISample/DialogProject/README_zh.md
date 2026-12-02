@@ -99,10 +99,13 @@ entry/src/main/ets/
 |   |       |---CustomDialogComponentWithTransition.ets
 |   |       |---CustomDialogWithKeyboardAvoidDistance.ets
 |   |       |---OpenDialogAndUpdate.ets
+|   |       |---openCustomDialogWithSystemMaterial.ets
+|   |       |---CustomDialogHoverModeExample.ets          //悬停态设置dialog
 |   |---OverlayManager                        //设置浮层
 |   |       |---Index.ets
 |   |       |---OverlayManagerAlertDialog.ets
 |   |       |---OverlayManagerComponent.ets
+|   |       |---OverlayManagerOnBackPress.ets
 |   |       |---OverlayManagerWithOrder.ets
 |   |---popup                                 //气泡提示
 |   |       |---ButtonPopup.ets
@@ -139,6 +142,8 @@ entry/src/ohosTest/
     * 可以通过配置promptAction.BaseDialogOptions类型中的isModal属性来实现模态和非模态弹窗，详细说明可参考[弹窗的种类](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/arkts-dialog-overview.md#弹窗的种类)。
 
     * 当isModal为true时，弹出框为模态弹窗，且弹窗周围的蒙层区不支持透传。isModal为false时，弹出框为非模态弹窗，且弹窗周围的蒙层区可以透传。因此如果需要同时允许弹出框的交互和弹出框外页面的交互行为，需要将弹出框设置为非模态。
+
+    * 通过CustomDialogControllerOptions中的enableHoverMode属性控制弹出框是否启用悬停态，并通过hoverModeArea属性指定悬停区域。在折叠屏等设备悬停态下，弹出框会显示在指定的半屏区域。代码参考[CustomDialogHoverModeExample.ets](entry/src/main/ets/pages/opencustomdialog/CustomDialogHoverModeExample.ets)。
 
 2. 基础自定义弹出框 (CustomDialog)
 
@@ -197,6 +202,8 @@ entry/src/ohosTest/
     * 显示一个始终在屏幕左侧的悬浮球，点击可以弹出alertDialog弹窗。代码参考[OverlayManagerAlertDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerAlertDialog.ets)。
 
     * 调用UIContext中getOverlayManager方法获取OverlayManager对象，并利用该对象在指定层级上新增指定节点（addComponentContentWithOrder），层次高的浮层会覆盖在层级低的浮层之上。代码参考[OverlayManagerWithOrder.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerWithOrder.ets)。
+
+    * 从API版本 26.0.0开始，在获取OverlayManager时传入OverlayManagerOptions，设置enableBackPressedEvent为true并注册onBackPress回调，即可拦截Overlay的侧滑返回事件，由回调返回值决定事件是否向下层组件传递。代码参考[OverlayManagerOnBackPress.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerOnBackPress.ets)。
 
 8. 弹出框蒙层控制（MaskDialog）
 

@@ -27,7 +27,7 @@ function testHiDebugArk() {  // 按照需要调用的接口实现
   try {
     hilog.info(0x0000, 'testTag', `getSystemCpuUsage: ${hidebug.getSystemCpuUsage()}`);
   } catch (error) {
-    hilog.info(0x0000, 'testTag', `error code: ${(error as BusinessError).code},
+    hilog.error(0x0000, 'testTag', `error code: ${(error as BusinessError).code},
       error msg: ${(error as BusinessError).message}`);
   }
 }
@@ -41,12 +41,16 @@ function testBackTraceJsFrame(i : number) : void {
   return testNapi.testBackTrace();
 }
 
-function testBackTrace() : void {
+function testHiDebugBackTrace() : void {
   testBackTraceJsFrame(3);
 }
 
 function testGetThreadCpuUsage() : void {
   testNapi.testGetThreadCpuUsage();
+}
+
+function testAsyncContext() : void {
+  testNapi.testAsyncContext();
 }
 // [End TestHidebugNdk_Function]
 
@@ -90,7 +94,18 @@ struct Index {
           .width('60%')
           .height('5%')
           // 添加点击事件
-          .onClick(testBackTrace);
+          .onClick(testHiDebugBackTrace);
+
+        Button('testAsyncContext')
+          .type(ButtonType.Capsule)
+          .margin({
+            top: 20
+          })
+          .backgroundColor('#0D9FFB')
+          .width('60%')
+          .height('5%')
+          // 添加点击事件
+          .onClick(testAsyncContext);
         // [End TestHidebugNdk_Buttons]
       }
       .width('100%')

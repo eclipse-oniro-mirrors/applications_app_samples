@@ -21,7 +21,7 @@
     "mainElement": "EntryAbility",
     "deviceTypes": [
       "default",
-      "tablet",
+      "tablet"
     ],
     "deliveryWithInstall": true,
     "installationFree": false,
@@ -32,6 +32,14 @@
         "grantMode": "system_grant",
         "availableLevel": "normal",
         "provisionEnable": true,
+        "distributedSceneEnable": false,
+        "label": "$string:EntryAbility_label"
+      },
+      {
+        "name": "ohos.permission.ACCESS_USER_PASSIVE_RECOGNITION",
+        "grantMode": "system_grant",
+        "availableLevel": "normal",
+        "provisionEnable": false,
         "distributedSceneEnable": false,
         "label": "$string:EntryAbility_label"
       }
@@ -85,6 +93,9 @@
       },
       {
         "name": "ohos.access.permission.SECURITY_RESTRICTIONS"
+      },
+      {
+        "name": "ohos.permission.ACCESS_USER_PASSIVE_RECOGNITION"
       }
     ]
   }

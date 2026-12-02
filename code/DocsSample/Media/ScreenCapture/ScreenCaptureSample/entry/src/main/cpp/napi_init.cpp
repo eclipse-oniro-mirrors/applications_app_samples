@@ -46,8 +46,8 @@ void OpenFile(std::string fileName)
 void OpenFile02()
 {
     // 获取沙箱路径。
-    char *fileDirPath;
-    int32_t bufferSize = 1000;
+    char fileDirPath[1000] = {0};
+    int32_t bufferSize = sizeof(fileDirPath);
     int32_t writeLength = 0;
     AbilityRuntime_ErrorCode result = OH_AbilityRuntime_ApplicationContextGetFilesDir(fileDirPath,
         bufferSize, &writeLength);
@@ -72,6 +72,22 @@ void OpenFile02()
     }
 }
 
+void SetRecorderInfo02(OH_RecorderInfo &recorderInfo)
+{
+    std::string fileUrl = "fd://" + std::to_string(g_fileOutputFd);
+    recorderInfo.url = const_cast<char *>(fileUrl.c_str());
+    recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
+}
+
+void SetRecorderInfo04(OH_RecorderInfo &recorderInfo)
+{
+    std::string fileUrl = "fd://" + std::to_string(g_windowOutputFd);
+    recorderInfo.url = const_cast<char *>(fileUrl.c_str());
+    recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
+}
+
 void CloseFile(void)
 {
     if (g_micFile != nullptr) {
@@ -88,15 +104,137 @@ void CloseFile(void)
     }
 }
 
+// [Start screenCapture_config_buffer_callback]
+// 设置回调。
+// 错误事件发生回调函数OnError()。
+void OnError(OH_AVScreenCapture *capture, int32_t errorCode, void *userData)
+{
+    (void)capture;
+    OH_LOG_ERROR(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnError errorCode is %{public}d", errorCode);
+    (void)userData;
+}
+
+// 状态变更事件处理函数OnStateChange()。
+void OnStateChange(struct OH_AVScreenCapture *capture, OH_AVScreenCaptureStateCode stateCode, void *userData)
+{
+    if (stateCode == OH_SCREEN_CAPTURE_STATE_STARTED) {
+        OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnStateChange started");
+        // 处理状态变更。
+        // 可选，配置录屏旋转。
+        int32_t ret = OH_AVScreenCapture_SetCanvasRotation(capture, true);
+        // 可选，修改Canvas分辨率。
+        ret = OH_AVScreenCapture_ResizeCanvas(g_avCapture, CANVAS_RESIZE_WIDTH, CANVAS_RESIZE_HEIGHT);
+        // 可选，设置是否显示光标。
+        ret = OH_AVScreenCapture_ShowCursor(g_avCapture, true);
+        // 可选，设置视频最大帧率。
+        ret = OH_AVScreenCapture_SetMaxVideoFrameRate(g_avCapture, CAPTURE_VIDEO_FRAME_RATE);
+    }
+    if (stateCode == OH_SCREEN_CAPTURE_STATE_INTERRUPTED_BY_OTHER) {
+        // 处理状态变更。
+    }
+    (void)userData;
+}
+
+// [Start screenCapture_config_buffer_OnBufferAvailable]
+// 获取并处理音视频原始码流数据回调函数OnBufferAvailable()。
+void HandleVideoBuffer(OH_AVBuffer *buffer)
+{
+    OH_NativeBuffer *nativebuffer = OH_AVBuffer_GetNativeBuffer(buffer);
+    if (nativebuffer == nullptr) {
+        return;
+    }
+    int bufferLen = OH_AVBuffer_GetCapacity(buffer);
+    OH_AVCodecBufferAttr info;
+    int32_t ret = OH_AVBuffer_GetBufferAttr(buffer, &info);
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture size %{public}d", info.size);
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture bufferLen %{public}d", bufferLen);
+
+    OH_NativeBuffer_Config config;
+    OH_NativeBuffer_GetConfig(nativebuffer, &config);
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture height %{public}d width %{public}d",
+        config.height, config.width);
+    uint8_t *buf = OH_AVBuffer_GetAddr(buffer);
+    if (buf == nullptr) {
+        return;
+    }
+    size_t written = fwrite(buf, 1, bufferLen, g_vFile);
+    if (written != bufferLen) {
+        OH_LOG_ERROR(LOG_APP, "fwrite failed");
+    }
+    OH_NativeBuffer_Unreference(nativebuffer);
+    buffer = nullptr;
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable Video");
+}
+
+void HandleAudioBuffer(OH_AVBuffer *buffer, FILE *file, const char *logMsg)
+{
+    int bufferLen = OH_AVBuffer_GetCapacity(buffer);
+    uint8_t *buf = OH_AVBuffer_GetAddr(buffer);
+    if (buf == nullptr) {
+        return;
+    }
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable inner audio");
+    size_t written = fwrite(buf, 1, bufferLen, g_innerFile);
+    if (written != bufferLen) {
+        OH_LOG_ERROR(LOG_APP, "fwrite failed");
+    }
+}
+
+void OnBufferAvailable(OH_AVScreenCapture *capture, OH_AVBuffer *buffer, OH_AVScreenCaptureBufferType bufferType,
+                       int64_t timestamp, void *userData)
+{
+    if (!g_isRunning) {
+        return;
+    }
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable bufferType is %{public}d",
+        bufferType);
+    if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_VIDEO) {
+        // 处理视频Buffer。
+        HandleVideoBuffer(buffer);
+    } else if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_AUDIO_INNER) {
+        // 处理内录Buffer。
+        HandleAudioBuffer(buffer, g_innerFile, "ScreenCapture OnBufferAvailable inner audio");
+    } else if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_AUDIO_MIC) {
+        // 处理麦克风Buffer。
+        HandleAudioBuffer(buffer, g_micFile, "ScreenCapture OnBufferAvailable mic audio");
+    }
+    return;
+}
+// [End screenCapture_config_buffer_OnBufferAvailable]
+// 设置获取录屏屏幕ID的回调函数OnDisplaySelected()。
+void OnDisplaySelected(struct OH_AVScreenCapture *capture, uint64_t displayId, void *userData)
+{
+    (void)capture;
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== OnDisplaySelected displayId is %{public}uld", displayId);
+    (void)userData;
+}
+
+void SetCallback(struct OH_AVScreenCapture *capture)
+{
+    OH_AVScreenCapture_SetErrorCallback(capture, OnError, nullptr);
+    OH_AVScreenCapture_SetStateCallback(capture, OnStateChange, nullptr);
+    OH_AVScreenCapture_SetDataCallback(capture, OnBufferAvailable, nullptr);
+    OH_AVScreenCapture_SetDisplayCallback(capture, OnDisplaySelected, nullptr);
+}
+// [End screenCapture_config_buffer_callback]
+
+void SetCallbackFile(struct OH_AVScreenCapture *capture)
+{
+    OH_AVScreenCapture_SetErrorCallback(capture, OnError, nullptr);
+    OH_AVScreenCapture_SetStateCallback(capture, OnStateChange, nullptr);
+    OH_AVScreenCapture_SetDisplayCallback(capture, OnDisplaySelected, nullptr);
+}
+
+// [Start screenCapture_config_buffer]
 void SetConfig01(OH_AVScreenCaptureConfig &config)
 {
     // [Start screenCapture_config_buffer_audio]
-    // 录屏时获取麦克风，如果同时设置了内录和麦克风音频信息，两者参数设置需保持一致。
+    // 录屏时获取麦克风。
     OH_AudioCaptureInfo micCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_MIC};
-    // 录屏时获取内录数据，内录参数必填。如果同时设置了内录和麦克风音频信息，两者参数设置需保持一致。
+    // 录屏时获取内录数据。
     OH_AudioCaptureInfo innerCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_ALL_PLAYBACK};
     // 录屏音频输出规格配置。audioBitrate保证输出文件的比特率为设置的预期比特率，和audioSampleRate无强关联。
-    // 为保证音频质量，此处音频比特率取值为128000。如果录屏内容以语音为主，不包含音乐、游戏音效等，可以降低为96000或48000。
+    // 为保证音频质量，此处音频比特率取值为128000bit/s。如果录屏内容以语音为主，不包含音乐、游戏音效等，可以降低为96000bit/s或48000bit/s。
     OH_AudioEncInfo audioEncInfo = {
         .audioBitrate = 128000,
         .audioCodecformat = OH_AAC_LC
@@ -124,6 +262,8 @@ void SetConfig01(OH_AVScreenCaptureConfig &config)
     }
     int32_t screenWidth = displayInfo->width;
     int32_t screenHeight = displayInfo->height;
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
     // 录屏输入规格配置。
     OH_VideoCaptureInfo videoCapInfo = {
         .videoFrameWidth = screenWidth,
@@ -146,31 +286,24 @@ void SetConfig01(OH_AVScreenCaptureConfig &config)
     // 初始化录屏，传入配置信息OH_AVScreenCaptureConfig。
     config = {
         .captureMode = OH_CAPTURE_HOME_SCREEN, // 录屏模式设置。
-        .dataType = OH_ORIGINAL_STREAM, // 录屏数据类型，原始码流或文件。
+        .dataType = OH_ORIGINAL_STREAM, // 录屏数据类型，原始码流。
         .audioInfo = audioInfo,
         .videoInfo = videoInfo
     };
-    // 在StartScreenCapture01()函数中调用OH_AVScreenCapture_Init方法将配置项设置到OH_AVScreenCapture中。
+    // 在StartScreenCapture_01()函数中调用OH_AVScreenCapture_Init方法将配置项设置到OH_AVScreenCapture中。
     // [End screenCapture_config_buffer_init]
 }
+// [End screenCapture_config_buffer]
 
-void SetConfig02(OH_AVScreenCaptureConfig &config)
+// [Start screenCapture_config]
+void SetConfig02(OH_AVScreenCaptureConfig &config, OH_RecorderInfo &recorderInfo)
 {
-    // [Start screenCapture_config]
-    // 录屏时获取麦克风或者内录，内录参数必填，如果都设置了，内录和麦克风的参数设置需要一致。
-    OH_AudioCaptureInfo micCapInfo = {
-        .audioSampleRate = 48000,
-        .audioChannels = 2,
-        .audioSource = OH_MIC
-    };
+    // 录屏时如果要获取麦克风或者内录，内录参数必填。如果内录和麦克风都设置了，两者参数设置需要一致。
+    OH_AudioCaptureInfo micCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_MIC};
 
-    OH_AudioCaptureInfo innerCapInfo = {
-        .audioSampleRate = 48000,
-        .audioChannels = 2,
-        .audioSource = OH_ALL_PLAYBACK
-    };
+    OH_AudioCaptureInfo innerCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_ALL_PLAYBACK};
     // 录屏音频输出规格配置。audioBitrate保证输出文件的比特率为设置的预期比特率，和audioSampleRate无强关联。
-    // 为保证音频质量，此处音频比特率取值128000。如果录屏内容以语音为主，不包含音乐、游戏音效等，可以降低为96000或48000。
+    // 为保证音频质量，此处音频比特率取值128000bit/s。如果录屏内容以语音为主，不包含音乐、游戏音效等，可以降低为96000bit/s或48000bit/s。
     OH_AudioEncInfo audioEncInfo = {
         .audioBitrate = 128000,
         .audioCodecformat = OH_AAC_LC
@@ -187,6 +320,8 @@ void SetConfig02(OH_AVScreenCaptureConfig &config)
     }
     int32_t screenWidth = displayInfo->width;
     int32_t screenHeight = displayInfo->height;
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
     OH_VideoCaptureInfo videoCapInfo = {
         .videoFrameWidth = screenWidth,
         .videoFrameHeight = screenHeight,
@@ -214,9 +349,56 @@ void SetConfig02(OH_AVScreenCaptureConfig &config)
         .captureMode = OH_CAPTURE_HOME_SCREEN,
         .dataType = OH_CAPTURE_FILE, // 录屏数据类型，文件。
         .audioInfo = audioInfo,
+        .videoInfo = videoInfo,
+        .recorderInfo = recorderInfo // 录制文件信息。
+    };
+    // 设置状态回调函数、错误回调函数和录屏屏幕ID回调函数等。
+    SetCallbackFile(g_avCapture);
+}
+// [End screenCapture_config]
+
+void SetConfig03(OH_AVScreenCaptureConfig &config)
+{
+    // 录屏时如果要获取麦克风或者内录，内录参数必填。如果内录和麦克风都设置了，两者参数设置需要一致。
+    OH_AudioCaptureInfo micCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_MIC};
+
+    OH_AudioCaptureInfo innerCapInfo = {.audioSampleRate = 48000, .audioChannels = 2, .audioSource = OH_ALL_PLAYBACK};
+    // 录屏音频输出规格配置。audioBitrate保证输出文件的比特率为设置的预期比特率，和audioSampleRate无强关联。
+    // 为保证音频质量，此处音频比特率取值128000bit/s。如果录屏内容以语音为主，不包含音乐、游戏音效等，可以降低为96000bit/s或48000bit/s。
+    OH_AudioEncInfo audioEncInfo = {
+        .audioBitrate = 128000,
+        .audioCodecformat = OH_AAC_LC
+    };
+
+    OH_VideoCaptureInfo videoCapInfo = {
+        .videoFrameWidth = 768,
+        .videoFrameHeight = 1280,
+        .videoSource = OH_VIDEO_SOURCE_SURFACE_RGBA
+    };
+
+    OH_VideoEncInfo videoEncInfo = {
+        .videoCodec = OH_H264,
+        .videoBitrate = 2000000,
+        .videoFrameRate = 30
+    };
+
+    OH_AudioInfo audioInfo = {
+        .micCapInfo = micCapInfo,
+        .innerCapInfo = innerCapInfo,
+        .audioEncInfo = audioEncInfo
+    };
+
+    OH_VideoInfo videoInfo = {
+        .videoCapInfo = videoCapInfo,
+        .videoEncInfo = videoEncInfo
+    };
+
+    config = {
+        .captureMode = OH_CAPTURE_HOME_SCREEN,
+        .dataType = OH_ORIGINAL_STREAM, // 录屏数据类型，原始码流。
+        .audioInfo = audioInfo,
         .videoInfo = videoInfo
     };
-    // [End screenCapture_config]
 }
 
 void SetSpecifiedScreenConfigBuffer(OH_AVScreenCaptureConfig &config)
@@ -230,11 +412,13 @@ void SetSpecifiedScreenConfigBuffer(OH_AVScreenCaptureConfig &config)
     if (ret != DISPLAY_MANAGER_OK || !displayInfo) {
         return;
     }
-    // 根据设备分辨率在config中配置录屏的宽度、高度。
+    // 根据设备分辨率在config中配置录屏的宽度（px）、高度（px）。
     config.videoInfo.videoCapInfo.videoFrameWidth = displayInfo->width;
     config.videoInfo.videoCapInfo.videoFrameHeight = displayInfo->height;
-
-    // 设置录屏模式为OH_CAPTURE_SPECIFIED_SCREEN，传入屏幕Id。
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
+    // 当不使用Picker时，通过OH_AVScreenCapture_StrategyForPickerPopUp设置为false，
+    // 开发者可通过设置录屏模式为OH_CAPTURE_SPECIFIED_SCREEN，传入具体屏幕ID来录屏。
     config.captureMode = OH_CAPTURE_SPECIFIED_SCREEN;
     config.videoInfo.videoCapInfo.displayId = 0;
     // [End screenCapture_PCSpecifiedScreenConfigBuffer]
@@ -251,10 +435,11 @@ void SetHomeScreenConfigBuffer(OH_AVScreenCaptureConfig &config)
     if (ret != DISPLAY_MANAGER_OK || !displayInfo) {
         return;
     }
-    // 根据设备分辨率在config中配置录屏的宽度、高度。
+    // 根据设备分辨率在config中配置录屏的宽度（px）、高度（px）。
     config.videoInfo.videoCapInfo.videoFrameWidth = displayInfo->width;
     config.videoInfo.videoCapInfo.videoFrameHeight = displayInfo->height;
-
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
     // 设置录屏模式为OH_CAPTURE_HOME_SCREEN。
     config.captureMode = OH_CAPTURE_HOME_SCREEN;
     // [End screenCapture_PCHomeScreenConfigBuffer]
@@ -271,20 +456,22 @@ void SetSpecifiedWindowScreenConfigBuffer(OH_AVScreenCaptureConfig &config)
     if (ret != DISPLAY_MANAGER_OK || !displayInfo) {
         return;
     }
-    // 根据设备分辨率在config中配置录屏的宽度、高度。
+    // 根据设备分辨率在config中配置录屏的宽度（px）、高度（px）。
     config.videoInfo.videoCapInfo.videoFrameWidth = displayInfo->width;
     config.videoInfo.videoCapInfo.videoFrameHeight = displayInfo->height;
-
-    // 设置录屏模式为OH_CAPTURE_SPECIFIED_WINDOW，传入屏幕Id。
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
+    // 当不使用Picker时，通过OH_AVScreenCapture_StrategyForPickerPopUp设置为false，
+    // 开发者可通过设置录屏模式为OH_CAPTURE_SPECIFIED_WINDOW，传入具体窗口ID来录屏。
     config.captureMode = OH_CAPTURE_SPECIFIED_WINDOW;
     config.videoInfo.videoCapInfo.displayId = 0;
 
-    // (可选)若有期望录制的窗口，可传入单个窗口Id。
+    // （可选）若有期望录制的窗口，可传入单个窗口ID。
     g_missionIds = {61}; // 表示弹出的Picker默认选中61号窗口。
     config.videoInfo.videoCapInfo.missionIDs = g_missionIds.data();
     config.videoInfo.videoCapInfo.missionIDsLen = static_cast<int32_t>(g_missionIds.size());
 
-    // 在配置参数结束后执行"g_missionIds.clear()"。
+    // 在配置参数结束后执行“g_missionIds.clear()”。
     // [End SetPCSpecifiedWindowScreenConfigBuffer]
 }
 
@@ -299,21 +486,38 @@ void SetSpecifiedWindowScreenConfigBuffer2(OH_AVScreenCaptureConfig &config)
     if (ret != DISPLAY_MANAGER_OK || !displayInfo) {
         return;
     }
-    // 根据设备分辨率在config中配置录屏的宽度、高度。
+    // 根据设备分辨率在config中配置录屏的宽度（px）、高度（px）。
     config.videoInfo.videoCapInfo.videoFrameWidth = displayInfo->width;
     config.videoInfo.videoCapInfo.videoFrameHeight = displayInfo->height;
-
-    // 设置录屏模式为OH_CAPTURE_SPECIFIED_WINDOW，传入屏幕Id。
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
+    // 设置录屏模式为OH_CAPTURE_SPECIFIED_WINDOW，传入屏幕ID。
     config.captureMode = OH_CAPTURE_SPECIFIED_WINDOW;
     config.videoInfo.videoCapInfo.displayId = 0;
 
-    // 传入多个窗口Id。
+    // 传入多个窗口ID。
     g_missionIds2 = {60, 61}; // 表示期望同时录制60、61号窗口。
     config.videoInfo.videoCapInfo.missionIDs = g_missionIds2.data();
     config.videoInfo.videoCapInfo.missionIDsLen = static_cast<int32_t>(g_missionIds2.size());
 
-    // 在配置参数结束后执行"g_missionIds2.clear()"。
+    // 在配置参数结束后执行“g_missionIds2.clear()”。
     // [End SetPCSpecifiedWindowScreenConfigBuffer2]
+}
+
+void virtualExtendedScreenConfig(OH_AVScreenCaptureConfig &config)
+{
+    // [Start screenCapture_virtualExtendedScreen]
+    // 在config中配置录虚拟扩展屏幕的宽度（px）、高度（px）。
+    int32_t width = 1920;
+    int32_t height = 1080;
+    config.videoInfo.videoCapInfo.videoFrameWidth = width;
+    config.videoInfo.videoCapInfo.videoFrameHeight = height;
+
+    // 设置录屏模式为虚拟扩展屏幕录制。
+    config.captureMode = OH_CAPTURE_VIRTUAL_EXTENDED_SCREEN;
+    // 创建的虚拟扩展屏幕绑定到displayId为0的屏幕上。
+    config.videoInfo.videoCapInfo.displayId = 0;
+    // [End screenCapture_virtualExtendedScreen]
 }
 
 void SetStrategyForKeepCaptureDuringCall(OH_AVScreenCapture *capture)
@@ -412,7 +616,7 @@ void SetCaptureArea(OH_AVScreenCapture *capture)
     region->y = 0;
     region->width = CAPTURE_REGION_SIZE;
     region->height = CAPTURE_REGION_SIZE;
-    uint64_t regionDisplayId = 0; // 传入矩形区域所在的屏幕Id。
+    uint64_t regionDisplayId = 0; // 传入矩形区域所在的屏幕ID。
     OH_AVScreenCapture_SetCaptureArea(capture, regionDisplayId, region);
     delete region;
     region = nullptr;
@@ -425,7 +629,7 @@ void ExcludeContent(OH_AVScreenCapture *capture)
     OH_AVScreenCapture_ContentFilter *contentFilter = OH_AVScreenCapture_CreateContentFilter();
     // 添加过滤通知音。
     OH_AVScreenCapture_ContentFilter_AddAudioContent(contentFilter, OH_SCREEN_CAPTURE_NOTIFICATION_AUDIO);
-    // 排除指定窗口id。
+    // 如果需要排除指定窗口，先填充窗口ID数组。
     std::vector<int> windowIdsExclude = {};
     OH_AVScreenCapture_ContentFilter_AddWindowContent(contentFilter, windowIdsExclude.empty() ?
         nullptr : &windowIdsExclude[0], static_cast<int32_t>(windowIdsExclude.size()));
@@ -449,122 +653,9 @@ void SetSpecifiedWindowIdForWindowCapture(OH_AVScreenCaptureConfig &config)
     OH_AVScreenCapture_CaptureStrategy* strategy = OH_AVScreenCapture_CreateCaptureStrategy();
     OH_AVScreenCapture_StrategyForPickerPopUp(strategy, false);
     OH_AVScreenCapture_SetCaptureStrategy(g_avCapture, strategy);
+    OH_AVScreenCapture_ReleaseCaptureStrategy(strategy);
     // [End screenCapture_withWindow_forID]
 }
-
-// [Start screenCapture_config_buffer_callback]
-// 设置回调。
-// 错误事件发生回调函数OnError()。
-void OnError(OH_AVScreenCapture *capture, int32_t errorCode, void *userData)
-{
-    (void)capture;
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnError errorCode is %{public}d", errorCode);
-    (void)userData;
-}
-
-// 状态变更事件处理函数OnStateChange()。
-void OnStateChange(struct OH_AVScreenCapture *capture, OH_AVScreenCaptureStateCode stateCode, void *userData)
-{
-    if (stateCode == OH_SCREEN_CAPTURE_STATE_STARTED) {
-        OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnStateChange started");
-        // 处理状态变更。
-        // 可选，配置录屏旋转。
-        int32_t ret = OH_AVScreenCapture_SetCanvasRotation(capture, true);
-        // 可选，修改Canvas分辨率。
-        ret = OH_AVScreenCapture_ResizeCanvas(g_avCapture, CANVAS_RESIZE_WIDTH, CANVAS_RESIZE_HEIGHT);
-        // 可选，设置是否显示光标。
-        ret = OH_AVScreenCapture_ShowCursor(g_avCapture, true);
-        // 可选，设置视频最大帧率。
-        ret = OH_AVScreenCapture_SetMaxVideoFrameRate(g_avCapture, CAPTURE_VIDEO_FRAME_RATE);
-    }
-    if (stateCode == OH_SCREEN_CAPTURE_STATE_INTERRUPTED_BY_OTHER) {
-        // 处理状态变更。
-    }
-    (void)userData;
-}
-
-// [Start screenCapture_config_buffer_OnBufferAvailable]
-// 获取并处理音视频原始码流数据回调函数OnBufferAvailable()。
-void HandleVideoBuffer(OH_AVBuffer *buffer)
-{
-    OH_NativeBuffer *nativebuffer = OH_AVBuffer_GetNativeBuffer(buffer);
-    if (nativebuffer == nullptr) {
-        return;
-    }
-    int bufferLen = OH_AVBuffer_GetCapacity(buffer);
-    OH_AVCodecBufferAttr info;
-    int32_t ret = OH_AVBuffer_GetBufferAttr(buffer, &info);
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture size %{public}d", info.size);
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture bufferLen %{public}d", bufferLen);
-
-    OH_NativeBuffer_Config config;
-    OH_NativeBuffer_GetConfig(nativebuffer, &config);
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture height %{public}d width %{public}d",
-        config.height, config.width);
-    uint8_t *buf = OH_AVBuffer_GetAddr(buffer);
-    if (buf == nullptr) {
-        return;
-    }
-    size_t written = fwrite(buf, 1, bufferLen, g_vFile);
-    if (written != bufferLen) {
-        OH_LOG_ERROR(LOG_APP, "fwrite failed");
-    }
-    OH_NativeBuffer_Unreference(nativebuffer);
-    buffer = nullptr;
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable inner audio");
-}
-
-void HandleAudioBuffer(OH_AVBuffer *buffer, FILE *file, const char *logMsg)
-{
-    int bufferLen = OH_AVBuffer_GetCapacity(buffer);
-    uint8_t *buf = OH_AVBuffer_GetAddr(buffer);
-    if (buf == nullptr) {
-        return;
-    }
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable inner audio");
-    size_t written = fwrite(buf, 1, bufferLen, g_innerFile);
-    if (written != bufferLen) {
-        OH_LOG_ERROR(LOG_APP, "fwrite failed");
-    }
-}
-
-void OnBufferAvailable(OH_AVScreenCapture *capture, OH_AVBuffer *buffer, OH_AVScreenCaptureBufferType bufferType,
-                       int64_t timestamp, void *userData)
-{
-    if (!g_isRunning) {
-        return;
-    }
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnBufferAvailable bufferType is %{public}d",
-        bufferType);
-    if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_VIDEO) {
-        // 处理视频buffer。
-        HandleVideoBuffer(buffer);
-    } else if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_AUDIO_INNER) {
-        // 处理内录buffer。
-        HandleAudioBuffer(buffer, g_innerFile, "ScreenCapture OnBufferAvailable inner audio");
-    } else if (bufferType == OH_SCREEN_CAPTURE_BUFFERTYPE_AUDIO_MIC) {
-        // 处理麦克风buffer。
-        HandleAudioBuffer(buffer, g_micFile, "ScreenCapture OnBufferAvailable mic audio");
-    }
-    return;
-}
-// [End screenCapture_config_buffer_OnBufferAvailable]
-// 设置获取录屏屏幕Id的回调函数OnDisplaySelected()。
-void OnDisplaySelected(struct OH_AVScreenCapture *capture, uint64_t displayId, void *userData)
-{
-    (void)capture;
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OnError errorCode is %{public}uld", displayId);
-    (void)userData;
-}
-
-void SetCallback(struct OH_AVScreenCapture *capture)
-{
-    OH_AVScreenCapture_SetErrorCallback(capture, OnError, nullptr);
-    OH_AVScreenCapture_SetStateCallback(capture, OnStateChange, nullptr);
-    OH_AVScreenCapture_SetDataCallback(capture, OnBufferAvailable, nullptr);
-    OH_AVScreenCapture_SetDisplayCallback(capture, OnDisplaySelected, nullptr);
-}
-// [End screenCapture_config_buffer_callback]
 
 // 开始录屏原始码流。
 static napi_value StartScreenCapture_01(napi_env env, napi_callback_info info)
@@ -630,21 +721,27 @@ static napi_value StartScreenCapture_02(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "create screen capture failed");
     }
     OH_AVScreenCaptureConfig config_;
-    OpenFile02();
+    // 获取沙箱路径。
+    char fileDirPath[1000] = {0};
+    int32_t bufferSize = sizeof(fileDirPath);
+    int32_t writeLength = 0;
+    AbilityRuntime_ErrorCode resultFile = OH_AbilityRuntime_ApplicationContextGetFilesDir(fileDirPath,
+        bufferSize, &writeLength);
+    if (resultFile != ABILITY_RUNTIME_ERROR_CODE_NO_ERROR) {
+        OH_LOG_ERROR(LOG_APP,
+            "==ScreenCaptureSample== ScreenCapture getFileDirPath failed %{public}d", resultFile);
+    }
+    const std::string filePath = fileDirPath;
+    g_fileOutputFd = open((filePath + "saving_file.mp4").c_str(), O_RDWR | O_CREAT,
+        FILE_PERMISSION_FULL_ACCESS);
     OH_RecorderInfo recorderInfo;
     std::string fileUrl = "fd://" + std::to_string(g_fileOutputFd);
     recorderInfo.url = const_cast<char *>(fileUrl.c_str());
     recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
-
-    SetConfig02(config_);
-    config_.captureMode = OH_CAPTURE_HOME_SCREEN;
-    config_.dataType = OH_CAPTURE_FILE;
-    config_.recorderInfo = recorderInfo;
+    SetConfig02(config_, recorderInfo);
     bool isMicrophone = true;
     OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
-    OH_AVScreenCapture_SetStateCallback(g_avCapture, OnStateChange, nullptr);
-    OH_AVScreenCapture_SetDisplayCallback(g_avCapture, OnDisplaySelected, nullptr);
     OH_AVSCREEN_CAPTURE_ErrCode result = OH_AVScreenCapture_Init(g_avCapture, config_);
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_INFO(LOG_APP,
@@ -706,7 +803,7 @@ void ThreadVideoRunMethod()
         OH_VideoEncoder_FreeOutputBuffer(g_videoEnc, bufferInfo.bufferIndex);
     }
 }
-
+// [Start screenCapture_surface_SetFormat]
 int SetFormat()
 {
     OH_AVFormat *format = OH_AVFormat_Create();
@@ -724,7 +821,7 @@ int SetFormat()
     int32_t profile = static_cast<int32_t>(OH_AVCProfile::AVC_PROFILE_BASELINE);
     // 配置编码比特率模式。
     int32_t rateMode = static_cast<int32_t>(OH_VideoEncodeBitrateMode::CBR);
-    // 配置关键帧的间隔，单位为毫秒。
+    // 配置关键帧的间隔，单位为毫秒（ms）。
     int32_t iFrameInterval = 23000;
     // 配置所需的编码质量。只有在恒定质量模式下配置的编码器才支持此配置。
     int32_t quality = 0;
@@ -752,7 +849,8 @@ int SetFormat()
     OH_AVFormat_Destroy(format);
     return result;
 }
-
+// [End screenCapture_surface_SetFormat]
+// [Start screenCapture_surface_GetInputSurface]
 int GetInputSurface()
 {
     // 获取需要输入的Surface，以进行编码。
@@ -760,11 +858,13 @@ int GetInputSurface()
     const char *name = OH_AVCapability_GetName(capability);
     g_videoEnc = OH_VideoEncoder_CreateByName(name);
     g_muxer = std::make_unique<Muxer>();
-    OpenFile02();
+    const std::string filePath = "data/storage/el2/base/files/";
+    g_surfaceOutputFd = open((filePath + "surface.mp4").c_str(), O_RDWR | O_CREAT,
+        FILE_PERMISSION_FULL_ACCESS);
     g_muxer->Create(g_surfaceOutputFd);
     g_encContext = new CodecUserData;
     g_encContext->sampleInfo = &g_sampleInfo;
-    // 配置异步回调，调用 OH_VideoEncoder_SetCallback 接口。
+    // 配置异步回调，调用OH_VideoEncoder_SetCallback接口。
     OH_VideoEncoder_RegisterCallback(g_videoEnc,
                                      {SampleCallback::OnError, SampleCallback::OnStreamChanged,
                                      SampleCallback::OnNeedInputBuffer, SampleCallback::OnNewOutputBuffer},
@@ -788,8 +888,10 @@ int GetInputSurface()
     g_lastFrameTimestampPts = 0;
     g_lastFrameEncodePts = 0;
     g_inputVideoThread = std::make_unique<std::thread>(ThreadVideoRunMethod);
-    // 指定surface开始录屏。
+    // 指定Surface开始录屏。
+    // [Start screenCapture_surface_start]
     result = OH_AVScreenCapture_StartScreenCaptureWithSurface(g_avCapture, nativeWindow);
+    // [End screenCapture_surface_start]
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_ERROR(LOG_APP, "==ScreenCaptureSample== ScreenCapture Started failed %{public}d", result);
         OH_AVScreenCapture_Release(g_avCapture);
@@ -799,6 +901,7 @@ int GetInputSurface()
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture Started %{public}d", result);
     return result;
 }
+// [End screenCapture_surface_GetInputSurface]
 
 static napi_value StartScreenCapture_03(napi_env env, napi_callback_info info)
 {
@@ -810,7 +913,7 @@ static napi_value StartScreenCapture_03(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "create screen capture failed");
     }
     OH_AVScreenCaptureConfig config_;
-    SetConfig02(config_);
+    SetConfig03(config_);
     bool isMicrophone = false;
     OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
     OH_AVScreenCapture_SetErrorCallback(g_avCapture, OnError, nullptr);
@@ -854,25 +957,33 @@ static napi_value StartScreenCapture_04(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "create screen capture failed");
     }
     OH_AVScreenCaptureConfig config_;
-    OpenFile02();
+    char fileDirPath[1000] = {0};
+    int32_t bufferSize = sizeof(fileDirPath);
+    int32_t writeLength = 0;
+    AbilityRuntime_ErrorCode resultWindow = OH_AbilityRuntime_ApplicationContextGetFilesDir(fileDirPath,
+        bufferSize, &writeLength);
+    if (resultWindow != ABILITY_RUNTIME_ERROR_CODE_NO_ERROR) {
+        OH_LOG_ERROR(LOG_APP, "==ScreenCaptureSample== ScreenCapture getFileDirPath failed %{public}d", resultWindow);
+    }
+    const std::string filePath = fileDirPath;
     OH_RecorderInfo recorderInfo;
+    g_windowOutputFd = open((filePath + "saving_window_file.mp4").c_str(), O_RDWR | O_CREAT,
+        FILE_PERMISSION_FULL_ACCESS);
     std::string fileUrl = "fd://" + std::to_string(g_windowOutputFd);
     recorderInfo.url = const_cast<char *>(fileUrl.c_str());
     recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
-
-    SetConfig02(config_);
+    SetConfig02(config_, recorderInfo);
     
     // 设置录屏模式为OH_CAPTURE_SPECIFIED_WINDOW。
     config_.captureMode = OH_CAPTURE_SPECIFIED_WINDOW;
-    config_.dataType = OH_CAPTURE_FILE;
-    config_.recorderInfo = recorderInfo;
 
     // [Start screenCapture_createCaptureStrategy]
     // 通过弹出屏幕捕获Picker列表方式，选择已打开的应用窗口进行窗口级录屏。
     OH_AVScreenCapture_CaptureStrategy *strategy = OH_AVScreenCapture_CreateCaptureStrategy();
     OH_AVScreenCapture_StrategyForPickerPopUp(strategy, true);
     OH_AVScreenCapture_SetCaptureStrategy(g_avCapture, strategy);
+    OH_AVScreenCapture_ReleaseCaptureStrategy(strategy);
     // [End screenCapture_createCaptureStrategy]
 
     // 可选，传入期望录制的窗口ID进行录屏。
@@ -881,8 +992,6 @@ static napi_value StartScreenCapture_04(napi_env env, napi_callback_info info)
 
     bool isMicrophone = true;
     OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
-    OH_AVScreenCapture_SetStateCallback(g_avCapture, OnStateChange, nullptr);
-    OH_AVScreenCapture_SetDisplayCallback(g_avCapture, OnDisplaySelected, nullptr);
     OH_AVSCREEN_CAPTURE_ErrCode result = OH_AVScreenCapture_Init(g_avCapture, config_);
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_INFO(LOG_APP,
@@ -929,6 +1038,8 @@ void SetConfig05(OH_AVScreenCaptureConfig &config)
     }
     int32_t screenWidth = displayInfo->width;
     int32_t screenHeight = displayInfo->height;
+    OH_NativeDisplayManager_DestroyDisplay(displayInfo);
+    displayInfo = nullptr;
     OH_VideoCaptureInfo videoCapInfo = {.videoFrameWidth = screenWidth, .videoFrameHeight = screenHeight,
                                         .videoSource = OH_VIDEO_SOURCE_SURFACE_RGBA};
     OH_VideoEncInfo videoEncInfo = {.videoCodec = OH_H264, .videoBitrate = 2000000, .videoFrameRate = 30};
@@ -953,7 +1064,7 @@ static napi_value StartScreenCapture_05(napi_env env, napi_callback_info info)
     }
     OpenFile("Demo");
     SetCallback(g_avCapture);
-    // 初始化录屏，传入配置信息OH_AVScreenRecorderConfig。
+    // 初始化录屏，传入配置信息OH_AVScreenCaptureConfig。
     OH_AVScreenCaptureConfig config;
     SetConfig05(config);
     OH_AVSCREEN_CAPTURE_ErrCode result = OH_AVScreenCapture_Init(g_avCapture, config);
@@ -967,11 +1078,13 @@ static napi_value StartScreenCapture_05(napi_env env, napi_callback_info info)
     region->y = 0;
     region->width = CAPTURE_REGION_SIZE;
     region->height = CAPTURE_REGION_SIZE;
-    // 2.传入矩形区域所在的屏幕Id。
+    // 2.传入矩形区域所在的屏幕ID。
     uint64_t regionDisplayId = 0;
     OH_AVScreenCapture_SetCaptureArea(g_avCapture, regionDisplayId, region);
     // 开始录屏。
     result = OH_AVScreenCapture_StartScreenCapture(g_avCapture);
+    delete region;
+    region = nullptr;
     // [End screenCapture_startScreenCapture_rectangular]
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture Started failed %{public}d", result);
@@ -981,8 +1094,6 @@ static napi_value StartScreenCapture_05(napi_env env, napi_callback_info info)
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture Started %{public}d", result);
 
     g_isRunning = true;
-    delete region;
-    region = nullptr;
 
     napi_value res;
     napi_create_int32(env, result, &res);

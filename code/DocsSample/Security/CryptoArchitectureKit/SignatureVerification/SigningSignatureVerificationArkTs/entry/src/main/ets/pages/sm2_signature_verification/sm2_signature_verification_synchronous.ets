@@ -15,12 +15,13 @@
 // [Start use_the_sm2_key_pair_to_sign_and_verify_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { buffer } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 // 完整的明文被拆分为input1和input2
 let input1: cryptoFramework.DataBlob = { data: new Uint8Array(buffer.from('This is Sign test plan1', 'utf-8').buffer) };
 let input2: cryptoFramework.DataBlob = { data: new Uint8Array(buffer.from('This is Sign test plan2', 'utf-8').buffer) };
 
-function signMessagePromise(priKey: cryptoFramework.PriKey) {
+function signMessageSync(priKey: cryptoFramework.PriKey) {
   let signAlg = 'SM2_256|SM3';
   let signer = cryptoFramework.createSign(signAlg);
   signer.initSync(priKey);
@@ -29,7 +30,7 @@ function signMessagePromise(priKey: cryptoFramework.PriKey) {
   return signData;
 }
 
-function verifyMessagePromise(signMessageBlob: cryptoFramework.DataBlob, pubKey: cryptoFramework.PubKey) {
+function verifyMessageSync(signMessageBlob: cryptoFramework.DataBlob, pubKey: cryptoFramework.PubKey) {
   let verifyAlg = 'SM2_256|SM3';
   let verifier = cryptoFramework.createVerify(verifyAlg);
   verifier.initSync(pubKey);
@@ -40,15 +41,26 @@ function verifyMessagePromise(signMessageBlob: cryptoFramework.DataBlob, pubKey:
 }
 
 function main() {
-  let keyGenAlg = 'SM2_256';
-  let generator = cryptoFramework.createAsyKeyGenerator(keyGenAlg);
-  let keyPair = generator.generateKeyPairSync();
-  let signData = signMessagePromise(keyPair.priKey);
-  let verifyResult = verifyMessagePromise(signData, keyPair.pubKey);
-  if (verifyResult === true) {
-    console.info('verify result: success.');
-  } else {
-    console.error('verify result: failed.');
+  try {
+    let keyGenAlg = 'SM2_256';
+    let generator = cryptoFramework.createAsyKeyGenerator(keyGenAlg);
+    let keyPair = generator.generateKeyPairSync();
+    let signData = signMessageSync(keyPair.priKey);
+    let verifyResult = verifyMessageSync(signData, keyPair.pubKey);
+    if (verifyResult === true) {
+      console.info('verify result: success.');
+    } else {
+      console.error('verify result: failed.');
+      // [StartExclude use_the_sm2_key_pair_to_sign_and_verify_sync]
+      throw new Error('verify result: failed.');
+      // [EndExclude use_the_sm2_key_pair_to_sign_and_verify_sync]
+    }
+  } catch (error) {
+    let e: BusinessError = error as BusinessError;
+    console.error(`verify failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude use_the_sm2_key_pair_to_sign_and_verify_sync]
+    throw new Error(`verify failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude use_the_sm2_key_pair_to_sign_and_verify_sync]
   }
 }
 

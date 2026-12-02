@@ -45,7 +45,10 @@ MyObject::~MyObject() {}
 void MyObject::Destructor(napi_env env, void *nativeObject, [[maybe_unused]] void *finalizeHint)
 {
     OH_LOG_INFO(LOG_APP, "MyObject::Destructor called");
-    reinterpret_cast<MyObject *>(nativeObject)->~MyObject();
+    MyObject *obj = reinterpret_cast<MyObject *>(nativeObject);
+    if (obj != nullptr) {
+        delete obj;
+    }
 }
 
 // 在构造函数中绑定ArkTS Sendable对象与C++对象
@@ -158,7 +161,7 @@ napi_value MyObject::Init(napi_env env, napi_value exports)
     // 定义一个Sendable class MyObject
     napi_define_sendable_class(env, "MyObject", NAPI_AUTO_LENGTH, New, nullptr,
                                sizeof(properties) / sizeof(properties[0]), properties, nullptr, &cons);
-
+    // &g_ref与模块同生命周期
     napi_create_reference(env, cons, 1, &g_ref);
     // 在exports对象上挂载MyObject类
     napi_set_named_property(env, exports, "MyObject", cons);

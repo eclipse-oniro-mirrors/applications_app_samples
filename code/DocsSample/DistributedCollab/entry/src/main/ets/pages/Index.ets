@@ -41,7 +41,7 @@ function initDmClass(): void {
   try {
     dmClass = distributedDeviceManager.createDeviceManager('com.example.remotephotodemo');
   } catch (err) {
-    hilog.info(0x0000, 'testTag', 'createDeviceManager err');
+    hilog.error(0x0000, 'testTag', 'createDeviceManager err');
   }
 }
 
@@ -52,17 +52,17 @@ function getRemoteDeviceId(): string | undefined {
     hilog.info(0x0000, 'testTag', 'getRemoteDeviceId begin');
     let list = dmClass.getAvailableDeviceListSync();
     if (typeof (list) === 'undefined' || typeof (list.length) === 'undefined') {
-      hilog.info(0x0000, 'testTag', 'getRemoteDeviceId err: list is null');
+      hilog.error(0x0000, 'testTag', 'getRemoteDeviceId err: list is null');
       return;
     }
     if (list.length === 0) {
-      hilog.info(0x0000, 'testTag', 'getRemoteDeviceId err: list is empty');
+      hilog.error(0x0000, 'testTag', 'getRemoteDeviceId err: list is empty');
       return;
     }
     // 弹框选择设备
     return list[0].networkId;
   } else {
-    hilog.info(0x0000, 'testTag', 'getRemoteDeviceId err: dmClass is null');
+    hilog.error(0x0000, 'testTag', 'getRemoteDeviceId err: dmClass is null');
     return;
   }
 }
@@ -127,7 +127,7 @@ struct Index {
       hilog.info(0x0000, 'testTag', 'createSession sessionId is', this.sessionId);
       abilityConnectionManager.connect(this.sessionId).then((connectResult) => {
         if (!connectResult.isConnected) {
-          hilog.info(0x0000, 'testTag', 'connect failed');
+          hilog.error(0x0000, 'testTag', 'connect failed');
           return;
         }
       }).catch(() => {
@@ -204,18 +204,26 @@ struct Index {
     this.receiveMessage = 'send data';
     let textEncoder = util.TextEncoder.create('utf-8');
     const arrayBuffer  = textEncoder.encodeInto('data send success');
-    hilog.info(0x0000, 'testTag', 'sendMessage success');
+    hilog.info(0x0000, 'testTag', 'sendData begin');
     // [Start senddata]
     abilityConnectionManager.sendData(this.sessionId, arrayBuffer.buffer).then(() => {
-      hilog.info(0x0000, 'testTag', 'sendMessage success');
+      hilog.info(0x0000, 'testTag', 'sendData success');
     }).catch(() => {
-      hilog.error(0x0000, 'testTag', 'sendMessage failed');
+      hilog.error(0x0000, 'testTag', 'sendData failed');
     });
     // [End senddata]
   }
 // [Start disconnect]
   disconnectRemoteAbility(): void {
+    hilog.info(0x0000, 'testTag', 'disconnectRemoteAbility begin');
+    if (this.sessionId == -1) {
+      hilog.error(0x0000, 'testTag', 'Invalid session ID.');
+      return;
+    }
+    abilityConnectionManager.disconnect(this.sessionId);
+
     hilog.info(0x0000, 'testTag', 'destroyAbilityConnectionSession called');
+    abilityConnectionManager.destroyAbilityConnectionSession(this.sessionId);
   }
 
 // [End disconnect]
@@ -224,8 +232,8 @@ struct Index {
       abilityConnectionManager.destroyAbilityConnectionSession(this.sessionId);
       this.receiveMessage = 'destroy';
     } catch (err) {
-      console.log(TAG, 'createDeviceManager err: ' + JSON.stringify(err));
-      hilog.error(0x0000, 'testTag', 'connect failed');
+      console.error(TAG, 'destroyAbilityConnectionSession err: ' + JSON.stringify(err));
+      hilog.error(0x0000, 'testTag', 'destroy failed');
     }
   }
 

@@ -42,10 +42,14 @@ struct Index {
   aboutToAppear(): void {
     taskpool.execute(initCalculator).then((ret) => {
       this.calc = ret as Calculator;
-    })
+    }).catch((e: BusinessError) => {
+      console.error(`taskpool execute initCalculator error, code: ${e.code}, message is: ${e.message}`);
+    });
     taskpool.execute(initTimerSdk).then((ret) => {
       this.timer = ret as TimerSdk;
-    })
+    }).catch((e: BusinessError) => {
+      console.error(`taskpool execute initTimerSdk error, code: ${e.code}, message is: ${e.message}`);
+    });
   }
 
   build() {
@@ -59,7 +63,7 @@ struct Index {
             center: { anchor: '__container__', align: VerticalAlign.Center },
             middle: { anchor: '__container__', align: HorizontalAlign.Center }
           })
-          .onClick(async () => {
+          .onClick(() => {
             let result = this.calc?.add(1, 2)
             console.info(`Result is ${result}`)
             this.calculateAdd = 'success';
@@ -72,7 +76,7 @@ struct Index {
             center: { anchor: '__container__', align: VerticalAlign.Center },
             middle: { anchor: '__container__', align: HorizontalAlign.Center }
           })
-          .onClick(async () => {
+          .onClick(() => {
             this.calc?.showHistory();
             this.showHistory = 'success';
           })

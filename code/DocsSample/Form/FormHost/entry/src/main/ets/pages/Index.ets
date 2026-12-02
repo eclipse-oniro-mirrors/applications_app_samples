@@ -152,7 +152,11 @@ struct formHostSample {
     // 删除所有卡片。
     this.formIds.forEach((id) => {
       hilog.info(DOMAIN_NUMBER, TAG, 'delete all form');
-      formHost.deleteForm(id);
+      formHost.deleteForm(id).then(() => {
+        hilog.info(DOMAIN_NUMBER, TAG, `formHost deleteForm success, formid: ${id}`);
+      }).catch((error: BusinessError) => {
+        hilog.error(DOMAIN_NUMBER, TAG, `formHost deleteForm failed, code: formid: ${id}, ${error.code}, message: ${error.message}`);
+      });
     });
     // 注销监听应用的安装。
     try {
@@ -236,7 +240,7 @@ struct formHostSample {
             this.getAllBundleFormsInfo();
           })
 
-        // 点击按钮弹出选择界面，点击确定后，添加默认尺寸的所选卡片。
+        // 点击按钮弹出选择界面，选择卡片后通过FormComponent显示所选卡片。
         // 请将$r('app.string.selectAddForm')替换为实际资源文件，在本示例中该资源文件的value值为"选择添加卡片"
         Button($r('app.string.selectAddForm'))
           .enabled(this.showFormPicker)

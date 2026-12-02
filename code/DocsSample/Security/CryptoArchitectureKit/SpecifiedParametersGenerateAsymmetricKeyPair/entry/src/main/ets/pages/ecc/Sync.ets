@@ -15,6 +15,7 @@
 
 // [Start specify_parameter_generate_ecc_keypair_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 function showBigIntInfo(bnName: string, bnValue: bigint | string | number) {
   if (typeof bnValue === 'string') {
@@ -87,7 +88,8 @@ function showEccSpecDetailInfo(key: cryptoFramework.PubKey | cryptoFramework.Pri
       let pkY = key.getAsyKeySpec(cryptoFramework.AsyKeySpecItem.ECC_PK_Y_BN);
       showBigIntInfo('--- pkY', pkY);
     }
-  } catch (e) {
+  } catch (err) {
+    let e: BusinessError = err as BusinessError;
     console.error(`getAsyKeySpec failed: errCode: ${e.code}, message: ${e.message}`);
   }
 }
@@ -97,16 +99,23 @@ function testEccUseCommKeySpecGetSync() {
   try {
     let commKeySpec = genEccCommonSpec(); // 使用参数属性，构造ECC公私钥公共密钥参数对象
     let generatorBySpec = cryptoFramework.createAsyKeyGeneratorBySpec(commKeySpec); // 使用密钥参数对象创建生成器
-    let keyPair = generatorBySpec.generateKeyPairSync(); // Generate an ECC key pair.
+    let keyPair = generatorBySpec.generateKeyPairSync(); // 生成ECC密钥对。
     if (keyPair != null) {
       showEccSpecDetailInfo(keyPair.priKey, 'priKey'); // 对私钥获取相关密钥参数属性
       showEccSpecDetailInfo(keyPair.pubKey, 'pubKey'); // 对公钥获取相关密钥参数属性
     } else {
       console.error('get key pair result: fail!');
+      // [StartExclude specify_parameter_generate_ecc_keypair_sync]
+      throw new Error('get key pair result: fail!');
+      // [EndExclude specify_parameter_generate_ecc_keypair_sync]
     }
-  } catch (e) {
+  } catch (err) {
+    let e: BusinessError = err as BusinessError;
     // 逻辑错误等异常在此捕获
     console.error(`get key pair failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude specify_parameter_generate_ecc_keypair_sync]
+    throw new Error(`get key pair failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude specify_parameter_generate_ecc_keypair_sync]
   }
 }
 // [End specify_parameter_generate_ecc_keypair_sync]

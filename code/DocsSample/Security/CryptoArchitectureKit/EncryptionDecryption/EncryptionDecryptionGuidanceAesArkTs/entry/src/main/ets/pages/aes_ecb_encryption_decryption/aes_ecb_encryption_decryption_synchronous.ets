@@ -16,6 +16,7 @@
 // [Start ecb_encrypt_decrypt_aes_symkey_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { buffer } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 // 加密消息
 function encryptMessage(symKey: cryptoFramework.SymKey, plainText: cryptoFramework.DataBlob) {
@@ -41,7 +42,7 @@ function genSymKeyByData(symKeyData: Uint8Array) {
   return symKey;
 }
 
-function main() {
+function aesECBSync() {
   try {
     let keyData = new Uint8Array([83, 217, 231, 76, 28, 113, 23, 219, 250, 71, 209, 210, 205, 97, 32, 159]);
     let symKey = genSymKeyByData(keyData);
@@ -54,9 +55,16 @@ function main() {
       console.info('decrypt plainText: ' + buffer.from(decryptText.data).toString('utf-8'));
     } else {
       console.error('decrypt failed.');
+      // [StartExclude ecb_encrypt_decrypt_aes_symkey_sync]
+      throw new Error('decrypt failed.');
+      // [EndExclude ecb_encrypt_decrypt_aes_symkey_sync]
     }
   } catch (error) {
-    console.error(`AES ECB failed: errCode: ${error.code}, message: ${error.message}`);
+    let e: BusinessError = error as BusinessError;
+    console.error(`AES ECB failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude ecb_encrypt_decrypt_aes_symkey_sync]
+    throw new Error(`AES ECB failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude ecb_encrypt_decrypt_aes_symkey_sync]
   }
 }
 // [End ecb_encrypt_decrypt_aes_symkey_sync]
@@ -73,7 +81,7 @@ struct Index {
         .width('70%')
         .onClick(() => {
           try {
-            main();
+            aesECBSync();
             this.message = 'AES_ECBSynchronousSuccess';
           } catch {
             this.message = 'AES_ECBSynchronousFail';
