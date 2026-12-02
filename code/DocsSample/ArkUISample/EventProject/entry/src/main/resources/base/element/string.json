@@ -425,6 +425,10 @@
       "value": "拖放动画事件/DropAnimation"
     },
     {
+      "name": "Pages_Index_DragBackplaneVisible",
+      "value": "拖拽背板显隐控制/DragBackplaneVisible"
+    },
+    {
       "name": "Pages_Index_GridExample",
       "value": "网格拖拽事件/GridExample"
     },
