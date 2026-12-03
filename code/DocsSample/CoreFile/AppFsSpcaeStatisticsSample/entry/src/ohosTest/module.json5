@@ -21,16 +21,6 @@
       "default"
     ],
     "deliveryWithInstall": true,
-    "installationFree": false,
-    "mainElement": "TestAbility",
-    "abilities": [
-      {
-        "name": "TestAbility",
-        "srcEntry": "./ets/testability/TestAbility.ets",
-        "startWindowIcon": "$media:startIcon",
-        "startWindowBackground": "$color:start_window_background",
-        "exported": true
-      }
-    ]
+    "installationFree": false
   }
 }

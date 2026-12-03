@@ -11,6 +11,26 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "top_container",
+      "value": "Top Container"
+    },
+    {
+      "name": "bottom_container",
+      "value": "Bottom Container"
+    },
+    {
+      "name": "auto_rotation",
+      "value": "Auto Rotation"
+    },
+    {
+      "name": "portrait",
+      "value": "Portrait"
+    },
+    {
+      "name": "landscape",
+      "value": "Landscape"
     }
   ]
 }

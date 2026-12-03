@@ -25,6 +25,7 @@ import { GroupGestureDestination, GroupGesture_ROUTE_PREFIX } from './groupgestu
 import { Gesture_ROUTE_PREFIX, GestureDestination } from './singlegesture/Index';
 import { TouchDestination, Touch_ROUTE_PREFIX } from './Touch/Index';
 import { DropAnimationExample, dropAnimationRoutePrefix} from './drop/DropAnimationExample';
+import { DragBackplaneVisibleExample, dragBackplaneVisibleRoutePrefix } from './drag/DragBackplaneVisible';
 import resource from '../common/resource';
 import { GridEts, gridRoutePrefix } from './grid/GridEts';
 import { springLoadingRoutePrefix, SpringLoadingPage} from './springloading/SpringLoading';
@@ -65,6 +66,10 @@ const routes: Route[] = [
     name: dropAnimationRoutePrefix
   },
   {
+    title: resource.resourceToString($r('app.string.Pages_Index_DragBackplaneVisible')),
+    name: dragBackplaneVisibleRoutePrefix
+  },
+  {
     title: resource.resourceToString($r('app.string.Pages_Index_GridExample')),
     name: gridRoutePrefix
   },
@@ -93,6 +98,8 @@ function Destination(name: string) {
     DragGestureDestination(name);
   } else if (name.startsWith(dropAnimationRoutePrefix)) {
     DropAnimationExample();
+  } else if (name.startsWith(dragBackplaneVisibleRoutePrefix)) {
+    DragBackplaneVisibleExample();
   } else if (name.startsWith(gridRoutePrefix)) {
     GridEts();
   } else if (name.startsWith(springLoadingRoutePrefix)) {

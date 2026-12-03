@@ -19,7 +19,14 @@
 #include "arkui/native_node.h"
 #include "arkui/native_node_napi.h"
 #include "arkui/ui_event_injection.h"
+// [Start ui_change_event_include]
+// 本示例页面变化事件特性所需的头文件。
 #include "arkui/ui_info_collection.h"
+#include "arkui/ui_json_wrapper.h"
+#include "hilog/log.h"
+#include <cinttypes>
+// [End ui_change_event_include]
+
 #include "multimedia/image_framework/image/pixelmap_native.h"
 
 #include <array>
@@ -49,6 +56,23 @@ constexpr size_t CONTEXT_ARG = 0;
 constexpr size_t OPTIONS_ARG = 1;
 constexpr size_t NODE_ID_ARG = 1;
 constexpr size_t COMMAND_ARG = 2;
+constexpr int32_t BRIDGE_ERROR = -1;
+constexpr size_t ANCHOR_ARG_COUNT = 1;
+constexpr size_t ANCHOR_CONTENT_ARG = 0;
+
+// Argument counts and argument positions of the content change event bridge functions.
+constexpr size_t CHANGE_ARG_COUNT = 3;
+constexpr size_t UNREGISTER_ARG_COUNT = 2;
+constexpr size_t CALLBACK_ARG = 2;
+constexpr size_t ID_ARG = 1;
+constexpr size_t CALLBACK_ARGUMENT_COUNT = 1;
+constexpr uint32_t NAPI_REFERENCE_INITIAL_COUNT = 1;
+constexpr int32_t EMPTY_MASK = 0;
+
+// Log domain and tag shared with the ArkTS side of this sample. Read logs with
+// "hilog -T UiInfoCollection" while exploring the content change event page.
+constexpr unsigned int SAMPLE_LOG_DOMAIN = 0xF811;
+constexpr char SAMPLE_LOG_TAG[] = "UiInfoCollection";
 
 // Image collection bridge: one request carries 1 to 20 unique node ids.
 constexpr size_t IMAGE_ARG_COUNT = 1;
@@ -73,11 +97,12 @@ std::mutex g_pendingMutex;
 std::map<uintptr_t, std::shared_ptr<PendingJob>> g_pendingJobs;
 uintptr_t g_nextPendingToken = 0;
 
-// The sample reuses the context handle of its single UI instance instead of obtaining a new
-// handle on every call. See the context lifecycle notes in the guide before reusing this
-// approach with multiple instances.
+// [Start ui_change_event_context_cache]
+// 本示例复用其单一UI实例的上下文句柄，而不是每次调用都重新获取；
+// 在多实例场景复用该做法前，请先阅读注意事项说明。
 std::mutex g_contextMutex;
 ArkUI_ContextHandle g_cachedContext = nullptr;
+// [End ui_change_event_context_cache]
 
 bool Arguments(napi_env env, napi_callback_info info, size_t count, napi_value* args)
 {
@@ -132,6 +157,7 @@ bool ReadNodeId(napi_env env, napi_value value, int32_t& nodeId)
     return true;
 }
 
+// [Start ui_change_event_context]
 ArkUI_ContextHandle GetContext(napi_env env, napi_value value)
 {
     std::lock_guard<std::mutex> lock(g_contextMutex);
@@ -147,6 +173,7 @@ ArkUI_ContextHandle GetContext(napi_env env, napi_value value)
     g_cachedContext = context;
     return context;
 }
+// [End ui_change_event_context]
 
 napi_value Throw(napi_env env, const char* what, ArkUI_ErrorCode code)
 {
@@ -173,6 +200,24 @@ bool NumberProperty(napi_env env, napi_value object, const char* name, int32_t v
 {
     napi_value item = nullptr;
     if (napi_create_int32(env, value, &item) != napi_ok) {
+        return false;
+    }
+    return napi_set_named_property(env, object, name, item) == napi_ok;
+}
+
+bool DoubleProperty(napi_env env, napi_value object, const char* name, double value)
+{
+    napi_value item = nullptr;
+    if (napi_create_double(env, value, &item) != napi_ok) {
+        return false;
+    }
+    return napi_set_named_property(env, object, name, item) == napi_ok;
+}
+
+bool StringProperty(napi_env env, napi_value object, const char* name, const std::string& value)
+{
+    napi_value item = nullptr;
+    if (napi_create_string_utf8(env, value.c_str(), value.size(), &item) != napi_ok) {
         return false;
     }
     return napi_set_named_property(env, object, name, item) == napi_ok;
@@ -228,7 +273,7 @@ void RejectSubmission(uintptr_t token, ArkUI_ErrorCode code)
 }
 
 // [Start ui_tree_create_request]
-// 遮挡过滤及其判定阈值只支持可见树请求：对全量树调用会返回
+// 遮挡过滤及其不透明度阈值只支持可见树请求：对全量树调用会返回
 // ARKUI_ERROR_CODE_ATTRIBUTE_OR_EVENT_NOT_SUPPORTED，因此两项配置都放在可见树分支内。
 bool ApplyOcclusion(napi_env env, OH_ArkUI_NativeModule_UIAgentTreeRequest* request,
     bool visible, bool occluded, double threshold)
@@ -305,7 +350,7 @@ Request CreateRequest(napi_env env, napi_value options)
 // [Start ui_tree_sync]
 napi_value CollectTree(napi_env env, napi_callback_info info)
 {
-    napi_value args[2];
+    napi_value args[TREE_ARG_COUNT];
     if (!Arguments(env, info, TREE_ARG_COUNT, args)) {
         return nullptr;
     }
@@ -350,7 +395,7 @@ void OnTree(ArkUI_ContextHandle context, uint64_t requestId, ArkUI_ErrorCode cod
         if (value) {
             napi_resolve_deferred(job->owner->env, job->deferred, value);
         } else {
-            Reject(job, "JSON bridge", -1);
+            Reject(job, "JSON bridge", BRIDGE_ERROR);
         }
     }
     napi_close_handle_scope(job->owner->env, scope);
@@ -360,7 +405,7 @@ void OnTree(ArkUI_ContextHandle context, uint64_t requestId, ArkUI_ErrorCode cod
 // [Start ui_tree_async]
 napi_value CollectTreeAsync(napi_env env, napi_callback_info info)
 {
-    napi_value args[2];
+    napi_value args[TREE_ARG_COUNT];
     if (!Arguments(env, info, TREE_ARG_COUNT, args)) {
         return nullptr;
     }
@@ -400,7 +445,7 @@ void OnCommand(OH_ArkUI_NativeModule_UIEventInjection_ResultCode resultCode, voi
     if (napi_create_object(env, &result) == napi_ok && NumberProperty(env, result, "result", resultCode)) {
         napi_resolve_deferred(env, job->deferred, result);
     } else {
-        Reject(job, "command bridge", -1);
+        Reject(job, "command bridge", BRIDGE_ERROR);
     }
     napi_close_handle_scope(env, scope);
 }
@@ -409,7 +454,7 @@ void OnCommand(OH_ArkUI_NativeModule_UIEventInjection_ResultCode resultCode, voi
 // [Start ui_command_inject_native]
 napi_value InjectCommand(napi_env env, napi_callback_info info)
 {
-    napi_value args[3];
+    napi_value args[COMMAND_ARG_COUNT];
     if (!Arguments(env, info, COMMAND_ARG_COUNT, args)) {
         return nullptr;
     }
@@ -611,11 +656,16 @@ bool AttachImageAnchor(napi_env env, ArkUI_NodeContentHandle content)
         napi_throw_error(env, nullptr, "Cannot obtain the ArkUI node API");
         return false;
     }
-    g_imageAnchor = api->createNode(ARKUI_NODE_COLUMN);
-    if (g_imageAnchor == nullptr || OH_ArkUI_NodeContent_AddNode(content, g_imageAnchor) != 0) {
+    ArkUI_NodeHandle anchor = api->createNode(ARKUI_NODE_COLUMN);
+    if (anchor == nullptr || OH_ArkUI_NodeContent_AddNode(content, anchor) != 0) {
+        // The node was never hosted, so it is released here instead of waiting for detach.
+        if (anchor != nullptr) {
+            api->disposeNode(anchor);
+        }
         napi_throw_error(env, nullptr, "Cannot host the capture anchor node");
         return false;
     }
+    g_imageAnchor = anchor;
     g_imageContent = content;
     return true;
 }
@@ -703,12 +753,13 @@ napi_value CollectImages(napi_env env, napi_callback_info info)
 // [Start ndk_image_anchor_bridge]
 napi_value AttachImageAnchorBridge(napi_env env, napi_callback_info info)
 {
-    napi_value args[1];
-    if (!Arguments(env, info, 1, args)) {
+    napi_value args[ANCHOR_ARG_COUNT];
+    if (!Arguments(env, info, ANCHOR_ARG_COUNT, args)) {
         return nullptr;
     }
     ArkUI_NodeContentHandle content = nullptr;
-    if (OH_ArkUI_GetNodeContentFromNapiValue(env, args[0], &content) != 0 || content == nullptr) {
+    if (OH_ArkUI_GetNodeContentFromNapiValue(env, args[ANCHOR_CONTENT_ARG], &content) !=
+        ARKUI_ERROR_CODE_NO_ERROR || content == nullptr) {
         napi_throw_error(env, nullptr, "Cannot obtain the NodeContent of this page");
         return nullptr;
     }
@@ -723,6 +774,373 @@ napi_value DetachImageAnchorBridge(napi_env env, napi_callback_info info)
     return nullptr;
 }
 
+// [Start ui_change_event_listener]
+// 参与事件时长统计的事件类型：页面、滚动、浮层、Swiper、Tabs；末尾枚举值表示类型数量。
+enum ContentChangeEventFamilyIndex : int32_t {
+    CONTENT_CHANGE_FAMILY_PAGE,
+    CONTENT_CHANGE_FAMILY_SCROLL,
+    CONTENT_CHANGE_FAMILY_OVERLAY,
+    CONTENT_CHANGE_FAMILY_SWIPER,
+    CONTENT_CHANGE_FAMILY_TABS,
+    CONTENT_CHANGE_FAMILY_COUNT
+};
+
+// 本示例的用户数据：订阅生效期间subscriptionId非零，事件计数在每次回调时更新，
+// 各事件类型的起始时间戳记录待配对的开始事件，用于计算事件时长。
+struct ContentChangeListener {
+    uint64_t subscriptionId = 0;
+    uint32_t eventCount = 0;
+    // 各事件类型的起始时间戳；对应类型没有待配对的开始事件时为0。
+    uint64_t startTimestamps[CONTENT_CHANGE_FAMILY_COUNT] = {0};
+};
+// [End ui_change_event_listener]
+
+// Bridge state of this sample. It embeds the listener and adds the ArkTS callback used to
+// display received events on the demo page.
+struct ChangeEventBridge {
+    ContentChangeListener listener;
+    napi_env env = nullptr;
+    napi_ref callback = nullptr;
+};
+
+// The listener is the first member of the bridge, so a listener address also identifies its
+// bridge. All content change calls of this sample run on the UI thread of its UI instance.
+ChangeEventBridge g_changeBridge;
+
+// [Start ui_change_event_name]
+// 把事件类型枚举格式化为日志可读文本。
+const char* ContentChangeEventName(int32_t type)
+{
+    switch (type) {
+        case OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_START:
+            return "PAGE_CHANGE_START";
+        case OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_END:
+            return "PAGE_CHANGE_END";
+        case OH_ARKUI_NATIVEMODULE_EVENT_SCROLL_START:
+            return "SCROLL_START";
+        case OH_ARKUI_NATIVEMODULE_EVENT_SCROLL_END:
+            return "SCROLL_END";
+        case OH_ARKUI_NATIVEMODULE_EVENT_OVERLAY_SHOW:
+            return "OVERLAY_SHOW";
+        case OH_ARKUI_NATIVEMODULE_EVENT_OVERLAY_HIDE:
+            return "OVERLAY_HIDE";
+        case OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_START:
+            return "SWIPER_START";
+        case OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_END:
+            return "SWIPER_END";
+        case OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_CANCEL:
+            return "SWIPER_CANCEL";
+        case OH_ARKUI_NATIVEMODULE_EVENT_TABS_START:
+            return "TABS_START";
+        case OH_ARKUI_NATIVEMODULE_EVENT_TABS_END:
+            return "TABS_END";
+        case OH_ARKUI_NATIVEMODULE_EVENT_TABS_CANCEL:
+            return "TABS_CANCEL";
+        default:
+            return "UNKNOWN";
+    }
+}
+// [End ui_change_event_name]
+
+// [Start ui_change_event_duration]
+// 把事件类型映射到其统计类型：0=页面，1=滚动，2=浮层，3=Swiper，4=Tabs。
+// 开始与结束事件构成一个事件时长统计窗口。
+int32_t ContentChangeEventFamily(int32_t type)
+{
+    if (type <= OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_END) {
+        return CONTENT_CHANGE_FAMILY_PAGE;
+    }
+    if (type <= OH_ARKUI_NATIVEMODULE_EVENT_SCROLL_END) {
+        return CONTENT_CHANGE_FAMILY_SCROLL;
+    }
+    if (type <= OH_ARKUI_NATIVEMODULE_EVENT_OVERLAY_HIDE) {
+        return CONTENT_CHANGE_FAMILY_OVERLAY;
+    }
+    if (type <= OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_CANCEL) {
+        return CONTENT_CHANGE_FAMILY_SWIPER;
+    }
+    return CONTENT_CHANGE_FAMILY_TABS;
+}
+
+// 在注册的事件回调中对每个上报事件调用：开始事件开启统计窗口，同类型结束事件关闭窗口。
+// 结束事件关闭已开启的窗口时返回该窗口的时长（纳秒）；取消事件只关闭待配对窗口，
+// 不返回时长。
+uint64_t MeasureContentChangeDuration(ContentChangeListener* listener, int32_t type, uint64_t timestamp)
+{
+    uint64_t& startedAt = listener->startTimestamps[ContentChangeEventFamily(type)];
+    switch (type) {
+        case OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_START:
+        case OH_ARKUI_NATIVEMODULE_EVENT_SCROLL_START:
+        case OH_ARKUI_NATIVEMODULE_EVENT_OVERLAY_SHOW:
+        case OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_START:
+        case OH_ARKUI_NATIVEMODULE_EVENT_TABS_START:
+            startedAt = timestamp;
+            return 0;
+        case OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_END:
+        case OH_ARKUI_NATIVEMODULE_EVENT_SCROLL_END:
+        case OH_ARKUI_NATIVEMODULE_EVENT_OVERLAY_HIDE:
+        case OH_ARKUI_NATIVEMODULE_EVENT_SWIPER_END:
+        case OH_ARKUI_NATIVEMODULE_EVENT_TABS_END:
+            if (startedAt != 0 && timestamp >= startedAt) {
+                const uint64_t duration = timestamp - startedAt;
+                startedAt = 0;
+                return duration;
+            }
+            return 0;
+        default:
+            startedAt = 0;
+            return 0;
+    }
+}
+// [End ui_change_event_duration]
+
+// Forwards a copied event record to the ArkTS callback of the demo page. The listener is the
+// first member of ChangeEventBridge, so its address identifies the bridge to use.
+void ForwardContentChangeEvent(ContentChangeListener* listener, int32_t type, uint64_t timestamp,
+    uint64_t duration, const char* data, uint32_t size)
+{
+    auto* bridge = reinterpret_cast<ChangeEventBridge*>(listener);
+    if (bridge->callback == nullptr || data == nullptr) {
+        return;
+    }
+    napi_handle_scope scope = nullptr;
+    if (napi_open_handle_scope(bridge->env, &scope) != napi_ok) {
+        return;
+    }
+    napi_value record = nullptr;
+    napi_value callback = nullptr;
+    napi_value global = nullptr;
+    napi_value ignored = nullptr;
+    if (napi_create_object(bridge->env, &record) == napi_ok &&
+        NumberProperty(bridge->env, record, "type", type) &&
+        StringProperty(bridge->env, record, "typeName", ContentChangeEventName(type)) &&
+        StringProperty(bridge->env, record, "timestamp", std::to_string(timestamp)) &&
+        DoubleProperty(bridge->env, record, "durationNs", static_cast<double>(duration)) &&
+        StringProperty(bridge->env, record, "json", std::string(data, size)) &&
+        NumberProperty(bridge->env, record, "jsonSize", static_cast<int32_t>(size)) &&
+        napi_get_reference_value(bridge->env, bridge->callback, &callback) == napi_ok &&
+        napi_get_global(bridge->env, &global) == napi_ok) {
+        napi_call_function(bridge->env, global, callback, CALLBACK_ARGUMENT_COUNT, &record, &ignored);
+    }
+    napi_close_handle_scope(bridge->env, scope);
+}
+
+// [Start ui_change_event_callback]
+// 读取事件快照，写入hilog并把复制后的记录转交应用层。事件快照、借用的上下文句柄与
+// JSON封装只在本次回调内有效：不得销毁该封装，也不得缓存指针供回调返回后使用。
+void OnContentChangeEvent(const OH_ArkUI_NativeModule_UIContentChangeEvent* event, void* userData)
+{
+    auto* listener = static_cast<ContentChangeListener*>(userData);
+    if (listener == nullptr) {
+        return;
+    }
+    OH_ArkUI_NativeModule_UIContentChangeEventType type = OH_ARKUI_NATIVEMODULE_EVENT_PAGE_CHANGE_START;
+    uint64_t timestamp = 0;
+    ArkUI_ContextHandle context = nullptr;
+    const OH_ArkUI_NativeModule_UIJsonWrapper* json = nullptr;
+    if (OH_ArkUI_NativeModule_UIContentChangeEventGetType(event, &type) != ARKUI_ERROR_CODE_NO_ERROR ||
+        OH_ArkUI_NativeModule_UIContentChangeEventGetTimestamp(event, &timestamp) != ARKUI_ERROR_CODE_NO_ERROR ||
+        OH_ArkUI_NativeModule_UIContentChangeEventGetContext(event, &context) != ARKUI_ERROR_CODE_NO_ERROR) {
+        return;
+    }
+    const auto jsonCode = OH_ArkUI_NativeModule_UIContentChangeEventGetContentChangeEventJson(event, &json);
+    if (jsonCode != ARKUI_ERROR_CODE_NO_ERROR) {
+        return;
+    }
+    ++listener->eventCount;
+    const uint64_t duration = MeasureContentChangeDuration(listener, type, timestamp);
+    // JSON文本需要在本次回调之后继续使用时，请在此处复制。
+    const char* data = json == nullptr ? nullptr : OH_ArkUI_NativeModule_UIJsonWrapperGetData(json);
+    const uint32_t size = json == nullptr ? 0 : OH_ArkUI_NativeModule_UIJsonWrapperGetSize(json);
+    OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_LOG_DOMAIN, SAMPLE_LOG_TAG,
+        "event=%{public}s timestampNs=%{public}" PRIu64 " context=%{public}p jsonBytes=%{public}u "
+        "json=%{public}s", ContentChangeEventName(type), timestamp, context, size,
+        data == nullptr ? "" : data);
+    // 把复制后的记录转交应用层；本示例转发给示例页面的ArkTS回调。
+    ForwardContentChangeEvent(listener, type, timestamp, duration, data, size);
+}
+// [End ui_change_event_callback]
+
+// [Start ui_change_event_register]
+// 示例页面的注册选项：每个布尔值选中一个受支持的事件类别或忽略来源，
+// 掩码由下方公开枚举按位或组合。
+struct ContentChangeRegistration {
+    bool withStart = false;
+    bool watchPage = false;
+    bool watchScroll = false;
+    bool watchOverlay = false;
+    bool ignoreScrollBy = false;
+    bool ignoreScrollTo = false;
+    bool ignoreToast = false;
+};
+
+// 把选中的事件类别组合为eventMask参数。
+uint32_t CombineEventMask(const ContentChangeRegistration& options)
+{
+    return (options.watchPage ? OH_ARKUI_NATIVEMODULE_EVENT_CATEGORY_PAGE : 0U) |
+        (options.watchScroll ? OH_ARKUI_NATIVEMODULE_EVENT_CATEGORY_SCROLL : 0U) |
+        (options.watchOverlay ? OH_ARKUI_NATIVEMODULE_EVENT_CATEGORY_OVERLAY : 0U);
+}
+
+// 把选中的忽略来源组合为ignoreMask参数。
+uint32_t CombineIgnoreMask(const ContentChangeRegistration& options)
+{
+    return (options.ignoreScrollBy ? OH_ARKUI_NATIVEMODULE_CONTENTCHANGE_IGNORE_SCROLLBY : 0U) |
+        (options.ignoreScrollTo ? OH_ARKUI_NATIVEMODULE_CONTENTCHANGE_IGNORE_SCROLLTO : 0U) |
+        (options.ignoreToast ? OH_ARKUI_NATIVEMODULE_CONTENTCHANGE_IGNORE_TOAST : 0U);
+}
+
+// 在目标UI上下文的UI线程上注册监听。eventMask必须至少包含一个类别位，
+// 否则注册失败并返回ARKUI_ERROR_CODE_PARAM_INVALID。
+ArkUI_ErrorCode StartContentChangeListening(ArkUI_ContextHandle context,
+    ContentChangeListener* listener, const ContentChangeRegistration& options)
+{
+    if (context == nullptr || listener == nullptr) {
+        return ARKUI_ERROR_CODE_PARAM_INVALID;
+    }
+    const uint32_t eventMask = CombineEventMask(options);
+    const uint32_t ignoreMask = CombineIgnoreMask(options);
+    if (eventMask == 0) {
+        return ARKUI_ERROR_CODE_PARAM_INVALID;
+    }
+    return OH_ArkUI_NativeModule_RegisterUIContentChangeEvent(context, options.withStart, eventMask,
+        ignoreMask, listener, OnContentChangeEvent, &listener->subscriptionId);
+}
+// [End ui_change_event_register]
+
+// [Start ui_change_event_unregister]
+// 在目标UI上下文的UI线程上注销订阅。调用成功后，后续事件不再触发已移除的订阅；
+// 释放用户数据前请先将订阅ID复位。
+ArkUI_ErrorCode StopContentChangeListening(ArkUI_ContextHandle context, ContentChangeListener* listener)
+{
+    if (context == nullptr || listener == nullptr || listener->subscriptionId == 0) {
+        return ARKUI_ERROR_CODE_PARAM_INVALID;
+    }
+    ArkUI_ErrorCode result = OH_ArkUI_NativeModule_UnRegisterUIContentChangeEvent(context,
+        listener->subscriptionId);
+    if (result == ARKUI_ERROR_CODE_NO_ERROR) {
+        listener->subscriptionId = 0;
+    }
+    return result;
+}
+// [End ui_change_event_unregister]
+
+napi_value ContentChangeRegistrationResult(napi_env env, ArkUI_ErrorCode code, uint64_t id,
+    int32_t eventMask, int32_t ignoreMask)
+{
+    napi_value result = nullptr;
+    if (napi_create_object(env, &result) == napi_ok) {
+        NumberProperty(env, result, "code", code);
+        DoubleProperty(env, result, "id", static_cast<double>(id));
+        NumberProperty(env, result, "eventMask", eventMask);
+        NumberProperty(env, result, "ignoreMask", ignoreMask);
+    }
+    return result;
+}
+
+bool ReadContentChangeRegistration(napi_env env, const napi_value* args, ContentChangeRegistration& registration)
+{
+    napi_valuetype callbackType = napi_undefined;
+    if (!ReadBool(env, args[OPTIONS_ARG], "withStart", registration.withStart) ||
+        !ReadBool(env, args[OPTIONS_ARG], "watchPage", registration.watchPage) ||
+        !ReadBool(env, args[OPTIONS_ARG], "watchScroll", registration.watchScroll) ||
+        !ReadBool(env, args[OPTIONS_ARG], "watchOverlay", registration.watchOverlay) ||
+        !ReadBool(env, args[OPTIONS_ARG], "ignoreScrollBy", registration.ignoreScrollBy) ||
+        !ReadBool(env, args[OPTIONS_ARG], "ignoreScrollTo", registration.ignoreScrollTo) ||
+        !ReadBool(env, args[OPTIONS_ARG], "ignoreToast", registration.ignoreToast) ||
+        napi_typeof(env, args[CALLBACK_ARG], &callbackType) != napi_ok || callbackType != napi_function) {
+        return false;
+    }
+    return true;
+}
+
+// N-API bridge of the demo page: converts the ArkTS registration options and forwards events.
+napi_value RegisterContentChange(napi_env env, napi_callback_info info)
+{
+    napi_value args[CHANGE_ARG_COUNT];
+    if (!Arguments(env, info, CHANGE_ARG_COUNT, args)) {
+        return nullptr;
+    }
+    ContentChangeRegistration registration;
+    if (!ReadContentChangeRegistration(env, args, registration)) {
+        return nullptr;
+    }
+    auto context = GetContext(env, args[CONTEXT_ARG]);
+    if (!context) {
+        return nullptr;
+    }
+    // Re-registering first removes the previous subscription of this sample. If removal fails, the
+    // subscription is still active: its callback keeps working and its id stays stored, so the
+    // failure is reported instead of replacing state that the page can no longer unregister.
+    if (g_changeBridge.listener.subscriptionId != 0) {
+        const auto previousId = g_changeBridge.listener.subscriptionId;
+        const auto previous = StopContentChangeListening(context, &g_changeBridge.listener);
+        OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_LOG_DOMAIN, SAMPLE_LOG_TAG,
+            "previous subscription removed: id=%{public}" PRIu64 " code=%{public}d", previousId, previous);
+        if (previous != ARKUI_ERROR_CODE_NO_ERROR) {
+            return ContentChangeRegistrationResult(env, previous, previousId, EMPTY_MASK, EMPTY_MASK);
+        }
+        napi_delete_reference(env, g_changeBridge.callback);
+        g_changeBridge = ChangeEventBridge();
+    }
+    napi_ref callback = nullptr;
+    if (napi_create_reference(env, args[CALLBACK_ARG], NAPI_REFERENCE_INITIAL_COUNT, &callback) != napi_ok) {
+        napi_throw_error(env, nullptr, "Cannot keep the content change event callback");
+        return nullptr;
+    }
+    g_changeBridge.env = env;
+    g_changeBridge.callback = callback;
+    const auto code = StartContentChangeListening(context, &g_changeBridge.listener, registration);
+    OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_LOG_DOMAIN, SAMPLE_LOG_TAG,
+        "register content change events: code=%{public}d id=%{public}" PRIu64 " eventMask=%{public}u "
+        "ignoreMask=%{public}u withStart=%{public}d", code, g_changeBridge.listener.subscriptionId,
+        CombineEventMask(registration), CombineIgnoreMask(registration), static_cast<int32_t>(registration.withStart));
+    napi_value result = ContentChangeRegistrationResult(env, code, g_changeBridge.listener.subscriptionId,
+        static_cast<int32_t>(CombineEventMask(registration)), static_cast<int32_t>(CombineIgnoreMask(registration)));
+    if (code != ARKUI_ERROR_CODE_NO_ERROR) {
+        napi_delete_reference(env, callback);
+        g_changeBridge = ChangeEventBridge();
+    }
+    return result;
+}
+
+napi_value UnregisterContentChange(napi_env env, napi_callback_info info)
+{
+    napi_value args[UNREGISTER_ARG_COUNT];
+    if (!Arguments(env, info, UNREGISTER_ARG_COUNT, args)) {
+        return nullptr;
+    }
+    auto context = GetContext(env, args[CONTEXT_ARG]);
+    if (!context) {
+        return nullptr;
+    }
+    double rawId = 0;
+    napi_valuetype type = napi_undefined;
+    if (napi_typeof(env, args[ID_ARG], &type) != napi_ok || type != napi_number ||
+        napi_get_value_double(env, args[ID_ARG], &rawId) != napi_ok) {
+        napi_throw_type_error(env, nullptr, "Expected the subscription id");
+        return nullptr;
+    }
+    const auto id = static_cast<uint64_t>(rawId);
+    if (g_changeBridge.listener.subscriptionId != id) {
+        OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_LOG_DOMAIN, SAMPLE_LOG_TAG,
+            "unknown subscription id: %{public}" PRIu64, id);
+        napi_value mismatch = nullptr;
+        napi_create_int32(env, ARKUI_ERROR_CODE_PARAM_INVALID, &mismatch);
+        return mismatch;
+    }
+    const auto code = StopContentChangeListening(context, &g_changeBridge.listener);
+    OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_LOG_DOMAIN, SAMPLE_LOG_TAG,
+        "unregister content change events: id=%{public}" PRIu64 " code=%{public}d", id, code);
+    if (code == ARKUI_ERROR_CODE_NO_ERROR) {
+        napi_delete_reference(env, g_changeBridge.callback);
+        g_changeBridge = ChangeEventBridge();
+    }
+    napi_value result = nullptr;
+    napi_create_int32(env, code, &result);
+    return result;
+}
+
 napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
@@ -732,6 +1150,10 @@ napi_value Init(napi_env env, napi_value exports)
         {"collectTreeAsync", nullptr, CollectTreeAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"detachImageAnchor", nullptr, DetachImageAnchorBridge, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"injectCommand", nullptr, InjectCommand, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"registerContentChange", nullptr, RegisterContentChange, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"unregisterContentChange", nullptr, UnregisterContentChange, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
     };
     if (napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc) != napi_ok) {
         return nullptr;

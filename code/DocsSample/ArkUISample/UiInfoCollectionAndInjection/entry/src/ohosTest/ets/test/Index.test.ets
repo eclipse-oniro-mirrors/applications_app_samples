@@ -13,18 +13,39 @@
  * limitations under the License.
  */
 
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { abilityDelegatorRegistry, Driver, ON, MatchPattern } from '@kit.TestKit';
+import { describe, beforeAll, it, expect } from '@ohos/hypium';
+import { abilityDelegatorRegistry, Component, Driver, MatchPattern, ON } from '@kit.TestKit';
 import { UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const delegator: abilityDelegatorRegistry.AbilityDelegator = abilityDelegatorRegistry.getAbilityDelegator();
-const bundleName = abilityDelegatorRegistry.getArguments().bundleName;
+const bundleName: string = abilityDelegatorRegistry.getArguments().bundleName;
 let want: Want;
 let driver: Driver;
-const TAG = '[Sample_UiInfoCollectionAndInjection]';
-const DOMAIN = 0xF811;
-const BUNDLE = 'uiinfocollectionandinjection_';
+const TAG: string = '[Sample_UiInfoCollectionAndInjection]';
+const DOMAIN: number = 0xF811;
+const BUNDLE: string = 'uiinfocollectionandinjection_';
+const PAGE_SCROLL_ATTEMPTS: number = 5;
+const SWIPE_START_RATIO: number = 0.75;
+const SWIPE_END_RATIO: number = 0.25;
+const MIDPOINT_RATIO: number = 0.5;
+
+async function findOnChangePage(pageScroll: Component, swipeX: number, id: string): Promise<Component> {
+  for (let attempt: number = 0; attempt <= PAGE_SCROLL_ATTEMPTS; attempt++) {
+    const target: Component | null = await driver.findComponent(ON.id(id));
+    if (target !== null) {
+      return target;
+    }
+    if (attempt < PAGE_SCROLL_ATTEMPTS) {
+      const bounds = await pageScroll.getBounds();
+      const height: number = bounds.bottom - bounds.top;
+      // 在内容左侧留白内滑动，避免手势被内嵌的 Scroll、Swiper 或 List 消费。
+      await driver.swipe(swipeX, Math.floor(bounds.top + height * SWIPE_START_RATIO),
+        swipeX, Math.floor(bounds.top + height * SWIPE_END_RATIO));
+    }
+  }
+  throw new Error(`Component not found after scrolling ChangeEventPage: ${id}`);
+}
 
 export default function IndexTest() {
   describe('IndexTest', () => {
@@ -37,7 +58,7 @@ export default function IndexTest() {
       driver = Driver.create();
       await driver.delayMs(2000);
       const ability: UIAbility = await delegator.getCurrentTopAbility();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'get top ability');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}get top ability: ${ability.context.abilityInfo.name}`);
       expect(ability.context.abilityInfo.name).assertEqual('EntryAbility');
     })
 
@@ -46,19 +67,19 @@ export default function IndexTest() {
      * @tc.name IndexTree_001
      * @tc.desc 测试从主页进入控件树采集页面
      */
-    it(BUNDLE + 'IndexTree_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexTree_001, begin');
-      let targetElement = await driver.findComponent(ON.id('navTreeButton'));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexTree_001, navButton: ' + (targetElement !== null));
+    it(`${BUNDLE}IndexTree_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexTree_001, begin`);
+      let targetElement: Component | null = await driver.findComponent(ON.id('navTreeButton'));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexTree_001, navButton: ${targetElement !== null}`);
       expect(targetElement === null).assertFalse();
       await targetElement!.click();
       await driver.delayMs(2000);
       // 采集按钮出现说明页面加载成功
-      let syncButton = await driver.findComponent(ON.id('treeSyncButton'));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexTree_001, syncButton: ' + (syncButton !== null));
+      let syncButton: Component | null = await driver.findComponent(ON.id('treeSyncButton'));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexTree_001, syncButton: ${syncButton !== null}`);
       expect(syncButton === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'IndexTree_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexTree_001, end`);
       done();
     });
 
@@ -67,20 +88,20 @@ export default function IndexTest() {
      * @tc.name TreeSync_001
      * @tc.desc 测试同步采集控件树并显示解析结果
      */
-    it(BUNDLE + 'TreeSync_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeSync_001, begin');
-      let navButton = await driver.findComponent(ON.id('navTreeButton'));
+    it(`${BUNDLE}TreeSync_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeSync_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navTreeButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let syncButton = await driver.findComponent(ON.id('treeSyncButton'));
+      let syncButton: Component | null = await driver.findComponent(ON.id('treeSyncButton'));
       await syncButton!.click();
       await driver.delayMs(2000);
       // 状态行包含schema=说明采集与解析成功
-      let statusElement = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeSync_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeSync_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeSync_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeSync_001, end`);
       done();
     });
 
@@ -89,19 +110,19 @@ export default function IndexTest() {
      * @tc.name TreeAsync_001
      * @tc.desc 测试异步采集控件树并通过回调显示结果
      */
-    it(BUNDLE + 'TreeAsync_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeAsync_001, begin');
-      let navButton = await driver.findComponent(ON.id('navTreeButton'));
+    it(`${BUNDLE}TreeAsync_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeAsync_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navTreeButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let asyncButton = await driver.findComponent(ON.id('treeAsyncButton'));
+      let asyncButton: Component | null = await driver.findComponent(ON.id('treeAsyncButton'));
       await asyncButton!.click();
       await driver.delayMs(3000);
-      let statusElement = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeAsync_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeAsync_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeAsync_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeAsync_001, end`);
       done();
     });
 
@@ -110,23 +131,23 @@ export default function IndexTest() {
      * @tc.name TreeOptions_001
      * @tc.desc 测试组合采集选项后同步采集
      */
-    it(BUNDLE + 'TreeOptions_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeOptions_001, begin');
-      let navButton = await driver.findComponent(ON.id('navTreeButton'));
+    it(`${BUNDLE}TreeOptions_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeOptions_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navTreeButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let visibleToggle = await driver.findComponent(ON.id('toggleVisibleOnly'));
+      let visibleToggle: Component | null = await driver.findComponent(ON.id('toggleVisibleOnly'));
       await visibleToggle!.click();
-      let layoutToggle = await driver.findComponent(ON.id('toggleFilterLayout'));
+      let layoutToggle: Component | null = await driver.findComponent(ON.id('toggleFilterLayout'));
       await layoutToggle!.click();
-      let syncButton = await driver.findComponent(ON.id('treeSyncButton'));
+      let syncButton: Component | null = await driver.findComponent(ON.id('treeSyncButton'));
       await syncButton!.click();
       await driver.delayMs(2000);
-      let statusElement = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeOptions_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('schema=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeOptions_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'TreeOptions_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}TreeOptions_001, end`);
       done();
     });
 
@@ -164,22 +185,22 @@ export default function IndexTest() {
      * @tc.name CommandSetText_001
      * @tc.desc 测试向输入框目标提交setText指令并显示执行结果
      */
-    it(BUNDLE + 'CommandSetText_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSetText_001, begin');
-      let navButton = await driver.findComponent(ON.id('navCommandButton'));
+    it(`${BUNDLE}CommandSetText_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSetText_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navCommandButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let presetButton = await driver.findComponent(ON.id('presetSetText'));
+      let presetButton: Component | null = await driver.findComponent(ON.id('presetSetText'));
       await presetButton!.click();
-      let submitButton = await driver.findComponent(ON.id('commandSubmitButton'));
+      let submitButton: Component | null = await driver.findComponent(ON.id('commandSubmitButton'));
       await submitButton!.click();
       await driver.delayMs(3000);
       // 状态行包含result=说明注入完成回调已返回
-      let statusElement = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSetText_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSetText_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSetText_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSetText_001, end`);
       done();
     });
 
@@ -188,23 +209,23 @@ export default function IndexTest() {
      * @tc.name CommandSwiper_001
      * @tc.desc 测试切换目标为Swiper并提交swiperSwitch指令
      */
-    it(BUNDLE + 'CommandSwiper_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSwiper_001, begin');
-      let navButton = await driver.findComponent(ON.id('navCommandButton'));
+    it(`${BUNDLE}CommandSwiper_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSwiper_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navCommandButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let swiperRadio = await driver.findComponent(ON.id('targetRadioSwiper'));
+      let swiperRadio: Component | null = await driver.findComponent(ON.id('targetRadioSwiper'));
       await swiperRadio!.click();
-      let presetButton = await driver.findComponent(ON.id('presetSwiperSwitch'));
+      let presetButton: Component | null = await driver.findComponent(ON.id('presetSwiperSwitch'));
       await presetButton!.click();
-      let submitButton = await driver.findComponent(ON.id('commandSubmitButton'));
+      let submitButton: Component | null = await driver.findComponent(ON.id('commandSubmitButton'));
       await submitButton!.click();
       await driver.delayMs(3000);
-      let statusElement = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSwiper_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSwiper_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandSwiper_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandSwiper_001, end`);
       done();
     });
 
@@ -213,23 +234,85 @@ export default function IndexTest() {
      * @tc.name CommandTabs_001
      * @tc.desc 测试切换目标为Tabs并提交tabsSwitch指令
      */
-    it(BUNDLE + 'CommandTabs_001', 0, async (done: Function) => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandTabs_001, begin');
-      let navButton = await driver.findComponent(ON.id('navCommandButton'));
+    it(`${BUNDLE}CommandTabs_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandTabs_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navCommandButton'));
       await navButton!.click();
       await driver.delayMs(2000);
-      let tabsRadio = await driver.findComponent(ON.id('targetRadioTabs'));
+      let tabsRadio: Component | null = await driver.findComponent(ON.id('targetRadioTabs'));
       await tabsRadio!.click();
-      let presetButton = await driver.findComponent(ON.id('presetTabsSwitch'));
+      let presetButton: Component | null = await driver.findComponent(ON.id('presetTabsSwitch'));
       await presetButton!.click();
-      let submitButton = await driver.findComponent(ON.id('commandSubmitButton'));
+      let submitButton: Component | null = await driver.findComponent(ON.id('commandSubmitButton'));
       await submitButton!.click();
       await driver.delayMs(3000);
-      let statusElement = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandTabs_001, status: ' + (statusElement !== null));
+      let statusElement: Component | null = await driver.findComponent(ON.text('result=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandTabs_001, status: ${statusElement !== null}`);
       expect(statusElement === null).assertFalse();
       await driver.pressBack();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'CommandTabs_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}CommandTabs_001, end`);
+      done();
+    });
+
+    /**
+     * @tc.number uiinfocollectionandinjection_IndexChange_001
+     * @tc.name IndexChange_001
+     * @tc.desc 测试从主页进入内容变化事件页面
+     */
+    it(`${BUNDLE}IndexChange_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexChange_001, begin`);
+      let targetElement: Component | null = await driver.findComponent(ON.id('navChangeButton'));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexChange_001, navButton: ${targetElement !== null}`);
+      expect(targetElement === null).assertFalse();
+      await targetElement!.click();
+      await driver.delayMs(2000);
+      // 注册按钮出现说明页面加载成功
+      let registerButton: Component | null = await driver.findComponent(ON.id('changeRegisterButton'));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexChange_001, registerButton: ${registerButton !== null}`);
+      expect(registerButton === null).assertFalse();
+      await driver.pressBack();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}IndexChange_001, end`);
+      done();
+    });
+
+    /**
+     * @tc.number uiinfocollectionandinjection_ChangeSwiper_001
+     * @tc.name ChangeSwiper_001
+     * @tc.desc 测试注册内容变化事件订阅并触发Swiper切换收到事件
+     */
+    it(`${BUNDLE}ChangeSwiper_001`, 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ChangeSwiper_001, begin`);
+      let navButton: Component | null = await driver.findComponent(ON.id('navChangeButton'));
+      expect(navButton === null).assertFalse();
+      await navButton!.click();
+      await driver.delayMs(2000);
+      let registerButton: Component | null = await driver.findComponent(ON.id('changeRegisterButton'));
+      expect(registerButton === null).assertFalse();
+      await registerButton!.click();
+      await driver.delayMs(1000);
+      // 状态行包含subscriptionId=说明注册成功
+      let statusElement: Component | null =
+        await driver.findComponent(ON.text('subscriptionId=', MatchPattern.CONTAINS));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ChangeSwiper_001, status: ${statusElement !== null}`);
+      expect(statusElement === null).assertFalse();
+      // 根据实际组件边界确定外层滚动手势的位置，不依赖设备分辨率。
+      const pageScroll: Component | null = await driver.findComponent(ON.id('changePageScroll'));
+      expect(pageScroll === null).assertFalse();
+      const scrollArea: Component | null = await driver.findComponent(ON.id('changeScrollArea'));
+      expect(scrollArea === null).assertFalse();
+      const pageBounds = await pageScroll!.getBounds();
+      const scrollBounds = await scrollArea!.getBounds();
+      const swipeX: number = Math.floor((pageBounds.left + scrollBounds.left) * MIDPOINT_RATIO);
+      const swiperButton: Component = await findOnChangePage(pageScroll!, swipeX, 'changeSwiperNextButton');
+      await swiperButton.click();
+      await driver.delayMs(2000);
+      // 先展示事件列表，再在列表内查找结束事件；保留滚动操作自身产生的事件。
+      const eventList: Component = await findOnChangePage(pageScroll!, swipeX, 'changeEventList');
+      const eventElement: Component | null = await eventList.scrollSearch(ON.text('SWIPER_END'));
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ChangeSwiper_001, event: ${eventElement !== null}`);
+      expect(eventElement === null).assertFalse();
+      await driver.pressBack();
+      hilog.info(DOMAIN, TAG, `${BUNDLE}ChangeSwiper_001, end`);
       done();
     });
   })

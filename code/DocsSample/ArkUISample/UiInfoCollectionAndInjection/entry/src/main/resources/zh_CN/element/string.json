@@ -223,6 +223,182 @@
     {
       "name": "image_ghost_label",
       "value": "待移除"
+    },
+    {
+      "name": "nav_change",
+      "value": "订阅UI内容变化事件"
+    },
+    {
+      "name": "change_page_title",
+      "value": "订阅UI内容变化事件"
+    },
+    {
+      "name": "change_page_intro",
+      "value": "注册内容变化事件订阅，触发页面切换、滚动、弹窗、Swiper与Tabs等常见场景，查看事件上报结果。"
+    },
+    {
+      "name": "change_page_hilog_hint",
+      "value": "注册过程与每次事件均通过hilog标签UiInfoCollection输出Native日志。"
+    },
+    {
+      "name": "change_section_register",
+      "value": "注册配置"
+    },
+    {
+      "name": "change_option_with_start",
+      "value": "上报起始事件"
+    },
+    {
+      "name": "change_event_mask_caption",
+      "value": "事件类别（eventMask）：页面=1，滚动=2，弹窗=4"
+    },
+    {
+      "name": "change_category_page",
+      "value": "页面切换"
+    },
+    {
+      "name": "change_category_scroll",
+      "value": "滚动变化"
+    },
+    {
+      "name": "change_category_overlay",
+      "value": "弹窗变化"
+    },
+    {
+      "name": "change_ignore_mask_caption",
+      "value": "忽略来源（ignoreMask）：scrollBy=1，scrollTo=2，Toast=4"
+    },
+    {
+      "name": "change_ignore_scrollby",
+      "value": "忽略scrollBy"
+    },
+    {
+      "name": "change_ignore_scrollto",
+      "value": "忽略scrollTo"
+    },
+    {
+      "name": "change_ignore_toast",
+      "value": "忽略Toast"
+    },
+    {
+      "name": "change_register_button",
+      "value": "注册订阅"
+    },
+    {
+      "name": "change_unregister_button",
+      "value": "注销订阅"
+    },
+    {
+      "name": "change_section_scenario",
+      "value": "常见触发场景"
+    },
+    {
+      "name": "change_scenario_page_caption",
+      "value": "Router页面压入与返回会上报PAGE_CHANGE事件"
+    },
+    {
+      "name": "change_push_page_button",
+      "value": "压入次级页面"
+    },
+    {
+      "name": "change_scenario_scroll_caption",
+      "value": "带动画scrollTo与scrollBy会上报SCROLL事件"
+    },
+    {
+      "name": "change_scroll_down_button",
+      "value": "向下滚动"
+    },
+    {
+      "name": "change_scroll_top_button",
+      "value": "回到顶部"
+    },
+    {
+      "name": "change_scroll_by_button",
+      "value": "增量滚动"
+    },
+    {
+      "name": "change_scroll_row",
+      "value": "第%d行"
+    },
+    {
+      "name": "change_scenario_overlay_caption",
+      "value": "Dialog、Toast与Popup会上报OVERLAY事件"
+    },
+    {
+      "name": "change_dialog_button",
+      "value": "显示Dialog"
+    },
+    {
+      "name": "change_dialog_title",
+      "value": "Dialog"
+    },
+    {
+      "name": "change_dialog_message",
+      "value": "Dialog已完成出现。"
+    },
+    {
+      "name": "change_dialog_confirm",
+      "value": "关闭"
+    },
+    {
+      "name": "change_toast_button",
+      "value": "显示Toast"
+    },
+    {
+      "name": "change_toast_message",
+      "value": "示例Toast"
+    },
+    {
+      "name": "change_popup_button",
+      "value": "显示Popup"
+    },
+    {
+      "name": "change_popup_message",
+      "value": "示例Popup"
+    },
+    {
+      "name": "change_scenario_swiper_caption",
+      "value": "Swiper切换会上报SWIPER事件"
+    },
+    {
+      "name": "change_swiper_next_button",
+      "value": "下一页"
+    },
+    {
+      "name": "change_swiper_state",
+      "value": "当前Swiper索引：%d"
+    },
+    {
+      "name": "change_scenario_tabs_caption",
+      "value": "Tabs切换会上报TABS事件"
+    },
+    {
+      "name": "change_tabs_next_button",
+      "value": "下一个页签"
+    },
+    {
+      "name": "change_section_log",
+      "value": "事件上报记录"
+    },
+    {
+      "name": "change_event_count",
+      "value": "已收到事件：%d条"
+    },
+    {
+      "name": "change_clear_log_button",
+      "value": "清空记录"
+    },
+    {
+      "name": "change_sub_title",
+      "value": "次级页面"
+    },
+    {
+      "name": "change_sub_intro",
+      "value": "压入与返回本页面会上报PAGE_CHANGE事件。"
+    },
+    {
+      "name": "change_sub_back",
+      "value": "返回"
     }
   ]
 }
