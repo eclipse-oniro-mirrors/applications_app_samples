@@ -35,6 +35,7 @@ struct Index {
           this.buttonComponent($r('app.string.page_set_extras'), 'pages/SetExtras');
           this.buttonComponent($r('app.string.page_want_agent'), 'pages/WantAgent');
           this.buttonComponent($r('app.string.page_desktop_lyric'), 'pages/DesktopLyric');
+          this.buttonComponent($r('app.string.page_occupy'), 'pages/Occupy');
         }
         .width('100%')
         .padding(20)
