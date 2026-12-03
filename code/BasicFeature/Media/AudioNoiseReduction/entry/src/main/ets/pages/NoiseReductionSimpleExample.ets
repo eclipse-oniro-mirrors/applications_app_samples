@@ -140,8 +140,8 @@ function release(): void {
 }
 // [End all_noiseReductionRecording]
 // [Start offNoiseReductionModeChanged]
-// audioCapturer 与 noiseReductionCallback 需使用 onNoiseReductionModeChanged 示例中创建并保存的实例和回调引用，
-// 且 audioCapturer 需已通过 createAudioCapturer 初始化。
+// audioCapturer与noiseReductionCallback需使用onNoiseReductionModeChanged示例中创建并保存的实例和回调引用，
+// 且audioCapturer需已通过createAudioCapturer初始化。
 if (audioCapturer !== undefined) {
   audioCapturer.offNoiseReductionModeChanged(noiseReductionCallback);
 }
