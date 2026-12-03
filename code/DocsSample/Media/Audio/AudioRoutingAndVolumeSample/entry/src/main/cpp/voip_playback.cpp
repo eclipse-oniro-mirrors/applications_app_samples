@@ -84,7 +84,7 @@ void ReleaseRendererLocked()
 }
 
 OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, bool privacyShared,
-                                              bool &privacyApplied)
+    bool &privacyApplied)
 {
     privacyApplied = false;
     OH_AudioStream_Result result = OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLE_RATE);
