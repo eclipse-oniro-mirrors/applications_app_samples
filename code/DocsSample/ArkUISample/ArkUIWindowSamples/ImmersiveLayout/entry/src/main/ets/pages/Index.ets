@@ -23,7 +23,7 @@ const EMPTY_AVOID_AREA: window.AvoidArea = {
 };
 
 // 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段精确计算
-// 窗口边缘到避让区内边缘的距离，区别于避让区边衬方案仅取height/width
+// 窗口边缘到避让区内边缘的距离，区别于避让区边衬方案直接返回四方向距离
 const extractPadding = (area: window.AvoidArea, winWidth: number, winHeight: number): window.AvoidAreaInsets => {
   return {
     top: area.topRect.height > 0 ? area.topRect.height + area.topRect.top : 0,

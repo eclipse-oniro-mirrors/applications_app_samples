@@ -27,7 +27,7 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
-      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]', 'Failed to set colorMode. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
     hilog.info(DOMAIN, '[Sample_ImmersiveLayoutInsets]', '%{public}s', 'Ability onCreate');
   }
@@ -106,7 +106,7 @@ class RotationEntryAbility extends UIAbility {
         this.updateLayout();
       });
     } catch (err) {
-      hilog.error(DOMAIN, '[Sample_RotationAdaptation]', 'Failed to initialize. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_RotationAdaptation]', 'Failed to initialize. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
   }
 

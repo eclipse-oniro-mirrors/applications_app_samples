@@ -27,7 +27,7 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
-      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to set colorMode. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
     hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', '%{public}s', 'Ability onCreate');
   }
@@ -83,7 +83,7 @@ export default class EntryAbility extends UIAbility {
       // 按需只获取挖孔避让区，返回完整AvoidArea，保留位置与尺寸
       AppStorage.setOrCreate('cutoutAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
     } catch (err) {
-      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to init safe area. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to init safe area. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
   }
 }
