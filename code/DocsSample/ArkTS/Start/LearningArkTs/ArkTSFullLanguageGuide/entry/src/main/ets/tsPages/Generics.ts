@@ -48,7 +48,7 @@ class Product implements Serializable {
   }
 }
 
-// 约束泛型参数必须实现Serializable接口
+// 约束类型参数必须实现Serializable接口
 function saveToStorage<T extends Serializable>(entity: T): void {
   let serialized = entity.serialize();
   console.info(`Saving: ${serialized}`);
