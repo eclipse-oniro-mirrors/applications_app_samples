@@ -32,8 +32,8 @@ struct Index {
   rightAvoidWidth: number = 0;
   @StorageLink('mainWindow')
   mainWindow: window.Window | undefined = undefined;
-// [End ImmersiveLayoutEnv_start]
-// [StartExclude ImmersiveLayoutEnv3_start]
+
+  // [StartExclude ImmersiveLayoutEnv_start]
   @State orientationText: string = 'Unknown';
   @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas and cutout handling.';
 
@@ -72,8 +72,8 @@ struct Index {
       hilog.error(DOMAIN, '[Sample_ImmersiveLayoutEnv]', this.statusText);
     }
   }
-// [EndExclude ImmersiveLayoutEnv3_start]
-// [Start ImmersiveLayoutEnv3_start]
+  // [EndExclude ImmersiveLayoutEnv_start]
+
   build() {
     Column() {
       Row() {
@@ -90,7 +90,7 @@ struct Index {
         right: this.avoidAreasVp.cutout.rightRect.width
       })
 
-      // [StartExclude ImmersiveLayoutEnv3_start]
+      // [StartExclude ImmersiveLayoutEnv_start]
       Scroll() {
         Column({ space: 12 }) {
           Row() {
@@ -145,7 +145,7 @@ struct Index {
         right: this.avoidAreasVp.cutout.rightRect.width
       })
       .layoutWeight(1)
-      // [EndExclude ImmersiveLayoutEnv3_start]
+      // [EndExclude ImmersiveLayoutEnv_start]
 
       Row() {
         Text($r('app.string.bottom_container'))
@@ -172,4 +172,4 @@ struct Index {
     .justifyContent(FlexAlign.SpaceBetween)
   }
 }
-// [End ImmersiveLayoutEnv3_start]
+// [End ImmersiveLayoutEnv_start]
