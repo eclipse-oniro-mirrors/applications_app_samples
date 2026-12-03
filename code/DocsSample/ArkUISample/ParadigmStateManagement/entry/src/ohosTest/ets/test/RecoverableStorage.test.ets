@@ -19,187 +19,208 @@ import { abilityDelegatorRegistry, Driver, ON } from '@kit.TestKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { getResourceString } from './Ability.test';
 
+const TAG = '[Sample_ParadigmStateManagement]';
+const DOMAIN = 0xF811;
+const BUNDLE = 'ParadigmStateManagement_';
+// 短暂等待页面响应的时间，单位ms
+const SHORT_DELAY_MS = 500;
+// 等待页面加载完成的时间，单位ms
+const LONG_DELAY_MS = 1000;
+
 const delegator: abilityDelegatorRegistry.AbilityDelegator = abilityDelegatorRegistry.getAbilityDelegator();
 const bundleName = abilityDelegatorRegistry.getArguments().bundleName;
 
 let want: Want;
-const DOMAIN = 0x0000;
 
 export default function recoverableStorageTest() {
   describe('recoverableStorageTest', () => {
     beforeAll(async () => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}beforeAll called`);
       want = {
         bundleName: bundleName,
         abilityName: 'EntryAbility'
       };
       await delegator.startAbility(want);
       let driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const ability: UIAbility = await delegator.getCurrentTopAbility();
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'get top ability');
-      expect(ability.context.abilityInfo.name).assertEqual('EntryAbility');
+      const abilityName = ability.context.abilityInfo.name;
+      hilog.info(DOMAIN, TAG, 'assertEqual params, abilityName: %{public}s', abilityName);
+      expect(abilityName).assertEqual('EntryAbility');
     })
 
     /**
-     * @tc.number     : recoverableStorage_RecoverableStorage_PlainObject
-     * @tc.name       : recoverableStorage_RecoverableStorage_PlainObject
+     * @tc.number     : ParadigmStateManagement_RecoverableStoragePlainObject_001
+     * @tc.name       : ParadigmStateManagement_RecoverableStoragePlainObject_001
      * @tc.desc       : 连接普通类对象，输入框输入后可恢复状态变量draft的text随之更新
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
      */
-    it('recoverableStorage_RecoverableStorage_PlainObject', 0, async (done: Function) => {
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: TestRuntimeTask begin');
+    it(BUNDLE + 'RecoverableStoragePlainObject_001', 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStoragePlainObject_001 begin`);
       const driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text = await driver.findComponent(ON.text(await getResourceString('recoverable_storage')));
       await text.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text1 =
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_plain_object')));
       await text1.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       // 在输入框中输入文字，onChange回调修改draft.text，输入框显示输入的内容
-      let input = await driver.findComponent(ON.type('TextInput'));
+      const input = await driver.findComponent(ON.type('TextInput'));
       await input.inputText('recover');
-      await driver.delayMs(1000);
-      expect(await input.getText()).assertEqual('recover');
+      await driver.delayMs(LONG_DELAY_MS);
+      const inputText = await input.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, inputText: %{public}s', inputText);
+      expect(inputText).assertEqual('recover');
       await driver.pressBack();
-      await driver.delayMs(500);
+      await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();
-      await driver.delayMs(500);
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: recoverableStorage PlainObject end');
+      await driver.delayMs(SHORT_DELAY_MS);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStoragePlainObject_001 end`);
       done();
     })
 
     /**
-     * @tc.number     : recoverableStorage_RecoverableStorage_ObservedObject
-     * @tc.name       : recoverableStorage_RecoverableStorage_ObservedObject
+     * @tc.number     : ParadigmStateManagement_RecoverableStorageObservedObject_001
+     * @tc.name       : ParadigmStateManagement_RecoverableStorageObservedObject_001
      * @tc.desc       : 连接@Observed装饰的类对象，点击文本后count加1并刷新显示
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
      */
-    it('recoverableStorage_RecoverableStorage_ObservedObject', 0, async (done: Function) => {
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: TestRuntimeTask begin');
+    it(BUNDLE + 'RecoverableStorageObservedObject_001', 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageObservedObject_001 begin`);
       const driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text = await driver.findComponent(ON.text(await getResourceString('recoverable_storage')));
       await text.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text1 =
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_observed_object')));
       await text1.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       // 点击文本后cart.count加1，文本内容由count: 0变为count: 1
       const count = await driver.findComponent(ON.text('count: 0'));
       await count.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const countAfter = await driver.findComponent(ON.text('count: 1'));
-      expect(await countAfter.getText()).assertEqual('count: 1');
+      const countText = await countAfter.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, countText: %{public}s', countText);
+      expect(countText).assertEqual('count: 1');
       await driver.pressBack();
-      await driver.delayMs(500);
+      await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();
-      await driver.delayMs(500);
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: recoverableStorage ObservedObject end');
+      await driver.delayMs(SHORT_DELAY_MS);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageObservedObject_001 end`);
       done();
     })
 
     /**
-     * @tc.number     : recoverableStorage_RecoverableStorage_ObservedV2Object
-     * @tc.name       : recoverableStorage_RecoverableStorage_ObservedV2Object
+     * @tc.number     : ParadigmStateManagement_RecoverableStorageObservedV2Object_001
+     * @tc.name       : ParadigmStateManagement_RecoverableStorageObservedV2Object_001
      * @tc.desc       : 连接@ObservedV2装饰的类对象，输入框输入后@Trace属性title随之更新
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
      */
-    it('recoverableStorage_RecoverableStorage_ObservedV2Object', 0, async (done: Function) => {
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: TestRuntimeTask begin');
+    it(BUNDLE + 'RecoverableStorageObservedV2Object_001', 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageObservedV2Object_001 begin`);
       const driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text = await driver.findComponent(ON.text(await getResourceString('recoverable_storage')));
       await text.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text1 =
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_observed_v2_object')));
       await text1.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       // 在输入框中输入文字，onChange回调修改env.title，输入框显示输入的内容
-      let input = await driver.findComponent(ON.type('TextInput'));
+      const input = await driver.findComponent(ON.type('TextInput'));
       await input.inputText('trace');
-      await driver.delayMs(1000);
-      expect(await input.getText()).assertEqual('trace');
+      await driver.delayMs(LONG_DELAY_MS);
+      const inputText = await input.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, inputText: %{public}s', inputText);
+      expect(inputText).assertEqual('trace');
       await driver.pressBack();
-      await driver.delayMs(500);
+      await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();
-      await driver.delayMs(500);
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: recoverableStorage ObservedV2Object end');
+      await driver.delayMs(SHORT_DELAY_MS);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageObservedV2Object_001 end`);
       done();
     })
 
     /**
-     * @tc.number     : recoverableStorage_RecoverableStorage_Container
-     * @tc.name       : recoverableStorage_RecoverableStorage_Container
+     * @tc.number     : ParadigmStateManagement_RecoverableStorageContainer_001
+     * @tc.name       : ParadigmStateManagement_RecoverableStorageContainer_001
      * @tc.desc       : 连接容器类（Array）可恢复状态变量，点击按钮可向容器中添加元素
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
      */
-    it('recoverableStorage_RecoverableStorage_Container', 0, async (done: Function) => {
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: TestRuntimeTask begin');
+    it(BUNDLE + 'RecoverableStorageContainer_001', 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageContainer_001 begin`);
       const driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text = await driver.findComponent(ON.text(await getResourceString('recoverable_storage')));
       await text.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text1 =
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_container')));
       await text1.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       // 页面显示默认的容器元素item 1
       const first = await driver.findComponent(ON.text('item 1'));
-      expect(await first.getText()).assertEqual('item 1');
+      const firstText = await first.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, firstText: %{public}s', firstText);
+      expect(firstText).assertEqual('item 1');
       // 点击add item按钮向容器中添加元素，列表中显示新增的item 2
       const add = await driver.findComponent(ON.text('add item'));
       await add.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const second = await driver.findComponent(ON.text('item 2'));
-      expect(await second.getText()).assertEqual('item 2');
+      const secondText = await second.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, secondText: %{public}s', secondText);
+      expect(secondText).assertEqual('item 2');
       await driver.pressBack();
-      await driver.delayMs(500);
+      await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();
-      await driver.delayMs(500);
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: recoverableStorage Container end');
+      await driver.delayMs(SHORT_DELAY_MS);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageContainer_001 end`);
       done();
     })
 
     /**
-     * @tc.number     : recoverableStorage_RecoverableStorage_NotifyOnError
-     * @tc.name       : recoverableStorage_RecoverableStorage_NotifyOnError
+     * @tc.number     : ParadigmStateManagement_RecoverableStorageNotifyOnError_001
+     * @tc.name       : ParadigmStateManagement_RecoverableStorageNotifyOnError_001
      * @tc.desc       : 注册notifyOnError回调，页面显示超出150KB上限的数据长度
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
      */
-    it('recoverableStorage_RecoverableStorage_NotifyOnError', 0, async (done: Function) => {
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: TestRuntimeTask begin');
+    it(BUNDLE + 'RecoverableStorageNotifyOnError_001', 0, async (done: Function) => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageNotifyOnError_001 begin`);
       const driver = Driver.create();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text = await driver.findComponent(ON.text(await getResourceString('recoverable_storage')));
       await text.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       const text1 =
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_notify_on_error')));
       await text1.click();
-      await driver.delayMs(1000);
+      await driver.delayMs(LONG_DELAY_MS);
       // aboutToAppear中构造200KB数据，页面显示数据长度204800
       const length = await driver.findComponent(ON.text('data length: 204800'));
-      expect(await length.getText()).assertEqual('data length: 204800');
+      const lengthText = await length.getText();
+      hilog.info(DOMAIN, TAG, 'assertEqual params, lengthText: %{public}s', lengthText);
+      expect(lengthText).assertEqual('data length: 204800');
       await driver.pressBack();
-      await driver.delayMs(500);
+      await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();
-      await driver.delayMs(500);
-      hilog.info(DOMAIN, 'testTag', '%{public}s', 'uitest: recoverableStorage NotifyOnError end');
+      await driver.delayMs(SHORT_DELAY_MS);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}RecoverableStorageNotifyOnError_001 end`);
       done();
     })
   })
