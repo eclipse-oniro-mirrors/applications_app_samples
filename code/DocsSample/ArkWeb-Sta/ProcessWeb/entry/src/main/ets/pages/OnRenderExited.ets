@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 // [Start onRenderExited_static]
+// xxx.ets
 import { Column, Entry, Component, Web } from '@ohos.arkui.component';
 import webview from '@ohos.web.webview';
 
@@ -24,11 +25,10 @@ struct WebComponent {
 
   build() {
     Column() {
-      Web({ src: 'chrome://crash/', controller: this.controller })
-        .onRenderExited((event) => {
-          if (event) {
-            console.info('reason:' + event.renderExitReason);
-          }
+      Web({ src: 'www.example.com', controller: this.controller })
+        .onRenderProcessNotResponding((data) => {
+          console.info('onRenderProcessNotResponding: [jsStack]= ' + data.jsStack +
+            ', [process]=' + data.pid + ', [reason]=' + data.reason);
         })
     }
   }

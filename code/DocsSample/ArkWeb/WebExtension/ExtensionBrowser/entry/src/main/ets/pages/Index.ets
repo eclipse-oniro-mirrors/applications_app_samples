@@ -13,7 +13,7 @@ import { bundleManager } from '@kit.AbilityKit';
 class ConnectionCallback implements webNativeMessagingExtensionManager.WebExtensionConnectionCallback {
   onConnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
     // connected
-    console.error(`onConnect id ${connection.connectionId} is connected`);
+    console.info(`onConnect id ${connection.connectionId} is connected`);
   }
   onDisconnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
     // disconnect
@@ -41,68 +41,71 @@ function connectNative(abilityContext: common.UIAbilityContext, bundleName: stri
     let connectId = webNativeMessagingExtensionManager.connectNative(abilityContext, wantInfo, options);
     console.info(`innerWebNativeMessageManager  connectionId : ${connectId}` );
   } catch (error) {
-    console.info(`inner callback error Message: ${JSON.stringify(error)}`);
+    console.error(`inner callback error Message: ${JSON.stringify(error)}`);
   }
 }
+
 // [End web_native_messaging_connect_native]
 // [EndExclude web_native_messaging_disconnect_native]
+
 function disconnectNative(connectId: number) : void {
   console.info(`NativeMessageDisconnect start connectionId is ${connectId}`);
   webNativeMessagingExtensionManager.disconnectNative(connectId);
 }
+
 // [End web_native_messaging_disconnect_native]
+// [EndExclude web_native_messaging_get_manifest_data]
 
 interface ExtensionConfig {
   abilityName:string;
   allowed_origins:string[];
 }
 
-// [EndExclude web_native_messaging_get_manifest_data]
-async function getManifestData(bundleName:string, connectExtensionOrigin:string) {
-  try {
-   // 调用dataShare接口获取extension配置
-    const dsProxyHelper = await dataShare.createDataProxyHandle();
-    const urisToGet = [`datashareproxy://${bundleName}/browserNativeMessagingHosts`];
-    const config : dataShare.DataProxyConfig = {
-      type: dataShare.DataProxyType.SHARED_CONFIG,
-    };
-    const results = await dsProxyHelper.get(urisToGet, config);
-    let foundValid = false;
-    for (let i = 0; i < results.length; i++) {
-      try {
-        const result = results[i];
-        const json = result.value;
-        if (typeof json !== 'string') {
-          continue;
-        }
-        let jsonStr:string = json as string;
-        let info:ExtensionConfig = JSON.parse(jsonStr);
-        if (info.abilityName) {
-          console.info('Native message json info is ok');
-          if (!Array.isArray(info.allowed_origins)) {
-            info.allowed_origins = [info.allowed_origins];
-          }
-          if (!info.allowed_origins.includes(connectExtensionOrigin)) {
-            console.error('Origin not allowed, continue searching');
-            continue;
-          }
-          foundValid = true;
-          break;
-        }
-      } catch (error) {
-        console.error('NativeMessage JSON parse error:', error);
-      }
-    }
-    if (!foundValid) {
-      console.error('NativeMessage JSON no valid manifest found');
-    } else {
-      console.info('NativeMessage allowed_origins match ok');
-    }
-  } catch (error) {
-    console.error('Error getting config:', error);
-  }
-}
-// [End web_native_messaging_get_manifest_data]
+   async function getManifestData(bundleName:string, connectExtensionOrigin:string) {
+     try {
+      // 调用dataShare接口获取extension配置
+       const dsProxyHelper = await dataShare.createDataProxyHandle();
+       const urisToGet = [`datashareproxy://${bundleName}/browserNativeMessagingHosts`];
+       const config : dataShare.DataProxyConfig = {
+         type: dataShare.DataProxyType.SHARED_CONFIG,
+       };
+       const results = await dsProxyHelper.get(urisToGet, config);
+       let foundValid = false;
+       for (let i = 0; i < results.length; i++) {
+         try {
+           const result = results[i];
+           const json = result.value;
+           if (typeof json !== 'string') {
+             continue;
+           }
+           let jsonStr:string = json as string;
+           let info:ExtensionConfig = JSON.parse(jsonStr);
+           if (info.abilityName) {
+             console.info('Native message json info is ok');
+             if (!Array.isArray(info.allowed_origins)) {
+               info.allowed_origins = [info.allowed_origins];
+             }
+             if (!info.allowed_origins.includes(connectExtensionOrigin)) {
+               console.error('Origin not allowed, continue searching');
+               continue;
+             }
+             foundValid = true;
+             break;
+           }
+         } catch (error) {
+           console.error('NativeMessage JSON parse error:', error);
+         }
+       }
+       if (!foundValid) {
+         console.error('NativeMessage JSON no valid manifest found');
+       } else {
+         console.info('NativeMessage allowed_origins match ok');
+       }
+     } catch (error) {
+       console.error('Error getting config:', error);
+     }
+   }
+
 // [End web_native_messaging_get_manifest_data]
 @Entry
 @Component

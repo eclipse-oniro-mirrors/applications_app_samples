@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 // [Start onRenderProcessNotResponding_static]
+// xxx.ets
 import { Column, Entry, Component, Web } from '@ohos.arkui.component';
 import webview from '@ohos.web.webview';
 
