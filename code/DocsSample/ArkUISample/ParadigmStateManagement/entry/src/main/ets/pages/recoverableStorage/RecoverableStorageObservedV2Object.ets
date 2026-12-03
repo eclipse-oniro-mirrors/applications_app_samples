@@ -34,7 +34,7 @@ class Envelope {
 struct MyPage {
   // 连接可恢复状态变量
   @Local env: Envelope = RecoverableStorage.connect({
-    component: this,   // 传入当前组件实例
+    component: this, // 传入当前组件实例
     type: Envelope,
     key: 'envelope',
     defaultCreator: (): Envelope => new Envelope()
@@ -49,6 +49,7 @@ struct MyPage {
     }
   }
 }
+
 // [End recoverable_storage_observed_v2_object]
 
 @Component

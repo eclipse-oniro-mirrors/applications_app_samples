@@ -30,7 +30,7 @@ class Draft {
 struct MyPage {
   // 连接可恢复状态变量
   @State draft: Draft = RecoverableStorage.connect({
-    component: this,   // 传入当前组件实例
+    component: this, // 传入当前组件实例
     type: Draft,
     key: 'draft',
     defaultCreator: (): Draft => new Draft()
@@ -45,6 +45,7 @@ struct MyPage {
     }
   }
 }
+
 // [End recoverable_storage_plain_object]
 
 @Component

@@ -30,7 +30,7 @@ class CartItem {
 struct CartPage {
   // 连接容器类可恢复变量，defaultSubCreator使元素恢复为CartItem实例
   @State cart: CartItem[] = RecoverableStorage.connect({
-    component: this,   // 传入当前组件实例
+    component: this, // 传入当前组件实例
     type: Array<CartItem>,
     key: 'cartItems',
     defaultCreator: (): CartItem[] => [new CartItem('item 1')],
@@ -50,6 +50,7 @@ struct CartPage {
     }
   }
 }
+
 // [End recoverable_storage_container]
 
 @Component

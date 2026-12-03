@@ -26,7 +26,7 @@ class BigDraft {
 struct BigPage {
   // 连接可恢复状态变量并注册错误回调
   @State big: BigDraft = RecoverableStorage.connect({
-    component: this,   // 传入当前组件实例
+    component: this, // 传入当前组件实例
     type: BigDraft,
     key: 'bigDraft',
     defaultCreator: (): BigDraft => new BigDraft(),
@@ -47,6 +47,7 @@ struct BigPage {
     }
   }
 }
+
 // [End recoverable_storage_notify_on_error]
 
 @Component

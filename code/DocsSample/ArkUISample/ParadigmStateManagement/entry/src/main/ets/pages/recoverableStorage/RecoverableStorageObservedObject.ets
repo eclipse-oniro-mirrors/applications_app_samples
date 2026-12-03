@@ -27,7 +27,7 @@ class Cart {
 struct CartPage {
   // 连接@Observed装饰的对象
   @State cart: Cart = RecoverableStorage.connect({
-    component: this,   // 传入当前组件实例
+    component: this, // 传入当前组件实例
     type: Cart,
     key: 'cart',
     defaultCreator: (): Cart => new Cart()
@@ -42,6 +42,7 @@ struct CartPage {
     }
   }
 }
+
 // [End recoverable_storage_observed_object]
 
 @Component
