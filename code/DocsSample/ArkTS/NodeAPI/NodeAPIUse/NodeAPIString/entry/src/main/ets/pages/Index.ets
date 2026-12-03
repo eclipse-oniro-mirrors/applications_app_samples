@@ -28,8 +28,8 @@ struct Index {
     '4. createStringUtf16',
     '5. getValueStringLatin1',
     '6. createStringLatin1',
-    '7. CreateExternalStringUtf16',
-    '8. CreateExternalStringAscii'
+    '7. createExternalStringUtf16',
+    '8. createExternalStringAscii'
   ]
 
   build() {
@@ -98,18 +98,18 @@ struct Index {
                     testNapi.createStringLatin1());
                   // [End ark_napi_create_string_latin1]
                   this.result = 'createStringLatin1 tested';
-                } else if (item === '7. CreateExternalStringUtf16') {
+                } else if (item === '7. createExternalStringUtf16') {
                   // [Start ark_napi_create_external_string_utf16]
                   hilog.info(0x0000, 'testTag', 'Test Node-API  napi_create_external_string_utf16:%{public}s',
-                    testNapi.CreateExternalStringUtf16());
+                    testNapi.createExternalStringUtf16());
                   // [End ark_napi_create_external_string_utf16]
-                  this.result = 'CreateExternalStringUtf16 tested';
-                } else if (item === '8. CreateExternalStringAscii') {
+                  this.result = 'createExternalStringUtf16 tested';
+                } else if (item === '8. createExternalStringAscii') {
                   // [Start ark_napi_create_external_string_ascii]
                   hilog.info(0x0000, 'testTag', 'Test Node-API  napi_create_external_string_ascii:%{public}s',
-                    testNapi.CreateExternalStringAscii());
+                    testNapi.createExternalStringAscii());
                   // [End ark_napi_create_external_string_ascii]
-                  this.result = 'CreateExternalStringAscii tested';
+                  this.result = 'createExternalStringAscii tested';
                 }
               })
           }
