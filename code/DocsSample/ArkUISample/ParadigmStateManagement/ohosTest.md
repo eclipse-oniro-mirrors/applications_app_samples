@@ -75,7 +75,7 @@
 | 测试RecoverableStorage保存普通对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，在输入框输入文字recover，然后返回 | 页面显示正常，输入框显示文字recover | 是       | Pass     |
 | 测试RecoverableStorage保存@Observed装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，点击文本，然后返回 | 页面显示正常，点击文本后显示count: 1 | 是       | Pass     |
 | 测试RecoverableStorage保存@ObservedV2装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，在输入框输入文字trace，然后返回 | 页面显示正常，输入框显示文字trace | 是       | Pass     |
-| 测试RecoverableStorage保存容器类数据 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
+| 测试RecoverableStorage保存容器类数据 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示item 1，点击add item按钮，然后返回 | 页面显示正常，点击按钮后显示item 2 | 是       | Pass     |
 | 测试RecoverableStorage通过notifyOnError获取错误信息 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常，显示data length: 204800 | 是       | Pass     |
 
 

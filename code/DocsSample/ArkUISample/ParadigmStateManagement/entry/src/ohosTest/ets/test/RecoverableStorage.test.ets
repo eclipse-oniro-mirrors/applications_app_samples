@@ -140,7 +140,7 @@ export default function recoverableStorageTest() {
     /**
      * @tc.number     : recoverableStorage_RecoverableStorage_Container
      * @tc.name       : recoverableStorage_RecoverableStorage_Container
-     * @tc.desc       : 连接容器类（Array）可恢复状态变量，页面正常显示
+     * @tc.desc       : 连接容器类（Array）可恢复状态变量，点击按钮可向容器中添加元素
      * @tc.level      : Level 1
      * @tc.size       : MediumTest
      * @tc.type       : Function
@@ -156,6 +156,15 @@ export default function recoverableStorageTest() {
         await driver.findComponent(ON.text(await getResourceString('recoverable_storage_container')));
       await text1.click();
       await driver.delayMs(1000);
+      // 页面显示默认的容器元素item 1
+      const first = await driver.findComponent(ON.text('item 1'));
+      expect(await first.getText()).assertEqual('item 1');
+      // 点击add item按钮向容器中添加元素，列表中显示新增的item 2
+      const add = await driver.findComponent(ON.text('add item'));
+      await add.click();
+      await driver.delayMs(1000);
+      const second = await driver.findComponent(ON.text('item 2'));
+      expect(await second.getText()).assertEqual('item 2');
       await driver.pressBack();
       await driver.delayMs(500);
       await driver.pressBack();

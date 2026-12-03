@@ -33,12 +33,17 @@ struct CartPage {
     component: this,   // 传入当前组件实例
     type: Array<CartItem>,
     key: 'cartItems',
-    defaultCreator: (): CartItem[] => [],
+    defaultCreator: (): CartItem[] => [new CartItem('item 1')],
     defaultSubCreator: (): CartItem => new CartItem()
   });
 
   build() {
     Column() {
+      // 添加一个容器元素
+      Button('add item')
+        .onClick(() => {
+          this.cart.push(new CartItem(`item ${this.cart.length + 1}`));
+        })
       ForEach(this.cart, (item: CartItem) => {
         Text(item.name)
       }, (item: CartItem) => item.name)
