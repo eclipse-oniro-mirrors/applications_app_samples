@@ -15,6 +15,7 @@
 9. [@Monitor装饰器：状态变量修改监听](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-new-monitor.md)
 10. [@State装饰器：组件内状态](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-state.md)
 11. [应用内状态变量和其他场景迁移指导](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-v1-v2-migration-application-and-others.md)
+12. [RecoverableStorage：自动恢复UI状态](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-new-recoverablestorage.md)
 ### 效果预览
 
 | 首页                                 | 列表类组件目录                            | 列表中显示数据示例                            |
@@ -92,7 +93,14 @@ entry/src/main/ets/
 |   |       |---PersistenceV2ModuleConnectStorage1.ets
 |   |       |---PersistenceV2ModuleConnectStorage2.ets
 |   |       |---Sample.ets
-|   |       |---index.ets 
+|   |       |---index.ets
+|   |---recoverableStorage                      //RecoverableStorage：自动恢复UI状态
+|   |       |---Index.ets
+|   |       |---RecoverableStorageContainer.ets
+|   |       |---RecoverableStorageNotifyOnError.ets
+|   |       |---RecoverableStorageObservedObject.ets
+|   |       |---RecoverableStorageObservedV2Object.ets
+|   |       |---RecoverableStoragePlainObject.ets
 |   |---param		                            //@Param：组件外部输入
 |   |       |---ParamDecoratorLimitations.ets
 |   |       |---ParamObserveChangeArray.ets

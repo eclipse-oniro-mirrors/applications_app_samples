@@ -40,6 +40,18 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    try {
+      // [Start recoverable_storage_set_restore_enabled]
+      // 开启应用的恢复能力，未开启时应用被终止后不会恢复
+      this.context.setRestoreEnabled(true);
+      // [End recoverable_storage_set_restore_enabled]
+      // [Start recoverable_storage_restore_window_stage]
+      // 初始化页面内容存储，异常退出后的恢复依赖此调用
+      this.context.restoreWindowStage(new LocalStorage());
+      // [End recoverable_storage_restore_window_stage]
+    } catch (err) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to enable app recovery. Cause: %{public}s', JSON.stringify(err));
+    }
   }
 
   onDestroy(): void {

@@ -27,8 +27,10 @@
     "installationFree": false,
     "pages": "$profile:main_pages",
     "abilities": [
+      // [Start recoverable_storage_module_config]
       {
         "name": "EntryAbility",
+        // [StartExclude recoverable_storage_module_config]
         "srcEntry": "./ets/entryability/EntryAbility.ets",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
@@ -36,6 +38,9 @@
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        // [EndExclude recoverable_storage_module_config]
+        "recoverable": true,
+        // [StartExclude recoverable_storage_module_config]
         "skills": [
           {
             "entities": [
@@ -46,7 +51,9 @@
             ]
           }
         ]
+        // [EndExclude recoverable_storage_module_config]
       },
+      // [End recoverable_storage_module_config]
       {
         "name": "PdfEntryAbility",
         "srcEntry": "./ets/pages/internalmigrate/LocalStorageMultiInstance/PdfEntryAbility.ets",

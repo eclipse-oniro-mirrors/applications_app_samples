@@ -68,6 +68,16 @@
 | 测试PersistenceV2-connect向globalConnect迁移实现--模块1         | 设备正常运行   | 进入PersistenceV2页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
 | 测试PersistenceV2-connect向globalConnect迁移实现--模块2         | 设备正常运行   | 进入PersistenceV2页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
 
+### RecoverableStorage：自动恢复UI状态用例
+
+| 测试功能                                                   | 预置条件       | 输入                                                  | 预期输出                  | 是否自动 | 测试结果 |
+|--------------------------------------------------------| --------------|-----------------------------------------------------|-----------------------| :------- | -------- |
+| 测试RecoverableStorage保存普通对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，在输入框输入文字，输入框显示对应文字，然后返回 | 页面显示正常，输入框显示输入的文字 | 否       | 待验证     |
+| 测试RecoverableStorage保存@Observed装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，点击文本，显示的count加1，然后返回 | 页面显示正常，点击文本后显示的count加1 | 否       | 待验证     |
+| 测试RecoverableStorage保存@ObservedV2装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，在输入框输入文字，输入框显示对应文字，然后返回 | 页面显示正常，输入框显示输入的文字 | 否       | 待验证     |
+| 测试RecoverableStorage保存容器类数据 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 否       | 待验证     |
+| 测试RecoverableStorage通过notifyOnError获取错误信息 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示data length: 204800，然后返回 | 页面显示正常，显示data length: 204800 | 否       | 待验证     |
+
 
 ### 数据对象状态变量的迁移指导用例
 

@@ -225,6 +225,30 @@
       "value": "connect向globalConnect迁移实现--模块2"
     },
     {
+      "name": "recoverable_storage",
+      "value": "RecoverableStorage：自动恢复UI状态"
+    },
+    {
+      "name": "recoverable_storage_plain_object",
+      "value": "RecoverableStorage:保存普通对象"
+    },
+    {
+      "name": "recoverable_storage_observed_object",
+      "value": "RecoverableStorage:保存@Observed装饰的对象"
+    },
+    {
+      "name": "recoverable_storage_observed_v2_object",
+      "value": "RecoverableStorage:保存@ObservedV2装饰的对象"
+    },
+    {
+      "name": "recoverable_storage_container",
+      "value": "RecoverableStorage:保存容器类数据"
+    },
+    {
+      "name": "recoverable_storage_notify_on_error",
+      "value": "RecoverableStorage:通过notifyOnError获取错误信息"
+    },
+    {
       "name": "param",
       "value": "@Param：组件外部输入"
     },
