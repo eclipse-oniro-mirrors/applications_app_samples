@@ -32,6 +32,7 @@ struct MyPage {
   @State draft: Draft = RecoverableStorage.connect({
     component: this,   // 传入当前组件实例
     type: Draft,
+    key: 'draft',
     defaultCreator: (): Draft => new Draft()
   });
 

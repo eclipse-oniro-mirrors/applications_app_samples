@@ -29,6 +29,7 @@ struct CartPage {
   @State cart: Cart = RecoverableStorage.connect({
     component: this,   // 传入当前组件实例
     type: Cart,
+    key: 'cart',
     defaultCreator: (): Cart => new Cart()
   });
 

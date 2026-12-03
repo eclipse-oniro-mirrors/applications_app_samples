@@ -36,6 +36,7 @@ struct MyPage {
   @Local env: Envelope = RecoverableStorage.connect({
     component: this,   // 传入当前组件实例
     type: Envelope,
+    key: 'envelope',
     defaultCreator: (): Envelope => new Envelope()
   });
 
