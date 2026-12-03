@@ -2012,6 +2012,7 @@ static napi_value MainThreadJankConfigV2Type0(napi_env env, napi_callback_info e
     HiAppEvent_Config* config = OH_HiAppEvent_CreateConfig();
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_LOG_TYPE, "0");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_AUTO_STOP_SAMPLING, "true");
+    OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_ENABLE_EVENT_HANDLER_DUMP, "true"); // 从API版本26.1.0开始支持
     int ret = OH_HiAppEvent_SetEventConfig(EVENT_MAIN_THREAD_JANK_V2, config);
     if (ret == HIAPPEVENT_SUCCESS) {
         OH_LOG_INFO(LogType::LOG_APP, "Setting default value successfully.");
@@ -2033,6 +2034,7 @@ static napi_value MainThreadJankConfigV2Type1(napi_env env, napi_callback_info e
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_SAMPLE_COUNT, "21");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_REPORT_TIMES_PER_APP, "3");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_AUTO_STOP_SAMPLING, "true");
+    OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_ENABLE_EVENT_HANDLER_DUMP, "true"); // 从API版本26.1.0开始支持
 
     int ret = OH_HiAppEvent_SetEventConfig(EVENT_MAIN_THREAD_JANK_V2, config);
     if (ret == HIAPPEVENT_SUCCESS) {
