@@ -63,7 +63,7 @@ export class MyNodeController extends NodeController {
   private webController: webview.WebviewController = new webview.WebviewController(undefined);
   private originUrl: ResourceStr | undefined = undefined;
 
-  // 必须要重写的方法，用于构建节点数、返回节点挂载在对应NodeContainer中
+  // 必须要重写的方法，用于构建节点树、返回节点挂载在对应NodeContainer中
   // 在对应NodeContainer创建的时候调用、或者通过rebuild方法调用刷新
   makeNode(uiContext: UIContext): FrameNode | null {
     console.info('makeNode, uiContext is undefined? : ' + (uiContext === undefined));
