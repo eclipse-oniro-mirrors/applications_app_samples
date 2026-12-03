@@ -101,7 +101,7 @@ struct AdaptiveWindow {
     try {
       this.decorHeight = win.getWindowDecorHeight();
     } catch (err) {
-      console.warn('Could not get title bar height:', String(err));
+      console.error('Could not get title bar height:', String(err));
     }
   }
   // [End avoidArea]
@@ -161,7 +161,7 @@ struct AdaptiveWindow {
       try {
         win.on('windowRectChange', this.onRectChange);
       } catch (err) {
-        console.warn('windowRectChange subscription failed:', String(err));
+        console.error('windowRectChange subscription failed:', String(err));
       }
 
       // [EndExclude avoidAreaListener]
@@ -199,7 +199,7 @@ struct AdaptiveWindow {
         }
         // [EndExclude getLastWindow]
       } catch (err) {
-        console.warn('Unsubscribe failed:', String(err));
+        console.error('Unsubscribe failed:', String(err));
       }
     }
     // [StartExclude avoidAreaListener]
