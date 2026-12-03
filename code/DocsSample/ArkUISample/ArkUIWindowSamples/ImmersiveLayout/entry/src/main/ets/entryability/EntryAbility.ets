@@ -74,7 +74,7 @@ export default class EntryAbility extends UIAbility {
       });
     } catch (err) {
       hilog.error(DOMAIN, '[Sample_ImmersiveLayout]',
-        'Failed to initialize avoid area listener. Cause: %{public}s', JSON.stringify(err));
+        'Failed to initialize avoid area listener. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
   }
 
