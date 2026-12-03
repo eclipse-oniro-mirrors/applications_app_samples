@@ -36,16 +36,12 @@ const extractPadding = (area: window.AvoidArea, winWidth: number, winHeight: num
 @Entry
 @Component
 struct Index {
-  // [StartExclude ImmersiveLayout_start]
   @StorageProp('cutoutAvoidArea') @Watch('updatePadding')
   cutoutAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
   @StorageLink('mainWindow') @Watch('updatePadding')
   mainWindow: window.Window | undefined = undefined;
 
-  @State orientationText: string = 'Unknown';
-  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
   @State private avoidPadding: window.AvoidAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
-  private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
   // 从挖孔避让区按方位精确计算padding
   private winWidth(): number {
@@ -59,9 +55,12 @@ struct Index {
   }
 
   aboutToAppear(): void {
-    this.refreshOrientationText();
     this.updatePadding();
   }
+  // [StartExclude ImmersiveLayout_start]
+  @State orientationText: string = 'Unknown';
+  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
+  private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
   private refreshOrientationText(): void {
     if (!this.mainWindow) {
