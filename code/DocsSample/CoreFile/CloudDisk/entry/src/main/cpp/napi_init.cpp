@@ -48,7 +48,7 @@ static napi_ref g_callbackRef = nullptr;        // JS侧回调函数的引用（
 static napi_threadsafe_function g_tsFn = nullptr; // 线程安全函数句柄，负责跨线程调用JS回调
 
 // 全局状态 — 保存水合回调（hydratePlaceholder）返回的reqKey，供getCallbackReqKey查询
-// reqKey是云侧下发的任务标识，Execute时需要原样回传给云侧，用于告诉云侧"本次回调已处理"
+// reqKey是系统下发的回调请求标识，Execute时需要原样回传给云侧，用于告诉云侧"本次回调已处理"
 static std::map<std::string, OH_CloudDisk_DataBuf> g_reqKeyMap;   // 同步根路径 -> reqKey数据（DataBuf）
 static std::atomic<uint64_t> g_reqKeyVersion{0}; // 每次回调存入新的reqKey时 +1（ETS侧用它轮询判断"新reqKey是否就绪"）
 
@@ -1178,6 +1178,7 @@ static napi_value CreatePlaceholderFile(napi_env env, napi_callback_info info)
         napi_create_int32(env, CLOUD_DISK_INVALID_ARG, &result);
         return result;
     }
+    LOGI("HydratePlaceholder syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
 
     // 解析时间与大小参数
     uint64_t atimeMs = static_cast<uint64_t>(GetNumberParam(env, args[2]));  // 访问时间（毫秒时间戳，映射云侧文件访问时间）
@@ -1591,7 +1592,7 @@ static napi_value GetPlaceholderCustomInfo(napi_env env, napi_callback_info info
 
 // ============================================================================
 // 19. dehydrateFile(syncPath, relativePath): number
-//     脱水：将已水合的占位符文件回退为未水合状态，释放本地数据块
+//     脱水：将完全或部分水合的占位符文件回退为未水合状态，释放本地数据块
 //     （逻辑大小等元数据保留，内容仍保留在云侧）
 //     OH_CloudDisk_DehydrateFile(const CloudDisk_SyncFolderPath *syncFolderPath,
 //         const CloudDisk_PathInfo *filePath)
@@ -1662,7 +1663,6 @@ static napi_value HydratePlaceholder(napi_env env, napi_callback_info info)
     // 解析入参：同步根路径 + 相对路径 + 回调类型
     char* syncPath = GetStringParam(env, args[0]);
     char* relativePath = GetStringParam(env, args[1]);
-    LOGI("HydratePlaceholder syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
     if (!syncPath || !relativePath) {
         LOGE("HydratePlaceholder invalid params.");
         delete[] syncPath;
@@ -1727,7 +1727,7 @@ static OH_CloudDisk_CallbackReqHead *DeepCopyReqHead(const OH_CloudDisk_Callback
         copy->syncFolderPath.length = 0;
     }
 
-    // 深拷贝reqKey（云侧下发的任务标识，Execute时需原样回传）
+    // 深拷贝reqKey（系统下发的回调请求标识，Execute时需原样回传）
     if (reqHead.reqKey.data && reqHead.reqKey.dataSize > 0) {
         uint8_t *buf = new uint8_t[reqHead.reqKey.dataSize];
         memcpy(buf, reqHead.reqKey.data, reqHead.reqKey.dataSize);
