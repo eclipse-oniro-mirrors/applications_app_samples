@@ -20,8 +20,8 @@ import { window } from '@kit.ArkUI';
 const DOMAIN = 0xF811;
 
 export default class EntryAbility extends UIAbility {
-  // [StartExclude ImmersiveLayoutInsets_start]
   private mainWindow?: window.Window;
+  // [StartExclude ImmersiveLayoutInsets_start]
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     try {
@@ -71,7 +71,7 @@ export default class EntryAbility extends UIAbility {
       });
     } catch (err) {
       hilog.error(DOMAIN, '[Sample_ImmersiveLayoutInsets]',
-        'Failed to initialize avoid area insets listener. Cause: %{public}s', JSON.stringify(err));
+        'Failed to initialize avoid area insets listener. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
   }
 

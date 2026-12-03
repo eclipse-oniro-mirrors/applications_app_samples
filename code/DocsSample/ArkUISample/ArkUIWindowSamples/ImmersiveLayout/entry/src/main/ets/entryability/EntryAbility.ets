@@ -20,8 +20,8 @@ import { window } from '@kit.ArkUI';
 const DOMAIN = 0xF811;
 
 export default class EntryAbility extends UIAbility {
-  // [StartExclude ImmersiveLayout_start]
   private mainWindow?: window.Window;
+  // [StartExclude ImmersiveLayout_start]
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     try {
