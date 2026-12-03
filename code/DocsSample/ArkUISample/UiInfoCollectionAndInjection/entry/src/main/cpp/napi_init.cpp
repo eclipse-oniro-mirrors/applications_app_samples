@@ -658,7 +658,7 @@ bool AttachImageAnchor(napi_env env, ArkUI_NodeContentHandle content)
     }
     ArkUI_NodeHandle anchor = api->createNode(ARKUI_NODE_COLUMN);
     if (anchor == nullptr || OH_ArkUI_NodeContent_AddNode(content, anchor) != 0) {
-        // The node was never hosted, so it is released here instead of waiting for detach.
+        // 节点未能挂载到页面内容中，此处直接释放，而不等待移除时释放。
         if (anchor != nullptr) {
             api->disposeNode(anchor);
         }
