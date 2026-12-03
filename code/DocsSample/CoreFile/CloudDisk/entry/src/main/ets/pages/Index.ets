@@ -652,7 +652,7 @@ struct Index {
                         buttons: [{ text: $r('app.string.ok'), color: '#000000' }]
                       });
                     })
-                  // 查询占位符文件的水合状态（非占位符/未水合/部分水合/完全水合）
+                  // 查询占位符文件的占位符状态（非占位符/未水合/部分水合/完全水合）
                   Button($r('app.string.get_state_btn'))
                     .id('getStateBtn')
                     .margin(10)
