@@ -121,9 +121,8 @@ OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, b
     return result;
 }
 
-int32_t CreateVoipRendererAttempt(bool applyPrivacy, bool &privacyApplied)
+int32_t CreateVoipRendererLocked(bool privacyShared, bool &privacyApplied)
 {
-    privacyApplied = false;
     OH_AudioStreamBuilder *builder = nullptr;
     OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_RENDERER);
     if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
@@ -131,7 +130,7 @@ int32_t CreateVoipRendererAttempt(bool applyPrivacy, bool &privacyApplied)
         return static_cast<int32_t>(result != AUDIOSTREAM_SUCCESS ? result : AUDIOSTREAM_ERROR_INVALID_PARAM);
     }
 
-    result = ConfigureRendererBuilder(builder, applyPrivacy, privacyApplied);
+    result = ConfigureRendererBuilder(builder, privacyShared, privacyApplied);
 
     OH_AudioStreamBuilder_Destroy(builder);
     builder = nullptr;
@@ -150,17 +149,6 @@ int32_t CreateVoipRendererAttempt(bool applyPrivacy, bool &privacyApplied)
         g_audioRenderer = nullptr;
     }
     return static_cast<int32_t>(result);
-}
-
-int32_t CreateVoipRendererLocked(bool privacyShared, bool &privacyApplied)
-{
-    int32_t result = CreateVoipRendererAttempt(privacyShared, privacyApplied);
-    if (privacyShared && privacyApplied && result != static_cast<int32_t>(AUDIOSTREAM_SUCCESS)) {
-        OH_LOG_WARN(LOG_APP, "Create shared privacy renderer failed, retry with default privacy");
-        ReleaseRendererLocked();
-        result = CreateVoipRendererAttempt(false, privacyApplied);
-    }
-    return result;
 }
 
 bool IsPrivacySupported()
