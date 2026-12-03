@@ -546,6 +546,8 @@ static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
     }
     if (ret != CLOUD_DISK_OK || count == 0) {
         // 无同步根或查询失败时直接返回
+        // （count为0时SDK同样分配了数组内存，仍需释放）
+        delete[] syncFolders;
         napi_value result;
         napi_create_int32(env, ret, &result);
         return result;
@@ -563,6 +565,13 @@ static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
                  i, syncFolders[i].path.value);
         }
     }
+
+    // 使用完毕后释放SDK分配的内存：先释放每个元素内部的字符串，再释放数组本身
+    for (size_t i = 0; i < count; i++) {
+        delete[] syncFolders[i].path.value;
+        delete[] syncFolders[i].displayNameInfo.customAlias;
+    }
+    delete[] syncFolders;
 
     napi_value result;
     napi_create_int32(env, CLOUD_DISK_OK, &result);
@@ -660,6 +669,8 @@ static napi_value GetAllSyncFolder(napi_env env, napi_callback_info info)
     }
     if (ret != CLOUD_DISK_OK || count == 0) {
         // 无同步根时返回空数组，避免JS侧判空逻辑复杂化
+        // （count为0时SDK同样分配了数组内存，仍需释放）
+        delete[] syncFolders;
         napi_value emptyArray;
         napi_create_array_with_length(env, 0, &emptyArray);
         return emptyArray;
@@ -672,6 +683,13 @@ static napi_value GetAllSyncFolder(napi_env env, napi_callback_info info)
         napi_value syncFolderValue = ParseNapiSyncFolder(env, &syncFolders[i]);
         napi_set_element(env, jsArray, i, syncFolderValue);
     }
+
+    // 使用完毕后释放SDK分配的内存：先释放每个元素内部的字符串，再释放数组本身
+    for (size_t i = 0; i < count; i++) {
+        delete[] syncFolders[i].path.value;
+        delete[] syncFolders[i].displayNameInfo.customAlias;
+    }
+    delete[] syncFolders;
     return jsArray;
 }
 // [End get_sync_folders]
@@ -742,6 +760,17 @@ static void OnChangeDataCallback(const CloudDisk_SyncFolderPath syncFolderPath,
         std::string msg = "CloudDiskChange";
         napi_call_threadsafe_function(g_tsFn, new std::string(msg), napi_tsfn_blocking);
     }
+
+    // 回调数据由SDK分配且回调返回后SDK不再回收，需在回调内用完即释放：
+    // 1) 释放每条变更内部的字符串；2) 释放变更数据数组；3) 释放同步根路径字符串
+    // （数组形参带const修饰，释放时需去除const；delete[]空指针是安全的）
+    for (size_t i = 0; i < length; ++i) {
+        delete[] changeDatas[i].fileId.value;
+        delete[] changeDatas[i].parentFileId.value;
+        delete[] changeDatas[i].relativePathInfo.value;
+    }
+    delete[] const_cast<CloudDisk_ChangeData*>(changeDatas);
+    delete[] syncFolderPath.value;
 }
 // [End on_change_data_callback]
 
@@ -882,7 +911,17 @@ static napi_value GetSyncFolderChanges(napi_env env, napi_callback_info info)
         return nullVal;
     }
     // 把C结构体转换为JS对象（ChangesResult）返回
-    return ParseNapiChangesResult(env, changesResult);
+    napi_value jsResult = ParseNapiChangesResult(env, changesResult);
+
+    // 使用完毕后释放SDK分配的内存：先释放每条变更内部的字符串（new[]分配），
+    // 再释放CloudDisk_ChangesResult本体（malloc分配，需用free）
+    for (size_t i = 0; i < changesResult->bufferLength; ++i) {
+        delete[] changesResult->changeDatas[i].fileId.value;
+        delete[] changesResult->changeDatas[i].parentFileId.value;
+        delete[] changesResult->changeDatas[i].relativePathInfo.value;
+    }
+    free(changesResult);
+    return jsResult;
 }
 // [End get_sync_folder_changes]
 
@@ -953,6 +992,13 @@ static napi_value SetFileSyncStates(napi_env env, napi_callback_info info)
             free(fileSyncStates[i].filePathInfo.value);
         }
         free(fileSyncStates);
+    }
+    // 释放SDK返回的失败列表：先释放每个元素内部的路径字符串，再释放数组本身
+    if (failedLists) {
+        for (size_t i = 0; i < failedCount; i++) {
+            delete[] failedLists[i].pathInfo.value;
+        }
+        delete[] failedLists;
     }
     delete[] path;
 
@@ -1028,6 +1074,14 @@ static napi_value GetFileSyncStates(napi_env env, napi_callback_info info)
     for (size_t i = 0; i < resultCount; i++) {
         napi_value resultValue = ParseNapiResultList(env, &resultLists[i]);
         napi_set_element(env, jsArray, i, resultValue);
+    }
+
+    // 释放SDK返回的查询结果：先释放每个元素内部的路径字符串，再释放数组本身
+    if (resultLists) {
+        for (size_t i = 0; i < resultCount; i++) {
+            delete[] resultLists[i].pathInfo.value;
+        }
+        delete[] resultLists;
     }
 
     // 释放转换过程中申请的内存
