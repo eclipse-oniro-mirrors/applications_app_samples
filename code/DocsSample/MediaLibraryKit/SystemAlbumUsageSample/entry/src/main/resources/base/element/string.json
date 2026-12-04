@@ -29,11 +29,27 @@
       "value": "label"
     },
     {
+      "name": "SetFavoriteObjectAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "SetFavoriteObjectAbility_label",
+      "value": "label"
+    },
+    {
       "name": "GetMediaFromFavoritesAbilitiy_desc",
       "value": "description"
     },
     {
       "name": "GetMediaFromFavoritesAbilitiy_label",
+      "value": "label"
+    },
+    {
+      "name": "CancelFavoriteObjectAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "CancelFavoriteObjectAbility_label",
       "value": "label"
     },
     {
@@ -50,6 +66,22 @@
     },
     {
       "name": "GetVideosFromVideoAlbumAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "GetScreenShotAlbumObjects_desc",
+      "value": "description"
+    },
+    {
+      "name": "GetScreenShotAlbumObjects_label",
+      "value": "label"
+    },
+    {
+      "name": "GetScreenShotMediaAssets_desc",
+      "value": "description"
+    },
+    {
+      "name": "GetScreenShotMediaAssets_label",
       "value": "label"
     }
   ]
