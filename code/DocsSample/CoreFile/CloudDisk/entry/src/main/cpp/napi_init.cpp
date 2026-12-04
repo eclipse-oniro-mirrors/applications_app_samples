@@ -1178,10 +1178,10 @@ static napi_value CreatePlaceholderFile(napi_env env, napi_callback_info info)
         napi_create_int32(env, CLOUD_DISK_INVALID_ARG, &result);
         return result;
     }
-    LOGI("HydratePlaceholder syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
+    LOGI("CreatePlaceholderFile syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
 
     // 解析时间与大小参数
-    uint64_t atimeMs = static_cast<uint64_t>(GetNumberParam(env, args[2]));  // 访问时间（毫秒时间戳，映射云侧文件访问时间）
+    uint64_t atimeMs = static_cast<uint64_t>(GetNumberParam(env, args[2]));  // 创建时间（毫秒时间戳，映射云侧文件创建时间）
     uint64_t mtimeMs = static_cast<uint64_t>(GetNumberParam(env, args[3]));  // 修改时间（毫秒时间戳，映射云侧文件修改时间）
     uint64_t logicalSize = static_cast<uint64_t>(GetNumberParam(env, args[4])); // 云侧文件逻辑大小（字节）
 
@@ -1199,7 +1199,7 @@ static napi_value CreatePlaceholderFile(napi_env env, napi_callback_info info)
 
     // 定义占位符文件信息
     OH_CloudDisk_PlaceholderInfo placeholderInfo = {};
-    placeholderInfo.atimeMs = atimeMs;       // 访问时间（毫秒）
+    placeholderInfo.atimeMs = atimeMs;       // 创建时间（毫秒）
     placeholderInfo.mtimeMs = mtimeMs;       // 修改时间（毫秒）
     placeholderInfo.logicalSize = logicalSize; // 逻辑大小（字节）
 
@@ -1337,7 +1337,7 @@ static napi_value UpdatePlaceholder(napi_env env, napi_callback_info info)
 
     // 构造新的占位符元数据
     OH_CloudDisk_PlaceholderInfo placeholderInfo = {};
-    placeholderInfo.atimeMs = atimeMs;       // 访问时间（毫秒）
+    placeholderInfo.atimeMs = atimeMs;       // 创建时间（毫秒）
     placeholderInfo.mtimeMs = mtimeMs;       // 修改时间（毫秒）
     placeholderInfo.logicalSize = logicalSize; // 逻辑大小（字节）
 
@@ -2239,7 +2239,7 @@ static void BuildCallbackResponse(OH_CloudDisk_CallbackResponse &rsp,
 
 // ============================================================================
 // 22. execute(callbackType, reqKey, syncPath, filePath, fileContent, offset, size, isComplete, totalSize): number
-//     执行回调响应：把应用准备好的数据（如文件内容）回传给网盘SDK
+//     执行回调响应：把应用准备好的数据（如文件内容）回传给网盘服务
 //     这是水合流程的"最后一环"：
 //       1) hydratePlaceholder发起水合 -> 2) 回调表通知应用提供内容
 //       -> 3) 应用调用Execute回传内容 -> 4) 云侧把内容写入本地文件
@@ -2284,7 +2284,7 @@ static napi_value Execute(napi_env env, napi_callback_info info)
     LOGW("OH_CloudDisk_Execute callbackType: %{public}lld, syncPath: %{public}s, filePath: %{public}s.",
          (long long)ctx.callbackType, ctx.syncPath, ctx.filePath);
     // [EndExclude execute]
-    // 执行回调响应，把内容回传给网盘SDK
+    // 执行回调响应，把内容回传给网盘服务
     auto ret = OH_CloudDisk_Execute(reqHead, reqContext, rsp);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_Execute failed, errorCode: %{public}d.", ret);
