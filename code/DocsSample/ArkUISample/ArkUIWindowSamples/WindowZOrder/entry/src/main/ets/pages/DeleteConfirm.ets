@@ -16,6 +16,7 @@
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 
+// [Start modal_sub_window_close]
 @Entry
 @Component
 struct DeleteConfirm {
@@ -32,7 +33,7 @@ struct DeleteConfirm {
           })
         Button('Delete')
           .onClick(() => {
-            // 此处执行删除逻辑，完成后销毁模态窗口，主窗口恢复响应
+            // 执行删除逻辑
             this.destroySubWindow();
           })
       }
@@ -42,6 +43,7 @@ struct DeleteConfirm {
     .justifyContent(FlexAlign.Center)
   }
 
+  // 步骤3：用户确认或取消后，销毁模态窗口，被遮蔽窗口恢复交互
   private destroySubWindow(): void {
     let subWindow = window.findWindow('deleteConfirm');
     subWindow.destroyWindow().then(() => {
@@ -51,3 +53,4 @@ struct DeleteConfirm {
     });
   }
 }
+// [End modal_sub_window_close]
