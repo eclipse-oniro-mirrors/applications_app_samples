@@ -20,7 +20,7 @@ import { RecoverableStorage, RecoverableStorageError } from '@kit.ArkUI';
 
 // 含大字符串属性的类型
 class BigDraft {
-  data: string = '';
+  public data: string = '';
 }
 
 @Entry

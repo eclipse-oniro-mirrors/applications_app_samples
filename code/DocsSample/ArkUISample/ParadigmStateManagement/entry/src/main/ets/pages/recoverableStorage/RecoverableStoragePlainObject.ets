@@ -20,7 +20,7 @@ import { RecoverableStorage } from '@kit.ArkUI';
 
 // 普通类
 class Draft {
-  text: string = '';
+  public text: string = '';
 
   constructor(text: string = '') {
     this.text = text;

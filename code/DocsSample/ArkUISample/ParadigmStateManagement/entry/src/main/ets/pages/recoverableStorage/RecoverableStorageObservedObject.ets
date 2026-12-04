@@ -21,7 +21,7 @@ import { RecoverableStorage } from '@kit.ArkUI';
 // @Observed装饰的类
 @Observed
 class Cart {
-  count: number = 0;
+  public count: number = 0;
 }
 
 @Entry

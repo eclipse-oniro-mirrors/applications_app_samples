@@ -20,15 +20,15 @@ import { RecoverableStorage, Type } from '@kit.ArkUI';
 
 @ObservedV2
 class Attachment {
-  @Trace name: string = '';
+  @Trace public name: string = '';
 }
 
 // @ObservedV2装饰的类，嵌套成员使用@Type标注
 @ObservedV2
 class Envelope {
-  @Trace title: string = '';
+  @Trace public title: string = '';
   @Type(Attachment)
-  attach: Attachment = new Attachment();
+  public attach: Attachment = new Attachment();
 }
 
 @Entry
