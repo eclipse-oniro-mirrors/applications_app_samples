@@ -11,6 +11,7 @@
     "pages/SetExtras",
     "pages/WantAgent",
     "pages/FixedPlaybackControlCommands",
-    "pages/DesktopLyric"
+    "pages/DesktopLyric",
+    "pages/Occupy"
   ]
 }
