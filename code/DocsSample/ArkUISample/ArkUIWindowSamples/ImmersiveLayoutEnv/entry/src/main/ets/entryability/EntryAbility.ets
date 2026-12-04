@@ -47,7 +47,6 @@ export default class EntryAbility extends UIAbility {
   }
 
   onWindowStageDestroy(): void {
-    this.mainWindow?.off('avoidAreaChange');
     AppStorage.delete('mainWindow');
     hilog.info(DOMAIN, '[Sample_ImmersiveLayoutEnv]', '%{public}s', 'Ability onWindowStageDestroy');
   }
@@ -66,70 +65,9 @@ export default class EntryAbility extends UIAbility {
       this.mainWindow = windowStage.getMainWindowSync();
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
-      this.initSafeArea(this.mainWindow);
-      this.mainWindow.on('avoidAreaChange', (option) => {
-        switch (option.type) {
-          // 监听状态栏避让区域
-          case window.AvoidAreaType.TYPE_SYSTEM: {
-            const topHeight = Math.max(option.area.topRect.height, AppStorage.get<number>('topAvoidHeight') ?? 0);
-            AppStorage.setOrCreate('topAvoidHeight', topHeight);
-            break;
-          }
-          // 监听挖孔区避让区域
-          case window.AvoidAreaType.TYPE_CUTOUT: {
-            this.handleCutoutAvoidArea(option.area);
-            break;
-          }
-          // 监听底部导航区避让区域
-          case window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR: {
-            const bottomHeight = Math.max(option.area.bottomRect.height, AppStorage.get<number>('bottomAvoidHeight') ?? 0);
-            AppStorage.setOrCreate('bottomAvoidHeight', bottomHeight);
-            break;
-          }
-          default: {
-            break;
-          }
-        }
-      });
     } catch (err) {
       hilog.error(DOMAIN, '[Sample_ImmersiveLayoutEnv]',
-        'Failed to initialize avoid area listener. Code: %{public}d, message: %{public}s', err.code, err.message);
-    }
-  }
-
-  private initSafeArea(win: window.Window): void {
-    try {
-      // 获取状态栏避让区域
-      const systemAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
-      // 获取底部导航区避让区域
-      const navigationAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
-      // 获取挖孔区避让区域
-      const cutoutAvoidArea = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
-
-      AppStorage.setOrCreate('topAvoidHeight', systemAvoidArea.topRect.height);
-      AppStorage.setOrCreate('bottomAvoidHeight', navigationAvoidArea.bottomRect.height);
-      AppStorage.setOrCreate('leftAvoidWidth', 0);
-      AppStorage.setOrCreate('rightAvoidWidth', 0);
-      this.handleCutoutAvoidArea(cutoutAvoidArea);
-    } catch (err) {
-      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutEnv]', 'Failed to init safe area. Code: %{public}d, message: %{public}s', err.code, err.message);
-    }
-  }
-
-  private handleCutoutAvoidArea(cutoutAvoidArea: window.AvoidArea): void {
-    if (cutoutAvoidArea.topRect.height > 0) {
-      const topHeight = Math.max(AppStorage.get<number>('topAvoidHeight') ?? 0, cutoutAvoidArea.topRect.height);
-      AppStorage.setOrCreate('topAvoidHeight', topHeight);
-    }
-    if (cutoutAvoidArea.bottomRect.height > 0) {
-      const bottomHeight = Math.max(AppStorage.get<number>('bottomAvoidHeight') ?? 0, cutoutAvoidArea.bottomRect.height);
-      AppStorage.setOrCreate('bottomAvoidHeight', bottomHeight);
-    }
-    if (cutoutAvoidArea.leftRect.width > 0) {
-      AppStorage.setOrCreate('leftAvoidWidth', cutoutAvoidArea.leftRect.width);
-    }
-    if (cutoutAvoidArea.rightRect.width > 0) {
-      AppStorage.setOrCreate('rightAvoidWidth', cutoutAvoidArea.rightRect.width);
+        'Failed to initialize main window. Code: %{public}d, message: %{public}s', err.code, err.message);
     }
   }
 }
