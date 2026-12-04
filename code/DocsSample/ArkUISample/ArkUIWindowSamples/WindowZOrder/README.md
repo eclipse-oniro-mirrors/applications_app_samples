@@ -6,13 +6,13 @@
 
 1. 使用模态窗口实现关键操作确认：通过createSubWindowWithOptions接口创建模态窗口，承载删除确认弹窗。模态窗口显示后，父窗口不能响应用户操作，直至该窗口关闭。
 
-2. 实现应用主窗口不被遮挡：通过setWindowTopmost接口，即使打开其他应用，应用主窗口仍然前台显示（需申请ohos.permission.WINDOW_TOPMOST权限，仅在自由窗口状态下生效）。
+2. 实现应用主窗口不被遮挡：通过setWindowTopmost接口，即使打开其它应用，应用主窗口仍然前台显示（需申请ohos.permission.WINDOW_TOPMOST权限，仅在自由窗口状态下生效）。
 
 ### 使用说明
 
 1. 在PC/2in1设备上运行本示例。
 2. 点击“Delete”按钮，弹出确认删除操作的模态窗口；在模态窗口中点击“Cancel”或“Delete”按钮关闭该窗口，主窗口恢复响应。
-3. 点击“Set Topmost”按钮后，即使打开其他应用，本示例窗口仍然前台显示、不被遮挡；点击“Cancel Topmost”按钮后，主窗口恢复正常显示。
+3. 点击“Set Topmost”按钮后，即使打开其它应用，本示例窗口仍然前台显示、不被遮挡；点击“Cancel Topmost”按钮后，主窗口恢复正常显示。
 
 ### 工程目录
 
