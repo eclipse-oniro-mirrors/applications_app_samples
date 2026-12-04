@@ -15,7 +15,7 @@
 
 import { describe, beforeAll, it, expect } from '@ohos/hypium';
 import { UIAbility, Want } from '@kit.AbilityKit';
-import { abilityDelegatorRegistry, Driver, ON } from '@kit.TestKit';
+import { abilityDelegatorRegistry, Driver, MatchPattern, ON } from '@kit.TestKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { getResourceString } from './Ability.test';
 
@@ -26,6 +26,8 @@ const BUNDLE = 'ParadigmStateManagement_';
 const SHORT_DELAY_MS = 500;
 // 等待页面加载完成的时间，单位ms
 const LONG_DELAY_MS = 1000;
+// 应用退后台后等待系统存盘的时间，单位ms
+const BACKGROUND_DELAY_MS = 3000;
 
 const delegator: abilityDelegatorRegistry.AbilityDelegator = abilityDelegatorRegistry.getAbilityDelegator();
 const bundleName = abilityDelegatorRegistry.getArguments().bundleName;
@@ -216,6 +218,15 @@ export default function recoverableStorageTest() {
       const lengthText = await length.getText();
       hilog.info(DOMAIN, TAG, 'assertEqual params, lengthText: %{public}s', lengthText);
       expect(lengthText).assertEqual('data length: 204800');
+      // 应用退后台触发保存，超出上限的数据保存失败，notifyOnError回调被调用并将上报信息显示在界面上
+      await driver.pressHome();
+      await driver.delayMs(BACKGROUND_DELAY_MS);
+      await delegator.startAbility(want);
+      await driver.delayMs(LONG_DELAY_MS);
+      const called = await driver.findComponent(ON.text('notifyOnError: reason=', MatchPattern.STARTS_WITH));
+      const calledText = await called.getText();
+      hilog.info(DOMAIN, TAG, 'assertContain params, calledText: %{public}s', calledText);
+      expect(calledText).assertContain('notifyOnError: reason=');
       await driver.pressBack();
       await driver.delayMs(SHORT_DELAY_MS);
       await driver.pressBack();

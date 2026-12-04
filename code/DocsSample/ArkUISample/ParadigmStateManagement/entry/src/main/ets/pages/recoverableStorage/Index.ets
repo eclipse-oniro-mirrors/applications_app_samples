@@ -28,22 +28,27 @@ const routes: Route[] = [
   {
     name: `${RECOVERABLE_STORAGE}/RecoverableStorage_PlainObject`,
     title: resource.resourceToString($r('app.string.recoverable_storage_plain_object')),
+    description: $r('app.string.recoverable_storage_plain_object_desc')
   },
   {
     name: `${RECOVERABLE_STORAGE}/RecoverableStorage_ObservedObject`,
     title: resource.resourceToString($r('app.string.recoverable_storage_observed_object')),
+    description: $r('app.string.recoverable_storage_observed_object_desc')
   },
   {
     name: `${RECOVERABLE_STORAGE}/RecoverableStorage_ObservedV2Object`,
     title: resource.resourceToString($r('app.string.recoverable_storage_observed_v2_object')),
+    description: $r('app.string.recoverable_storage_observed_v2_object_desc')
   },
   {
     name: `${RECOVERABLE_STORAGE}/RecoverableStorage_Container`,
     title: resource.resourceToString($r('app.string.recoverable_storage_container')),
+    description: $r('app.string.recoverable_storage_container_desc')
   },
   {
     name: `${RECOVERABLE_STORAGE}/RecoverableStorage_NotifyOnError`,
     title: resource.resourceToString($r('app.string.recoverable_storage_notify_on_error')),
+    description: $r('app.string.recoverable_storage_notify_on_error_desc')
   },
 ];
 

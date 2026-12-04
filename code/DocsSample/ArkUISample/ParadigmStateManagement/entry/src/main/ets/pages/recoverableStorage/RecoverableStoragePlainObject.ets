@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { RecoverableStorageCaseContainer } from './RecoverableStorageCaseContainer';
+
 // [Start recoverable_storage_plain_object]
 import { RecoverableStorage } from '@kit.ArkUI';
 
@@ -36,12 +38,20 @@ struct MyPage {
     defaultCreator: (): Draft => new Draft()
   });
 
+  aboutToDisappear(): void {
+    // 组件销毁时注销可恢复状态变量，注销后不再保存与恢复
+    RecoverableStorage.remove(this, 'draft');
+  }
+
   build() {
-    Column() {
+    Column({ space: 10 }) {
       TextInput({ text: this.draft.text })
         .onChange((v: string) => {
           this.draft.text = v;
         })
+      // 显示当前草稿内容
+      Text(`draft: ${this.draft.text}`)
+        .fontSize(20)
     }
   }
 }
@@ -54,9 +64,11 @@ export struct RecoverableStoragePlainObjectDecorator {
 
   build() {
     NavDestination() {
-      MyPage()
+      RecoverableStorageCaseContainer() {
+        MyPage()
+      }
     }
-    .backgroundColor('#f1f2f3')
+    .backgroundColor($r('sys.color.comp_background_focus'))
     .title($r('app.string.recoverable_storage_plain_object'))
   }
 }

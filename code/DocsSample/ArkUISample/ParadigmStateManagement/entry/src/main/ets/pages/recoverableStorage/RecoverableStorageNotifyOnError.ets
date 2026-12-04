@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { RecoverableStorageCaseContainer } from './RecoverableStorageCaseContainer';
+
 // [Start recoverable_storage_notify_on_error]
 import { RecoverableStorage, RecoverableStorageError } from '@kit.ArkUI';
 
@@ -24,6 +26,8 @@ class BigDraft {
 @Entry
 @Component
 struct BigPage {
+  // 回调上报的错误信息，显示在界面上
+  @State errorInfo: string = 'notifyOnError: not called yet';
   // 连接可恢复状态变量并注册错误回调
   @State big: BigDraft = RecoverableStorage.connect({
     component: this, // 传入当前组件实例
@@ -31,8 +35,8 @@ struct BigPage {
     key: 'bigDraft',
     defaultCreator: (): BigDraft => new BigDraft(),
     notifyOnError: (e: RecoverableStorageError) => {
-      // 保存或恢复失败时上报原因、受影响的key与附加信息
-      console.error(`reason: ${e.reason}, keys: ${e.keys.join(',')}, message: ${e.message}`);
+      // 保存或恢复失败时，将上报的原因、受影响的key与附加信息显示在界面上
+      this.errorInfo = `notifyOnError: reason=${e.reason}, keys=${e.keys.join(',')}, message=${e.message}`;
     }
   });
 
@@ -41,9 +45,19 @@ struct BigPage {
     this.big.data = 'a'.repeat(200 * 1024);
   }
 
+  aboutToDisappear(): void {
+    // 组件销毁时注销可恢复状态变量，注销后不再保存与恢复
+    RecoverableStorage.remove(this, 'bigDraft');
+  }
+
   build() {
-    Column() {
+    Column({ space: 10 }) {
       Text(`data length: ${this.big.data.length}`)
+        .fontSize(20)
+      Text(this.errorInfo)
+        .fontSize(16)
+        .fontColor(Color.Red)
+        .textAlign(TextAlign.Center)
     }
   }
 }
@@ -56,9 +70,11 @@ export struct RecoverableStorageNotifyOnErrorDecorator {
 
   build() {
     NavDestination() {
-      BigPage()
+      RecoverableStorageCaseContainer() {
+        BigPage()
+      }
     }
-    .backgroundColor('#f1f2f3')
+    .backgroundColor($r('sys.color.comp_background_focus'))
     .title($r('app.string.recoverable_storage_notify_on_error'))
   }
 }

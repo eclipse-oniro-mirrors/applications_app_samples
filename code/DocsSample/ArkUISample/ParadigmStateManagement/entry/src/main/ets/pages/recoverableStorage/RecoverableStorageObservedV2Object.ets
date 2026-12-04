@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { RecoverableStorageCaseContainer } from './RecoverableStorageCaseContainer';
+
 // [Start recoverable_storage_observed_v2_object]
 import { RecoverableStorage, Type } from '@kit.ArkUI';
 
@@ -40,12 +42,20 @@ struct MyPage {
     defaultCreator: (): Envelope => new Envelope()
   });
 
+  aboutToDisappear(): void {
+    // 组件销毁时注销可恢复状态变量，注销后不再保存与恢复
+    RecoverableStorage.remove(this, 'envelope');
+  }
+
   build() {
-    Column() {
+    Column({ space: 10 }) {
       TextInput({ text: this.env.title })
         .onChange((v: string) => {
           this.env.title = v;
         })
+      // 显示当前的title值
+      Text(`title: ${this.env.title}`)
+        .fontSize(20)
     }
   }
 }
@@ -58,9 +68,11 @@ export struct RecoverableStorageObservedV2ObjectDecorator {
 
   build() {
     NavDestination() {
-      MyPage()
+      RecoverableStorageCaseContainer() {
+        MyPage()
+      }
     }
-    .backgroundColor('#f1f2f3')
+    .backgroundColor($r('sys.color.comp_background_focus'))
     .title($r('app.string.recoverable_storage_observed_v2_object'))
   }
 }

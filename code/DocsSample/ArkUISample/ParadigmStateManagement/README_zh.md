@@ -96,6 +96,7 @@ entry/src/main/ets/
 |   |       |---index.ets
 |   |---recoverableStorage                      //RecoverableStorage：自动恢复UI状态
 |   |       |---Index.ets
+|   |       |---RecoverableStorageCaseContainer.ets    //示例页通用布局（居中的白底圆角卡片）
 |   |       |---RecoverableStorageContainer.ets
 |   |       |---RecoverableStorageNotifyOnError.ets
 |   |       |---RecoverableStorageObservedObject.ets

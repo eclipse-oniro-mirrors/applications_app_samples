@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { RecoverableStorageCaseContainer } from './RecoverableStorageCaseContainer';
+
 // [Start recoverable_storage_container]
 import { RecoverableStorage } from '@kit.ArkUI';
 
@@ -37,8 +39,13 @@ struct CartPage {
     defaultSubCreator: (): CartItem => new CartItem()
   });
 
+  aboutToDisappear(): void {
+    // 组件销毁时注销可恢复状态变量，注销后不再保存与恢复
+    RecoverableStorage.remove(this, 'cartItems');
+  }
+
   build() {
-    Column() {
+    Column({ space: 10 }) {
       // 添加一个容器元素
       Button('add item')
         .onClick(() => {
@@ -46,6 +53,7 @@ struct CartPage {
         })
       ForEach(this.cart, (item: CartItem) => {
         Text(item.name)
+          .fontSize(20)
       }, (item: CartItem) => item.name)
     }
   }
@@ -59,9 +67,11 @@ export struct RecoverableStorageContainerDecorator {
 
   build() {
     NavDestination() {
-      CartPage()
+      RecoverableStorageCaseContainer() {
+        CartPage()
+      }
     }
-    .backgroundColor('#f1f2f3')
+    .backgroundColor($r('sys.color.comp_background_focus'))
     .title($r('app.string.recoverable_storage_container'))
   }
 }
