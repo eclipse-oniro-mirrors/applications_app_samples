@@ -15,8 +15,7 @@
  */
 // [Start onRenderExited_static]
 // xxx.ets
-import { Column, Entry, Component, Web } from '@ohos.arkui.component';
-import webview from '@ohos.web.webview';
+import { webview } from '@kit.ArkWeb';
 
 @Entry
 @Component

@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 // [Start setRenderProcessMode_static]
-// xxx.ets
-import { Button, Column, Entry, Component, Web } from '@ohos.arkui.component';
-import webview from '@ohos.web.webview';
+import { webview } from '@kit.ArkWeb';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Entry
 @Component
@@ -25,10 +24,18 @@ struct WebComponent {
 
   build() {
     Column() {
-      Button('terminateRenderProcess')
+      Button('getRenderProcessMode')
         .onClick(() => {
-          let result = this.controller.terminateRenderProcess();
-          console.info('terminateRenderProcess result: ' + result);
+          let mode = webview.WebviewController.getRenderProcessMode();
+          console.info('getRenderProcessMode: ' + mode);
+        })
+      Button('setRenderProcessMode')
+        .onClick(() => {
+          try {
+            webview.WebviewController.setRenderProcessMode(webview.RenderProcessMode.MULTIPLE);
+          } catch (error) {
+            console.error(`ErrorCode: ${(error as BusinessError).code},  Message: ${(error as BusinessError).message}`);
+          }
         })
       Web({ src: 'www.example.com', controller: this.controller })
     }

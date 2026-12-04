@@ -52,8 +52,8 @@ export default class MyWebNativeMessageExtAbility extends WebNativeMessagingExte
       writeBuffer.set(strBytes, 4);
       let writeLen = await fileIo.write(fdWrite, writeBuffer.buffer);
       hilog.info(DOMAIN_NUMBER, TAG, 'write pipe length %{public}d', writeLen);
-    } catch (err: BusinessError) {
-      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo io failed, error code: ' + err.code + " message: " + err.code);
+    } catch (err) {
+      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo failed, error code: ' + err.code + ' message: ' + err.message);
     }
   }
 
