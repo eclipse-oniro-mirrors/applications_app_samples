@@ -26,7 +26,10 @@ const DOMAIN = 0x0000;
 
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper) {
   try {
-    let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = await phAccessHelper.getAlbums(photoAccessHelper.AlbumType.SYSTEM, photoAccessHelper.AlbumSubtype.SCREENSHOT);
+    let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = await phAccessHelper.getAlbums(
+      photoAccessHelper.AlbumType.SYSTEM,
+      photoAccessHelper.AlbumSubtype.SCREENSHOT
+    );
     let album: photoAccessHelper.Album = await fetchResult.getFirstObject();
     console.info('get screenshot album successfully, albumUri: ' + album.albumUri);
     fetchResult.close();

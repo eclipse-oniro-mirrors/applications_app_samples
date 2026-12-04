@@ -30,7 +30,8 @@ const DOMAIN = 0x0000;
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, context: Context) {
   try {
     let albumName = 'albumName';
-    let albumChangeRequest: photoAccessHelper.MediaAlbumChangeRequest = photoAccessHelper.MediaAlbumChangeRequest.createAlbumRequest(context, albumName);
+    let albumChangeRequest: photoAccessHelper.MediaAlbumChangeRequest = 
+      photoAccessHelper.MediaAlbumChangeRequest.createAlbumRequest(context, albumName);
     await phAccessHelper.applyChanges(albumChangeRequest);
     let album: photoAccessHelper.Album = albumChangeRequest.getAlbum();
     console.info('create album successfully, album name: ' + album.albumName + ' uri: ' + album.albumUri);

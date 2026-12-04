@@ -67,7 +67,7 @@ static char* GetImageMimeType(int32_t fd)
         return nullptr;
     }
 
-    memcpy(result, mime.data, mime.size);
+    memcpy_s(result, mime.size + 1, mime.data, mime.size);
     result[mime.size] = '\0';
 
     OH_ImageSourceInfo_Release(info);
