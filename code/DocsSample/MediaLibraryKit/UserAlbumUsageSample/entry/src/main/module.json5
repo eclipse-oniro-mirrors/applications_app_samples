@@ -46,6 +46,15 @@
         ]
       },
       {
+        "name": "CreateUserAlbumAbility",
+        "srcEntry": "./ets/createuseralbumability/CreateUserAlbumAbility.ets",
+        "description": "$string:CreateUserAlbumAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:CreateUserAlbumAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
         "name": "GetUserAlbumAbility",
         "srcEntry": "./ets/getuseralbumability/GetUserAlbumAbility.ets",
         "description": "$string:GetUserAlbumAbility_desc",
@@ -87,6 +96,15 @@
         "description": "$string:RemoveMediaFromUserAlbumAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:RemoveMediaFromUserAlbumAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
+        "name": "DeleteUserAlbumAbility",
+        "srcEntry": "./ets/deleteuseralbumability/DeleteUserAlbumAbility.ets",
+        "description": "$string:DeleteUserAlbumAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:DeleteUserAlbumAbility_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background"
       }
