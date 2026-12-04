@@ -154,6 +154,8 @@
 
 > 说明：`AUDIO_STREAM_PRIVACY_TYPE_SHARED`自API 21起支持；更早版本的接口仅接受`PUBLIC`/`PRIVATE`，传入`SHARED`会返回`AUDIOSTREAM_ERROR_INVALID_PARAM`。本示例会自动降级为默认隐私策略播放，不中断播放。
 
+> 说明：本示例仅演示VoIP投播（播放）流程；实际VoIP业务还包含音频录制（采集），示例中未包含。
+
 ## 相关权限
 
 音频录制涉及的权限包括：

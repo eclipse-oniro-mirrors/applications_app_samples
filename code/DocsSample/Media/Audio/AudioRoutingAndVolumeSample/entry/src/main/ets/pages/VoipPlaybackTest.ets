@@ -62,7 +62,8 @@ struct VoipPlaybackTest {
 
   private checkCapability(): void {
     const syscapSupported: boolean = canIUse(PLAYBACK_CAPTURE_SYSCAP);
-    const privacySupported: boolean = syscapSupported && voipAudio.checkPrivacySupported();
+    // 通过Native侧设置PRIVACY_TYPE_SHARED的结果判断是否支持该隐私类型。
+    const privacySupported: boolean = syscapSupported && voipAudio.checkSharedPrivacySupported();
     const message: string = `SystemCapability.Multimedia.Audio.PlaybackCapture：${syscapSupported ? '支持' : '不支持'}\n` +
       `AudioPrivacyType(PRIVACY_TYPE_SHARED) 设置：${privacySupported ? '支持' : '不支持'}`;
     this.runningResult = `PlaybackCapture 能力：${syscapSupported ? '支持' : '不支持'}，` +

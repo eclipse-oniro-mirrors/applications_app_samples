@@ -40,7 +40,6 @@ constexpr int32_t BEEP_ON_MS = 200;
 constexpr int32_t BEEP_OFF_MS = 300;
 constexpr int32_t AMPLITUDE = INT16_MAX / 3;
 constexpr double PI = 3.14159265358979323846;
-constexpr double TWO_PI = PI + PI;
 
 constexpr int32_t BEEP_ON_FRAMES = SAMPLE_RATE * BEEP_ON_MS / MS_PER_SECOND;
 constexpr int32_t BEEP_CYCLE_FRAMES = SAMPLE_RATE * (BEEP_ON_MS + BEEP_OFF_MS) / MS_PER_SECOND;
@@ -49,8 +48,9 @@ std::mutex g_rendererMutex;
 OH_AudioRenderer *g_audioRenderer = nullptr;
 std::atomic<int64_t> g_frameIndex{0};
 
-OH_AudioData_Callback_Result WriteBeepData(OH_AudioRenderer *renderer, void *userData, void *audioData,
-                                           int32_t audioDataSize)
+// 模拟语音数据，实际VoIP数据为从网络获取的对端音频。
+OH_AudioData_Callback_Result WriteMockAudioData(OH_AudioRenderer *renderer, void *userData, void *audioData,
+                                                int32_t audioDataSize)
 {
     if (audioData == nullptr || audioDataSize <= 0) {
         return AUDIO_DATA_CALLBACK_RESULT_INVALID;
@@ -63,7 +63,7 @@ OH_AudioData_Callback_Result WriteBeepData(OH_AudioRenderer *renderer, void *use
         int16_t value = 0;
         if (cycleIndex < BEEP_ON_FRAMES) {
             double time = static_cast<double>(cycleIndex) / SAMPLE_RATE;
-            value = static_cast<int16_t>(std::sin(TWO_PI * BEEP_FREQUENCY * time) * AMPLITUDE);
+            value = static_cast<int16_t>(std::sin((PI + PI) * BEEP_FREQUENCY * time) * AMPLITUDE);
         }
         for (int32_t channel = 0; channel < CHANNEL_COUNT; ++channel) {
             samples[i * CHANNEL_COUNT + channel] = value;
@@ -108,12 +108,13 @@ OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, b
             OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED);
         privacyApplied = privacyResult == AUDIOSTREAM_SUCCESS;
         if (!privacyApplied) {
+            // SHARED自API 21起支持，老系统仅接受PUBLIC/PRIVATE，此处忽略失败并按默认隐私策略播放。
             OH_LOG_WARN(LOG_APP, "Set renderer privacy failed, result: %{public}d, use default privacy",
                 static_cast<int32_t>(privacyResult));
         }
     }
     if (result == AUDIOSTREAM_SUCCESS) {
-        result = OH_AudioStreamBuilder_SetRendererWriteDataCallback(builder, WriteBeepData, nullptr);
+        result = OH_AudioStreamBuilder_SetRendererWriteDataCallback(builder, WriteMockAudioData, nullptr);
     }
     if (result == AUDIOSTREAM_SUCCESS) {
         result = OH_AudioStreamBuilder_GenerateRenderer(builder, &g_audioRenderer);
@@ -151,7 +152,8 @@ int32_t CreateVoipRendererLocked(bool privacyShared, bool &privacyApplied)
     return static_cast<int32_t>(result);
 }
 
-bool IsPrivacySupported()
+// 通过Native侧设置PRIVACY_TYPE_SHARED，判断当前系统是否支持该隐私类型。
+bool IsSharedPrivacySupported()
 {
     OH_AudioStreamBuilder *builder = nullptr;
     OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_RENDERER);
@@ -176,6 +178,7 @@ napi_value PlayVoip(napi_env env, napi_callback_info info)
     }
 
     std::lock_guard<std::mutex> lock(g_rendererMutex);
+    // 先释放上一次的播放流，保证重复点击播放时重新创建并起播。
     ReleaseRendererLocked();
     bool privacyApplied = false;
     int32_t result = CreateVoipRendererLocked(privacyShared, privacyApplied);
@@ -201,10 +204,10 @@ napi_value ReleaseVoip(napi_env env, napi_callback_info info)
     return ret;
 }
 
-napi_value CheckPrivacySupported(napi_env env, napi_callback_info info)
+napi_value CheckSharedPrivacySupported(napi_env env, napi_callback_info info)
 {
     napi_value ret = nullptr;
-    napi_get_boolean(env, IsPrivacySupported(), &ret);
+    napi_get_boolean(env, IsSharedPrivacySupported(), &ret);
     return ret;
 }
 
@@ -214,7 +217,8 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor desc[] = {
         {"playVoip", nullptr, PlayVoip, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"releaseVoip", nullptr, ReleaseVoip, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"checkPrivacySupported", nullptr, CheckPrivacySupported, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"checkSharedPrivacySupported", nullptr, CheckSharedPrivacySupported, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;

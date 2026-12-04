@@ -20,4 +20,4 @@ export interface PlayResult {
 
 export const playVoip: (privacyShared: boolean) => PlayResult;
 export const releaseVoip: () => number;
-export const checkPrivacySupported: () => boolean;
+export const checkSharedPrivacySupported: () => boolean;
