@@ -32,11 +32,15 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper) {
   };
 
   try {
-    let albumFetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = await phAccessHelper.getAlbums(photoAccessHelper.AlbumType.SYSTEM, photoAccessHelper.AlbumSubtype.SCREENSHOT);
+    let albumFetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = await phAccessHelper.getAlbums(
+      photoAccessHelper.AlbumType.SYSTEM,
+      photoAccessHelper.AlbumSubtype.SCREENSHOT
+    );
     let album: photoAccessHelper.Album = await albumFetchResult.getFirstObject();
     console.info('get screenshot album successfully, albumUri: ' + album.albumUri);
 
-    let screenshotFetchResult: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> = await album.getAssets(fetchOptions);
+    let screenshotFetchResult: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> =
+      await album.getAssets(fetchOptions);
     let photoAsset: photoAccessHelper.PhotoAsset = await screenshotFetchResult.getFirstObject();
     console.info('screenshot album getAssets successfully, photoAsset displayName: ' + photoAsset.displayName);
     screenshotFetchResult.close();
