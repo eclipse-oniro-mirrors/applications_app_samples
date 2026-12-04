@@ -59,12 +59,12 @@ interface IRepository { }
 let outputName: string = 'ArkTS';
 const version: number = 1.0;
 
-console.info(`${outputName}`);              // ArkTS
+console.info(`${outputName}`);              // 'ArkTS'
 console.info(`${version}`);      // 1
-console.info(`Name: ${outputName}`);   // Name: ArkTS
-console.info(`Version: ${version}, Name: ${outputName}`);  // Version: 1, Name: ArkTS
-console.warn(`Version: ${version}, Name: ${outputName}`);  // Version: 1, Name: ArkTS
-console.error('Invalid input');        // Invalid input
+console.info(`Name: ${outputName}`);   // 'Name: ArkTS'
+console.info(`Version: ${version}, Name: ${outputName}`);  // 'Version: 1, Name: ArkTS'
+console.warn(`Version: ${version}, Name: ${outputName}`);  // 'Version: 1, Name: ArkTS'
+console.error('Invalid input');        // 'Invalid input'
 // [End variable_output]
 
 // ===== single_line_comment =====
@@ -286,6 +286,31 @@ function fail(message: string): never {
 function assertNever(value: never): never {
   throw new Error(`Unexpected value: ${value}`);
 }
+
+interface NevCircle {
+  kind: 'circle';
+  radius: number;
+}
+
+interface NevSquare {
+  kind: 'square';
+  sideLength: number;
+}
+
+type NevShape = NevCircle | NevSquare;
+
+function nevShapeArea(shape: NevShape): number {
+  switch (shape.kind) {
+    case 'circle':
+      return Math.PI * shape.radius * shape.radius;
+    case 'square':
+      return shape.sideLength * shape.sideLength;
+    default:
+      // 若联合新增成员未在case覆盖，此处编译报错
+      const _check: never = shape;
+      return _check;
+  }
+}
 // [End never_type]
 
 // ===== bigint_type =====
@@ -346,8 +371,8 @@ function nullHandleGreet(name: string, title: string = 'User'): string {
   return `Hello, ${title} ${name}`;
 }
 
-nullHandleGreet('Alice');           // Hello, User Alice
-nullHandleGreet('Alice', 'Dr.');    // Hello, Dr. Alice
+nullHandleGreet('Alice');           // 'Hello, User Alice'
+nullHandleGreet('Alice', 'Dr.');    // 'Hello, Dr. Alice'
 // [End null_handling]
 
 // ===== non_null_assertion =====
@@ -383,6 +408,9 @@ if (optionalValue !== null) {
 // 使用可选链
 let obj: NullableObj = {};
 let sub: string | undefined = obj?.prop?.sub;
+if (sub !== undefined) {
+  console.info(`${sub}`);
+}
 // [End null_safety]
 
 // ===== throwing_exceptions =====
@@ -708,7 +736,7 @@ let tiRatio = 3.14;  // 推断为number（宽泛类型）
 
 // ===== type_inference_best_common =====
 // [Start type_inference_best_common]
-let tiMixed: (number | null)[] = [0, 1, null]; // 需显式标注为联合类型数组
+let tiMixed = [0, 1, null]; // 自动推断为(number | null)[]，无需显式标注
 let tiNames: string[] = ['Alice', 'Bob'];      // 推断为string[]
 // [End type_inference_best_common]
 
@@ -724,9 +752,9 @@ tiCtxNames.forEach((s) => {
 // [Start type_inference_control_flow]
 let tiValue: string | number = 'hello';
 if (typeof tiValue === 'string') {
-  console.info(tiValue.toUpperCase()); // 此处value收窄为string
+  console.info(tiValue.toUpperCase()); // 此处tiValue收窄为string
 } else {
-  console.info(`${tiValue}`);          // 此处value收窄为number
+  console.info(`${tiValue}`);          // 此处tiValue收窄为number
 }
 // [End type_inference_control_flow]
 
@@ -795,22 +823,21 @@ greetUser({ name: 'Alice', age: 25 });
 
 // ===== spread_syntax_alternative =====
 // [Start spread_syntax_alternative]
-interface SpreadConfig {
-  host: string;
-  port: number;
-}
-
-// 数组展开，ArkTS支持
+// 复制数组到数组字面量
 let spreadArr1: number[] = [1, 2, 3];
 let spreadArr2: number[] = [...spreadArr1, 4, 5];
 
-// 对象属性复制，使用逐个赋值
-let spreadOriginal: SpreadConfig = { host: 'localhost', port: 8080 };
-let spreadCopy: SpreadConfig = {
-  host: spreadOriginal.host,
-  port: 3000
-};
-console.info(`${spreadCopy.host}, ${spreadCopy.port}`); // localhost, 3000
+// 展开数组传递给剩余参数
+function spreadTotal(...values: number[]): number {
+  let total: number = 0;
+  for (const value of values) {
+    total += value;
+  }
+  return total;
+}
+
+let spreadNums: number[] = [1, 2, 3];
+console.info(`${spreadTotal(...spreadNums)}`);  // 6
 // [End spread_syntax_alternative]
 
 // ===== try_catch_basic =====
@@ -820,7 +847,7 @@ function riskyOperation(): number {
 }
 
 function parseJSON(data: string): Object {
-  return JSON.parse(data);
+  return JSON.parse(data); // 返回类型为Object
 }
 
 let tcData: string = '{"name": "Alice"}';

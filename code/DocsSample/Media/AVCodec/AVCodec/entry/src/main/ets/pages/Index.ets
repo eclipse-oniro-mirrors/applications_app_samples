@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,13 +13,20 @@
  * limitations under the License.
  */
 
+import { PlaybackFlowController, PlaybackFlowHost, PlaybackFlowOptions, PlaybackFlowProgress } from
+  '../controller/PlaybackFlowController';
+import { PlaybackFlowView } from '../controller/PlaybackFlowState';
+import { PlaybackFlowEvent, PlaybackFlowNotice, PlaybackPreparingEvent, PlaybackLaunchingEvent,
+  PlaybackNoticeEvent } from '../controller/PlaybackFlowEvent';
+import { ConfigurationController } from '../controller/ConfigurationController';
+import { RecorderCapabilityController } from '../controller/RecorderCapabilityController';
 import { LocalizedText } from '../common/LocalizedText';
+import { RecorderSettingsController } from '../controller/RecorderSettingsController';
+import { MediaSettingsLabels } from '../model/MediaSettingsLabels';
 import { fileIo, picker } from '@kit.CoreFileKit'
-import { PiPWindow, window } from '@kit.ArkUI'
-import { camera } from '@kit.CameraKit'
-import { photoAccessHelper } from '@kit.MediaLibraryKit'
+import { PiPWindow, UIContext } from '@kit.ArkUI'
 import { deviceInfo, thermal } from '@kit.BasicServicesKit'
-import player, { DeviceCodecCapability, MediaInfo, MediaTrackInfo } from 'libplayer.so'
+import player, { DeviceCodecCapability, MediaInfo } from 'libplayer.so'
 import recorder from 'librecorder.so'
 import Logger from '../common/utils/Logger'
 import DateTimeUtil from '../common/utils/DateTimeUtil'
@@ -31,30 +38,37 @@ import { RecorderPreprocessModel } from '../model/RecorderPreprocessModel'
 import { buildMediaInfoSections, MediaInfoSection } from '../model/MediaInfoModel'
 import { PlaybackViewModel } from '../viewmodel/PlaybackViewModel'
 import { PlaybackHistoryEntry, PlaybackHistoryModel, getPlaybackTitle } from '../model/PlaybackHistoryModel'
-import { findSubtitleText, parseSubtitle, SubtitleCue } from '../model/SubtitleModel'
+import { PlaybackSubtitleController } from '../controller/PlaybackSubtitleController'
+import { PlaybackControlsController } from '../controller/PlaybackControlsController'
 import { PlaybackMode } from '../model/PlaybackModeModel'
-import { PlaybackRecoveryModel, PlaybackRecoverySnapshot, PlaybackRecoveryReason } from '../model/PlaybackRecoveryModel'
+import { PlaybackRecoveryReason } from '../model/PlaybackRecoveryModel'
 import { SubtitleStyleModel } from '../model/SubtitleStyleModel'
 import { PlaybackQueueController } from '../controller/PlaybackQueueController'
 import { RecorderLaunchController } from '../controller/RecorderLaunchController'
 import { SeekPreviewController } from '../controller/SeekPreviewController'
 import { SeekRequestController, SeekRequestResult } from '../controller/SeekRequestController'
-import { PlayerPictureInPictureController } from '../controller/PlayerPictureInPictureController'
+import { PlayerPictureInPictureController, BackgroundPlaybackResult } from
+  '../controller/PlayerPictureInPictureController'
 import { PlaybackSessionCallbacks, PlaybackSessionController, PlaybackSessionMedia } from
   '../controller/PlaybackSessionController'
+import { PlaybackWindowController } from '../controller/PlaybackWindowController'
+import { PlaybackAudioController } from '../controller/PlaybackAudioController'
+import { PlaybackAbLoopController } from '../controller/PlaybackAbLoopController'
+import { PlaybackSourceController } from '../controller/PlaybackSourceController';
+import { PlaybackHistoryCoordinator } from '../controller/PlaybackHistoryCoordinator';
+import { SystemPlaybackFlowRuntime } from '../controller/PlaybackFlowRuntime';
+import { PlaybackCommandController, PlaybackControlHost, PlaybackControlEvent, PlaybackControlSnapshot } from
+  '../controller/PlaybackCommandController';
 import { SubtitleSettingsPanel } from '../components/SubtitleSettingsPanel'
 import { MediaInfoPanel as MediaInfoPanelComponent } from '../components/MediaInfoPanel'
 import { PlaybackProgressPanel as PlaybackProgressPanelComponent } from '../components/PlaybackProgressPanel'
 import { RecorderPage } from './RecorderPage'
 import { MainBottomNavigation } from '../components/MainBottomNavigation'
-import { PlayerSurface } from '../components/player/PlayerSurface'
-import { PlayerGestureLayer } from '../components/player/PlayerGestureLayer'
-import { PlayerStatusOverlay } from '../components/player/PlayerStatusOverlay'
 import { PlayerControlBar as PlayerControlBarComponent } from '../components/player/PlayerControlBar'
 import { PlayerQueueSheet } from '../components/player/PlayerQueueSheet'
 import { MainTabsPage } from './MainTabsPage'
-import { PlaybackDiagnosticsOverlay } from '../components/player/PlaybackDiagnosticsOverlay'
 import { PlaybackMoreActionsPanel, PlaybackMoreAction } from '../components/player/PlaybackMoreActionsPanel'
+import { PlayerViewport } from '../components/player/PlayerViewport'
 import { PlayerSettingsPanel, PlayerSettingsOption } from '../components/player/PlayerSettingsPanel'
 import { RecorderSettingsPanel, RecorderSettingsOption } from '../components/recorder/RecorderSettingsPanel'
 import { RecorderSaveAuthorizationPanel } from '../components/recorder/RecorderSaveAuthorizationPanel'
@@ -63,13 +77,12 @@ import { LibraryPage } from './LibraryPage'
 import { DeviceDiagnosticsPage } from './DeviceDiagnosticsPage'
 import { TranscodePage } from './TranscodePage'
 import { TranscodeModel } from '../model/TranscodeModel'
-import { encoderProfileCameraCheck, setFirstCameraProfile } from '../common/utils/CameraCheck'
 import { requestRecordPermissions } from '../common/utils/PermissionUtil'
 import {
-  getPickerSelectedIndex, isMediaFileEmpty, isPickerIndexValid
+  getPickerSelectedIndex, isPickerIndexValid
 } from '../common/utils/MediaUtils'
 import { common } from '@kit.AbilityKit'
-import { ConfigurationStore, ConfigurationSnapshot } from '../model/ConfigurationStore'
+import { ConfigurationSnapshot } from '../model/ConfigurationStore'
 import { UserConfiguration } from '../model/UserConfiguration'
 import { ConfigurationFeedback } from '../model/ConfigurationFeedback'
 import { MediaFileActivity } from '../model/MediaFileActivity'
@@ -77,14 +90,6 @@ import { MediaFileActivity } from '../model/MediaFileActivity'
 const TAG: string = 'Sample_Player';
 const DATETIME: DateTimeUtil = new DateTimeUtil();
 const PLAYBACK_CONTROLS_HIDE_DELAY_MS: number = 5000;
-const PICKER_LAYOUT_SETTLE_DELAY_MS: number = 100;
-const VISIBLE_SYSTEM_BARS: ('status' | 'navigation')[] = ['navigation', 'status'];
-const BLACK_SYSTEM_BAR_PROPERTIES: window.SystemBarProperties = {
-  statusBarColor: '#000000',
-  navigationBarColor: '#000000',
-  statusBarContentColor: '#FFFFFF',
-  navigationBarContentColor: '#FFFFFF'
-};
 
 @Entry
 @Component
@@ -93,15 +98,13 @@ export struct Player {
   @State configurationNotice: string = '';
   @State configurationRevision: number = 0;
   @State recorderCapabilityHint: string = LocalizedText.get($r('app.string.configuration_recorder_requirements'));
-  private configurationTouched: boolean = false;
+  private configurationController: ConfigurationController = new ConfigurationController();
   @State activeMainTab: number = 0;
   @State transcodeModel: TranscodeModel = new TranscodeModel();
-  @State buttonEnabled: boolean = true;
   @State isShow: boolean = false;
   @State isSmartFluencySupported: boolean = false;
   @State isAdvancedRecorderSupported: boolean = false;
   @State thermalWarningActive: boolean = false;
-  @State isStopping: boolean = false;
   @State playbackViewModel: PlaybackViewModel = new PlaybackViewModel();
   @State isPlaybackProgressVisible: boolean = false;
   @State isMediaInfoVisible: boolean = false;
@@ -129,7 +132,6 @@ export struct Player {
   @State isBackgroundPlaybackEnabled: boolean = false;
   @State subtitleText: string = '';
   @State subtitleFileName: string = '';
-  @State subtitleDelayIndex: number = 1;
   @State subtitleStyle: SubtitleStyleModel = new SubtitleStyleModel();
   @State isSubtitleSettingsVisible: boolean = false;
   @State playbackMode: PlaybackMode = PlaybackMode.SEQUENTIAL;
@@ -137,12 +139,8 @@ export struct Player {
   private seekRequests: SeekRequestController = new SeekRequestController(
     (targetUs: number): Promise<boolean> => player.seekToAsync(targetUs));
   private playbackSessionController: PlaybackSessionController = new PlaybackSessionController();
-  private recovery: PlaybackRecoveryModel = new PlaybackRecoveryModel();
-  private playbackSession: number = 0;
-  private seekRequestId: number = 0;
   private sliderDragging: boolean = false;
   private pageActive: boolean = true;
-  private requestedSpeed: number = 1;
   private seekPreview: SeekPreviewController = new SeekPreviewController(this.playbackViewModel,
     (): string | null => this.selectFilePath, (): MediaInfo | undefined => this.currentMediaInfo);
   private currentMediaInfo: MediaInfo | undefined = undefined;
@@ -155,32 +153,93 @@ export struct Player {
   @State @Watch('onRecorderDraftChanged') recorderDraft: RecorderSettingsDraft = new RecorderSettingsDraft();
   @State cameraData: CameraDataModel = new CameraDataModel();
   private selectFilePath: string | null = null;
-  private subtitleCues: SubtitleCue[] = [];
+  private subtitles: PlaybackSubtitleController = new PlaybackSubtitleController();
+  private subtitleSourcePath: string = '';
   private volumeBeforeMute: number = 100;
   private playbackHistory: PlaybackHistoryModel = new PlaybackHistoryModel();
   @State playbackQueue: PlaybackQueueController = new PlaybackQueueController();
   private recorderLaunch: RecorderLaunchController = new RecorderLaunchController();
-  private lastHistoryPositionUs: number = -1;
-  private resumeSeekTimer: number = 0;
-  private playbackControlsTimer: number = 0;
+  private recordingRequestRevision: number = 0;
+  private recordingPageVisible: boolean = true;
+  private isPreparingRecording: boolean = false;
+  private isSavingRecording: boolean = false;
+  private playbackControls: PlaybackControlsController = new PlaybackControlsController();
+  private playbackWindow: PlaybackWindowController = new PlaybackWindowController(
+    (): UIContext => this.getUIContext(),
+    (): boolean => this.isFullscreen,
+    (fullscreen: boolean): void => { this.isFullscreen = fullscreen; },
+    (visible: boolean): void => { this.isPlaybackToolsVisible = visible; },
+    (): void => this.showPlaybackControls(),
+    (): void => this.clearPlaybackControlsTimer(),
+    (visible: boolean): void => { this.isPlaybackControlsVisible = visible; });
+  private playbackAudio: PlaybackAudioController = new PlaybackAudioController(
+    (): UIContext => this.getUIContext(),
+    this.playerSettings,
+    (): boolean => this.rejectWhileSeeking(),
+    (resource: Resource): string => this.getSettingText(resource),
+    (): void => this.updateMediaInfo(),
+    (): boolean => this.audioMuted,
+    (muted: boolean): void => { this.audioMuted = muted; },
+    (): number => this.volumeBeforeMute,
+    (volume: number): void => { this.volumeBeforeMute = volume; },
+    (): number => this.pageActive && this.playbackFlowState.canControl ?
+      this.playbackFlowState.session : -1,
+    (index: number): Promise<boolean> => this.playbackCommands.selectTrack(
+      (): Promise<boolean> => player.selectAudioTrackAsync(index)));
+  private playbackAbLoop: PlaybackAbLoopController = new PlaybackAbLoopController(
+    this.playbackViewModel,
+    this.seekRequests,
+    (positionUs: number): Promise<SeekRequestResult> => this.requestSeek(positionUs),
+    (message: Resource): void => this.showControlToast(message),
+    (): boolean => this.playbackFlowState.isStopping,
+    (startUs: number, endUs: number, enabled: boolean): void => {
+      this.abLoopStartUs = startUs;
+      this.abLoopEndUs = endUs;
+      this.isAbLoopEnabled = enabled;
+    });
   private playbackWindowWidth: number = 0;
   private abLoopTimer: number = 0;
   private abLoopSeekPending: boolean = false;
   private pictureInPictureController: PlayerPictureInPictureController | undefined = undefined;
   private readonly xComponentController: XComponentController = new XComponentController();
-  private sourcePath: string[] =
-    [globalThis.context.resourceManager.getStringSync($r('app.string.select_from_filemanager').id),
-      globalThis.context.resourceManager.getStringSync($r('app.string.select_from_album').id)];
+  private playbackSources: PlaybackSourceController = new PlaybackSourceController(
+    (): UIContext => this.getUIContext(),
+    this.playbackQueue,
+    this.playbackHistory,
+    {
+      activatePlayer: (): void => { this.activeMainTab = 0; },
+      play: (positionUs?: number): void => { void this.play(positionUs); },
+      stop: (): void => { void this.stopPlayback(); },
+      isButtonEnabled: (): boolean => this.playbackFlowState.buttonEnabled,
+      isStopping: (): boolean => this.playbackFlowState.isStopping,
+      isPageActive: (): boolean => this.pageActive,
+      setPath: (path: string | null): void => { this.selectFilePath = path; },
+      getPath: (): string | null => this.selectFilePath,
+      setRecentEntries: (entries: PlaybackHistoryEntry[]): void => { this.recentEntries = entries; },
+      setQueueEntries: (entries: string[]): void => { this.queueEntries = entries; },
+      closeQueue: (): void => { this.isQueueVisible = false; },
+      showNoMediaSelected: (): void => this.showNoMediaSelectedPrompt()
+    });
+
+  private playbackHistoryCoordinator: PlaybackHistoryCoordinator = new PlaybackHistoryCoordinator(
+    this.playbackHistory, (): void => this.refreshPlaybackHistory());
+  private playbackRuntime: SystemPlaybackFlowRuntime = new SystemPlaybackFlowRuntime();
+  private playbackFlow: PlaybackFlowController = new PlaybackFlowController(
+    this.createPlaybackFlowHost(), this.playbackQueue, this.playbackHistoryCoordinator,
+    this.seekRequests, this.playbackSessionController, this.playbackRuntime);
+  @State private playbackFlowState: PlaybackFlowView = this.playbackFlow.view;
+  private playbackCommands: PlaybackCommandController = new PlaybackCommandController(this.playbackFlow.commandState,
+    this.seekRequests, this.createPlaybackControlHost(), this.playbackRuntime);
 
   aboutToAppear(): void {
     this.pageActive = true;
+    this.recordingPageVisible = true;
     this.transcodeModel.activate();
     void this.loadConfiguration();
     this.ensurePictureInPictureController();
     this.prepareVulkanShaders();
-    player.setBackgroundPlaybackEnabled(this.isBackgroundPlaybackEnabled);
     player.setAppBackground(false);
-    this.loadPlaybackHistory();
+    void this.playbackSources.loadHistory();
     this.recordingHistoryRevision++;
     this.playbackViewModel.onPlaybackPositionChanged = (positionUs: number): void => {
       this.updatePictureInPicturePlaybackState();
@@ -188,8 +247,8 @@ export struct Player {
       this.checkAbLoop(positionUs);
       if (this.playbackViewModel.state === player.PlayerState.PLAYING ||
         this.playbackViewModel.state === player.PlayerState.PAUSED) {
-        this.persistPlaybackProgress(positionUs, this.playbackViewModel.durationUs);
-        this.recovery.observe(positionUs, this.requestedSpeed,
+        void this.persistPlaybackProgress(positionUs, this.playbackViewModel.durationUs);
+        this.playbackFlow.observe(positionUs,
           this.playbackViewModel.state === player.PlayerState.PAUSED,
           this.playbackViewModel.videoOutputFrames > 0 || this.playbackViewModel.audioOutputBuffers > 0);
       }
@@ -200,7 +259,7 @@ export struct Player {
     this.isAdvancedRecorderSupported = apiVersion >= 26;
     if (this.isSmartFluencySupported) {
       player.setSmartFluencyEnabled(true);
-      // 注册温控回调，当设备过热时自动切入 UNIFORM 低比例模式降低负载
+      // 注册温控回调，当设备过热时自动切入UNIFORM低比例模式降低负载
       thermal.registerThermalLevelCallback((level: number) => {
         if (level >= thermal.ThermalLevel.OVERHEATED) {
           this.thermalWarningActive = true;
@@ -217,55 +276,37 @@ export struct Player {
   }
 
   private async loadConfiguration(): Promise<void> {
-    if (this.configurationReady) {
-      return;
-    }
     const context = this.getUIContext().getHostContext();
-    if (context === undefined) {
-      return;
-    }
-    try {
-      await ConfigurationStore.open(context);
-      const saved = await ConfigurationStore.load();
-      if (this.pageActive && !this.configurationTouched && this.buttonEnabled &&
-        player.getState() === player.PlayerState.IDLE && !recorder.getDiagnostics().active &&
-        !this.isPlayerSettingsVisible && !this.isRecorderSettingsVisible) {
-        UserConfiguration.restore(saved, this.playerSettings, this.cameraData);
+    if (context === undefined || this.configurationReady) { return; }
+    const notice: string = await this.configurationController.load(context,
+      (): boolean => this.pageActive && this.playbackFlowState.buttonEnabled &&
+        player.getState() === player.PlayerState.IDLE &&
+        !recorder.getDiagnostics().active && !this.isPlayerSettingsVisible && !this.isRecorderSettingsVisible,
+      (snapshot: ConfigurationSnapshot): void => {
+        UserConfiguration.restore(snapshot, this.playerSettings, this.cameraData);
         this.configurationRevision++;
-      }
-      this.configurationReady = true;
-    } catch (_error) {
-      this.configurationReady = true;
-      this.configurationNotice = LocalizedText.get($r('app.string.configuration_load_default'));
-    }
+      });
+    this.configurationReady = this.configurationController.ready;
+    if (notice.length > 0) { this.configurationNotice = notice; }
   }
 
   private async persistConfiguration(custom: boolean = false): Promise<void> {
-    this.configurationTouched = true;
+    this.configurationController.touched = true;
     const context = this.getUIContext().getHostContext();
-    if (context === undefined) {
-      return;
-    }
-    const snapshot = UserConfiguration.capture(this.playerSettings, this.cameraData);
-    try {
-      await ConfigurationStore.open(context);
-      await ConfigurationStore.save(snapshot, custom);
-      this.configurationNotice = custom ? LocalizedText.get($r('app.string.configuration_custom_saved')) : LocalizedText.get($r('app.string.configuration_saved'));
-    } catch (_error) {
-      this.configurationNotice = LocalizedText.get($r('app.string.configuration_save_failed'));
-    }
+    if (context === undefined) { return; }
+    this.configurationNotice = await this.configurationController.save(context, this.playerSettings,
+      this.cameraData, custom);
   }
 
   private async selectConfiguration(index: number): Promise<void> {
-    if (!this.buttonEnabled || recorder.getDiagnostics().active) {
+    if (!this.playbackFlowState.buttonEnabled || recorder.getDiagnostics().active) {
       this.configurationNotice = LocalizedText.get($r('app.string.configuration_wait_idle'));
       return;
     }
-    this.configurationTouched = true;
+    this.configurationController.touched = true;
     try {
-      const snapshot: ConfigurationSnapshot = index < 0 ? await ConfigurationStore.load(true) :
-        UserConfiguration.preset(index);
-      if (!this.buttonEnabled || recorder.getDiagnostics().active) {
+      const snapshot: ConfigurationSnapshot = await this.configurationController.select(index);
+      if (!this.playbackFlowState.buttonEnabled || recorder.getDiagnostics().active) {
         return;
       }
       if (snapshot.player.length === 0) {
@@ -287,9 +328,9 @@ export struct Player {
   }
 
   /**
-   * 将 Vulkan 管线需要的 SPIR-V 文件写入应用沙箱。
-   * Native 层没有 ResourceManager，不能直接读取 rawfile；这里在页面初始化时把资源复制到
-   * files/rawfile，VulkanVideoSink 再从同一目录加载。每次启动都覆盖文件，避免升级后沿用旧 shader。
+   * 将Vulkan管线需要的SPIR-V文件写入应用沙箱。
+   * Native层没有ResourceManager，不能直接读取rawfile；这里在页面初始化时把资源复制到
+   * files/rawfile，VulkanVideoSink再从同一目录加载。每次启动都覆盖文件，避免升级后沿用旧shader。
    */
   private prepareVulkanShaders(): void {
     const hostContext: common.Context | undefined = this.getUIContext().getHostContext();
@@ -326,72 +367,42 @@ export struct Player {
   }
 
   selectFile(): void {
-    TextPickerDialog.show({
-      range: this.sourcePath,
-      canLoop: false,
-      selected: 0,
-      onAccept: (value: TextPickerResult) => {
-        const selectedIndex = getPickerSelectedIndex(value.index);
-        Logger.info(TAG, 'Media source accepted, selected index: ' + selectedIndex);
-        switch (selectedIndex) {
-          case 0:
-            this.selectDocFile();
-            break;
-          case 1:
-            this.selectAlbumFile();
-            break;
-          default:
-            Logger.error(TAG, 'Invalid media source index: ' + selectedIndex);
-            this.getUIContext().getPromptAction().showToast({
-              message: $r('app.string.media_file_select_failed'),
-              duration: Const.DURATION,
-              bottom: Const.BOTTOM
-            });
-            break;
-        }
-      },
-      onCancel: () => {
-        Logger.info(TAG, 'Media source selection canceled');
-      }
-    });
+    this.playbackSources.selectFile();
   }
 
   aboutToDisappear(): void {
-    // 进入系统 PiP 时页面也会触发消失回调；播放器仍由小窗承载，不能按离页流程停止。
+    this.recordingPageVisible = false;
+    this.cancelRecordingStartup();
+    // 进入系统PiP时页面也会触发消失回调；播放器仍由小窗承载，不能按离页流程停止。
     if (this.isPictureInPictureHoldingPlayback()) {
-      this.persistPlaybackProgress(this.playbackViewModel.positionUs, this.playbackViewModel.durationUs, true);
+      void this.persistPlaybackProgress(this.playbackViewModel.positionUs, this.playbackViewModel.durationUs, true);
       return;
     }
     this.pageActive = false;
+    void this.stopPictureInPicture();
+    this.playbackSources.cancelSelection();
     this.transcodeModel.dispose();
-    this.recovery.cancel();
-    this.seekRequests.cancel();
-    void this.playbackSessionController.stop();
-    this.stopPlayback();
+    this.playbackFlow.leave();
     this.clearPlaybackControlsTimer();
-    if (this.resumeSeekTimer !== 0) {
-      clearTimeout(this.resumeSeekTimer);
-      this.resumeSeekTimer = 0;
-    }
-    if (this.playbackViewModel.state === player.PlayerState.PLAYING ||
-      this.playbackViewModel.state === player.PlayerState.PAUSED) {
-      this.persistPlaybackProgress(this.playbackViewModel.positionUs, this.playbackViewModel.durationUs, true);
-    }
     this.stopPlaybackInfoUpdates();
     this.resetPlaybackProgress();
     this.playbackViewModel.isHdrVividConfirmed = false;
-    this.subtitleCues = [];
-    this.subtitleText = '';
-    this.subtitleFileName = '';
+    this.clearSubtitle();
     this.resetAbLoop();
   }
 
+  onPageHide(): void {
+    this.recordingPageVisible = false;
+    this.cancelRecordingStartup();
+  }
+
   onPageShow(): void {
+    this.recordingPageVisible = true;
     this.recordingHistoryRevision++;
     const recordingUri: string = AppStorage.get<string>('recordingResultPlayback') ?? '';
     if (recordingUri.length > 0) {
       AppStorage.delete('recordingResultPlayback');
-      this.playRecording(recordingUri);
+      this.playbackSources.playRecording(recordingUri);
     }
   }
 
@@ -400,111 +411,8 @@ export struct Player {
     this.isPlaybackProgressVisible = true;
   }
 
-  private async loadPlaybackHistory(): Promise<void> {
-    try {
-      // 进入页面后异步恢复最近播放列表和断点；读取失败仅影响历史展示，
-      // 不能阻断当前文件选择和播放。
-      await this.playbackHistory.load(this.getUIContext().getHostContext() as common.UIAbilityContext);
-      this.recentEntries = this.playbackHistory.getEntries();
-    } catch (error) {
-      Logger.error(TAG, 'Load playback history failed: ' + JSON.stringify(error));
-    }
-  }
-
-  private playRecording(uri: string): void {
-    this.activeMainTab = 0;
-    this.selectFilePath = uri;
-    this.playbackQueue.paths = [uri];
-    this.playbackQueue.index = 0;
-    this.queueEntries = this.playbackQueue.paths.slice();
-    this.startSelectedFilePlayback(uri);
-  }
-
   private async persistPlaybackProgress(positionUs: number, durationUs: number, force: boolean = false): Promise<void> {
-    if (this.selectFilePath === null || durationUs <= 0 || positionUs < 0) {
-      return;
-    }
-    if (!force && this.lastHistoryPositionUs >= 0 && Math.abs(positionUs - this.lastHistoryPositionUs) < 2000000) {
-      return;
-    }
-    // 常规进度按 2 秒粒度落盘；停止和后台等收尾场景通过 force 写入最后位置，
-    // 避免高频持久化影响播放期间的界面响应。
-    this.lastHistoryPositionUs = positionUs;
-    await this.playbackHistory.update(this.selectFilePath, getPlaybackTitle(this.selectFilePath),
-      positionUs, durationUs);
-    this.recentEntries = this.playbackHistory.getEntries();
-  }
-
-  private enqueueSelectedPath(path: string): void {
-    if (path.length === 0) {
-      return;
-    }
-    this.playbackQueue.append(path);
-    this.queueEntries = this.playbackQueue.paths.slice();
-  }
-
-  private playQueueEntry(index: number): void {
-    if (index < 0 || index >= this.playbackQueue.paths.length) {
-      return;
-    }
-    const path: string = this.playbackQueue.paths[index];
-    if (path.length === 0) {
-      return;
-    }
-    this.activeMainTab = 0;
-    this.isQueueVisible = false;
-    if (index === this.playbackQueue.index && !this.buttonEnabled) {
-      return;
-    }
-    if (this.buttonEnabled) {
-      this.playbackQueue.index = index;
-      this.selectFilePath = path;
-      this.queueEntries = this.playbackQueue.paths.slice();
-      this.play(0);
-      return;
-    }
-    if (this.isStopping) {
-      return;
-    }
-    this.playbackQueue.pendingIndex = index;
-    void this.stopPlayback();
-  }
-
-  private async selectQueueFiles(): Promise<void> {
-    try {
-      const options = new picker.DocumentSelectOptions();
-      options.maxSelectNumber = 20;
-      const result = await new picker.DocumentViewPicker().select(options);
-      if (result.length === 0) {
-        this.showNoMediaSelectedPrompt();
-        return;
-      }
-      for (const uri of result) {
-        this.enqueueSelectedPath(uri);
-      }
-      if (this.buttonEnabled) {
-        this.playbackQueue.index = this.playbackQueue.index < 0 ? 0 : this.playbackQueue.index;
-        this.selectFilePath = this.playbackQueue.paths[this.playbackQueue.index];
-        this.play(0);
-      }
-    } catch (error) {
-      Logger.error(TAG, 'Select queue files failed: ' + JSON.stringify(error));
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.media_file_select_failed'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-    }
-  }
-
-  private playRecentEntry(entry: PlaybackHistoryEntry): void {
-    this.activeMainTab = 0;
-    this.selectFilePath = entry.uri;
-    this.playbackQueue.paths = [entry.uri];
-    this.playbackQueue.index = 0;
-    this.queueEntries = this.playbackQueue.paths.slice();
-    this.play();
-    this.isQueueVisible = false;
+    await this.playbackFlow.persistProgress(positionUs, durationUs, force);
   }
 
   private createPlaybackSessionCallbacks(): PlaybackSessionCallbacks {
@@ -543,28 +451,26 @@ export struct Player {
     };
     void this.playbackSessionController.start(hostContext as common.UIAbilityContext, media,
       this.createPlaybackSessionCallbacks());
+    this.playbackSessionController.updateState(this.playbackViewModel.state,
+      this.playbackViewModel.speed, this.playbackViewModel.positionUs, this.playbackViewModel.durationUs);
   }
 
   private handleSessionPlay(): void {
-    if (!this.buttonEnabled && this.playbackViewModel.state === player.PlayerState.PAUSED) {
-      this.togglePlaybackPause();
-    }
+    this.playbackCommands.setPaused(false);
   }
 
   private handleSessionPause(): void {
-    if (!this.buttonEnabled && this.playbackViewModel.state === player.PlayerState.PLAYING) {
-      this.togglePlaybackPause();
-    }
+    this.playbackCommands.setPaused(true);
   }
 
   private handleSessionStop(): void {
-    if (!this.buttonEnabled) {
+    if (!this.playbackFlowState.buttonEnabled) {
       void this.stopPlayback();
     }
   }
 
   private handleSessionSeek(positionMs: number): void {
-    if (this.buttonEnabled || this.isStopping) {
+    if (!this.playbackFlowState.canControl) {
       return;
     }
     const requestedUs = Math.max(0, Math.round(positionMs * 1000));
@@ -582,69 +488,11 @@ export struct Player {
   }
 
   private requestQueueSwitch(direction: number): void {
-    if (this.buttonEnabled || this.isStopping || this.playbackQueue.paths.length < 2) {
-      return;
-    }
-    const targetIndex = this.getAdjacentQueueIndex(direction);
-    if (targetIndex < 0 || targetIndex === this.playbackQueue.index) {
-      return;
-    }
-    this.playbackQueue.pendingIndex = targetIndex;
-    void this.stopPlayback();
-  }
-
-  private getAdjacentQueueIndex(direction: number): number {
-    return this.playbackQueue.adjacent(direction, this.playbackMode);
-  }
-
-  private async continuePendingQueuePlayback(): Promise<void> {
-    const targetIndex = this.playbackQueue.pendingIndex;
-    this.playbackQueue.pendingIndex = -1;
-    if (targetIndex < 0 || targetIndex >= this.playbackQueue.paths.length || !this.pageActive) {
-      return;
-    }
-    await this.playbackSessionController.stop();
-    this.playbackQueue.index = targetIndex;
-    this.queueEntries = this.playbackQueue.paths.slice();
-    await this.continuePlayback(this.playbackSession, this.playbackQueue.paths[targetIndex], 0);
-  }
-
-  private toggleFullscreen(): void {
-    const hostContext = this.getUIContext().getHostContext();
-    if (hostContext === undefined) {
-      return;
-    }
-    this.isPlaybackToolsVisible = false;
-    const targetFullscreen: boolean = !this.isFullscreen;
-    this.isFullscreen = targetFullscreen;
-    if (targetFullscreen) {
-      this.showPlaybackControls();
-    } else {
-      this.clearPlaybackControlsTimer();
-      this.isPlaybackControlsVisible = true;
-    }
-    window.getLastWindow(hostContext).then((mainWindow: window.Window) => {
-      const orientation = targetFullscreen ? window.Orientation.AUTO_ROTATION_LANDSCAPE :
-        window.Orientation.UNSPECIFIED;
-      mainWindow.setPreferredOrientation(orientation).then(() => {
-        return mainWindow.setWindowLayoutFullScreen(targetFullscreen);
-      }).then(() => {
-        return mainWindow.setWindowSystemBarProperties(BLACK_SYSTEM_BAR_PROPERTIES);
-      }).then(() => {
-        return mainWindow.setWindowSystemBarEnable(targetFullscreen ? [] : VISIBLE_SYSTEM_BARS);
-      }).catch((error: Error) => {
-        Logger.error(TAG, 'Update playback window mode failed: ' + JSON.stringify(error));
-      });
-    }).catch((error: Error) => {
-      Logger.error(TAG, 'Get main window failed: ' + JSON.stringify(error));
-    });
+    this.playbackFlow.switchQueue(direction);
   }
 
   private clearPlaybackControlsTimer(): void {
-    if (this.playbackControlsTimer !== 0) {
-      clearTimeout(this.playbackControlsTimer);
-      this.playbackControlsTimer = 0;
-    }
+    this.playbackControls.clear();
   }
 
   private showPlaybackControls(startAutoHideTimer: boolean = true): void {
@@ -653,24 +501,22 @@ export struct Player {
     if (!startAutoHideTimer || !this.playerSettings.autoHideControls) {
       return;
     }
-    this.playbackControlsTimer = setTimeout(() => {
-      this.playbackControlsTimer = 0;
-      if (this.isPlaybackToolsVisible || this.isQueueVisible || this.isMediaInfoVisible) {
-        // 面板打开时保留承载控件，避免锚点销毁导致面板关闭。
-        this.showPlaybackControls();
-      } else if (this.playerSettings.autoHideControls && (this.isFullscreen || !this.buttonEnabled)) {
+    this.playbackControls.schedule(PLAYBACK_CONTROLS_HIDE_DELAY_MS,
+      (): boolean => this.isPlaybackToolsVisible || this.isQueueVisible || this.isMediaInfoVisible,
+      (): boolean => this.playerSettings.autoHideControls &&
+        (this.isFullscreen || !this.playbackFlowState.buttonEnabled),
+      (): void => {
         this.isPlaybackControlsVisible = false;
         this.getUIContext().getPromptAction().showToast({
           message: $r('app.string.playback_controls_auto_hide_tip'),
           duration: Const.DURATION,
           bottom: Const.BOTTOM
         });
-      }
-    }, PLAYBACK_CONTROLS_HIDE_DELAY_MS);
+      });
   }
 
   private handlePlaybackControlInteraction(): void {
-    if (!this.buttonEnabled && !this.isStopping) {
+    if (this.playbackFlowState.canControl) {
       this.showPlaybackControls();
     }
   }
@@ -686,7 +532,7 @@ export struct Player {
       return;
     }
     const playbackState = this.playbackViewModel.state;
-    const canTogglePlayback = !this.buttonEnabled && !this.isStopping && !this.sliderDragging &&
+    const canTogglePlayback = this.playbackFlowState.canControl && !this.sliderDragging &&
       (playbackState === player.PlayerState.PLAYING || playbackState === player.PlayerState.PAUSED);
     if (canTogglePlayback) {
       this.togglePlaybackPause(true);
@@ -704,7 +550,7 @@ export struct Player {
       return;
     }
     const playbackState = this.playbackViewModel.state;
-    const canSeek = !this.buttonEnabled && !this.isStopping && !this.sliderDragging &&
+    const canSeek = this.playbackFlowState.canControl && !this.sliderDragging &&
       this.playbackViewModel.hasVideo && this.playbackWindowWidth > 0 &&
       (playbackState === player.PlayerState.PLAYING || playbackState === player.PlayerState.PAUSED ||
         this.seekRequests.isBusy());
@@ -728,7 +574,7 @@ export struct Player {
   }
 
   private selectDisplayScaleMode(): void {
-    TextPickerDialog.show({
+    this.getUIContext().showTextPickerDialog({
       range: [
         this.getSettingText($r('app.string.playback_display_scale_fit')),
         this.getSettingText($r('app.string.playback_display_scale_fill'))
@@ -763,38 +609,31 @@ export struct Player {
   }
 
   private updateSubtitle(positionUs: number): void {
-    const delayUs: number[] = [500000, 0, -500000];
-    this.subtitleText = findSubtitleText(this.subtitleCues,
-      Math.max(0, positionUs + delayUs[this.subtitleDelayIndex]));
+    this.subtitleText = this.subtitles.textAt(positionUs, this.subtitleStyle.delayMs);
   }
 
   async selectSubtitleFile(): Promise<void> {
+    const sourcePath: string | null = this.selectFilePath;
+    const session: number = this.playbackFlowState.session;
+    if (sourcePath === null) {
+      this.showNoMediaSelectedPrompt();
+      return;
+    }
+    const isCurrent: () => boolean = (): boolean => this.pageActive && session === this.playbackFlowState.session &&
+      this.selectFilePath === sourcePath;
     try {
-      const options = new picker.DocumentSelectOptions();
-      options.fileSuffixFilters = ['SRT|.srt', 'WebVTT|.vtt'];
-      const result = await new picker.DocumentViewPicker().select(options);
-      if (result.length === 0) {
-        return;
-      }
-      const content = await fileIo.readText(result[0], { encoding: 'UTF-8' });
-      const subtitleNameParts: string[] = result[0].split('/');
-      const subtitleName: string = subtitleNameParts[subtitleNameParts.length - 1];
-      const cues: SubtitleCue[] = parseSubtitle(content, subtitleName);
-      if (cues.length === 0) {
+      await this.subtitles.selectAndLoad(isCurrent, (subtitleName: string): void => {
+        this.subtitleFileName = subtitleName;
+        this.subtitleSourcePath = sourcePath;
+        this.updateSubtitle(this.playbackViewModel.positionUs);
         this.getUIContext().getPromptAction().showToast({
-          message: $r('app.string.playback_subtitle_empty'), duration: Const.DURATION, bottom: Const.BOTTOM
+          message: $r('app.string.playback_subtitle_loaded'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
         });
-        return;
-      }
-      this.subtitleCues = cues;
-      this.subtitleFileName = subtitleName;
-      this.updateSubtitle(this.playbackViewModel.positionUs);
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.playback_subtitle_loaded'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
       });
     } catch (error) {
+      if (!isCurrent()) { return; }
       Logger.error(TAG, 'Load SRT subtitle failed: ' + JSON.stringify(error));
       this.getUIContext().getPromptAction().showToast({
         message: $r('app.string.playback_subtitle_failed'), duration: Const.DURATION, bottom: Const.BOTTOM
@@ -803,29 +642,14 @@ export struct Player {
   }
 
   private clearSubtitle(): void {
-    this.subtitleCues = [];
+    this.subtitles.clear();
     this.subtitleText = '';
     this.subtitleFileName = '';
+    this.subtitleSourcePath = '';
   }
 
   private selectSubtitleDelay(): void {
-    const labels: string[] = [
-      this.getSettingText($r('app.string.playback_subtitle_early')),
-      this.getSettingText($r('app.string.playback_subtitle_sync')),
-      this.getSettingText($r('app.string.playback_subtitle_late'))
-    ];
-    TextPickerDialog.show({
-      range: labels,
-      selected: this.subtitleDelayIndex,
-      canLoop: false,
-      onAccept: (value: TextPickerResult) => {
-        const selected = getPickerSelectedIndex(value.index);
-        if (selected >= 0 && selected < labels.length) {
-          this.subtitleDelayIndex = selected;
-          this.updateSubtitle(this.playbackViewModel.positionUs);
-        }
-      }
-    });
+    this.selectSubtitleStyle();
   }
 
   private selectSubtitleStyle(): void {
@@ -844,86 +668,12 @@ export struct Player {
     return true;
   }
 
-  private formatAudioTrackLabel(track: MediaTrackInfo, position: number): string {
-    const details: string[] = [];
-    if (track.codecMime.length > 0) {
-      details.push(track.codecMime);
-    }
-    if (track.audioSampleRate > 0) {
-      details.push((track.audioSampleRate / 1000).toFixed(1) + ' kHz');
-    }
-    if (track.audioChannelCount > 0) {
-      details.push(track.audioChannelCount + this.getSettingText($r('app.string.playback_audio_channel_unit')));
-    }
-    if (track.bitrate > 0) {
-      details.push((track.bitrate / 1000).toFixed(0) + ' kbps');
-    }
-    const label = this.getSettingText($r('app.string.playback_audio_track')) + ' ' + (position + 1) +
-      ' (ID ' + track.index + ')';
-    return details.length > 0 ? label + ' | ' + details.join(' | ') : label;
-  }
-
   private selectAudioTrack(): void {
-    if (this.rejectWhileSeeking()) {
-      return;
-    }
-    let tracks: MediaTrackInfo[] = [];
-    try {
-      tracks = player.getMediaInfo().tracks.filter(
-        (track: MediaTrackInfo) => track.type === 0
-      );
-    } catch (error) {
-      Logger.error(TAG, 'Get audio tracks failed: ' + JSON.stringify(error));
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.playback_audio_track_failed'), duration: Const.DURATION, bottom: Const.BOTTOM
-      });
-      return;
-    }
-    if (tracks.length <= 1) {
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.playback_no_audio_track') });
-      return;
-    }
-    const labels = tracks.map((track: MediaTrackInfo, index: number) => this.formatAudioTrackLabel(track, index));
-    TextPickerDialog.show({
-      range: labels,
-      canLoop: false,
-      selected: Math.max(0,
-        tracks.findIndex((track: MediaTrackInfo) => track.index === this.playerSettings.audioTrackIndex)),
-      onAccept: (value: TextPickerResult) => {
-        const selected = getPickerSelectedIndex(value.index);
-        if (selected >= 0 && selected < tracks.length && !this.rejectWhileSeeking()) {
-          const switched = player.selectAudioTrack(tracks[selected].index);
-          if (!switched) {
-            this.getUIContext().getPromptAction().showToast({
-              message: $r('app.string.playback_audio_track_unsupported'), duration: Const.DURATION,
-              bottom: Const.BOTTOM
-            });
-            return;
-          }
-          this.playerSettings.audioTrackIndex = tracks[selected].index;
-          this.updateMediaInfo();
-          this.getUIContext().getPromptAction().showToast({
-            message: labels[selected] + this.getSettingText($r('app.string.playback_audio_track_switched')),
-            duration: Const.DURATION,
-            bottom: Const.BOTTOM
-          });
-        }
-      }
-    });
+    this.playbackAudio.selectTrack();
   }
 
   private toggleMute(): void {
-    if (this.rejectWhileSeeking()) {
-      return;
-    }
-    if (this.audioMuted) {
-      player.setVolume(this.volumeBeforeMute / 100);
-      this.audioMuted = false;
-      return;
-    }
-    this.volumeBeforeMute = this.playerSettings.audioVolume;
-    player.setVolume(0);
-    this.audioMuted = true;
+    this.playbackAudio.toggleMute();
   }
 
   resetPlaybackProgress(): void {
@@ -953,36 +703,59 @@ export struct Player {
   }
 
   private async requestSeek(targetUs: number): Promise<SeekRequestResult> {
-    if (this.buttonEnabled || this.isStopping || !this.pageActive) {
-      return 'cancelled';
-    }
-    const requestId = ++this.seekRequestId;
-    const session = this.playbackSession;
-    this.playbackViewModel.setSeekPosition(targetUs);
-    this.playbackViewModel.isSeeking = true;
-    const pending = this.seekRequests.request(targetUs);
-    this.updateSeekStatistics();
-    const result = await pending;
-    if (session !== this.playbackSession || requestId !== this.seekRequestId || !this.pageActive) {
-      return result;
-    }
-    this.updateSeekStatistics();
-    if (!this.seekRequests.isBusy() && !this.sliderDragging) {
-      this.playbackViewModel.isSeeking = false;
-      if (!this.isStopping) {
-        player.setPlaybackSpeed(this.requestedSpeed);
-        if (this.thermalWarningActive) {
-          player.onThermalWarningReceived(0.3);
-        } else {
-          player.onThermalLevelRecovered();
-        }
+    return await this.playbackCommands.seek(targetUs);
+  }
+
+  private createPlaybackControlHost(): PlaybackControlHost {
+    return {
+      getSnapshot: (): PlaybackControlSnapshot => ({
+        active: this.pageActive,
+        dragging: this.sliderDragging,
+        thermalWarning: this.thermalWarningActive
+      }),
+      onEvent: (event: PlaybackControlEvent): void => this.handlePlaybackControlEvent(event)
+    };
+  }
+
+  private handlePlaybackControlEvent(event: PlaybackControlEvent): void {
+    switch (event.type) {
+      case 'seek_started':
+        this.playbackViewModel.setSeekPosition(event.positionUs ?? 0);
+        this.playbackViewModel.isSeeking = true;
+        break;
+      case 'seek_updated':
+        this.updateSeekStatistics();
+        break;
+      case 'seek_settled':
+        this.playbackViewModel.isSeeking = false;
+        break;
+      case 'updated':
         this.updatePlaybackInfo();
-      }
+        break;
+      case 'busy':
+        this.showControlToast($r('app.string.playback_seek_busy'));
+        break;
+      case 'seek_failed':
+        this.showControlToast($r('app.string.seek_failed'));
+        break;
+      case 'frame_step_failed':
+        this.showControlToast($r('app.string.playback_frame_step_failed'));
+        break;
+      case 'paused':
+      case 'resumed':
+        this.showPlaybackPauseResult(event);
+        break;
     }
-    if (result === 'failed' && !this.isStopping) {
-      this.showControlToast($r('app.string.seek_failed'));
+  }
+
+  private showPlaybackPauseResult(event: PlaybackControlEvent): void {
+    this.playbackViewModel.update();
+    this.playbackSessionController.updateState(this.playbackViewModel.state,
+      this.playbackViewModel.speed, this.playbackViewModel.positionUs, this.playbackViewModel.durationUs);
+    if (event.showPrompt) {
+      this.showControlToast(event.type === 'resumed' ? $r('app.string.playback_gesture_play') :
+        $r('app.string.playback_pause'));
     }
-    return result;
   }
 
   private updateSeekStatistics(): void {
@@ -1010,99 +783,31 @@ export struct Player {
   }
 
   private setAbLoopStart(): void {
-    if (this.buttonEnabled || this.playbackViewModel.durationUs <= 0) {
+    if (!this.playbackFlowState.canControl) {
       return;
     }
-    const positionUs = this.currentPlaybackPositionUs();
-    this.abLoopStartUs = positionUs;
-    this.isAbLoopEnabled = false;
-    this.abLoopEndUs = -1;
-    this.showControlToast($r('app.string.playback_ab_start_set'));
+    this.playbackAbLoop.setStart();
   }
 
   private setAbLoopEnd(): void {
-    if (this.buttonEnabled || this.playbackViewModel.durationUs <= 0 || this.abLoopStartUs < 0) {
-      this.showControlToast($r('app.string.playback_ab_start_required'));
-      return;
+    if (this.playbackFlowState.canControl) {
+      this.playbackAbLoop.setEnd();
     }
-    const positionUs = this.currentPlaybackPositionUs();
-    if (positionUs <= this.abLoopStartUs) {
-      this.showControlToast($r('app.string.playback_ab_end_invalid'));
-      return;
-    }
-    this.abLoopEndUs = positionUs;
-    this.isAbLoopEnabled = true;
-    this.abLoopSeekPending = false;
-    this.startAbLoopMonitor();
-    this.showControlToast($r('app.string.playback_ab_enabled'));
   }
 
   private resetAbLoop(): void {
-    this.abLoopStartUs = -1;
-    this.abLoopEndUs = -1;
-    this.isAbLoopEnabled = false;
-    this.abLoopSeekPending = false;
-    this.stopAbLoopMonitor();
-  }
-
-  private startAbLoopMonitor(): void {
-    this.stopAbLoopMonitor();
-    // 每 50 ms 检查 A-B 点，避免界面刷新间隔越过 B 点。
-    this.abLoopTimer = setInterval(() => {
-      if (this.isAbLoopEnabled) {
-        this.checkAbLoop(this.currentPlaybackPositionUs());
-      }
-    }, 50);
-  }
-
-  private stopAbLoopMonitor(): void {
-    if (this.abLoopTimer !== 0) {
-      clearInterval(this.abLoopTimer);
-      this.abLoopTimer = 0;
-    }
+    this.playbackAbLoop.reset();
   }
 
   private checkAbLoop(positionUs: number): void {
-    if (this.seekRequests.isBusy() || this.playbackViewModel.isSeeking || this.isStopping) {
-      return;
-    }
-    if (!this.isAbLoopEnabled || this.abLoopStartUs < 0 || this.abLoopEndUs <= this.abLoopStartUs) {
-      return;
-    }
-    // A-B 循环以 Native 状态和时钟为准，避免 ViewModel 刷新延迟漏掉 B 点。
-    const info = player.getPlaybackInfo();
-    if (info.state !== player.PlayerState.PLAYING) {
-      return;
-    }
-    // 回调位置可能过期，使用 Native 时钟。
-    positionUs = Math.max(0, Math.min(info.durationUs, info.positionUs));
-    const toleranceUs = 150000;
-    if (this.abLoopSeekPending) {
-      // 跳转可能落在同步帧后，回到 A-B 区间即清除待跳转标记。
-      if (positionUs + toleranceUs < this.abLoopEndUs) {
-        this.abLoopSeekPending = false;
-      }
-      return;
-    }
-    if (positionUs + toleranceUs < this.abLoopEndUs) {
-      return;
-    }
-    this.abLoopSeekPending = true;
-    Logger.info(TAG, 'A-B loop reached B, seek to A: ' + this.abLoopStartUs);
-    this.requestSeek(this.abLoopStartUs).then((result: SeekRequestResult) => {
-      if (result === 'failed') {
-        this.resetAbLoop();
-      } else {
-        this.abLoopSeekPending = false;
-      }
-    });
+    this.playbackAbLoop.check();
   }
 
   private stepFrame(direction: number): void {
     if (this.rejectWhileSeeking()) {
       return;
     }
-    if (this.buttonEnabled || this.isStopping || this.playbackViewModel.durationUs <= 0) {
+    if (!this.playbackFlowState.canControl || this.playbackViewModel.durationUs <= 0) {
       return;
     }
     const mediaInfo = player.getMediaInfo();
@@ -1111,11 +816,7 @@ export struct Player {
     const positionUs = this.currentPlaybackPositionUs();
     const targetUs = Math.max(0, Math.min(this.playbackViewModel.durationUs,
       positionUs + direction * frameDurationUs));
-    if (this.playbackViewModel.state === player.PlayerState.PLAYING && !player.pause()) {
-      this.showControlToast($r('app.string.playback_frame_step_failed'));
-      return;
-    }
-    this.requestSeek(targetUs);
+    void this.playbackCommands.stepFrame(targetUs);
   }
 
   private showControlToast(message: Resource): void {
@@ -1142,7 +843,11 @@ export struct Player {
         onSeekBySeconds: (seconds: number): void => {
           this.seekBySeconds(seconds);
         },
-        isBackgroundPlaybackEnabled: (): boolean => this.isBackgroundPlaybackEnabled
+        getPlaybackSession: (): number => this.pageActive && this.playbackFlowState.canControl ?
+          this.playbackFlowState.session : -1,
+        getPauseRevision: (): number => this.playbackCommands.getPauseRevision(),
+        setPaused: (paused: boolean): boolean => this.playbackCommands.setPaused(paused),
+        onBackgroundChanged: (enabled: boolean): void => { this.isBackgroundPlaybackEnabled = enabled; }
       });
     }
     return this.pictureInPictureController;
@@ -1157,7 +862,7 @@ export struct Player {
     if (this.rejectWhileSeeking()) {
       return;
     }
-    if (this.buttonEnabled || this.playbackViewModel.durationUs <= 0) {
+    if (!this.playbackFlowState.canControl || this.playbackViewModel.durationUs <= 0) {
       return;
     }
     if (!PiPWindow.isPiPEnabled()) {
@@ -1168,9 +873,12 @@ export struct Player {
     if (hostContext === undefined) {
       return;
     }
+    const session: number = this.playbackFlowState.session;
+    const commandRevision: number = this.playbackFlowState.commandRevision;
     const started: boolean = await this.ensurePictureInPictureController().start(hostContext,
       this.xComponentController);
-    if (!started) {
+    if (!started && this.pageActive && this.playbackFlowState.canControl &&
+      session === this.playbackFlowState.session && commandRevision === this.playbackFlowState.commandRevision) {
       this.showControlToast($r('app.string.playback_pip_failed'));
     }
   }
@@ -1188,42 +896,34 @@ export struct Player {
   }
 
   private async toggleBackgroundPlayback(): Promise<void> {
-    this.isBackgroundPlaybackEnabled = !this.isBackgroundPlaybackEnabled;
-    player.setBackgroundPlaybackEnabled(this.isBackgroundPlaybackEnabled);
-    if (this.isBackgroundPlaybackEnabled &&
-      (this.pictureInPictureController === undefined || !this.pictureInPictureController.isCreated)) {
-      await this.togglePictureInPicture();
-      if (!this.isPipActive) {
-        this.isBackgroundPlaybackEnabled = false;
-        player.setBackgroundPlaybackEnabled(false);
-        return;
-      }
+    const controller: PlayerPictureInPictureController = this.ensurePictureInPictureController();
+    const enabled: boolean = !controller.isBackgroundRequested;
+    if (enabled && (this.rejectWhileSeeking() || !this.playbackFlowState.canControl ||
+      this.playbackViewModel.durationUs <= 0)) { return; }
+    if (enabled && !PiPWindow.isPiPEnabled()) {
+      this.showControlToast($r('app.string.playback_pip_unsupported'));
+      return;
     }
-    if (this.pictureInPictureController !== undefined) {
-      this.pictureInPictureController.setAutoStartEnabled(this.isBackgroundPlaybackEnabled);
+    const session: number = this.playbackFlowState.session;
+    const revision: number = this.playbackFlowState.commandRevision;
+    const pending: Promise<BackgroundPlaybackResult> = controller.setBackgroundPlayback(enabled,
+      this.getUIContext().getHostContext(), this.xComponentController);
+    const requestRevision: number = controller.backgroundRequestRevision;
+    const result: BackgroundPlaybackResult = await pending;
+    if (!this.pageActive || session !== this.playbackFlowState.session ||
+      revision !== this.playbackFlowState.commandRevision || result === 'cancelled' ||
+      requestRevision !== controller.backgroundRequestRevision) { return; }
+    if ((result === 'enabled' || result === 'disabled') && enabled !== controller.isBackgroundRequested) { return; }
+    if (result === 'cleanup_pending' || result === 'failed') {
+      this.showControlToast($r('app.string.playback_pip_failed'));
+      return;
     }
-    this.showControlToast(this.isBackgroundPlaybackEnabled ?
+    this.showControlToast(result === 'enabled' ?
       $r('app.string.playback_background_enabled') : $r('app.string.playback_background_disabled'));
   }
 
   private togglePlaybackPause(showPrompt: boolean = false): void {
-    if (this.rejectWhileSeeking()) {
-      return;
-    }
-    const paused = this.playbackViewModel.state === player.PlayerState.PAUSED;
-    const success = paused ? player.resume() : player.pause();
-    if (!success) {
-      Logger.error(TAG, (paused ? 'Resume' : 'Pause') + ' playback failed');
-      return;
-    }
-    this.playbackViewModel.update();
-    this.playbackSessionController.updateState(this.playbackViewModel.state,
-      this.playbackViewModel.speed, this.playbackViewModel.positionUs,
-      this.playbackViewModel.durationUs);
-    if (showPrompt) {
-      this.showControlToast(paused ? $r('app.string.playback_gesture_play') :
-        $r('app.string.playback_pause'));
-    }
+    this.playbackCommands.togglePause(showPrompt);
   }
 
   private replaySelectedFile(): void {
@@ -1269,77 +969,8 @@ export struct Player {
     }
   }
 
-  private startSelectedFilePlayback(selectedPath: string): void {
-    // 等待 XComponent 布局稳定后再创建 Native 输出目标。
-    setTimeout((): void => {
-      if (this.selectFilePath === selectedPath) {
-        this.play();
-      }
-    }, PICKER_LAYOUT_SETTLE_DELAY_MS);
-  }
-
-  async selectDocFile(): Promise<void> {
-    try {
-      const documentSelectOptions = new picker.DocumentSelectOptions();
-      const documentViewPicker = new picker.DocumentViewPicker();
-      const documentSelectResult = await documentViewPicker.select(documentSelectOptions);
-      if (documentSelectResult.length === 0) {
-        Logger.info(TAG, 'No document selected');
-        this.showNoMediaSelectedPrompt();
-        return;
-      }
-      const selectedPath = documentSelectResult[0];
-      this.selectFilePath = selectedPath;
-      this.playbackQueue.paths = [selectedPath];
-      this.playbackQueue.index = 0;
-      this.queueEntries = this.playbackQueue.paths.slice();
-      Logger.info(TAG, 'Document selected, start playback, URI: ' + this.selectFilePath);
-      this.startSelectedFilePlayback(selectedPath);
-    } catch (error) {
-      Logger.error(TAG, 'Document selection failed: ' + JSON.stringify(error));
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.media_file_select_failed'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-    }
-  }
-
-  async selectAlbumFile(): Promise<void> {
-    try {
-      const photoPicker = new photoAccessHelper.PhotoViewPicker();
-      const photoSelectResult = await photoPicker.select({
-        MIMEType: photoAccessHelper.PhotoViewMIMETypes.VIDEO_TYPE,
-        maxSelectNumber: 1
-      });
-      if (photoSelectResult.photoUris.length === 0) {
-        Logger.info(TAG, 'No album file selected');
-        this.showNoMediaSelectedPrompt();
-        return;
-      }
-      const selectedPath = photoSelectResult.photoUris[0];
-      this.selectFilePath = selectedPath;
-      this.playbackQueue.paths = [selectedPath];
-      this.playbackQueue.index = 0;
-      this.queueEntries = this.playbackQueue.paths.slice();
-      Logger.info(TAG, 'Album file selected, start playback, URI: ' + this.selectFilePath);
-      this.startSelectedFilePlayback(selectedPath);
-    } catch (error) {
-      Logger.error(TAG, 'Album selection failed: ' + JSON.stringify(error));
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.media_file_select_failed'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-    }
-  }
-
   setPlaybackSpeed(speed: number): void {
-    this.requestedSpeed = speed;
-    if (!this.seekRequests.isBusy()) {
-      player.setPlaybackSpeed(speed);
-    }
-    this.updatePlaybackInfo();
+    this.playbackCommands.setSpeed(speed);
   }
 
   setTransform(transformHint: number): void {
@@ -1351,341 +982,226 @@ export struct Player {
   }
 
   async stopPlayback(): Promise<void> {
-    if (this.isStopping) {
-      return;
-    }
-    this.isStopping = true;
-    this.sliderDragging = false;
-    this.recovery.cancel();
-    this.seekRequests.cancel();
-    this.playbackSessionController.updateState(player.PlayerState.STOPPING,
-      this.requestedSpeed, this.playbackViewModel.positionUs, this.playbackViewModel.durationUs);
-    if (this.resumeSeekTimer !== 0) {
-      clearTimeout(this.resumeSeekTimer);
-      this.resumeSeekTimer = 0;
-    }
-    await this.seekRequests.waitForIdle();
-    if (player.stop()) {
-      Logger.info(TAG, 'Player stop requested');
-    } else {
-      this.isStopping = false;
-      Logger.error(TAG, 'Player stop request rejected, state: ' + player.getState());
-      this.updatePlaybackInfo();
-    }
+    await this.playbackFlow.stop();
   }
 
   private capturePlaybackFailure(): void {
     const failure = player.getPlaybackInfo().failure;
     this.playbackFailureText = failure.stage.length > 0 ?
       failure.stage + ' · ' + failure.code + '\n' + failure.message +
-      '\n' + failure.mime + ' · ' + (failure.codecName || LocalizedText.get($r('app.string.configuration_auto_select'))) : LocalizedText.get($r('app.string.playback_failed_hint'));
+      '\n' + failure.mime + ' · ' + (failure.codecName ||
+        LocalizedText.get($r('app.string.configuration_auto_select'))) :
+      LocalizedText.get($r('app.string.playback_failed_hint'));
   }
 
-  play(startPositionUs: number = -1, recoverySnapshot?: PlaybackRecoverySnapshot): void {
-    if (MediaFileActivity.isTranscoding()) {
+  async play(startPositionUs: number = -1): Promise<void> {
+    await this.playbackFlow.play(startPositionUs);
+  }
+
+  private refreshPlaybackHistory(): void {
+    if (this.pageActive) { this.recentEntries = this.playbackHistory.getEntries(); }
+  }
+
+  private createPlaybackFlowHost(): PlaybackFlowHost {
+    return {
+      getContext: (): common.Context | undefined => this.getUIContext().getHostContext(),
+      isActive: (): boolean => this.pageActive,
+      getPath: (): string | null => this.selectFilePath,
+      setPath: (path: string): void => { this.selectFilePath = path; },
+      getOptions: (): PlaybackFlowOptions => this.getPlaybackFlowOptions(),
+      getProgress: (): PlaybackFlowProgress => ({ positionUs: this.playbackViewModel.positionUs,
+        durationUs: this.playbackViewModel.durationUs,
+        mediaDurationUs: this.currentMediaInfo?.durationUs ?? 0 }),
+      seekTo: (positionUs: number): Promise<SeekRequestResult> => this.requestSeek(positionUs),
+      onEvent: (event: PlaybackFlowEvent): void => this.handlePlaybackFlowEvent(event)
+    };
+  }
+
+  private getPlaybackFlowOptions(): PlaybackFlowOptions {
+    return { settings: this.playerSettings,
+      smartFluency: this.isSmartFluencySupported,
+      autoRecovery: this.autoRecoveryEnabled,
+      mode: this.playbackMode,
+      muted: this.audioMuted };
+  }
+
+  private handlePlaybackFlowEvent(event: PlaybackFlowEvent): void {
+    if (event instanceof PlaybackPreparingEvent) { this.preparePlaybackView(event); return; }
+    if (event instanceof PlaybackLaunchingEvent) { this.initializePlaybackView(event.recovering); return; }
+    if (event instanceof PlaybackNoticeEvent) { this.showPlaybackFlowNotice(event.notice); return; }
+    switch (event.type) {
+      case 'started':
+        this.showStartedPlayback();
+        break;
+      case 'finished':
+        this.clearFinishedPlayback();
+        break;
+      case 'stopping':
+        this.sliderDragging = false;
+        break;
+      case 'stop_rejected':
+        this.playbackViewModel.isSeeking = false;
+        this.updatePlaybackInfo();
+        break;
+      case 'failure':
+        this.capturePlaybackFailure();
+        break;
+      case 'start_failed':
+        this.showPlaybackStartFailure();
+        break;
+      case 'recovery_pending':
+        this.playbackViewModel.markRecoveryPending(PlaybackRecoveryReason.RUNTIME_ERROR);
+        break;
+      case 'recovery_failed':
+        this.playbackViewModel.markRecoveryFailed();
+        break;
+      case 'recovery_succeeded':
+        this.playbackViewModel.markRecoverySucceeded();
+        break;
+      case 'queue_changed':
+        this.queueEntries = this.playbackQueue.paths.slice();
+        break;
+    }
+  }
+
+  private preparePlaybackView(event: PlaybackPreparingEvent): void {
+    this.playbackFailureText = '';
+    if (this.subtitleSourcePath.length > 0 && this.subtitleSourcePath !== event.path) { this.clearSubtitle(); }
+    if (!event.recovering) { this.playbackViewModel.clearRecoveryDiagnostics(); }
+    this.configurationController.touched = true;
+  }
+
+  private showPlaybackStartFailure(): void {
+    this.playbackViewModel.isSmartFluencyAvailable = false;
+    this.playbackViewModel.isHdrVividConfirmed = false;
+    this.resetPlaybackProgress();
+    this.capturePlaybackFailure();
+  }
+
+  private initializePlaybackView(recovering: boolean): void {
+    this.resetAbLoop();
+    this.showPlaybackControls(false);
+    if (!recovering) { this.audioMuted = false; }
+    this.volumeBeforeMute = this.playerSettings.audioVolume;
+    this.playbackViewModel.isHdrVividConfirmed = false;
+    this.resetPlaybackProgress();
+    this.transformType = 0;
+  }
+
+  private showStartedPlayback(): void {
+    this.playbackViewModel.isSmartFluencyAvailable = player.isSmartFluencyAvailable();
+    this.updateMediaInfo();
+    this.startPlaybackInfoUpdates();
+    this.showPlaybackControls();
+    this.startPlaybackSession();
+    Logger.info(TAG, 'Smart fluency available: ' + this.playbackViewModel.isSmartFluencyAvailable);
+  }
+
+  private clearFinishedPlayback(): void {
+    this.playbackViewModel.isSmartFluencyAvailable = false;
+    this.playbackViewModel.isHdrVividConfirmed = false;
+    this.stopPlaybackInfoUpdates();
+    this.resetPlaybackProgress();
+    this.resetAbLoop();
+    this.stopPictureInPicture();
+    this.isMediaInfoVisible = false;
+    this.mediaInfoSections = [];
+  }
+
+  private showPlaybackFlowNotice(notice: PlaybackFlowNotice): void {
+    if (notice === 'recovering') { this.showControlToast($r('app.string.playback_recovering')); return; }
+    if (notice === 'transcoding') {
       this.getUIContext().getPromptAction().showToast({ message: $r('app.string.transcode_resource_busy') });
       return;
     }
-    if (!this.buttonEnabled || this.seekRequests.isBusy() || !this.pageActive || this.isStopping) {
-      return;
-    }
-    if (this.selectFilePath === null) {
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.alert'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-      return;
-    }
+    const message: Resource = this.getPlaybackFlowMessage(notice);
+    const cleanupWarning: boolean = notice === 'close_unconfirmed' || notice === 'renderer_release_unconfirmed';
+    this.getUIContext().getPromptAction().showToast({
+      message: message, duration: cleanupWarning ? 5000 : Const.DURATION, bottom: Const.BOTTOM
+    });
+  }
 
-    this.playbackFailureText = '';
-    const session = ++this.playbackSession;
-    const playbackPath = this.selectFilePath;
-    if (recoverySnapshot === undefined) {
-      this.recovery.reset();
-      this.playbackViewModel.clearRecoveryDiagnostics();
-      this.requestedSpeed = 1;
-    }
-    this.seekRequests.resetStatistics();
-    // 启动新任务前清除上个任务的断点跳转计时器。
-    if (this.resumeSeekTimer !== 0) {
-      clearTimeout(this.resumeSeekTimer);
-      this.resumeSeekTimer = 0;
-    }
-
-    if (!MediaFileActivity.beginLaunch()) {
-      this.getUIContext().getPromptAction().showToast({ message: LocalizedText.get($r('app.string.playback_cleanup_busy')) });
-      return;
-    }
-    this.configurationTouched = true;
-    try {
-      const inputFile = fileIo.openSync(playbackPath, fileIo.OpenMode.READ_ONLY);
-      let inputFileClosed = false;
-      const closeInputFile = (): void => {
-        if (inputFileClosed) {
-          return;
-        }
-        try {
-          fileIo.closeSync(inputFile);
-          inputFileClosed = true;
-        } catch (error) {
-          Logger.error(TAG, 'Close player input file failed: ' + JSON.stringify(error));
-        }
-      };
-      let closeInCallback = false;
-      try {
-        const inputFileState = fileIo.statSync(inputFile.fd);
-        if (isMediaFileEmpty(inputFileState.size)) {
-          Logger.error(TAG, 'Player input file is empty');
-          this.getUIContext().getPromptAction().showToast({
-            message: $r('app.string.media_file_empty'),
-            duration: Const.DURATION,
-            bottom: Const.BOTTOM
-          });
-          return;
-        }
-
-        this.buttonEnabled = false;
-        this.resetAbLoop();
-        this.showPlaybackControls(false);
-        if (recoverySnapshot === undefined) {
-          this.audioMuted = false;
-        }
-        this.volumeBeforeMute = this.playerSettings.audioVolume;
-        this.lastHistoryPositionUs = -1;
-        this.playbackViewModel.isHdrVividConfirmed = false;
-        this.resetPlaybackProgress();
-        this.transformType = 0;
-        let failurePromptShown = false;
-        const started: boolean = player.play(this.playerSettings.createPlayOptions({
-          inputFileFd: inputFile.fd,
-          inputFileOffset: Const.DEFAULT_VALUE,
-          inputFileSize: inputFileState.size,
-          isSmartFluencySupported: this.isSmartFluencySupported
-        }), (result) => {
-          if (result.reason === 'error') {
-            this.capturePlaybackFailure();
-          }
-          Logger.info(TAG, 'Player JS callback, success: ' + result.success + ', reason: ' + result.reason);
-          closeInputFile();
-          if (session !== this.playbackSession) {
-            return;
-          }
-          const retry = result.reason === 'error' && this.autoRecoveryEnabled &&
-            !this.isStopping && this.pageActive ? this.recovery.takeRetry() : undefined;
-          if (result.reason === 'error' && retry !== undefined) {
-            this.playbackViewModel.markRecoveryPending(PlaybackRecoveryReason.RUNTIME_ERROR);
-          }
-          const completedPath = playbackPath;
-          const completedPositionUs = this.playbackViewModel.positionUs;
-          const completedDurationUs = this.playbackViewModel.durationUs;
-          if (completedPath !== null && completedDurationUs > 0) {
-            if (result.reason === 'completed') {
-              this.playbackHistory.markCompleted(completedPath);
-            } else {
-              this.persistPlaybackProgress(completedPositionUs, completedDurationUs, true);
-            }
-          }
-          this.playbackSessionController.updateState(player.PlayerState.STOPPING,
-            this.requestedSpeed, completedPositionUs, completedDurationUs);
-          const requestedQueueIndex = this.playbackQueue.pendingIndex;
-          this.buttonEnabled = true;
-          this.isStopping = false;
-          this.playbackViewModel.isSmartFluencyAvailable = false;
-          this.playbackViewModel.isHdrVividConfirmed = false;
-          this.stopPlaybackInfoUpdates();
-          this.resetPlaybackProgress();
-          this.resetAbLoop();
-          this.stopPictureInPicture();
-          this.isMediaInfoVisible = false;
-          this.mediaInfoSections = [];
-          this.seekRequests.cancel();
-          this.seekRequestId++;
-          if (!this.pageActive) {
-            void this.playbackSessionController.stop();
-            return;
-          }
-          if (retry !== undefined) {
-            this.showControlToast($r('app.string.playback_recovering'));
-            this.continuePlayback(session, playbackPath, retry.positionUs, retry);
-            return;
-          }
-          if (result.reason === 'error' && this.playbackViewModel.recoveryAttemptCount > 0) {
-            this.playbackViewModel.markRecoveryFailed();
-          }
-          if (requestedQueueIndex >= 0) {
-            void this.continuePendingQueuePlayback();
-            return;
-          }
-          // 切换音轨触发的 stop() 不视为播放失败。
-          if (!result.success && result.reason !== 'stopped' && !failurePromptShown) {
-            failurePromptShown = true;
-            this.getUIContext().getPromptAction().showToast({
-              message: $r('app.string.media_file_invalid'),
-              duration: Const.DURATION,
-              bottom: Const.BOTTOM
-            });
-          }
-          const nextIndex = result.reason === 'completed' ?
-            this.playbackQueue.next(this.playbackMode) : -1;
-          if (nextIndex >= 0) {
-            this.playbackQueue.index = nextIndex;
-            this.queueEntries = this.playbackQueue.paths.slice();
-            this.continuePlayback(session, this.playbackQueue.paths[nextIndex], 0);
-          } else {
-            void this.playbackSessionController.stop();
-          }
-        });
-        // 启动成功后回调接管文件描述符；失败时由 finally 关闭。
-        closeInCallback = started;
-        if (!started) {
-          this.buttonEnabled = true;
-          this.playbackViewModel.isSmartFluencyAvailable = false;
-          this.playbackViewModel.isHdrVividConfirmed = false;
-          if (recoverySnapshot !== undefined) {
-            this.playbackViewModel.markRecoveryFailed();
-          }
-          this.resetPlaybackProgress();
-          failurePromptShown = true;
-          this.capturePlaybackFailure();
-          Logger.error(TAG, 'Player initialization or startup failed');
-          this.getUIContext().getPromptAction().showToast({
-            message: $r('app.string.media_file_invalid'),
-            duration: Const.DURATION,
-            bottom: Const.BOTTOM
-          });
-        } else {
-          if (recoverySnapshot !== undefined) {
-            this.playbackViewModel.markRecoverySucceeded();
-          }
-          this.playbackViewModel.isSmartFluencyAvailable = player.isSmartFluencyAvailable();
-          this.updateMediaInfo();
-          this.startPlaybackInfoUpdates();
-          // 起播成功后才开始自动隐藏计时。
-          this.showPlaybackControls();
-          this.startPlaybackSession();
-          const mediaDurationUs = this.currentMediaInfo?.durationUs ?? 0;
-          const resumePositionUs = startPositionUs >= 0 ? startPositionUs :
-            this.playbackHistory.getResumePosition(this.selectFilePath ?? '', mediaDurationUs);
-          if (recoverySnapshot !== undefined) {
-            this.requestedSpeed = recoverySnapshot.speed;
-            player.setVolume(this.audioMuted ? 0 : this.playerSettings.audioVolume / 100);
-            player.setPlaybackSpeed(recoverySnapshot.speed);
-            if (recoverySnapshot.paused) {
-              player.pause();
-            }
-          }
-          if (resumePositionUs > 0 || recoverySnapshot !== undefined) {
-            if (this.resumeSeekTimer !== 0) {
-              clearTimeout(this.resumeSeekTimer);
-            }
-            this.resumeSeekTimer = setTimeout(async () => {
-              this.resumeSeekTimer = 0;
-              if (!this.isStopping && session === this.playbackSession &&
-                await this.requestSeek(Math.max(0, resumePositionUs)) === 'completed') {
-                this.getUIContext().getPromptAction().showToast({
-                  message: recoverySnapshot === undefined ? $r('app.string.playback_resume_position') :
-                    $r('app.string.playback_recovered'), duration: Const.DURATION, bottom: Const.BOTTOM
-                });
-              }
-            }, 300);
-          }
-          Logger.info(TAG, 'Smart fluency available: ' + this.playbackViewModel.isSmartFluencyAvailable);
-        }
-      } finally {
-        if (!closeInCallback) {
-          closeInputFile();
-        }
-      }
-    } catch (error) {
-      this.buttonEnabled = true;
-      this.isStopping = false;
-      this.playbackViewModel.isSmartFluencyAvailable = false;
-      this.playbackViewModel.isHdrVividConfirmed = false;
-      if (recoverySnapshot !== undefined) {
-        this.playbackViewModel.markRecoveryFailed();
-      }
-      this.resetPlaybackProgress();
-      Logger.error(TAG, 'Open or inspect player input file failed: ' + JSON.stringify(error));
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.media_file_open_failed'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-    } finally {
-      MediaFileActivity.endLaunch();
+  private getPlaybackFlowMessage(notice: PlaybackFlowNotice): Resource {
+    switch (notice) {
+      case 'no_source':
+        return $r('app.string.alert');
+      case 'close_unconfirmed':
+        return $r('app.string.playback_close_unconfirmed');
+      case 'renderer_release_unconfirmed':
+        return $r('app.string.playback_renderer_release_unconfirmed');
+      case 'busy':
+        return $r('app.string.playback_cleanup_busy');
+      case 'empty':
+        return $r('app.string.media_file_empty');
+      case 'invalid':
+        return $r('app.string.media_file_invalid');
+      case 'recovered':
+        return $r('app.string.playback_recovered');
+      case 'resumed':
+        return $r('app.string.playback_resume_position');
+      default:
+        return $r('app.string.media_file_open_failed');
     }
   }
 
-  private async continuePlayback(session: number, path: string, positionUs: number,
-    snapshot?: PlaybackRecoverySnapshot): Promise<void> {
-    await this.seekRequests.waitForIdle();
-    if (session !== this.playbackSession || !this.pageActive || this.isStopping) {
-      return;
-    }
-    this.selectFilePath = path;
-    this.play(positionUs, snapshot);
+  private cancelRecordingStartup(): void {
+    ++this.recordingRequestRevision;
+    this.isShow = false;
+    this.recorderLaunch.cancel();
+  }
+
+  private dismissRecordingSheet(action: DismissSheetAction): void {
+    this.cancelRecordingStartup();
+    action.dismiss();
+  }
+
+  private isRecordingRequestCurrent(request: number): boolean {
+    return request === this.recordingRequestRevision && this.pageActive && this.recordingPageVisible;
   }
 
   async prepareRecording(): Promise<void> {
+    if (!this.pageActive || !this.recordingPageVisible || this.isPreparingRecording ||
+      this.isSavingRecording || this.isShow) { return; }
     if (MediaFileActivity.isTranscoding()) {
       this.getUIContext().getPromptAction().showToast({ message: $r('app.string.transcode_resource_busy') });
       return;
     }
-    this.configurationTouched = true;
-    const context = this.getUIContext().getHostContext();
-    if (context === undefined || !await requestRecordPermissions(context)) {
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.record_permission_required'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
-      });
-      return;
+    const request: number = ++this.recordingRequestRevision;
+    this.isPreparingRecording = true;
+    this.configurationController.touched = true;
+    try {
+      const context = this.getUIContext().getHostContext();
+      const granted: boolean = context !== undefined &&
+        await requestRecordPermissions(context, this.cameraData.recordAudio);
+      if (!this.isRecordingRequestCurrent(request)) { return; }
+      if (!granted) {
+        this.getUIContext().getPromptAction().showToast({
+          message: $r('app.string.record_permission_required'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
+        });
+        return;
+      }
+      this.isShow = true;
+    } finally {
+      this.isPreparingRecording = false;
     }
-
-    this.isShow = true;
   }
 
   async checkIsProfileSupport(): Promise<void> {
-    let cameraManager: camera.CameraManager = camera.getCameraManager(getContext(this));
-    if (!cameraManager) {
-      Logger.error(TAG, 'camera.getCameraManager error!');
-    }
-
-    let encoderProfile = await encoderProfileCameraCheck(cameraManager, this.cameraData);
-    if (!encoderProfile) {
-      Logger.error(TAG, 'encoderProfile is not found');
+    const request: number = this.recordingRequestRevision;
+    const context = this.getUIContext().getHostContext();
+    if (context === undefined) { return; }
+    try {
+      const message: Resource = await RecorderCapabilityController.check(context, this.cameraData);
+      if (!this.isRecordingRequestCurrent(request)) { return; }
       this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.alert1'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM,
-        backgroundColor: Color.White,
-        backgroundBlurStyle: BlurStyle.NONE
+        message: message, duration: Const.DURATION, bottom: Const.BOTTOM
       });
-      this.cameraData = new CameraDataModel();
-      encoderProfile = await encoderProfileCameraCheck(cameraManager, this.cameraData);
-      if (!encoderProfile) {
-        Logger.error(TAG, '1080P video profile is not found, set first camera profile');
-        let encoderProfile = await setFirstCameraProfile(cameraManager);
-        if (!encoderProfile) {
-          Logger.error(TAG, 'No fallback video profile is available');
-          return;
-        }
-        this.cameraData.cameraWidth = encoderProfile.size.width;
-        this.cameraData.cameraHeight = encoderProfile.size.height;
-        this.cameraData.frameRate = encoderProfile.frameRateRange.max;
-        this.cameraData.bitRate = Const.BITRATE_VIDEO_2M;
-        this.cameraData.format = encoderProfile.format;
-      }
-      return;
-    } else {
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.success'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM,
-        backgroundColor: Color.White,
-        backgroundBlurStyle: BlurStyle.NONE
-      });
+    } catch (error) {
+      if (!this.isRecordingRequestCurrent(request)) { return; }
+      Logger.error(TAG, 'Check recording capabilities failed: ' + String(error));
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.alert1') });
     }
   }
 
@@ -1717,23 +1233,6 @@ export struct Player {
     }
   }
 
-  private getDecoderTypeLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_decoder_auto')),
-      this.getSettingText($r('app.string.setting_decoder_hardware')),
-      this.getSettingText($r('app.string.setting_decoder_software'))
-    ];
-  }
-
-  private getRenderModeLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_render_direct')),
-      this.getSettingText($r('app.string.setting_render_buffer')),
-      this.getSettingText($r('app.string.setting_render_opengl')),
-      this.getSettingText($r('app.string.setting_render_vulkan'))
-    ];
-  }
-
   private isHdrVividToBt709Supported(runMode: number): boolean {
     return runMode === Const.VIDEO_DECODER_RUN_MODE_DIRECT_OUTPUT;
   }
@@ -1746,95 +1245,6 @@ export struct Player {
     if (!this.isHdrVividToBt709Supported(index)) {
       this.playerDraft.convertHdrVividToBt709 = false;
     }
-  }
-
-  private getSyncModeLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_mode_async')),
-      this.getSettingText($r('app.string.setting_mode_sync'))
-    ];
-  }
-
-  private getRecorderCodecLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_codec_hdr_vivid')),
-      this.getSettingText($r('app.string.setting_codec_h264')),
-      this.getSettingText($r('app.string.setting_codec_h265'))
-    ];
-  }
-
-  private getResolutionLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_resolution_4k')),
-      this.getSettingText($r('app.string.setting_resolution_1080p')),
-      this.getSettingText($r('app.string.setting_resolution_720p'))
-    ];
-  }
-
-  private getFrameRateLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_fps_30')),
-      this.getSettingText($r('app.string.setting_fps_60'))
-    ];
-  }
-
-  private getRecorderBitrateLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_bitrate_10m')),
-      this.getSettingText($r('app.string.setting_bitrate_20m')),
-      this.getSettingText($r('app.string.setting_bitrate_30m'))
-    ];
-  }
-
-  private getRecorderBitrateModeLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_bitrate_mode_cbr')),
-      this.getSettingText($r('app.string.setting_bitrate_mode_vbr'))
-    ];
-  }
-
-  private getRecorderIFrameIntervalLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_i_frame_interval_100ms')),
-      this.getSettingText($r('app.string.setting_i_frame_interval_1s')),
-      this.getSettingText($r('app.string.setting_i_frame_interval_2s'))
-    ];
-  }
-
-  private getRecorderAudioSampleRateLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_audio_sample_rate_44100')),
-      this.getSettingText($r('app.string.setting_audio_sample_rate_48000'))
-    ];
-  }
-
-  private getRecorderAudioChannelCountLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_audio_channel_mono')),
-      this.getSettingText($r('app.string.setting_audio_channel_stereo'))
-    ];
-  }
-
-  private getRecorderAudioBitrateLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_audio_bitrate_32k')),
-      this.getSettingText($r('app.string.setting_audio_bitrate_64k')),
-      this.getSettingText($r('app.string.setting_audio_bitrate_128k'))
-    ];
-  }
-
-  private getRecorderAudioLatencyLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_audio_latency_normal')),
-      this.getSettingText($r('app.string.setting_audio_latency_low'))
-    ];
-  }
-
-  private getRecorderStabilizationLabels(): string[] {
-    return [
-      this.getSettingText($r('app.string.setting_stabilization_disabled')),
-      this.getSettingText($r('app.string.setting_stabilization_auto'))
-    ];
   }
 
   private showSettingPicker(range: string[], selected: number, onSelected: (index: number) => void): void {
@@ -1909,7 +1319,7 @@ export struct Player {
       return;
     }
     // 相机查询会让出执行权；先标记用户已应用，防止启动时的异步读取覆盖刚改的设置。
-    this.configurationTouched = true;
+    this.configurationController.touched = true;
     this.isRecorderSettingsVisible = false;
     void this.checkIsProfileSupport().then((): void => { void this.persistConfiguration(); })
       .catch((_error: Error): void => {
@@ -1919,13 +1329,13 @@ export struct Player {
 
   private choosePlayerOption(option: PlayerSettingsOption): void {
     if (option === PlayerSettingsOption.DECODER_TYPE) {
-      this.showSettingPicker(this.getDecoderTypeLabels(), this.playerDraft.decoderType,
+      this.showSettingPicker(MediaSettingsLabels.getDecoderTypeLabels(), this.playerDraft.decoderType,
         (index: number): void => { this.playerDraft.decoderType = index; });
     } else if (option === PlayerSettingsOption.RUN_MODE) {
-      this.showSettingPicker(this.getRenderModeLabels(), this.playerDraft.runMode,
+      this.showSettingPicker(MediaSettingsLabels.getRenderModeLabels(), this.playerDraft.runMode,
         (index: number): void => this.selectPlayerRenderMode(index));
     } else if (option === PlayerSettingsOption.SYNC_MODE) {
-      this.showSettingPicker(this.getSyncModeLabels(), this.playerDraft.syncMode,
+      this.showSettingPicker(MediaSettingsLabels.getSyncModeLabels(), this.playerDraft.syncMode,
         (index: number): void => { this.playerDraft.syncMode = index; });
     }
   }
@@ -1940,94 +1350,25 @@ export struct Player {
   }
 
   private chooseRecorderOption(option: RecorderSettingsOption): void {
-    if (option === RecorderSettingsOption.CROP_PERCENT) {
-      const percentages: number[] = [50, 75, 90, 100];
-      this.showSettingPicker(['50%', '75%', '90%', '100%'], percentages.indexOf(this.recorderDraft.cropPercent),
-        (index: number): void => { this.recorderDraft.cropPercent = percentages[index]; });
-      return;
-    }
-    if (option === RecorderSettingsOption.DOWNSAMPLING_TARGET || option === RecorderSettingsOption.SECONDARY_TARGET) {
-      const heights: number[] = [360, 480, 720, 1080];
-      const selected: number = option === RecorderSettingsOption.DOWNSAMPLING_TARGET ?
-        this.recorderDraft.downsamplingHeight : this.recorderDraft.secondaryHeight;
-      this.showSettingPicker(['360P', '480P', '720P', '1080P'], heights.indexOf(selected),
-        (index: number): void => {
-          if (option === RecorderSettingsOption.DOWNSAMPLING_TARGET) {
-            this.recorderDraft.downsamplingHeight = heights[index];
-          } else {
-            this.recorderDraft.secondaryHeight = heights[index];
-          }
-        });
-      return;
-    }
-    if (option === RecorderSettingsOption.OUTPUT_FORMAT) {
-      this.showSettingPicker(Const.OUTPUT_FORMAT, this.recorderDraft.outputFormat,
-        (index: number): void => { this.recorderDraft.outputFormat = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_CODEC) {
-      this.showSettingPicker(this.getRecorderCodecLabels(), this.recorderDraft.codec,
-        (index: number): void => { this.recorderDraft.codec = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_RESOLUTION) {
-      this.showSettingPicker(this.getResolutionLabels(), this.recorderDraft.resolution,
-        (index: number): void => { this.recorderDraft.resolution = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_FRAME_RATE) {
-      this.showSettingPicker(this.getFrameRateLabels(), this.recorderDraft.frameRate, (index: number): void => {
-        this.recorderDraft.frameRate = index;
-        if (index === 0) {
-          this.recorderDraft.dropFrameRate = 0;
-        }
-      });
-    } else if (option === RecorderSettingsOption.SYNC_MODE) {
-      this.showSettingPicker(this.getSyncModeLabels(), this.recorderDraft.syncMode,
-        (index: number): void => { this.recorderDraft.syncMode = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_BITRATE) {
-      this.showSettingPicker(this.getRecorderBitrateLabels(), this.recorderDraft.bitrate,
-        (index: number): void => { this.recorderDraft.bitrate = index; });
-    } else if (option === RecorderSettingsOption.BITRATE_MODE) {
-      this.showSettingPicker(this.getRecorderBitrateModeLabels(), this.recorderDraft.bitrateMode,
-        (index: number): void => { this.recorderDraft.bitrateMode = index; });
-    } else if (option === RecorderSettingsOption.I_FRAME_INTERVAL) {
-      this.showSettingPicker(this.getRecorderIFrameIntervalLabels(), this.recorderDraft.iFrameInterval,
-        (index: number): void => { this.recorderDraft.iFrameInterval = index; });
-    } else if (option === RecorderSettingsOption.AUDIO_SAMPLE_RATE) {
-      this.showSettingPicker(this.getRecorderAudioSampleRateLabels(), this.recorderDraft.audioSampleRate,
-        (index: number): void => { this.recorderDraft.audioSampleRate = index; });
-    } else if (option === RecorderSettingsOption.AUDIO_CHANNEL_COUNT) {
-      this.showSettingPicker(this.getRecorderAudioChannelCountLabels(), this.recorderDraft.audioChannelCount,
-        (index: number): void => { this.recorderDraft.audioChannelCount = index; });
-    } else if (option === RecorderSettingsOption.AUDIO_BITRATE) {
-      this.showSettingPicker(this.getRecorderAudioBitrateLabels(), this.recorderDraft.audioBitrate,
-        (index: number): void => { this.recorderDraft.audioBitrate = index; });
-    } else if (option === RecorderSettingsOption.AUDIO_CAPTURE_LATENCY) {
-      this.showSettingPicker(this.getRecorderAudioLatencyLabels(), this.recorderDraft.audioLatency,
-        (index: number): void => { this.recorderDraft.audioLatency = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_STABILIZATION) {
-      this.showSettingPicker(this.getRecorderStabilizationLabels(), this.recorderDraft.stabilization,
-        (index: number): void => { this.recorderDraft.stabilization = index; });
-    } else if (option === RecorderSettingsOption.VIDEO_PREPROCESSING) {
-      this.showSettingPicker(Const.VIDEO_PREPROC_MODE, this.recorderDraft.preprocMode,
-        (index: number): void => { this.recorderDraft.preprocMode = index; });
-    } else if (option === RecorderSettingsOption.DROP_FRAME_RATE) {
-      this.showSettingPicker(Const.VIDEO_DROP_FRAME_RATE, this.recorderDraft.dropFrameRate,
-        (index: number): void => { this.recorderDraft.dropFrameRate = index; });
-    } else if (option === RecorderSettingsOption.DUAL_OUTPUT) {
-      this.showSettingPicker(Const.DUAL_OUTPUT_MODE, this.recorderDraft.dualOutput,
-        (index: number): void => { this.recorderDraft.dualOutput = index; });
-    }
+    RecorderSettingsController.choose(option, this.recorderDraft,
+      (labels: string[], selected: number, onSelected: (index: number) => void): void =>
+        this.showSettingPicker(labels, selected, onSelected));
   }
 
   @Builder
   PlayerSettingsSheet() {
     PlayerSettingsPanel({
       capabilityHint: ConfigurationFeedback.playback(this.playerDraft.runMode, deviceInfo.sdkApiVersion),
-      decoderTypeText: this.getDecoderTypeLabels()[this.playerDraft.decoderType],
-      runModeText: this.getRenderModeLabels()[this.playerDraft.runMode],
-      syncModeText: this.getSyncModeLabels()[this.playerDraft.syncMode],
+      decoderTypeText: MediaSettingsLabels.getDecoderTypeLabels()[this.playerDraft.decoderType],
+      runModeText: MediaSettingsLabels.getRenderModeLabels()[this.playerDraft.runMode],
+      syncModeText: MediaSettingsLabels.getSyncModeLabels()[this.playerDraft.syncMode],
       dumpEnabled: this.playerDraft.dump,
       dumpAvailable: this.playerDraft.runMode === Const.VIDEO_DECODER_RUN_MODE_BUFFER,
       volumePercent: this.playerDraft.audioVolume,
       advancedExpanded: this.isAdvancedPlayerSettingsExpanded,
       audioLowLatencyEnabled: this.playerDraft.audioLowLatency,
       autoHideControlsEnabled: this.playerDraft.autoHideControls,
+      resumeLastPositionEnabled: this.playerDraft.resumeLastPosition,
       retainLastFrameEnabled: this.playerDraft.retainLastFrame,
       retainLastFrameAvailable: this.playerDraft.runMode === 0,
       lowLatencyEnabled: this.playerDraft.lowLatency,
@@ -2044,6 +1385,7 @@ export struct Player {
       },
       onAudioLowLatencyChanged: (enabled: boolean): void => { this.playerDraft.audioLowLatency = enabled; },
       onAutoHideControlsChanged: (enabled: boolean): void => { this.playerDraft.autoHideControls = enabled; },
+      onResumeLastPositionChanged: (enabled: boolean): void => { this.playerDraft.resumeLastPosition = enabled; },
       onRetainLastFrameChanged: (enabled: boolean): void => { this.playerDraft.retainLastFrame = enabled; },
       onLowLatencyChanged: (enabled: boolean): void => { this.playerDraft.lowLatency = enabled; },
       onDecodingOrderOutputChanged: (enabled: boolean): void => {
@@ -2061,30 +1403,34 @@ export struct Player {
   @Builder
   RecorderSettingsSheet() {
     RecorderSettingsPanel({
+      draft: this.recorderDraft,
       capabilityHint: this.recorderCapabilityHint,
       onCheckCapabilities: (): void => this.checkRecorderDraftCapabilities(),
       videoDumpEnabled: this.recorderDraft.videoDump,
       stopOnLowSpace: this.recorderDraft.stopOnLowSpace,
       onStorageProtectionChanged: (enabled: boolean): void => { this.recorderDraft.stopOnLowSpace = enabled; },
-      advancedOptionsSupported: this.isAdvancedRecorderSupported,
-      dropFrameRateEnabled: this.isAdvancedRecorderSupported && this.recorderDraft.frameRate > 0,
+      advancedOptionsSupported: this.isAdvancedRecorderSupported && this.recorderDraft.inputMode === 0,
+      dropFrameRateEnabled: this.isAdvancedRecorderSupported && this.recorderDraft.inputMode === 0 &&
+        this.recorderDraft.frameRate > 0,
       outputFormatText: Const.OUTPUT_FORMAT[this.recorderDraft.outputFormat],
-      videoCodecText: this.getRecorderCodecLabels()[this.recorderDraft.codec],
-      videoResolutionText: this.getResolutionLabels()[this.recorderDraft.resolution],
-      videoFrameRateText: this.getFrameRateLabels()[this.recorderDraft.frameRate],
-      syncModeText: this.getSyncModeLabels()[this.recorderDraft.syncMode],
-      videoBitrateText: this.getRecorderBitrateLabels()[this.recorderDraft.bitrate],
-      bitrateModeText: this.getRecorderBitrateModeLabels()[this.recorderDraft.bitrateMode],
-      iFrameIntervalText: this.getRecorderIFrameIntervalLabels()[this.recorderDraft.iFrameInterval],
-      audioSampleRateText: this.getRecorderAudioSampleRateLabels()[this.recorderDraft.audioSampleRate],
-      audioChannelCountText: this.getRecorderAudioChannelCountLabels()[this.recorderDraft.audioChannelCount],
-      audioBitrateText: this.getRecorderAudioBitrateLabels()[this.recorderDraft.audioBitrate],
-      audioCaptureLatencyText: this.getRecorderAudioLatencyLabels()[this.recorderDraft.audioLatency],
-      videoStabilizationText: this.getRecorderStabilizationLabels()[this.recorderDraft.stabilization],
+      videoCodecText: MediaSettingsLabels.getRecorderCodecLabels()[this.recorderDraft.codec],
+      videoResolutionText: MediaSettingsLabels.getResolutionLabels()[this.recorderDraft.resolution],
+      videoFrameRateText: MediaSettingsLabels.getFrameRateLabels()[this.recorderDraft.frameRate],
+      syncModeText: MediaSettingsLabels.getSyncModeLabels()[this.recorderDraft.syncMode],
+      videoBitrateText: MediaSettingsLabels.getRecorderBitrateLabels()[this.recorderDraft.bitrate],
+      bitrateModeText: MediaSettingsLabels.getRecorderBitrateModeLabels()[this.recorderDraft.bitrateMode],
+      iFrameIntervalText: MediaSettingsLabels.getRecorderIFrameIntervalLabels()[this.recorderDraft.iFrameInterval],
+      audioSampleRateText: MediaSettingsLabels.getRecorderAudioSampleRateLabels()[this.recorderDraft.audioSampleRate],
+      audioChannelCountText:
+        MediaSettingsLabels.getRecorderAudioChannelCountLabels()[this.recorderDraft.audioChannelCount],
+      audioBitrateText: MediaSettingsLabels.getRecorderAudioBitrateLabels()[this.recorderDraft.audioBitrate],
+      audioCaptureLatencyText: MediaSettingsLabels.getRecorderAudioLatencyLabels()[this.recorderDraft.audioLatency],
+      videoStabilizationText: MediaSettingsLabels.getRecorderStabilizationLabels()[this.recorderDraft.stabilization],
       videoPreprocessingText: this.recorderDraft.preprocMode === Const.VIDEO_PREPROC_CROP ?
         LocalizedText.get($r('app.string.preprocess_center_crop_prefix')) + this.recorderDraft.cropPercent + '%）' :
         (this.recorderDraft.preprocMode === Const.VIDEO_PREPROC_DOWNSAMPLING ?
-          LocalizedText.get($r('app.string.preprocess_downsample_to_prefix')) + this.recorderDraft.downsamplingHeight + 'P' : Const.VIDEO_PREPROC_MODE[0]),
+          LocalizedText.get($r('app.string.preprocess_downsample_to_prefix')) +
+            this.recorderDraft.downsamplingHeight + 'P' : Const.VIDEO_PREPROC_MODE[0]),
       preprocessMode: this.recorderDraft.preprocMode,
       sourceWidth: this.recorderDraft.resolution === 0 ? Const.VIDEO_WIDTH_4K :
         (this.recorderDraft.resolution === 1 ? Const.VIDEO_WIDTH_1080P : Const.VIDEO_WIDTH_720P),
@@ -2132,7 +1478,7 @@ export struct Player {
   @Builder
   RecorderSettingButton() {
     Button($r('app.string.setting'))
-      .enabled(this.buttonEnabled)
+      .enabled(this.playbackFlowState.buttonEnabled)
       .fontSize('12fp')
       .backgroundColor('#E67E22')
       .fontColor(Color.White)
@@ -2156,19 +1502,34 @@ export struct Player {
   @Builder
   Authorized() {
     RecorderSaveAuthorizationPanel({
-      onCancel: (): void => { this.isShow = false; },
+      onCancel: (): void => { this.cancelRecordingStartup(); },
       onSave: async (): Promise<void> => { await this.saveRecorderOutput(); }
     })
   }
 
   private async saveRecorderOutput(): Promise<void> {
-    await this.checkIsProfileSupport();
-    await this.recorderLaunch.launch(this.getUIContext(), this.cameraData);
+    if (!this.pageActive || !this.recordingPageVisible || !this.isShow ||
+      this.isPreparingRecording || this.isSavingRecording) { return; }
+    const request: number = ++this.recordingRequestRevision;
+    this.isSavingRecording = true;
+    try {
+      await this.checkIsProfileSupport();
+      if (!this.isRecordingRequestCurrent(request)) { return; }
+      await this.recorderLaunch.launch(this.getUIContext(), this.cameraData);
+    } finally {
+      this.isSavingRecording = false;
+    }
   }
 
   @Builder
   MediaInfoPanel() {
     MediaInfoPanelComponent({ sections: this.mediaInfoSections })
+  }
+
+  private isQueueEntryPlaying(): boolean {
+    return this.playbackFlowState.canControl &&
+      this.playbackViewModel.state === player.PlayerState.PLAYING &&
+      this.playbackFlowState.activePath === this.queueEntries[this.playbackQueue.index];
   }
 
   @Builder
@@ -2177,7 +1538,8 @@ export struct Player {
       recentEntries: this.recentEntries,
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
-      buttonEnabled: this.buttonEnabled,
+      queuePlaying: this.isQueueEntryPlaying(),
+      buttonEnabled: this.playbackFlowState.buttonEnabled,
       recentPositionPrefix: this.getSettingText($r('app.string.playback_recent_position')),
       recentCompletedText: this.getSettingText($r('app.string.playback_recent_completed')),
       onOpenFiles: (): void => {
@@ -2185,15 +1547,13 @@ export struct Player {
         void this.selectFile();
       },
       onAddQueue: (): void => {
-        void this.selectQueueFiles();
+        void this.playbackSources.selectQueueFiles();
       },
       onClearQueue: (): void => {
-        this.playbackQueue.paths = [];
-        this.playbackQueue.index = -1;
-        this.queueEntries = [];
+        this.playbackSources.clearQueue();
       },
-      onPlayQueueEntry: (index: number): void => this.playQueueEntry(index),
-      onPlayRecentEntry: (entry: PlaybackHistoryEntry): void => this.playRecentEntry(entry)
+      onPlayQueueEntry: (index: number): void => this.playbackSources.playQueueEntry(index),
+      onPlayRecentEntry: (entry: PlaybackHistoryEntry): void => this.playbackSources.playRecentEntry(entry)
     })
   }
 
@@ -2204,7 +1564,7 @@ export struct Player {
         cameraWidth: this.cameraData.cameraWidth,
         cameraHeight: this.cameraData.cameraHeight,
         frameRate: this.cameraData.frameRate,
-        buttonEnabled: this.buttonEnabled,
+        buttonEnabled: this.playbackFlowState.buttonEnabled,
         refreshToken: this.recordingHistoryRevision,
         onOpenSettings: (): void => {
           this.prepareRecorderSettings();
@@ -2213,7 +1573,7 @@ export struct Player {
         onStartRecording: (): void => {
           void this.prepareRecording();
       },
-      onPlayRecording: (uri: string): void => this.playRecording(uri)
+      onPlayRecording: (uri: string): void => this.playbackSources.playRecording(uri)
       })
       Column()
         .width(1)
@@ -2230,7 +1590,8 @@ export struct Player {
         .height(1)
         .bindSheet($$this.isShow, this.Authorized, {
           height: 210,
-          title: { title: $r('app.string.saveButtonTitle') }
+          title: { title: $r('app.string.saveButtonTitle') },
+          onWillDismiss: (action: DismissSheetAction): void => this.dismissRecordingSheet(action)
         })
     }
     .width('100%')
@@ -2239,7 +1600,11 @@ export struct Player {
 
   @Builder
   TranscodeHomePage() {
-    TranscodePage({ model: this.transcodeModel, onPlayResult: (uri: string): void => this.playRecording(uri) })
+    TranscodePage({
+      model: this.transcodeModel,
+      quality: this.transcodeModel.quality,
+      onPlayResult: (uri: string): void => this.playbackSources.playRecording(uri)
+    })
   }
 
   @Builder
@@ -2263,7 +1628,9 @@ export struct Player {
         } else if (item.codecType === 0) {
           if (this.cameraData.preprocMode !== 0 || this.cameraData.enableDualOutput ||
             this.cameraData.dropToFrameRate > 0) {
-            this.getUIContext().getPromptAction().showToast({ message: LocalizedText.get($r('app.string.configuration_special_codec_name')) });
+            this.getUIContext().getPromptAction().showToast({
+              message: LocalizedText.get($r('app.string.configuration_special_codec_name'))
+            });
             return;
           }
           this.selectedEncoderName = item.codecName;
@@ -2294,30 +1661,29 @@ export struct Player {
     PlayerQueueSheet({
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
+      queuePlaying: this.isQueueEntryPlaying(),
       recentEntries: this.recentEntries,
       playbackMode: this.playbackMode,
       autoRecoveryEnabled: this.autoRecoveryEnabled,
-      buttonEnabled: this.buttonEnabled,
+      buttonEnabled: this.playbackFlowState.buttonEnabled,
       recentPositionPrefix: this.getSettingText($r('app.string.playback_recent_position')),
       recentCompletedText: this.getSettingText($r('app.string.playback_recent_completed')),
       onModeChanged: (index: number): void => { this.playbackMode = index; },
       onRecoveryChanged: (enabled: boolean): void => { this.autoRecoveryEnabled = enabled; },
-      onAddQueue: (): void => { void this.selectQueueFiles(); },
+      onAddQueue: (): void => { void this.playbackSources.selectQueueFiles(); },
       onClearQueue: (): void => {
-        this.playbackQueue.paths = [];
-        this.playbackQueue.index = -1;
-        this.queueEntries = [];
+        this.playbackSources.clearQueue();
       },
-      onPlayQueueEntry: (index: number): void => this.playQueueEntry(index),
-      onPlayRecentEntry: (entry: PlaybackHistoryEntry): void => this.playRecentEntry(entry)
+      onPlayQueueEntry: (index: number): void => this.playbackSources.playQueueEntry(index),
+      onPlayRecentEntry: (entry: PlaybackHistoryEntry): void => this.playbackSources.playRecentEntry(entry)
     })
   }
 
   @Builder
   PlaybackToolsPanel() {
     PlaybackMoreActionsPanel({
-      buttonEnabled: this.buttonEnabled,
-      isStopping: this.isStopping,
+      buttonEnabled: this.playbackFlowState.buttonEnabled,
+      isStopping: this.playbackFlowState.isStopping,
       hasVideo: this.playbackViewModel.hasVideo,
       hasAudio: this.playbackViewModel.hasAudio,
       audioMuted: this.audioMuted,
@@ -2405,7 +1771,7 @@ export struct Player {
 
 
   private showPlaybackSpeedPicker(): void {
-    TextPickerDialog.show({
+    this.getUIContext().showTextPickerDialog({
       range: Const.PLAYBACK_SPEED,
       canLoop: false,
       onAccept: (value: TextPickerResult): void => {
@@ -2414,20 +1780,22 @@ export struct Player {
             this.setPlaybackSpeed(1);
             this.getUIContext().getPromptAction().showToast({ message: 'X1' });
             break;
-          case Const.PLAYBACK_SPEED[1]: {
-            this.setPlaybackSpeed(2);
-            const message: Resource | string = this.playbackViewModel.isSmartFluencyAvailable ?
-              $r('app.string.smart_fluency_x2') : 'X2';
-            this.getUIContext().getPromptAction().showToast({ message: message });
-            break;
-          }
-          case Const.PLAYBACK_SPEED[2]: {
-            this.setPlaybackSpeed(3);
-            const message: Resource | string = this.playbackViewModel.isSmartFluencyAvailable ?
-              $r('app.string.smart_fluency_x3') : 'X3';
-            this.getUIContext().getPromptAction().showToast({ message: message });
-            break;
-          }
+          case Const.PLAYBACK_SPEED[1]:
+            {
+              this.setPlaybackSpeed(2);
+              const message: Resource | string = this.playbackViewModel.isSmartFluencyAvailable ?
+                $r('app.string.smart_fluency_x2') : 'X2';
+              this.getUIContext().getPromptAction().showToast({ message: message });
+              break;
+            }
+          case Const.PLAYBACK_SPEED[2]:
+            {
+              this.setPlaybackSpeed(3);
+              const message: Resource | string = this.playbackViewModel.isSmartFluencyAvailable ?
+                $r('app.string.smart_fluency_x3') : 'X3';
+              this.getUIContext().getPromptAction().showToast({ message: message });
+              break;
+            }
           default:
             break;
         }
@@ -2442,65 +1810,40 @@ export struct Player {
 
   @Builder
   Window() {
-    Stack({ alignContent: Alignment.TopEnd }) {
-      PlayerSurface({
-        controller: this.xComponentController,
-        sourceWidth: this.videoSourceWidth,
-        sourceHeight: this.videoSourceHeight,
-        sourceRotation: this.videoSourceRotation,
-        transformType: this.transformType,
-        displayMode: this.displayScaleMode,
-        onAreaChanged: (_oldArea: Area, newArea: Area): void => this.updatePlaybackWindowWidth(newArea)
-      })
-      PlayerStatusOverlay({
-        audioOnly: this.selectFilePath !== null && !this.playbackViewModel.hasVideo &&
-          this.playbackViewModel.hasAudio,
-        audioOnlyText: this.getSettingText($r('app.string.playback_audio_only')),
-        hdrVisible: this.playbackViewModel.hasVideo && this.playbackViewModel.isHdrVividConfirmed,
-        subtitleText: this.subtitleText,
-        subtitleVisible: this.subtitleStyle.visible,
-        subtitleFontSize: this.subtitleStyle.fontSize(),
-        subtitleFontColor: this.subtitleStyle.fontColor(),
-        subtitleBackgroundColor: this.subtitleStyle.backgroundColor(),
-        subtitleAtBottom: this.subtitleStyle.positionIndex === 0
-      })
-      if (this.playbackFailureText.length > 0) {
-        Text(this.playbackFailureText).fontSize(12).fontColor('#FDA29B')
-          .width('100%').padding(12).backgroundColor('#CC101828')
-      }
-      PlaybackDiagnosticsOverlay({
-        model: this.playbackViewModel,
-        diagnosticsVisible: this.isDiagnosticsVisible,
-        textForResource: (resource: Resource): string => this.getSettingText(resource)
-      })
-    }
-    .width(Const.FULL_SIZE)
-    .height('auto')
-    .layoutWeight(1)
-    .backgroundColor(Color.Black)
+    PlayerViewport({
+      model: this.playbackViewModel,
+      subtitleStyle: this.subtitleStyle,
+      controller: this.xComponentController,
+      sourcePathAvailable: this.selectFilePath !== null,
+      sourceWidth: this.videoSourceWidth,
+      sourceHeight: this.videoSourceHeight,
+      sourceRotation: this.videoSourceRotation,
+      transformType: this.transformType,
+      displayScaleMode: this.displayScaleMode,
+      failureText: this.playbackFailureText,
+      diagnosticsVisible: this.isDiagnosticsVisible,
+      audioOnlyText: this.getSettingText($r('app.string.playback_audio_only')),
+      subtitleText: this.subtitleText,
+      textForResource: (resource: Resource): string => this.getSettingText(resource),
+      onAreaChanged: (_oldArea: Area, newArea: Area): void => this.updatePlaybackWindowWidth(newArea)
+    })
   }
 
-  @Builder
-  PlaybackGestureLayer() {
-    PlayerGestureLayer({
-        onDoubleTap: (event: GestureEvent): void => this.handlePlaybackWindowDoubleTap(event),
-        onTap: (): void => this.handlePlaybackWindowTap(),
-        onLongPress: (): void => {
-          this.showPlaybackControls();
-          if (!this.buttonEnabled && !this.isStopping && this.playbackViewModel.hasVideo) {
-            this.setPlaybackSpeed(2);
-            const message = this.playbackViewModel.isSmartFluencyAvailable ?
-              $r('app.string.smart_fluency_x2') : $r('app.string.playback_speed_x2');
-            this.getUIContext().getPromptAction().showToast({ message: message });
-          }
-        },
-        onLongPressEnd: (): void => {
-          if (!this.buttonEnabled && !this.isStopping && this.playbackViewModel.hasVideo) {
-            this.setPlaybackSpeed(1);
-            this.getUIContext().getPromptAction().showToast({ message: $r('app.string.playback_speed_x1') });
-          }
-        }
-    })
+  private handlePlaybackLongPress(): void {
+    this.showPlaybackControls();
+    if (this.playbackFlowState.canControl && this.playbackViewModel.hasVideo) {
+      this.setPlaybackSpeed(2);
+      const message = this.playbackViewModel.isSmartFluencyAvailable ?
+        $r('app.string.smart_fluency_x2') : $r('app.string.playback_speed_x2');
+      this.getUIContext().getPromptAction().showToast({ message: message });
+    }
+  }
+
+  private handlePlaybackLongPressEnd(): void {
+    if (this.playbackFlowState.canControl && this.playbackViewModel.hasVideo) {
+      this.setPlaybackSpeed(1);
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.playback_speed_x1') });
+    }
   }
 
   @Builder
@@ -2511,7 +1854,7 @@ export struct Player {
       diagnosticsVisible: this.isDiagnosticsVisible,
       seekEnabled: (this.playbackViewModel.state === player.PlayerState.PLAYING ||
         this.playbackViewModel.state === player.PlayerState.PAUSED || this.seekRequests.isBusy()) &&
-        !this.isStopping && this.playbackViewModel.durationUs > 0,
+        this.playbackFlowState.canControl && this.playbackViewModel.durationUs > 0,
       onShowMediaInfo: () => {
         this.handlePlaybackControlInteraction();
         this.showMediaInfo();
@@ -2538,8 +1881,8 @@ export struct Player {
   @Builder
   PlaybackControlBar() {
     PlayerControlBarComponent({
-      buttonEnabled: this.buttonEnabled,
-      stopping: this.isStopping,
+      buttonEnabled: this.playbackFlowState.buttonEnabled,
+      stopping: this.playbackFlowState.isStopping,
       hasVideo: this.playbackViewModel.hasVideo,
       paused: this.playbackViewModel.state === player.PlayerState.PAUSED,
       fullscreen: this.isFullscreen,
@@ -2564,7 +1907,7 @@ export struct Player {
         this.seekBySeconds(15);
       },
       onPlayOrStop: (): void => {
-        if (this.buttonEnabled) {
+        if (this.playbackFlowState.buttonEnabled) {
           void this.selectFile();
         } else {
           void this.stopPlayback();
@@ -2573,20 +1916,23 @@ export struct Player {
       onToggleMore: (): void => {
         this.isPlaybackToolsVisible = true;
       },
-      onToggleFullscreen: (): void => this.toggleFullscreen(),
+      onToggleFullscreen: (): void => this.playbackWindow.toggle(),
       onReplay: (): void => {
         this.replaySelectedFile();
       }
     })
   }
 
-  // 页面插槽使用具名 Builder 方法，确保 ArkUI 按 Builder 上下文创建自定义组件。
+  // 页面插槽使用具名Builder方法，确保ArkUI按Builder上下文创建自定义组件。
   @Builder
   PlayerPageContent() {
     PlayerPageShell({
       surfaceContent: (): void => this.Window(),
-      gestureContent: (): void => this.PlaybackGestureLayer(),
-      controlsContent: (): void => this.PlaybackControlBar()
+      controlsContent: (): void => this.PlaybackControlBar(),
+      onDoubleTap: (event: GestureEvent): void => this.handlePlaybackWindowDoubleTap(event),
+      onTap: (): void => this.handlePlaybackWindowTap(),
+      onLongPress: (): void => this.handlePlaybackLongPress(),
+      onLongPressEnd: (): void => this.handlePlaybackLongPressEnd()
     })
   }
 

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Agent输入管控示例"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Agent输入管控示例"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "AgentInputControl"
+    }
+  ]
+}

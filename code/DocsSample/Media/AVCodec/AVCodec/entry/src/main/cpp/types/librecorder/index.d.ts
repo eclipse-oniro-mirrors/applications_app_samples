@@ -25,9 +25,13 @@ export interface RecorderVideoOptions {
   iFrameInterval: number;
   hdrVivid: boolean;
   synchronous: boolean;
+  bufferInput: boolean;
+  grayscale?: boolean;
+  watermark?: boolean;
 }
 
 export interface RecorderAudioOptions {
+  enabled?: boolean;
   sampleRate: number;
   channelCount: number;
   bitrate: number;
@@ -74,13 +78,15 @@ export interface RecorderOptions {
   output: RecorderOutputOptions;
 }
 
-export const initNative: (options: RecorderOptions) => Promise<Response>
+export const initNative: (options: RecorderOptions) => Promise<Response>;
 
-export const startNative: () => boolean
+export const startNative: () => boolean;
+export const setPaused: (sessionId: string, paused: boolean) => Promise<Response>;
 
-export const stopBeginNative: () => Promise<Response>
+export const stopBeginNative: () => Promise<Response>;
 
-export const stopEndNative: () => Promise<Response>
+export const stopEndNative: () => Promise<Response>;
+export const bindCameraInput: (sessionId: string) => boolean;
 
 export interface RecorderStageTiming {
   count: number;
@@ -110,8 +116,6 @@ export interface RecorderStreamStats {
   parameterAccepted: number;
   parameterRejected: number;
   ptsRegressions: number;
-  queueDepth: number;
-  queuePeak: number;
   codecWidth: number;
   codecHeight: number;
   codecFps: number;
@@ -125,7 +129,6 @@ export interface RecorderStreamStats {
   codecDescription: string;
   dumpState: string;
   queueWait: RecorderStageTiming;
-  queueResidence: RecorderStageTiming;
   muxerWrite: RecorderStageTiming;
   dumpWrite: RecorderStageTiming;
   bufferHold: RecorderStageTiming;
@@ -138,6 +141,7 @@ export interface RecorderFailure {
 }
 
 export interface RecorderDiagnostics {
+  cleanupProgress?: { stage: string; elapsedMs: number; totalMs: number; revision: number; active: boolean; };
   audio: RecorderAudioStats;
   timeline: RecorderTimelineEvent[];
   endReason: string;
@@ -154,6 +158,10 @@ export interface RecorderDiagnostics {
 export interface RecorderAudioStats {
   capturedFrames: number;
   pendingPcmMs: number;
+  peakPendingPcmBytes: number;
+  captureCapacityBytes: number;
+  captureOverflows: number;
+  captureCallback: RecorderStageTiming;
   outputFrames: number;
   outputBytes: number;
   recentBitrate: number;
@@ -180,7 +188,7 @@ export const markStage: (sessionId: string, stage: string, result: string) => vo
 
 export const getDiagnostics: () => RecorderDiagnostics
 
-/** bitrate=0 表示仅请求关键帧；primary=false 选择副路。成功表示接受请求，不表示已输出关键帧。 */
+/** bitrate=0表示仅请求关键帧；primary=false选择副路。成功表示接受请求，不表示已输出关键帧。 */
 export const updateParameters: (sessionId: string, primary: boolean, bitrate: number,
   requestKeyFrame: boolean) => Promise<Response>
 

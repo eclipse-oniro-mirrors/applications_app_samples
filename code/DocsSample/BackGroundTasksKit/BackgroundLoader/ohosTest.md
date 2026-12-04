@@ -7,8 +7,7 @@
 |打开应用|设备正常运行| |正常拉起BackgroundLoader应用|Pass|
 |注册后台加载任务|应用正常运行|点击"Register Task"按钮，输入abilityName和taskId后确认|注册成功，返回"Success"|Pass|
 |查询后台加载任务信息|已注册后台加载任务|点击"Get Task Info"按钮，输入taskId后确认|返回任务信息（taskId和abilityName）|Pass|
-|完成后台加载任务|已注册后台加载任务|点击"Finish Task"按钮，输入abilityName和taskId后确认|完成任务成功，返回"Success"|Pass|
-|注销后台加载任务|已注册后台加载任务|点击"Unegister Task"按钮，输入abilityName和taskId后确认|注销成功，返回"Success"|Pass|
+|注销后台加载任务|已注册后台加载任务|点击"Unregister Task"按钮，输入abilityName和taskId后确认|注销成功，返回"Success"|Pass|
 
 ## 本地单元测试用例表
 

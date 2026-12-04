@@ -14,7 +14,7 @@
  */
 
 // [Start worker_manager]
-import { worker, MessageEvents, ErrorEvent } from '@kit.ArkTS';
+import { worker, MessageEvents } from '@kit.ArkTS';
 
 // 宿主线程发给Worker的消息，通过type字段区分任务类型
 interface WorkerMessage {
@@ -57,13 +57,10 @@ class WorkerManager {
         }
       }
     };
-    // API version 18及之后可以使用该方法捕获Worker线程生命周期内的各种异常
-    this.workerInstance.onAllErrors = (err: ErrorEvent) => {
-      // 处理捕获的异常逻辑
-    };
 
     this.workerInstance.onexit = (code) => {
       this.pending.clear();
+      this.rejectFuncs.forEach(reject => reject('Worker exited'));
       this.rejectFuncs.clear();
     };
   }
@@ -93,6 +90,16 @@ class WorkerManager {
 
 // 全局单例，通过该管理类复用单个Worker处理可串行的多类任务(需独立并行的任务应由单独的Worker处理)
 const dispatcher: WorkerManager = new WorkerManager();
+
+async function executeDemo() {
+  try {
+    let result = await dispatcher.execute('logReport', 'payload');
+    console.info(`Execute result: ${result}`);
+  } catch (e) {
+    console.error(`Execute error: ${e}`);
+  }
+}
+executeDemo();
 // [End worker_manager]
 @Entry
 @Component

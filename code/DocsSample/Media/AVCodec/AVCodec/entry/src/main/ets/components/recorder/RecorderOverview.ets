@@ -51,14 +51,12 @@ export struct RecorderOverview {
       Column({ space: '4vp' }) {
         Text(entry.title).width('100%').fontSize('14fp').fontWeight(FontWeight.Medium)
           .fontColor('#182431').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        if ((entry.segments?.length ?? 0) > 1) {
+          Text(LocalizedText.get($r('app.string.rec_segments_group')) + ' · ' + entry.segments!.length)
+            .fontSize(12).fontColor('#475467')
+        }
         Text(`${this.formatRecordingDate(entry.recordedAt)} · ${this.formatRecordingDuration(entry.durationSeconds)}`)
           .width('100%').fontSize('12fp').fontColor('#66727D')
-        if ((entry.primarySummary ?? '').length > 0) {
-          Text(LocalizedText.get($r('app.string.recorder_primary_prefix')) + entry.primarySummary).width('100%').fontSize(11).fontColor('#66727D')
-        }
-        if ((entry.secondarySummary ?? '').length > 0) {
-          Text(LocalizedText.get($r('app.string.recorder_secondary_prefix')) + entry.secondarySummary).width('100%').fontSize(11).fontColor('#66727D')
-        }
       }
       .layoutWeight(1)
       Column({ space: 6 }) {
@@ -66,7 +64,12 @@ export struct RecorderOverview {
         Button($r('app.string.rec_result_open')).height(34).fontSize(11)
           .onClick((): void => {
             void this.getUIContext().getRouter().pushUrl({ url: 'recorder/pages/RecordingResult',
-              params: { sessionId: entry.sessionId } });
+              params: {
+                sessionId: entry.sessionId ?? '', recordedAt: entry.recordedAt,
+                durationSeconds: entry.durationSeconds, title: entry.title, primaryUri: entry.uri,
+                secondaryUri: entry.secondaryUri, complete: entry.complete ?? true, segments: entry.segments,
+                validation: entry.validation ?? entry.segments?.[0]?.validation
+              } });
           })
       }
       Button(entry.secondaryUri.length > 0 ? LocalizedText.get($r('app.string.recorder_primary')) : $r('app.string.recording_play'))

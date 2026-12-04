@@ -16,6 +16,8 @@
 // [Start show_dialog_after_migrate]
 import { DialogPresenter, DialogResult } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+// 导入的resource用来把Resource转成字符串
+import resource from '../../common/resource';
 
 @Entry
 @Component
@@ -27,19 +29,19 @@ export struct ShowDialogAfterMigrate {
     NavDestination() {
       Row() {
         Column() {
-          Text('showDialog 迁移示例')
+          Text('showDialog' + resource.resourceToString($r('app.string.migrate_sample_zh')))
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
             .margin({ bottom: 20 })
 
-          Button('老接口：promptAction.showDialog')
+          Button(resource.resourceToString($r('app.string.old_interface_zh')) + '：promptAction.showDialog')
             .width('90%')
             .margin({ bottom: 10 })
             .onClick(() => {
               this.result = $r('app.string.OldInterfaceShowDialogOnClick');
             })
 
-          Button('新接口：DialogPresenter.present（对话框）')
+          Button(resource.resourceToString($r('app.string.new_interface_zh')) + '：DialogPresenter.present')
             .width('90%')
             .margin({ bottom: 10 })
             .onClick(() => {

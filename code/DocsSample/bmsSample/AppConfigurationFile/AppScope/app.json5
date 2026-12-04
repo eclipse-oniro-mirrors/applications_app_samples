@@ -68,6 +68,7 @@
     "ubsanEnabled": false,
     "cloudFileSyncEnabled": false,
     "cloudStructuredDataSyncEnabled": false,
+    "keepDataOnUninstall": false,
     // [EndExclude app_json5_configuration]
     "configuration": "$profile:configuration",
     // [StartExclude app_json5_configuration]
@@ -75,6 +76,10 @@
       "com.ohos.photos",
       "com.ohos.screenshot",
       "com.ohos.note"
+    ],
+    "nativeChildProcessPreloadSoList": [
+      "libfoo.so",
+      "libbar.so"
     ],
     "startMode": "mainTask",
     "buildVersion": "1.0.0",

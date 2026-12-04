@@ -27,8 +27,6 @@
 #define LOG_TAG "samplePlayer"
 
 namespace {
-constexpr int32_t TRIPLE_SPEED_MULTIPLIER = 3;
-constexpr int32_t DOUBLE_SPEED_MULTIPLIER = 2;
 constexpr int64_t US_PER_SECOND = 1000000;
 constexpr int64_t NS_PER_US = 1000;
 constexpr int64_t CODEC_BUFFER_TIMEOUT_US = 100000;
@@ -44,7 +42,6 @@ void Player::VideoDecInputSyncThread()
         WaitIfPaused();
         // [EndExclude decoder_sync_input_buffer]
         CHECK_AND_BREAK_LOG(isStarted_, "Decoder input thread out");
-        std::unique_lock<std::mutex> lock(videoDecContext_->inputMutex);
         CodecBufferInfo bufferInfo;
         int32_t ret = videoDecoder_->GetInputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
         // [StartExclude decoder_sync_input_buffer]
@@ -57,7 +54,6 @@ void Player::VideoDecInputSyncThread()
             break;
         }
         videoDecContext_->inputFrameCount++;
-        lock.unlock();
         ret = demuxer_->ReadSample(demuxer_->GetVideoTrackId(), bufferInfo.buffer, bufferInfo.attr);
         if (ret != AVCODEC_SAMPLE_ERR_OK) {
             AVCODEC_SAMPLE_LOGE("Read video sample failed");
@@ -100,27 +96,26 @@ void Player::VideoDecInputAsyncThread()
         std::shared_ptr<CodecBufferInfo> bufferInfo = videoDecContext_->inputBufferQueue.Dequeue();
         std::shared_lock<std::shared_mutex> codecLock(videoDecContext_->codecMutex);
         /**
-           *
-           * // 示例：将数据写入 Buffer，设置属性后送入解码器。
-           * uint8_t *addr = OH_AVBuffer_GetAddr(buffer);
-           * CHECK_AND_RETURN_RET_LOG(addr != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer addr is null");
-           * int32_t capacity = OH_AVBuffer_GetCapacity(buffer);
-           * if (size > capacity) {
-           *     // 异常处理。
-           * }
-           * memcpy(addr, frameData, size);
-           * OH_AVCodecBufferAttr info;
-           * info.size = size;
-           * info.offset = offset;
-           * info.pts = pts;
-           * info.flags = flags;
-           * OH_AVErrCode setBufferRet = OH_AVBuffer_SetBufferAttr(buffer, &info);
-           * if (setBufferRet != AV_ERR_OK) {
-           *     // 异常处理。
-           *     return false;
-           * }
-           *
-           */
+         *
+         * // 示例：将数据写入buffer，设置属性后送入解码器。
+         * uint8_t *addr = OH_AVBuffer_GetAddr(bufferInfo->buffer);
+         * CHECK_AND_RETURN_RET_LOG(addr != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer addr is null");
+         * int32_t capacity = OH_AVBuffer_GetCapacity(bufferInfo->buffer);
+         * if (size > capacity) {
+         *     // 异常处理。
+         * }
+         * memcpy(addr, frameData, size);
+         * OH_AVCodecBufferAttr attrInfo;
+         * attrInfo.size = size;
+         * attrInfo.offset = offset;
+         * attrInfo.pts = pts;
+         * attrInfo.flags = flags;
+         * OH_AVErrCode setBufferRet = OH_AVBuffer_SetBufferAttr(bufferInfo->buffer, &attrInfo);
+         * if (setBufferRet != AV_ERR_OK) {
+         *     // 异常处理。
+         * }
+         *
+         */
         // [StartExclude decoder_input_buffer]
         CHECK_AND_BREAK_LOG(isStarted_, "Work done, thread out");
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
@@ -159,8 +154,31 @@ void Player::VideoDecInputAsyncThread()
     }
 }
 
+bool Player::WaitForVideoPresentation(int64_t ptsUs, VideoFramePacer &pacer)
+{
+    while (isStarted_.load()) {
+        const uint64_t revision = videoTimingRevision_.load();
+        pacer.SetRevision(revision);
+        if (paused_.load() || audioCallbackContext_.interrupted.load()) {
+            pacer.Reset();
+            WaitIfPaused();
+            if (!isStarted_.load()) { return false; }
+        }
+        const float currentSpeed = speed.load();
+        const auto deadline = pacer.Deadline(ptsUs, currentSpeed);
+        std::unique_lock<std::mutex> lock(pauseMutex_);
+        const bool interrupted = pauseCond_.wait_until(lock, deadline, [this, currentSpeed, revision]() {
+            return !isStarted_.load() || videoTimingRevision_.load() != revision || speed.load() != currentSpeed ||
+                ((paused_.load() || audioCallbackContext_.interrupted.load()) && !renderSingleFrameAfterSeek_.load());
+        });
+        if (!interrupted) { return isStarted_.load(); }
+        pacer.Reset();
+    }
+    return false;
+}
+
 bool Player::ProcessVideoWithoutAudio(CodecBufferInfo& bufferInfo,
-    std::chrono::time_point<std::chrono::system_clock>& lastPushTime)
+    VideoFramePacer &pacer)
 {
     bool discarded = false;
     if (!DiscardVideoOutputBeforeSeekTarget(bufferInfo, discarded)) {
@@ -169,21 +187,16 @@ bool Player::ProcessVideoWithoutAudio(CodecBufferInfo& bufferInfo,
     if (discarded) {
         return true;
     }
+    if (!WaitForVideoPresentation(bufferInfo.attr.pts, pacer)) {
+        // 停止或Seek已结束本轮输出，Buffer由后续Destroy或Flush回收。
+        return false;
+    }
     if (!PresentAndReleaseVideoBuffer(bufferInfo, true, GetCurrentTime())) {
         playbackFailed_ = true;
         isStarted_ = false;
         return false;
     }
     renderSingleFrameAfterSeek_ = false;
-    const float speedSnapshot = speed.load();
-    sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
-    if (speedSnapshot == DOUBLE_SPEED_MULTIPLIER) {
-        sampleInfo_.video.frameInterval /= DOUBLE_SPEED_MULTIPLIER;
-    } else if (speedSnapshot != 1.0f) {
-        sampleInfo_.video.frameInterval /= TRIPLE_SPEED_MULTIPLIER;
-    }
-    std::this_thread::sleep_until(lastPushTime + std::chrono::microseconds(sampleInfo_.video.frameInterval));
-    lastPushTime = std::chrono::system_clock::now();
     return true;
 }
 
@@ -221,7 +234,7 @@ void Player::SetVolume(float volume)
 {
     const float clampedVolume = std::clamp(volume, 0.0f, 1.0f);
     sampleInfo_.audioPlayback.volume = clampedVolume;
-    audioVolume_.store(clampedVolume);
+    audioCallbackContext_.volume.store(clampedVolume);
     std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
     if (audioRenderer_ == nullptr) {
         return;
@@ -232,22 +245,44 @@ void Player::SetVolume(float volume)
     }
 }
 
-bool Player::RenderAndRelease(CodecBufferInfo& bufferInfo, int64_t waitTimeUs, bool dropFrame)
+bool Player::RenderAndRelease(CodecBufferInfo& bufferInfo, int64_t waitTimeUs, bool dropFrame, VideoFramePacer &pacer)
 {
-    // 60fps 时提前渲染两帧是合理的，但在 240fps 时会占用约八个解码器输出 Buffer。
-    // 将提前量限制为两个源帧，使硬件解码器在高帧率下仍可及时收回输出 Buffer。
+    if (isAudioDone.load()) {
+        return ProcessVideoWithoutAudio(bufferInfo, pacer);
+    }
+    // 60fps时提前渲染两帧是合理的，但在240fps时会占用约八个解码器输出buffer。
+    // 将提前量限制为两个源帧，使硬件解码器在高帧率下仍可及时收回输出buffer。
     const int64_t sourceFrameIntervalUs = std::max<int64_t>(1, sampleInfo_.video.frameInterval);
     const int64_t maxRenderLeadUs = std::min(AvSyncController::renderAheadUs, sourceFrameIntervalUs * 2);
     const int64_t renderLeadUs = std::clamp(waitTimeUs, int64_t { 0 }, maxRenderLeadUs);
     if (waitTimeUs > maxRenderLeadUs) {
-        std::this_thread::sleep_for(std::chrono::microseconds(waitTimeUs - maxRenderLeadUs));
+        const uint64_t revision = videoTimingRevision_.load();
+        std::unique_lock<std::mutex> lock(pauseMutex_);
+        if (pauseCond_.wait_for(lock, std::chrono::microseconds(waitTimeUs - maxRenderLeadUs), [this, revision]() {
+            if (!isStarted_.load() || paused_.load() || audioCallbackContext_.interrupted.load()) {
+                return true;
+            }
+            return isAudioDone.load() || videoTimingRevision_.load() != revision;
+        })) {
+            lock.unlock();
+            if (!isStarted_.load()) {
+                // 停止或Seek已结束本轮输出，Buffer由后续Destroy或Flush回收。
+                return false;
+            }
+            if (isStarted_.load() && isAudioDone.load() && !seekInProgress_.load() && !audioTrackSwitching_.load()) {
+                // 音频排空后保留当前帧，改用单调时钟，避免继续等待冻结的音频PTS。
+                return ProcessVideoWithoutAudio(bufferInfo, pacer);
+            }
+            // 暂停、Seek等状态变化仍按原逻辑归还当前帧。
+            return PresentAndReleaseVideoBuffer(bufferInfo, false, GetCurrentTime());
+        }
     }
-    // 无论送显还是丢帧，该调用都会归还同一 bufferIndex；返回后不能访问 bufferInfo.buffer。
+    // 无论送显还是丢帧，该调用都会归还同一bufferIndex；返回后不能访问bufferInfo.buffer。
     return PresentAndReleaseVideoBuffer(bufferInfo, !dropFrame, renderLeadUs * NS_PER_US + GetCurrentTime());
 }
 
 bool Player::ProcessVideoWithAudio(CodecBufferInfo& bufferInfo,
-    std::chrono::time_point<std::chrono::system_clock>& lastPushTime)
+    VideoFramePacer &pacer)
 {
     bool discarded = false;
     if (!DiscardVideoOutputBeforeSeekTarget(bufferInfo, discarded)) {
@@ -257,10 +292,13 @@ bool Player::ProcessVideoWithAudio(CodecBufferInfo& bufferInfo,
         return true;
     }
     if (audioStartPendingAfterVideoSeek_.load()) {
-        return ProcessVideoAfterSeek(bufferInfo, lastPushTime);
+        return ProcessVideoAfterSeek(bufferInfo, pacer);
     }
     if (audioTrackSwitching_.load()) {
-        return ProcessVideoDuringTrackSwitch(bufferInfo, lastPushTime);
+        return ProcessVideoDuringTrackSwitch(bufferInfo, pacer);
+    }
+    if (isAudioDone.load()) {
+        return ProcessVideoWithoutAudio(bufferInfo, pacer);
     }
     int64_t framePosition = 0;
     int64_t timestamp = 0;
@@ -269,17 +307,18 @@ bool Player::ProcessVideoWithAudio(CodecBufferInfo& bufferInfo,
         return false;
     }
     if (ret != AUDIOSTREAM_SUCCESS || timestamp == 0 || framePosition == 0) {
-        return ProcessVideoWithAudioWithoutTimestamp(bufferInfo, lastPushTime);
+        return ProcessVideoWithAudioWithoutTimestamp(bufferInfo, pacer);
     }
+    pacer.Reset();
     AvSyncDecision decision;
     if (!CalculateSyncParameters(bufferInfo, framePosition, decision)) {
-        // 同步参数无效时没有送显路径会接管该 Buffer，直接丢弃并归还。
+        // 同步参数无效时没有送显路径会接管该buffer，直接丢弃并归还。
         (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);
         playbackFailed_ = true;
         isStarted_ = false;
         return false;
     }
-    const bool rendered = RenderAndRelease(bufferInfo, decision.waitTimeUs, decision.dropFrame);
+    const bool rendered = RenderAndRelease(bufferInfo, decision.waitTimeUs, decision.dropFrame, pacer);
     if (rendered && !decision.dropFrame) {
         StartAudioAfterVideoSeek();
     }
@@ -292,7 +331,7 @@ bool Player::GetAudioTimestampForVideo(CodecBufferInfo& bufferInfo, int64_t& fra
     {
         std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
         if (audioRenderer_ == nullptr) {
-            // 尚未进入 VideoSink，必须由当前输出线程归还该索引。
+            // 尚未进入VideoSink，必须由当前输出线程归还该索引。
             (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);
             playbackFailed_ = true;
             isStarted_ = false;
@@ -307,38 +346,41 @@ bool Player::GetAudioTimestampForVideo(CodecBufferInfo& bufferInfo, int64_t& fra
 }
 
 bool Player::ProcessVideoWithAudioWithoutTimestamp(CodecBufferInfo& bufferInfo,
-    std::chrono::time_point<std::chrono::system_clock>& lastPushTime)
+    VideoFramePacer &pacer)
 {
+    if (!WaitForVideoPresentation(bufferInfo.attr.pts, pacer)) {
+        // 停止或Seek已结束本轮输出，Buffer由后续Destroy或Flush回收。
+        return false;
+    }
     if (!PresentAndReleaseVideoBuffer(bufferInfo, true, GetCurrentTime())) {
         return false;
     }
     StartAudioAfterVideoSeek();
-    std::this_thread::sleep_until(lastPushTime + std::chrono::microseconds(sampleInfo_.video.frameInterval));
-    lastPushTime = std::chrono::system_clock::now();
     return true;
 }
 
 bool Player::ProcessVideoAfterSeek(CodecBufferInfo& bufferInfo,
-    std::chrono::time_point<std::chrono::system_clock>& lastPushTime)
+    VideoFramePacer &pacer)
 {
     if (!PresentAndReleaseVideoBuffer(bufferInfo, true, GetCurrentTime())) {
         return false;
     }
     renderSingleFrameAfterSeek_ = false;
     StartAudioAfterVideoSeek();
-    lastPushTime = std::chrono::system_clock::now();
+    pacer.Reset();
     return true;
 }
 
 bool Player::ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo,
-    std::chrono::time_point<std::chrono::system_clock>& lastPushTime)
+    VideoFramePacer &pacer)
 {
+    if (!WaitForVideoPresentation(bufferInfo.attr.pts, pacer)) {
+        // 停止或Seek已结束本轮输出，Buffer由后续Destroy或Flush回收。
+        return false;
+    }
     if (!PresentAndReleaseVideoBuffer(bufferInfo, true, GetCurrentTime())) {
         return false;
     }
-    const auto frameInterval = std::chrono::microseconds(sampleInfo_.video.frameInterval);
-    std::this_thread::sleep_until(lastPushTime + frameInterval);
-    lastPushTime = std::chrono::system_clock::now();
     return true;
 }
 
@@ -365,8 +407,13 @@ void Player::InitSyncVideoOutputContext()
         videoDecContext_->widthStride, videoDecContext_->heightStride, videoDecContext_->outputPixelFormat);
 }
 
-void Player::FinishVideoOutput()
+void Player::FinishVideoOutput(bool reachedEos)
 {
+    if (reachedEos && isStarted_.load() && !seekInProgress_.load()) {
+        // 跳转目标可能位于纯音频尾段。视频已到EOS时，本轮不会再有目标帧供音频等待。
+        renderSingleFrameAfterSeek_ = false;
+        StartAudioAfterVideoSeek();
+    }
     std::lock_guard<std::mutex> lock(doneMutex);
     if (seekInProgress_.load()) {
         AVCODEC_SAMPLE_LOGI("Video output paused for seek");
@@ -377,23 +424,35 @@ void Player::FinishVideoOutput()
     doneCond_.notify_all();
 }
 
+bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pacer)
+{
+    if (sampleInfo_.codec.codecSyncMode) {
+        InitSyncVideoOutputContext();
+    }
+    videoDecContext_->outputFrameCount++;
+    AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
+        "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
+        videoDecContext_->outputFrameCount.load(), bufferInfo.attr.size, bufferInfo.attr.flags,
+        bufferInfo.attr.pts);
+    return audioDecContext_ == nullptr ? ProcessVideoWithoutAudio(bufferInfo, pacer) :
+        ProcessVideoWithAudio(bufferInfo, pacer);
+}
+
 void Player::VideoDecOutputSyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
-    thread_local auto lastPushTime = std::chrono::system_clock::now();
+    VideoFramePacer pacer(sampleInfo_.video.frameRate);
+    bool reachedEos = false;
     // [Start decoder_sync_output_buffer]
     while (isStarted_) {
+        // [StartExclude decoder_sync_output_buffer]
         WaitIfPaused();
         CHECK_AND_BREAK_LOG(isStarted_, "VD Decoder output thread out");
-        std::unique_lock<std::mutex> lock(videoDecContext_->outputMutex);
+        // [EndExclude decoder_sync_output_buffer]
         CodecBufferInfo bufferInfo;
         const int32_t ret = videoDecoder_->GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
-        lock.unlock();
         if (!isStarted_) {
-            if (ret == AVCODEC_SAMPLE_ERR_OK &&
-                videoDecoder_->FreeOutputBuffer(bufferInfo, false) != AVCODEC_SAMPLE_ERR_OK) {
-                playbackFailed_ = true;
-            }
+            // 停止或Seek结束本轮输出，Buffer由后续Destroy或Flush统一回收。
             break;
         }
         CHECK_AND_CONTINUE_LOG(ret != AVCODEC_SAMPLE_ERR_AGAIN, "Get output buffer timeout, retry");
@@ -403,34 +462,29 @@ void Player::VideoDecOutputSyncThread()
             isStarted_ = false;
             break;
         }
-        if (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-            if (videoDecoder_->FreeOutputBuffer(bufferInfo, false) != AVCODEC_SAMPLE_ERR_OK) {
-                playbackFailed_ = true;
-                isStarted_ = false;
-            }
-            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+        const bool eos = (bufferInfo.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+        // [StartExclude decoder_sync_output_buffer]
+        if ((!eos || bufferInfo.attr.size > 0) && !ProcessVideoOutput(bufferInfo, pacer)) {
             break;
         }
-        InitSyncVideoOutputContext();
-        videoDecContext_->outputFrameCount++;
-        AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
-            "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
-            videoDecContext_->outputFrameCount, bufferInfo.attr.size, bufferInfo.attr.flags, bufferInfo.attr.pts);
-        const bool success = audioDecContext_ == nullptr ? ProcessVideoWithoutAudio(bufferInfo, lastPushTime) :
-            ProcessVideoWithAudio(bufferInfo, lastPushTime);
-        if (!success) {
+        // [EndExclude decoder_sync_output_buffer]
+        if (eos) {
+            // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
+            AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
+            reachedEos = true;
             break;
         }
     }
     // [End decoder_sync_output_buffer]
-    FinishVideoOutput();
+    FinishVideoOutput(reachedEos);
 }
 
 void Player::VideoDecOutputAsyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
+    VideoFramePacer pacer(sampleInfo_.video.frameRate);
+    bool reachedEos = false;
     while (isStarted_) {
-        thread_local auto lastPushTime = std::chrono::system_clock::now();
         WaitIfPaused();
         CHECK_AND_BREAK_LOG(isStarted_, "VD Decoder output thread out");
         // [Start decoder_output_buffer]
@@ -441,28 +495,19 @@ void Player::VideoDecOutputAsyncThread()
         // [End decoder_output_buffer]
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
         if (!isStarted_) {
-            if (videoDecoder_->FreeOutputBuffer(*bufferInfo, false) != AVCODEC_SAMPLE_ERR_OK) {
-                playbackFailed_ = true;
-            }
+            // 停止或Seek结束本轮输出，Buffer由后续Destroy或Flush统一回收。
             break;
         }
-        if (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
-            if (videoDecoder_->FreeOutputBuffer(*bufferInfo, false) != AVCODEC_SAMPLE_ERR_OK) {
-                playbackFailed_ = true;
-                isStarted_ = false;
-            }
+        const bool eos = (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+        if ((!eos || bufferInfo->attr.size > 0) && !ProcessVideoOutput(*bufferInfo, pacer)) {
+            break;
+        }
+        if (eos) {
+            // 空EOS的Buffer由后续Destroy或Seek时的Flush回收。
             AVCODEC_SAMPLE_LOGI("Catch EOS, video output thread out");
-            break;
-        }
-        videoDecContext_->outputFrameCount++;
-        AVCODEC_SAMPLE_LOGD_LIMIT(PLAYBACK_LOG_FREQUENCY,
-            "Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
-            videoDecContext_->outputFrameCount, bufferInfo->attr.size, bufferInfo->attr.flags, bufferInfo->attr.pts);
-        const bool success = audioDecContext_ == nullptr ?
-            ProcessVideoWithoutAudio(*bufferInfo, lastPushTime) : ProcessVideoWithAudio(*bufferInfo, lastPushTime);
-        if (!success) {
+            reachedEos = true;
             break;
         }
     }
-    FinishVideoOutput();
+    FinishVideoOutput(reachedEos);
 }

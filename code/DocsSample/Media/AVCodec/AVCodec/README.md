@@ -2,13 +2,32 @@
 
 English | [简体中文](./README_zh.md)
 
+The application package is `com.samples.avcodecsample`, and `entry` is the build module. The project manifests define the package, entry ability, and device types. [Application manifest](AppScope/app.json5) · [Module manifest](entry/src/main/module.json5)
+
+| Goal | Where to start |
+|---|---|
+| Install the app and play your first clip | [Quick start](#quick-start) |
+| Find supported modes and their limits | [Feature overview](#feature-navigation) |
+| Understand module boundaries and resource ownership | [Code architecture](#architecture) · [Controller call paths](#page-decomposition) |
+| Find codec, thread, and file handling code | [Playback](#playback-entry) · [Recording](#recording-entry) · [Transcoding](#transcode-call-flow) |
+| Run tests or investigate a failure | [Test guide](ohosTest.md) · [Verification and regression records](tests/README.md) |
+
+<a id="quick-start"></a>
+
+### Quick Start
+
+1. Download the sample and open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio. Sync with the API 26 SDK, connect a compatible device, configure local debug signing for `entry`, and run that module. [Download](#download) · [Environment configuration](#environment-configuration)
+2. Put an H.264 + AAC MP4 in File Manager or Gallery on the device. In the app, tap **Play**, choose the source, and select the clip.
+3. Confirm that the video appears, audio is audible, and the progress indicator advances. Tap **Stop**, then select or play a clip again to check that the player is ready for the next operation.
+
 ### Introduction
 
-AVCodecSample is an API 26 sample for video and audio playback, camera recording, encoding, demuxing, muxing, graphics output, and media lifecycle handling.
+AVCodecSample is an API 26 sample for audio/video playback, camera recording, video transcoding and original-stream remuxing.
 
 - Playback pipeline: media file -> demuxer -> audio/video decoder -> graphics/audio output.
 - Recording pipeline: camera and microphone capture -> audio/video encoder -> MP4 or FLV muxer.
 - Transcoding pipeline: selected video -> demuxer -> decoder -> Buffer processing or encoder Surface -> encoder -> MP4. Open **Transcode** between Recording and Device.
+- Original-stream remuxing copies compressed samples to MP4 without decoding or encoding.
 - On API 26 devices, recording can also preprocess frames on the encoder Surface (downsampling, center crop, and target-rate dropping), or drive Primary and Secondary video encoders from one camera input to create two files.
 
 Choose playback settings for the problem being investigated:
@@ -43,9 +62,23 @@ Choose playback settings for the problem being investigated:
 
 ### Feature Overview and Navigation
 
-Alongside the basic codec APIs, the sample connects file selection, validation, four video output paths, A/V synchronization, speed control, seeking, media information, camera recording, and muxing into a working flow.
+The sample connects file selection, demuxing, four video output paths, A/V synchronization, camera recording, and video transcoding to page controls. The tables below describe each feature and link to its implementation.
 
-Configuration and diagnostics: [Presets](#configuration-presets) · [Capability feedback](#configuration-feedback) · [Dump cleanup](#dump-sessions) · [Session reports](#session-report) · [Runtime recording parameters](#recorder-live-parameters) · [Live recording diagnostics](#recorder-diagnostics) · [Recording results and history](#recording-session-results) · [Audio and storage](#recorder-audio-storage) · [Recording page ownership](#recorder-controller-ownership) · [Page decomposition](#page-decomposition).
+#### Configuration, Diagnostics and Structure
+
+| Feature | Behavior in this sample | Details |
+|---|---|---|
+| Saved configuration and presets | Remembers applied playback, recording, and Dump limits; includes four built-in presets and one custom slot | [Configuration and presets](#configuration-presets) |
+| Configuration feedback | Refreshes constraints when draft settings change and checks recording size/rate combinations without claiming runtime success | [Capability feedback](#configuration-feedback) |
+| Dump management and cleanup | Groups, exports and removes sample-generated Dump files by session without deleting source media or exported copies | [Dump management and cleanup](#dump-sessions) |
+| Session reports | Correlates playback and transcoding settings, output, errors, and timing by session ID | [Session reports](#session-report) |
+| Page and controller decomposition | Separates page, component and controller responsibilities for playback, recording and transcoding | [Page decomposition](#page-decomposition) |
+| Task coordination and recovery | Keeps media tasks exclusive, waits for actual cancellation completion and restores interrupted records/paused queue items | [Sessions and queue](#task-recovery) |
+| Local state files | Paths, writes and recovery boundaries for settings, queues, reports and partial output | [Storage](#state-files) |
+| Configuration mapping | Follows UI requests through models, Native options and actual output | [Configuration mapping](#configuration-mapping) |
+| Resources and threads | Distinguishes codec/window Buffers, GPU references, fences and descriptors | [Ownership and handoff](#buffer-ownership) |
+| Metrics and baselines | Separates media time, call durations and waits; compares completed sessions with matching configurations | [Metric definitions](#diagnostic-definitions) |
+| Device capability comparison | Saves/imports codec snapshots and reports added, removed or changed capabilities | [Capability snapshots](#capability-snapshots) |
 
 #### Playback Features
 
@@ -66,7 +99,7 @@ Configuration and diagnostics: [Presets](#configuration-presets) · [Capability 
 | System audio interruptions and background recovery | Handles calls, audio focus loss, and app background/foreground transitions without mistaking them for codec failures | [Audio interruptions and background recovery](#audio-interruption) |
 | Multi-track audio | Lists codec, sample rate, channels, and bitrate; validates a candidate before switching without restarting video | [Audio decoding and playback](#audio-playback) |
 | Mute | Mutes or restores the configured volume during playback | [Audio decoding and playback](#audio-playback) |
-| External SRT subtitles | Selects an `.srt` file, displays the cue matching playback position, and supports timing, visibility, size, color, background, and position settings | [External subtitles](#subtitle-playback) |
+| External SRT / WebVTT subtitles | Selects an `.srt` or `.vtt` file, displays the cue matching playback position, and supports timing, visibility, size, color, background, and position settings | [External subtitles](#subtitle-playback) |
 | Press-and-hold speed | Press and hold the playback window for X2; release to return to X1 | [Variable-speed playback](#playback-speed) |
 | Speed menu | Select X1, X2, or X3 during playback | [Variable-speed playback](#playback-speed) |
 | Smart fluency | Uses ADAPTIVE frame retention at X2/X3 and FULL at X1; thermal events may switch to UNIFORM | [Smart fluency](#smart-fluency) |
@@ -78,9 +111,6 @@ Configuration and diagnostics: [Presets](#configuration-presets) · [Capability 
 | Fullscreen and display ratio | Recalculates centered fit/fill geometry from video rotation and window size; fill clips the excess | [Fullscreen and display ratio](#display-mode) |
 | Playback diagnostics | Inspect output/presented/dropped frames, sync decision offset, PCM/device queues, underruns, interruption count, seek timing, and BufferMode timing; shows the first failed Native operation and its code | [Playback diagnostics](#playback-diagnostics) |
 | Operation timeline | Session-relative initialization, pause/resume, seek stages, and completion events, plus Present-call P95/max duration | [Operation timeline](#diagnostic-timeline) |
-| Saved configuration and presets | Remembers applied playback, recording, and Dump limits; includes four built-in presets and one custom slot | [Configuration and presets](#configuration-presets) |
-| Configuration feedback | Refreshes constraints when draft settings change and checks recording size/rate combinations without claiming runtime success | [Capability feedback](#configuration-feedback) |
-| Session reports | Correlates requested settings, configured output, logs, Dump metadata, and runtime recording changes by session ID | [Session reports](#session-report) |
 | A-B loop and frame stepping | Set A/B positions for looping and move one video frame at a time | [A-B loop and frame stepping](#ab-frame-control) |
 | Picture-in-picture and background playback | Continue viewing in the system PiP window and optionally enter PiP on home | [Picture-in-picture and background playback](#pip-background) |
 | System media controls | Publishes the current item and playback state to AVSession; lock screen, notification center, and headset keys control play/pause, seek, speed, and queue navigation | [System media controls](#av-session) |
@@ -92,15 +122,20 @@ Configuration and diagnostics: [Presets](#configuration-presets) · [Capability 
 
 | Feature | Behavior in this sample | Details |
 |---|---|---|
-| Camera preview and page navigation | Initializes the encoder Surface on the home page, passes its SurfaceId to the recording page, and creates preview/recording streams | [Camera capture and recording](#camera-recording) |
-| Video encoding | Camera frames are sent directly to the encoder Surface; H.264/H.265, sync/async output, bitrate, bitrate mode, and key-frame interval are configurable | [Video encoding](#video-encoding) |
+| Camera preview and page navigation | Initializes the encoder or ImageReceiver input Surface, passes its SurfaceId to the recording page, and creates camera output streams | [Camera capture and recording](#camera-recording) |
+| Video encoding | Camera Surface input or YUV copied into encoder Buffers; both support synchronous/asynchronous scheduling, H.264/H.265, bitrate and key-frame settings | [Video encoding](#video-encoding) |
+| Camera Buffer encoding | Native ImageReceiver supplies YUV frames to encoder input Buffers while reusing audio, muxing, Dump and segment recording | [Buffer recording](#recorder-buffer-input) |
+| SDR recording color | Camera, NativeBuffer checks and encoder metadata use BT.709 limited range | [Color configuration](#recorder-color) |
+| Pause and resume | Pause single-output SDR Buffer recording within one file, excluding paused time | [Recording pause](#recorder-pause) |
 | Encoded video stream dump | Optionally saves the encoder's raw H.264/H.265 output to the app's private files directory; dual-output recording saves each video stream separately | [Video encoding](#video-encoding) |
 | Structured recording options | Groups video, audio, preprocessing, secondary output, Dump, and container parameters into a validated startup snapshot | [Recording options](#recorder-options) |
 | Runtime recording parameters | Requests bitrate changes and key frames independently on the primary or secondary encoder without rebuilding the session | [Runtime recording parameters](#recorder-live-parameters) |
-| Live recording diagnostics | Per-stream recent and session bitrate, output cadence, key frames, queue/write timing, file and Dump status, with explicit configuration and measurement sources | [Live recording diagnostics](#recorder-diagnostics) |
+| Live recording diagnostics | Per-stream recent and session bitrate, output cadence, key frames, retrieval/write timing, file and Dump status, with explicit configuration and measurement sources | [Live recording diagnostics](#recorder-diagnostics) |
 | Recording timeline | Initialization, first output, stop, actual EOS, draining, resource release, and file-close stages | [Timeline and results](#recording-session-results) |
-| Historical reports and results | Retain up to 30 session reports, play finalized outputs, and copy or export TXT/JSON | [Reports and results](#recording-session-results) |
+| Recording segments | Finalize independent MP4s by duration/size and group their history | [Segment recording](#recording-segments) |
+| Recording results and history | Play finalized outputs and inspect basic completion/file metadata; detailed diagnostics remain live during recording | [Results and history](#recording-session-results) |
 | Audio diagnostics and storage protection | PCM backlog, AAC output, relative PTS progress, muxer timing, remaining-time estimates, and optional safe stop | [Audio and storage](#recorder-audio-storage) |
+| Recording page ownership | Uses one lifecycle phase and separates camera-session, diagnostics, result-display and file-management responsibilities | [Recording page ownership](#recorder-controller-ownership) |
 | Preprocessing diagram | Shows the source frame, retained crop area, and primary/secondary target sizes as draft settings change | [Preprocessing visualization](#preprocess-preview) |
 | Encoder preprocessing | API 26+ downsampling, center crop, and target-rate frame dropping; downsampling and crop are exclusive, while frame dropping can combine with either | [Encoder preprocessing](#video-preprocessing) |
 | One input, dual output | One Primary Surface drives the primary and secondary video encoders; each file has its own muxer and finalization, and the current secondary path defaults to 720P | [One input, dual output](#dual-output) |
@@ -108,8 +143,8 @@ Configuration and diagnostics: [Presets](#configuration-presets) · [Capability 
 | HDR Vivid recording | Selects P010 and the corresponding color space when device capabilities support HDR recording | [Camera capture and recording](#camera-recording) |
 | MP4/FLV muxing | Concurrently writes encoded audio and video; MP4 also stores rotation metadata | [Muxing](#muxing) |
 | Recording finalization | Waits for CameraKit, encoder EOS, muxer release, and output-fd closure before returning | [Recording stop flow](#recording-stop) |
-| Recent recording outputs | Primary/secondary playback entries with output size, measured FPS, video bitrate, and file size | [Recording statistics](#output-management) |
-| Device codec checks and reports | Checks the current size/rate combination, selects a codec name for ordinary recording, and exports diagnosis including recording counters | [Device diagnostics](#output-management) |
+| Recent recording outputs | Primary/secondary playback, basic completion state, and finalized-file metadata; measured FPS and bitrate remain in live diagnostics | [Recording statistics](#output-management) |
+| Device codec checks | Checks the current size/rate combination and selects a codec name for ordinary recording; recording diagnostics are excluded from device reports | [Device diagnostics](#output-management) |
 | Automated and device tests | Hypium covers deterministic logic; device tests cover codecs, output, synchronization, recording, and errors | [Testing](#testing) |
 
 Recording settings use a draft-then-apply flow. Pickers edit temporary values only. **Apply** writes the complete set to `CameraDataModel` and then runs the CameraKit profile check, while **Cancel** discards the draft. This keeps the value shown in the sheet aligned with the configuration that will be passed to Native when resolution, frame rate, or preprocessing is changed.
@@ -153,13 +188,20 @@ Recording also depends on device capability. The camera profile, encoder's suppo
 
 | Feature | Behavior | Details |
 |---|---|---|
-| Source and destination | Select one video from Files or Gallery; export a completed MP4 to either destination | [Transcoding](#transcoding) |
+| Source and destination | Select one or several videos from Files/Gallery; export completed MP4s individually or in a batch | [Transcoding](#transcoding), [Batch operations](#transcode-batch) |
 | Buffer processing | Decode to YUV, optionally downscale or convert to grayscale, and submit encoder input buffers | [Buffer path](#transcode-buffer) |
 | Surface connection | Decode directly to the encoder input Surface at the original dimensions | [Surface path](#transcode-surface) |
-| Output and progress | H.264/H.265, automatic/hardware/software encoder selection, VBR, progress and cancellation | [Task lifecycle](#transcode-lifecycle) |
+| GPU processing | SDR NativeImage/OpenGL crop, scale, letterbox and grayscale before encoder Surface input | [OpenGL path](#transcode-gpu) |
+| Synchronous/asynchronous scheduling | Both video codecs support synchronous queries or callback queues, with Buffer or Surface input | [Codec scheduling](#transcode-codec-mode) |
+| Encoding quality | Encoder selection, frame-rate cap, CBR/VBR and keyframe interval | [Quality settings](#transcode-quality) |
+| Processing preview | Choose a time and switch between source/processed thumbnails from the same decoded frame | [Preview](#transcode-preview) |
+| Sampling quality | Area downsampling and optional streaming low-pass audio conversion, with fast modes retained | [Sampling quality](#transcode-sampling) |
+| MP4 remux | Copy original video and one or all audio tracks without codecs; detect but report unsupported subtitle tracks | [Remux](#transcode-remux), [Audio](#transcode-audio) |
+| Output verification | Reopen MP4 for metadata checks; optionally decode samples near the start, middle and end and report failed PTS | [Lifecycle and validation](#transcode-lifecycle) |
 | Preflight and diagnostics | Source/track analysis, codec limits, stage timings and Buffer waits | [Diagnostics](#transcode-diagnostics) |
 | Audio policy | Selected original track, AAC-LC conversion, or no audio | [Audio pipeline](#transcode-audio) |
-| Results and storage | History, playback, report export, storage reserve and private-file cleanup | [Results](#transcode-results) |
+| Results and storage | History, playback, report export, storage reserve, private usage, per-item deletion and orphan-temp cleanup | [Results](#transcode-results) |
+| Implementation walkthrough | Page-to-worker flow, per-frame handoff, EOS, cancellation, remux and preview | [Function-level flow](#transcode-call-flow) |
 
 <a id="transcoding"></a>
 
@@ -167,19 +209,28 @@ Recording also depends on device capability. The camera profile, encoder's suppo
 
 The bottom navigation contains Playback, Library, Recording, Transcode, and Device. In Transcode, select a source with **Files** or **Gallery**, choose output settings, and press **Start transcoding**. On completion, use **Save to Files** or **Save to Gallery**. The source file is opened read-only.
 
-The page uses a separate `libtranscoder.so`; it does not start the Player or Recorder singleton. `TranscodeModel.ets` owns source selection, task state, and export, while `TranscodePage.ets` renders the controls. Index retains the model, so switching tabs preserves the running task and its result. Leaving the main page cancels its task; this sample does not register background transcoding.
+The page uses a separate `libtranscoder.so`; it does not start the Player or Recorder singleton. `TranscodeModel.ets` owns request configuration and task state. `TranscodePreviewController`, `TranscodeQueueRunner` and `TranscodeExportController` handle image lifetime/cancellation, queue progression and file export respectively; `TranscodePage.ets` renders the controls. Index retains the model across Tab changes. Leaving the main page cancels its task; this sample does not register background transcoding.
 
 | Setting | Available values and behavior |
 |---|---|
 | Codec / container | H.264 or H.265 in MP4; the device must provide the requested encoder |
-| Encoder input | Buffer or Surface; both use synchronous codec queries on a Native worker |
-| Output size | Original, or long edge capped at 1920, 1080, or 720 pixels; Buffer only |
-| Target bitrate | 2, 4, 8, or 16 Mbps, using VBR; measured bitrate can differ |
-| Grayscale | Buffer only; keeps luma and makes chroma neutral |
+| Encoder input | Buffer, direct Surface or OpenGL → Surface; synchronous queries or asynchronous callbacks |
+| Codec scheduling | Synchronous by default; asynchronous mode applies to both video decoding and encoding, and is saved with queue settings |
+| Output size | Original, or long edge capped at 1920, 1080, or 720 pixels; Buffer and GPU paths |
+| Target bitrate | 2, 4, 8, or 16 Mbps, with VBR or CBR; measured bitrate can differ |
+| Frame-rate cap | Source rate, 24, 30, 60 or 120 fps; never raises the source rate |
+| Keyframe interval | 1, 2, 3 or 5 seconds; placement remains encoder-dependent |
+| Scaling filter | Nearest/bilinear; area sampling for Buffer downscaling |
+| Grayscale | Buffer neutral chroma or GPU RGB luma conversion |
 | Encoder selection | Automatic, hardware or software; the checked codec name is also used to create the instance |
-| Audio | Select the first or a specific track: passthrough, AAC-LC at 128 kbps, or no audio |
+| Audio | Selected original track, configurable AAC-LC conversion or no audio |
+| Time range | Buffer and GPU paths; start time with an optional end defaulting to source end |
 
 The size limit describes the long edge, not the vertical resolution. A 1920 × 1080 source capped at 720 becomes 720 × 404; portrait video becomes 404 × 720. Dimensions are rounded down to even values for YUV 4:2:0. Smaller sources are not enlarged.
+
+Enter the start and end times in seconds at millisecond precision, for example `1.250`. Retain frames where `start <= PTS < end`; the demuxer seeks to a preceding sync frame and output PTS subtracts the selected start. Decoding continues to true source EOS to preserve reordered B frames, so short selections can still decode much of the source. Buffer and GPU paths support this selection; direct Surface and remux process the full file.
+
+Audio passthrough selects compressed packets by PTS, so cut precision depends on source packet lengths. AAC conversion trims decoded PCM samples before encoding. The last AAC-LC frame is padded to 1024 samples per channel when needed, adding less than one frame of tail silence.
 
 ```mermaid
 flowchart LR
@@ -189,6 +240,9 @@ flowchart LR
   Buffer --> Encoder[Video encoder]
   Decoder --> Surface[Encoder input Surface]
   Surface --> Encoder
+  Decoder --> Image[NativeImage external texture]
+  Image --> GPU[OpenGL crop / scale / letterbox / grayscale]
+  GPU --> Surface
   Encoder --> Mux[MP4 muxer]
   Demux --> Audio[Optional selected audio track: copy or AAC conversion]
   Audio --> Mux
@@ -200,13 +254,53 @@ flowchart LR
 
 #### Buffer path
 
-`TranscodeJob` selects the first video track, configures the decoder for NV12 output, and configures an NV12 Buffer encoder. The worker obtains decoded frames with synchronous output queries. `TranscodeFrameProcessor.h` reads each side's actual width, height, stride, and slice height; decoder and encoder padding do not have to match.
+`TranscodeJob` selects the first video track, configures the decoder for NV12 output, and configures an NV12 Buffer encoder. The worker obtains decoded frames through synchronous queries or asynchronous callback queues, according to **Codec scheduling**. Pixel processing and submission use the same code in both modes. `TranscodeFrameProcessor.h` reads each side's actual width, height, stride, and slice height; decoder and encoder padding do not have to match.
 
-The processor accepts 8-bit NV12, NV21, and I420 layouts and writes NV12. It uses nearest-neighbor downscaling, which keeps the example small and makes the per-frame CPU processing visible. For grayscale, luma is retained and chroma is filled with 128. This path has CPU read/write and copy costs; it is intended to demonstrate decoded-pixel processing rather than match Surface throughput or a production-quality resampler.
+The processor accepts 8-bit NV12, NV21 and I420 layouts and writes NV12. Nearest-neighbor is the default; bilinear and area modes offer different sampling costs and downscale quality (see [sampling](#transcode-sampling)). Grayscale retains luma and fills chroma with 128. This path reads, writes and copies pixels to demonstrate decoded-frame processing.
 
 Layouts are cached after the first frame and read again on a decoder output-format change. Same-size NV12 uses row copies for both Y and UV, with independent source/destination strides. Source padding is not copied. Only destination padding and grayscale UV need initialization, so normal visible pixels are no longer cleared and overwritten. Scaling, NV21 and I420 retain their conversion branches. There is no additional full-frame intermediate allocation, and decoder buffer ownership is not transferred to the encoder.
 
-Only one decoded frame is retained while waiting for encoder input. After the pixels have been submitted, the decoder output index is returned. The next pass drains encoded output before obtaining more input, keeping codec queues bounded. Input EOS stops feeding compressed samples; the worker continues until encoded output EOS. If a decoded frame contains both pixels and EOS, it submits the pixels first and sends an empty encoder EOS separately.
+Only one decoded frame is retained while waiting for encoder input. After the pixels have been submitted, an ordinary decoder output index is returned; EOS output is reclaimed when the decoder is destroyed. The next pass drains encoded output before obtaining more input, keeping codec queues bounded. Input EOS stops feeding compressed samples; the worker continues until encoded output EOS. If a decoded frame contains both pixels and EOS, it submits the pixels first and sends an empty encoder EOS separately.
+
+<a id="transcode-preview"></a>
+
+#### Same-frame before/after preview
+
+The geometry diagram shows crop bounds, output dimensions and padding. Choose a position within the selected range, then preview. One synchronous decoder captures the frame at or after the requested PTS and generates both original and processed thumbnails, each capped at a 640-pixel long edge. The UI switches between them and shows actual source time, crop/content dimensions, output size and algorithm. `TranscodePreviewController` owns both PixelMaps, request invalidation and disposal. Completion from a cancelled/disposed request releases any images it created.
+
+This is a pixel-processing preview for Buffer and GPU requests, computed at thumbnail dimensions; it does not preview compression, container rotation or HDR conversion. It shares the exclusive task lease and a 15-second timeout. Source/processing changes clear both images. After transcoding, source/result playback shortcuts compare actual files. The source shortcut is tied to the current result and is unavailable for historical results whose source authorization was not retained.
+
+<a id="transcode-sampling"></a>
+
+#### Choosing video and audio sampling quality
+
+Buffer video offers nearest-neighbor, bilinear and area sampling. Nearest is the fast default. Bilinear interpolates nearby luma/chroma samples. Area sampling integrates the source footprint of each output pixel with fractional edge weights, independently for Y and UV. This reduces aliasing when detailed 4K frames are reduced to 1080p or 720p. If an axis grows, area mode uses bilinear instead; equal-size NV12 keeps the exact row-copy path. The implementation respects crop bounds and independent stride/slice-height values and allocates no full-resolution intermediate frame.
+
+AAC conversion has separate **Fast linear** and **Low-pass downsampling** choices. The latter uses a 65-tap Blackman-windowed sinc filter with a cutoff at 94% of the output Nyquist limit. `TranscodeLowPassResampler` retains a bounded 67-frame stereo history and 32 source frames of lookahead across decoder Buffers. It processes already downmixed/upmixed S16LE frames. At EOS, edge extension drains the pending tail to exactly `ceil(inputSamples × targetRate / sourceRate)` samples; it does not append a filter-delay interval. AAC frame padding still applies afterwards. Equal-rate conversion and upsampling use the fast path.
+
+Both choices are saved in each queue item's quality snapshot. Higher quality costs CPU time; neither choice changes bitrate control or adds interpolation frames. The spectral regression check measures high-frequency alias rejection and low-frequency preservation rather than only checking output length.
+
+<a id="transcode-quality"></a>
+
+#### Frame rate, bitrate mode and keyframes
+
+The frame-rate cap is applied before CPU processing or Surface submission. Each PTS bucket at the requested rate retains at most one frame. Retained timestamps subtract the common source start offset and selected range start, preserving relative frame spacing; there is no duplication or playback-speed change. The encoder uses the lower of the source rate and selected cap. Dropped frames are counted separately, and a dropped frame carrying EOS still triggers encoder EOS.
+
+VBR is the default. CBR requests the codec's constant-bitrate mode but does not promise identical byte counts in each short interval. Preflight checks the selected encoder's mode, rate and bitrate limits; Configure remains the final check for combined settings. Keyframe interval is passed in milliseconds, not enforced by the application at exact timestamps.
+
+`TranscodeQualityModel.ets` holds these options, video codec scheduling and AAC settings. Queue entries store a separate named snapshot, so later edits do not alter queued tasks. Older entries use the existing defaults: synchronous video codecs, nearest-neighbor, source fps, VBR, two-second keyframe interval, source audio layout and 128 kbps AAC.
+
+<a id="transcode-codec-mode"></a>
+
+#### Synchronous and asynchronous codecs
+
+The scheduling selector is independent of Buffer/Surface input. `TranscodeRequest.codecMode` is `0` for synchronous queries and `1` for asynchronous callbacks; omitted values keep the synchronous default. Video decoding/encoding and AAC decoding/encoding use the selected mode; processed-frame preview always creates a synchronous decoder, and remuxing does not create codecs. The NAPI Promise runs a Native worker in either mode; a Promise by itself does not enable asynchronous codec callbacks.
+
+`RegisterCodecCallbacks()` registers `OH_AVCodecCallback` on both codecs before configuration and Prepare. Asynchronous mode sets `OH_MD_KEY_ENABLE_SYNC_MODE` to `0` and does not call video Query/GetInputBuffer/GetOutputBuffer APIs. `onNeedInputBuffer` and `onNewOutputBuffer` pass their borrowed Buffer/index to separate decoder/encoder input/output queues. The callbacks do not read files, copy pixels, write the muxer, submit input or free output. `AcquireCodecBuffer()` lets the worker consume those queues while keeping the same processing, backpressure and EOS rules as synchronous mode.
+
+Format-change markers are ordered with output events. The callback-scoped `OH_AVFormat *` is not retained: the worker reads its own current description, invalidates decoded layouts, or starts the muxer from actual encoder output metadata. Each queue is capped at 128 events; overflow fails the task instead of silently dropping a borrowed output. Codec errors retain the first error and its decoder/encoder origin, including when no buffer arrives.
+
+When idle, the asynchronous worker waits on a condition variable for up to 2 ms, so audio callback queues and storage checks still advance. A revision captured before pumping avoids losing a callback arriving just before the wait. Cancel closes the queues and wakes the worker; cleanup rejects late events before stopping the codecs and keeps callback contexts alive until both codecs have been destroyed. Buffers still borrowed on failure or cancellation are invalidated by Stop/Destroy, not individually freed from a callback.
 
 <a id="transcode-surface"></a>
 
@@ -214,25 +308,66 @@ Only one decoded frame is retained while waiting for encoder input. After the pi
 
 After configuring the encoder, the job gets its input Surface before `Prepare()` and passes that window to `OH_VideoDecoder_SetSurface()`. Decoded output is rendered to the encoder Surface; the application does not read or copy its pixels. Decoder output EOS triggers `OH_VideoEncoder_NotifyEndOfStream()`, and encoded output is still drained before finalization.
 
-This path keeps the original dimensions. Selecting Surface resets the size limit and grayscale option and disables those controls. It does not silently route a CPU filter through Surface. The container rotation is preserved in the output MP4 while decoder rotation is set to zero, avoiding rotation twice. Cleanup destroys the decoder first, then the encoder and its window reference.
+This path keeps the original dimensions. Selecting Surface resets size and filter, turns off grayscale and the time range, and disables CPU processing, processed-frame preview and range controls. Frame-rate limiting remains available because frames can be returned without rendering. Container rotation is preserved while decoder rotation is zero, avoiding double rotation. Cleanup destroys the decoder first, then the encoder and its window reference.
+
+<a id="transcode-gpu"></a>
+
+#### SDR processing with OpenGL
+
+Select **OpenGL processing → Surface** to use this independent path:
+
+```text
+decoder Surface → NativeImage external texture → OpenGL crop/scale/letterbox/grayscale
+    → encoder input Surface → encoded output → MP4
+```
+
+`ConnectSurface()` first obtains the configured encoder's input window. `TranscodeGpuProcessor` creates an EGL context/window surface, shader program, external texture and NativeImage on the transcode worker. The decoder receives the NativeImage producer window before Prepare/Start. The processor shares small EGL/shader utilities under `common/graphics`; it has no dependency on the player VideoSink or its lifecycle.
+
+For each retained frame, `SubmitGpuFrame()` saves the rebased PTS and renders the decoder index to NativeImage. At most one rendered frame waits for processing. While the frame-available notification is pending, the job keeps draining encoder output and advancing audio. The callback only increments an atomic counter. The worker calls `UpdateSurfaceImage()`, applies the NativeImage texture matrix and the shared `PlanGeometry()` crop, clears letterbox bars, draws the content viewport, sets the presentation timestamp in nanoseconds and swaps to the encoder. It uses nearest or bilinear texture filtering; area sampling remains a Buffer option.
+
+A data-bearing EOS frame is drawn before encoder EOS is sent. Empty EOS skips drawing and is reclaimed when the decoder is destroyed. GPU output PTS is already rebased and is not shifted a second time during muxing. Stop/Destroy ends decoder use first; then GPU work completes, the listener is removed, NativeImage and GL/EGL resources are released, and finally the encoder and window reference are destroyed.
+
+The source color checks reject HDR Vivid, PQ/HLG and unsupported HEVC profiles. GPU processing also rejects explicit non-BT.709 SDR primaries, transfer functions or matrix coefficients; missing/unspecified descriptors use the BT.709 working-space assumption. The encoder input window is RGBA8888 tagged BT.709 full-range and retains its existing allocation usage plus GPU rendering. NativeImage performs input YUV-to-RGB sampling; this implementation adds no general color-space conversion. It does not implement tone mapping or preserve dynamic HDR metadata. A mid-stream dimension change fails rather than reusing stale crop geometry.
+
+EGL/NativeImage/Surface initialization and frame-processing failures fail the task; selecting another path requires a new request. Window-buffer dequeue waits use a 100 ms timeout. The usual stall detector covers a missing frame notification. These bounds do not measure GPU execution latency. A zero CPU-copy byte count means that the application does not read/copy YUV pixels, not that processing is free.
+
+The preview button still uses the CPU processor on the same chosen frame, including in GPU mode. It verifies the requested geometry and basic effect, while the generated file is needed to judge GPU color conversion, codec behavior and compression.
+
+<a id="transcode-remux"></a>
+
+#### Full-file MP4 remux
+
+**Remux original streams** reads the first video track and an optional selected audio track; it can also copy all audio tracks. Each source description is added to the MP4 muxer, then compressed samples and packet attributes are copied in per-track order. Audio and video subtract the same source start offset before muxing. It creates no codecs and performs no pixel copy. AddTrack determines MP4 compatibility; there is no hidden re-encoding fallback. Rejected audio requires no-audio mode or normal transcoding with AAC conversion.
+
+Remux covers the whole file. Size changes, crop/padding, grayscale, filtering, frame-rate changes, time cuts and AAC conversion are unavailable; switching operation resets incompatible controls. Codec, bitrate and keyframe controls are hidden because they cannot change copied streams. Additional video tracks and attachments are not copied. Source subtitle tracks are reported but not copied: the documented native MP4 muxer API exposes audio/video tracks only, so this sample does not attempt to write an unsupported subtitle track. HDR is not rejected merely for being HDR, but compressed copying does not guarantee preservation of every format-specific HDR metadata item through the muxer.
+
+The worker reuses one 32 MiB video packet buffer and one 1 MiB audio packet buffer; larger packets fail rather than growing an unbounded queue. Cancellation, private `.mp4.pending` output, storage reserve, finalization, validation and export share the job lifecycle. `TranscodeOperations.cpp` separates remux, preview and PTS frame selection from codec initialization.
 
 <a id="transcode-lifecycle"></a>
 
 #### Task lifecycle, export, and limits
 
-The encoder's actual output description supplies the new video track. Source codec configuration cannot describe newly encoded H.264/H.265 data. Some devices omit MIME and other required muxing fields from the output description, so the track format is completed with the destination MIME, visible dimensions, and frame rate before adding it. Other encoder-provided configuration is preserved. Original audio uses the selected track's description and compressed samples. If MP4 rejects that format, retry with AAC conversion or no audio. Additional video/audio tracks, subtitles, and attachments are not copied.
+The encoder's actual output description supplies the new video track. Source codec configuration cannot describe newly encoded H.264/H.265 data. Some devices omit MIME and other required muxing fields from the output description, so the track format is completed with the destination MIME, visible dimensions, and frame rate before adding it. Other encoder-provided configuration is preserved. Re-encoding keeps one selected audio track using its source description and compressed samples. If MP4 rejects that format, retry with AAC conversion or no audio. Remux can keep one or all audio tracks. Additional video tracks, subtitles, and attachments are not copied.
 
 Native duplicates the input/output descriptors before queueing its asynchronous work. The job owns those duplicates and closes them after releasing the codecs and muxer. Status polling every 250 ms updates media progress, encoded frame count, video payload bytes, and output dimensions. The byte count excludes audio and MP4 overhead. A 30-second interval with no pipeline progress fails the task; cancellation is checked between codec operations.
 
-Output is first written to `filesDir/transcodes/transcoded_<timestamp>.mp4.part`. Only after output EOS, successful muxer finalization, and file flush is it renamed to `.mp4`. Cancellation and failure remove the incomplete file. Export then copies the complete file to a URI authorized by the system save dialog. It requests no broad media-write permission, and a failed export retains the private copy for retry. Completed private files and reports remain available through recent transcodes and the cleanup action.
+`ReadSourceMetadata()` reads `OH_MD_KEY_START_TIME` from the source description. A positive source start becomes the shared timestamp origin; a missing or nonpositive value uses zero. This matters for MPEG-TS files: audio starting at 1,405,333 microseconds and video at 1,440,000 microseconds should become 0 and 34,667 microseconds, keeping their relative offset without adding about 1.4 seconds to MP4 duration. Buffer encoding subtracts the origin before submitting encoder input; Surface encoding and remuxing do so before muxing. AAC conversion also rebases PCM timestamps when processing the full file. Range selection remains relative to the beginning of the file; `ConfigureTimeRange()` adds the source origin when comparing against raw decoder PTS. Sources with a positive origin are decoded from the beginning for range selection: an approximate TS seek can land on a non-keyframe even with `PREVIOUS_SYNC`. This preserves reference frames at the cost of extra decoding. Other sources still seek using file-relative time.
 
-This implementation accepts SDR input. It rejects HDR Vivid, PQ/HLG, and HEVC profiles outside Main because HDR transfer, 10-bit processing, and dynamic metadata preservation are not implemented. It does not turn an HDR input into an unmarked SDR file. Codec availability, supported dimensions, and synchronous Surface support still depend on the device; native `Configure()` is the final check.
+Output is first written to `filesDir/transcodes/transcoded_<timestamp>.mp4.pending`. After output EOS, successful muxer finalization and file flush, Native reopens the MP4 and checks positive duration, track count, audio/video MIME and video dimensions. Structural failures prevent publication. It also compares selected duration, rotation, available source color descriptors and requested audio rate/channel count. Duration tolerance is the greater of 250 ms and two output-frame intervals. When the video and an audio track both provide start timestamps, each audio/video start difference over 100 ms is reported with its track ordinal. The optional **Decode-check output samples** setting reopens the output and, near the start, middle and end, seeks to the previous sync frame and decodes through the target PTS. It checks that decoded PTS is nondecreasing and that a frame falls within two nominal frame intervals of the target, with a tolerance between 100 ms and 2 s. The report records the target PTS, nearest decoded PTS and tolerance. A missing nearby frame produces a warning. A decoder Stop or Destroy error is recorded separately and leaves the validated MP4 staged for publication after restart.
 
-`tests/native/TranscodeFrameProcessorTest.cpp` covers fit sizing, independent stride/slice padding, chroma order, grayscale, short buffers and the same-size fast path. `TranscodeDiagnosticsTest.cpp` checks bounded sampling and wait spans. `TranscodeAudioPipelineTest.cpp` uses fake codecs to check PCM framing, backpressure, format events, the first packet, padded tail, EOS and failure cleanup. `tests/host/TranscodeModels.test.cjs` checks inspection races, task exclusion, cancellation, cleanup and reports. These checks do not replace real-device codec scheduling, output playback, Files or Gallery export verification.
+Metadata or sample-decode differences produce a warning rather than deleting a structurally valid file. The result card, TXT and session reports retain the details. Missing source metadata is not invented; unavailable track-start data does not imply synchronization. Sampling checks only three positions; it does not decode the full result, prove every frame is present or establish end-to-end A/V synchronization. Cancellation and failure remove incomplete files. Export copies the completed file to a URI authorized by the system dialog without broad media-write permission. Failed export retains the private copy for retry.
+
+PQ/HLG, HDR10, HDR Vivid, BT.2020 10/12-bit transfer characteristics and HEVC Main 10 re-encoding are rejected. The current pipeline cannot verify high-bit-depth Surface negotiation or guarantee color and HDR metadata preservation; codec profile support alone is not enough to establish a safe path. Preview does not simulate HDR color processing. HEVC profiles that cannot be identified are also rejected rather than treated as SDR. Other SDR inputs are checked against their color description and device capabilities. Full-file remux has the separate limits described above. Codec and Surface support still depends on the device; native `Configure()` is the final check.
+
+`tests/native/TranscodeFrameProcessorTest.cpp` covers fit sizing, independent stride/slice padding, chroma order, grayscale, short buffers and the same-size fast path. `TranscodeDiagnosticsTest.cpp` checks bounded sampling and wait spans. `TranscodeAudioPipelineTest.cpp` uses fake codecs to check PCM framing, backpressure, format events, the first packet, padded tail, EOS and failure cleanup. `TranscodeCodecCallbacksTest.cpp` checks four isolated channels, format/EOS ordering, borrowed buffers, queue limits, error origin, cancellation and late callbacks. `tests/host/TranscodeModels.test.cjs` checks inspection races, task exclusion, cancellation, cleanup, reports, legacy queue compatibility and scheduling restoration. These checks do not replace real-device codec scheduling, output playback, Files or Gallery export verification.
+
+The AAC pipeline test also checks declared 5.1 side/rear channel order, downmix coefficients and rejection when a six-channel layout is unspecified.
 
 <a id="transcode-diagnostics"></a>
 
 #### Media analysis, codec checks and stage diagnostics
+
+`TranscodeQualityTest.cpp` checks bilinear luma/chroma, area downsampling, exact same-size copying, buffer bounds and PCM counts across 64 rate/channel/filter combinations. Spectral tests check alias suppression, passband amplitude and short low-pass tails. Audio pipeline tests cover selected output layouts, output-sample PTS, fractional tails and timestamp gaps. Model tests cover quality snapshots, incompatible restored settings, preview cancellation during PixelMap creation, queue pause/failure policy and partial batch export. These host checks do not establish device-specific remux compatibility, encoded picture quality or real A/V synchronization.
 
 Source selection and output-setting changes trigger an asynchronous Native inspection. It reports source MIME, dimensions, frame rate, duration, audio tracks and target dimensions. Checks cover decoder and encoder size/frame-rate combinations, encoder bitrate limits and NV12 Buffer input. A hardware/software choice does not silently fall back to another category. The capability name is also used to create the codec. Inspection starts no codecs; checks run again at launch, and Configure, Prepare and Start remain the final authority.
 
@@ -247,7 +382,7 @@ The running result shows average output fps, processed media time divided by ela
 | mux | Video or passthrough-audio sample write call |
 | audio | One AAC pipeline pass (queries, PCM framing and audio writes), or original-audio sample reads |
 
-Each bucket has call count, total, average, maximum and P95 over the most recent 256 calls. These are application-thread wall times, not hardware execution latencies or an additive end-to-end frame latency. Buffer waits are measured separately across unsuccessful nonblocking Query polls until that channel next returns a result: decoder output, encoder input and encoder output. Wait intervals can overlap and include time spent on other pipeline work.
+Each stage displays call count, total, average, maximum and P95 over its latest 256 samples. Decoder-output, encoder-input and encoder-output waits are listed separately. See [metric definitions](#diagnostic-definitions) for windows, units and overlapping intervals; adding these call durations does not yield hardware frame latency.
 
 The report distinguishes video payload bytes, audio output bytes, actual file size and visible destination-pixel bytes written by the processor. Pixel bytes exclude padding and are not measured memory bandwidth. Surface video has no application CPU pixel copy, so that counter stays zero.
 
@@ -255,31 +390,48 @@ The report distinguishes video payload bytes, audio output bytes, actual file si
 
 #### Audio selection and AAC conversion
 
-The default copies the first audio track; a specific track can also be selected. Entries show container track number, MIME, channels and sample rate. No-audio mode selects no audio track, creates no audio codec and adds no audio muxer track.
+Normal re-encoding copies the first audio track by default, or one selected track. Remux can copy the first, one selected or all audio tracks. Entries show container track number, MIME, channels and sample rate. No-audio mode creates no audio codec and adds no audio muxer track. Subtitle tracks are reported when found, but are not written to MP4 because the documented native muxer API accepts audio/video tracks only.
 
-Passthrough remuxes compressed samples. AAC conversion uses separate synchronous audio decoder/encoder instances and requests interleaved S16LE PCM. It preserves the source sample rate and mono/stereo channel count. There is no resampling or multichannel downmix. Unsupported capability or an unexpected decoded PCM layout fails explicitly rather than silently changing the configuration.
+Passthrough remuxes compressed samples. AAC conversion uses separate audio decoder/encoder instances in the selected synchronous or asynchronous mode and requests interleaved S16LE PCM. Output rate follows the source or uses 44.1/48 kHz; output channels follow the source where supported or use mono/stereo. Six-channel input defaults to stereo output and requires the user to declare 5.1 side or 5.1 rear channel order. The source format does not expose a reliable layout through the SDK key used for encoder configuration, so channel count alone is not treated as proof of speaker order. The selection is an explicit assumption and does not verify decoded order; missing or unsupported layouts fail before codec startup. Bitrate choices are 64, 128 and 192 kbps. Capability inspection uses the selected output values. Unsupported capability or an unexpected decoded PCM format fails explicitly.
 
-Decoder PCM buffers need not match AAC frame lengths. TranscodeAudioPipeline holds at most one borrowed decoded output and one AAC-LC PCM frame. It submits 1024 samples per channel, calculating PTS from source PCM timestamps and consumed sample counts. A short final frame is zero-padded, adding less than one AAC frame of tail silence; an empty EOS follows separately. Encoded output must drain to EOS even after compressed input ends.
+**Codec scheduling** controls video and AAC together. Audio owns a separate `TranscodeCodecCallbacks` instance, so its events do not share the video queues. Callbacks enqueue borrowed Buffers and their indices; the transcode worker performs media processing.
 
-The AAC encoder uses AAC-LC at 128 kbps. Muxing starts only after video and AAC output descriptions are ready; the first audio packet is retained while waiting. Backpressure does not build an unbounded application PCM queue. Cancellation/failure releases both audio codecs. Multiple output audio tracks, subtitle remuxing, loudness processing and gapless tail trimming are not implemented.
+| Stage | Synchronous entry | Asynchronous entry |
+|---|---|---|
+| Feed compressed audio | `FeedSync()` queries/gets decoder input | `FeedAsync()` consumes decoder input callbacks |
+| Obtain PCM | `DecodeSync()` queries/gets decoder output | `DecodeAsync()` consumes decoder output callbacks |
+| Submit AAC input | `EncodeSync()` queries/gets encoder input | `EncodeAsync()` consumes encoder input callbacks |
+| Write AAC output | `DrainSync()` queries/gets encoder output | `DrainAsync()` consumes encoder output callbacks |
+
+Both modes share PCM framing, resampling, timestamps, first-packet retention and muxing, while Buffer acquisition stays visible in separate methods. Format markers retain queue order. Callback errors identify the decoder or encoder. Failure/cancellation closes event queues before codec Stop/Destroy and keeps callback contexts alive until Destroy returns, rejecting late callbacks. Frame preview stays synchronous; passthrough remuxing creates no codecs.
+
+Decoder PCM buffers need not match AAC frame lengths. `TranscodePcmConverter.h` supports fast linear interpolation and optional [low-pass downsampling](#transcode-sampling), retaining state across Buffers. Mono-to-stereo duplicates samples; stereo-to-mono averages channels. For user-declared 5.1 PCM, front-center and the two surround channels are mixed into left/right at -3 dB, LFE is omitted, and the result is clamped to S16LE before resampling. The selected source layout is saved with queue settings, reset when the source or track changes, and shown in the session configuration. The converter accepts interleaved S16LE mono, stereo and either standard 5.1 order; it does not mix arbitrary multichannel layouts.
+
+`TranscodeAudioPipeline` retains one borrowed decoded output and one 1024-sample-per-channel AAC-LC assembly frame. Output PTS uses the first retained PCM timestamp and an integer output-sample clock. Source timestamp discontinuities greater than the larger of 2 ms and two source sample intervals fail explicitly instead of silently closing gaps. EOS flushes the fractional resampling tail by holding the last source sample, then zero-pads a short final AAC frame. Tail silence remains shorter than one AAC frame; an empty EOS follows separately and encoded output drains to EOS.
+
+Muxing starts only after video and AAC descriptions are ready; the first audio packet is retained while waiting. Backpressure does not build an unbounded PCM queue. Cancellation/failure releases both audio codecs. Re-encoding does not produce multiple audio tracks. Subtitle muxing, loudness processing and gapless tail trimming are not implemented.
 
 <a id="transcode-results"></a>
 
 #### Results, history and storage protection
 
-Completed results can be played, exported again or saved as a TXT diagnostic report. Recent transcodes are restored from private task reports across application restarts. The list shows the latest 100 reports without automatically deleting older video files. A history card loads that result; successful results offer playback, while failures/cancellations retain final diagnostics. JSON is written to a pending file, flushed and renamed. Exported TXT excludes source URI, source filename and absolute paths; local history retains the title for identification.
+If a completed MP4 has no readable task report, Transcode History shows a recovered entry for that file. Open the entry to check its video metadata, then play or export the MP4. The result stays in the app's private directory and the history scan lists each result ID once. Video export closes each destination once. If closure cannot be confirmed, the app asks for a restart and leaves the rest of the batch unattempted.
 
-Before launch, output size is estimated from duration, target video bitrate and an audio budget, with 15% headroom. VBR makes this an estimate, not a bound. Native checks free space at startup and every second, keeping a 64 MiB reserve. Low space fails the task and removes the incomplete file. Export also checks local space for another complete copy. Provider/cloud destinations may not expose free-space information, so copy can still fail; the private result remains available for retry.
+When an earlier metadata check finishes after you select another history item, the result panel keeps your latest selection. If deletion removes the video but leaves a readable report, the report remains available for TXT export and the video is removed from playback and the completed queue. TXT export checks file closure again when you return from the save dialog. If a close is still unconfirmed, export leaves the destination contents intact and asks you to restart the app.
+
+Completed results can be played, exported again or saved as a TXT diagnostic report. Recent transcodes are restored from private task reports across application restarts. The list initially loads the latest 100 reports and can page through older entries; it does not automatically delete older video files. The page displays private transcode storage usage and the count of incomplete files. Each history item can delete its private video and report; a separate action cleans only orphan `.part` and `.json.pending` files. Deletion accepts exact app-managed filenames and does not affect source files or exported copies. A history card loads that result; successful results offer playback, while failures/cancellations retain final diagnostics. JSON is written to a pending file, flushed and renamed. Exported TXT excludes source URI, source filename and absolute paths; local history retains the title for identification.
+
+Before launch, re-encoded size is estimated from duration, target video bitrate and an audio budget, with 15% headroom. The AAC budget covers at least the selected bitrate. Remux uses source file size plus 15% at Native launch; the preflight UI leaves this estimate unknown. These are estimates, not bounds. Native checks free space at startup and every second, keeping a 64 MiB reserve. Low space fails the task and removes the incomplete file. Export checks local space for another complete copy. Provider/cloud destinations may not expose free-space information, so copy can still fail; the private result remains available for retry.
 
 Transcoding requires idle playback/recording and acquires its task marker before asynchronous file operations. New playback, recording and cleanup are blocked while it runs. Paused playback still owns resources and must be stopped first. Cancellation releases the marker only after Native exits, descriptors close and the report is saved. Other user tasks are never forcibly stopped.
 
-Cleanup requires confirmation and scans only generated MP4, part and report filenames in the private transcodes directory. Directory/file types are checked; symlinks and arbitrary external paths are rejected. Source files and exported videos are untouched. Running/exporting tasks block cleanup, while abandoned part files from a forced exit can be removed when idle.
+File management scans only generated MP4, part and report filenames in the private transcodes directory. Per-item deletion and orphan cleanup require confirmation. Directory/file types are checked; symlinks and arbitrary external paths are rejected. Source files and exported videos are untouched. Running/exporting tasks block deletion and cleanup, while abandoned part files from a forced exit can be removed when idle.
 
 ### Preview
 
-| Playback | Media library | Recording | Start recording | Transcoding |
-|---|---|---|---|---|
-| ![Playback](screenshots/playback-main.png) | ![Media library](screenshots/media-library.png) | ![Recording](screenshots/recording-preview.png) | ![Start recording](screenshots/recording-started.png) | ![Transcoding settings](screenshots/transcoding-page.png) |
+| Playback | Media library | Recording | Transcoding |
+|---|---|---|---|
+| ![Playback](screenshots/playback-main.png) | ![Media library](screenshots/media-library.png) | ![Recording](screenshots/recording-preview.png) | ![Transcoding settings](screenshots/transcoding-page.png) |
 
 The transcoding screen shows source selection, codec, Buffer/Surface input, size limit, target bitrate, grayscale, and audio preservation. See [Video Transcoding](#transcoding) for the processing paths and export flow.
 
@@ -313,7 +465,7 @@ A failed playback no longer collapses into a single “invalid file” message. 
 
 The recording page creates one CameraKit encoder input Surface. Native creates a Primary encoder and, when supported, a Secondary encoder derived from the Primary. Each output has its own Muxer and file descriptor. The secondary path defaults to a lower resolution and is useful for preview or upload; the primary path keeps the configured recording size.
 
-Both paths count successfully muxed video frames and bytes. Measured FPS and average video bitrate use the output PTS interval rather than the configured camera rate. After `stopEndNative()` finishes EOS and Muxer cleanup, the page reads these counters and file sizes before closing the descriptors. Recent recordings save the two playback entries and summaries when a nonempty primary file and a positive recording duration are available. The diagnostic report also includes the latest recording counters and failure, retained until the next recording initialization. Byte counts in that report describe video samples, not the complete container file.
+Both paths count successfully muxed video frames and bytes. Measured FPS and average video bitrate use the output PTS interval rather than the configured camera rate. After `stopEndNative()`, `RecordingSessionController` checks that the current session reports `native.released`. It then closes the output descriptors, reads the final diagnostics, and checks the metadata of the closed files. Recent recordings save the available primary and secondary file entries. Detailed recording diagnostics are shown during recording and are not persisted after finalization.
 
 #### Combination checks for the active configuration
 
@@ -347,9 +499,9 @@ Check current combination queries candidate codecs by MIME and any selected code
 
 #### Correlating diagnostics by session ID
 
-Each playback or recording initialization creates a session ID shared by the requested configuration, system log, and Dump `.session.txt` metadata. Reports separate requested settings from configured or observed output. Playback records the final path, dimensions, and software fallback. Recording reads the encoder output description and keeps measured FPS/bitrate statistics separate. Missing output-description fields remain unavailable instead of being filled with requested values.
+Each playback or recording initialization creates a session ID shared by the requested configuration, system log, and Dump `.session.txt` metadata. Shareable session reports cover playback and transcoding. Playback records the final path, dimensions, and software fallback. Recording configuration and output details are available in its live diagnostic panel, not in the session report list. Missing output-description fields remain unavailable instead of being filled with requested values.
 
-The configuration summary excludes descriptors, URIs, file names, and absolute paths. Playback retains up to 128 timeline events; recording separately retains the last 128 parameter changes with session-relative time, stream, request, and return code. The latest playback and recording snapshots remain available after completion and are replaced at the next initialization. This is not a persistent session-history database. Users should still review the device and media information in the full report before sharing it.
+Playback retains up to 128 timeline events. Recording timeline and parameter-change details are limited to the active recording diagnostic view and are not shared or retained after finalization. Recording history keeps only the file associations and basic result information needed to reopen a result.
 
 <a id="dump-sessions"></a>
 
@@ -371,37 +523,63 @@ Playback and recording Dumps default to a per-file limit of 256 MiB or 30 second
 
 #### Page and controller decomposition
 
-`Index.ets` keeps page state and builders, while flow-specific work moves into controllers:
+`Index.ets` composes the main tabs, supplies settings and the playback Surface, and connects UI events to the controllers. The startup paths run through these ArkTS owners before reaching the Native modules.
+
+```mermaid
+flowchart TD
+  Index["Index.ets (tab state and UI events)"]
+  Index --> Flow["PlaybackFlowController (start, stop and queue continuation)"]
+  Flow --> Runtime["SystemPlaybackFlowRuntime (platform calls)"]
+  Runtime --> Startup["PlaybackStartupController (input file and task lease)"]
+  Startup --> Player["libplayer.so"]
+  Index --> Launch["RecorderLaunchController (launch and route handoff)"]
+  Launch --> Output["RecorderOutputController (output files and Native initialization)"]
+  Launch -->|route succeeds, descriptors transfer| RecorderPage["Recorder.ets (camera and recording UI)"]
+  RecorderPage --> Recording["RecordingSessionController (pause, stop and file closure)"]
+  RecorderPage --> Camera["CameraSessionController (camera session and streams)"]
+  Output --> Recorder["librecorder.so"]
+  Recording --> Recorder
+  Index --> TranscodePage["TranscodePage.ets (transcode controls)"]
+  TranscodePage --> TranscodeModel["TranscodeModel (settings, queue and result state)"]
+  TranscodeModel --> Execution["TranscodeExecutionController (preflight, execution and output publication)"]
+  Execution --> Transcoder["libtranscoder.so"]
+```
+
+`PlaybackStartupController` owns the read-only input descriptor, playback lease, Native startup and completion reporting. Failed initialization that is still releasing Native resources keeps the descriptor and lease until completion. `ConfigurationController` loads/saves settings and reads presets; the page checks whether it may still apply an asynchronous load. `RecorderCapabilityController` checks camera profiles and preserves the audio setting when falling back to another profile.
+
+`TranscodeJob.cpp` keeps task progression and snapshots. `TranscodeInitialization.cpp` opens sources and configures tracks/codecs, `TranscodeFramePipeline.cpp` feeds/drains frames and copies audio, and `TranscodeFinalization.cpp` validates output and releases resources. The codec layer retains separate synchronous-query and asynchronous-callback interfaces.
+
+Other controller responsibilities:
 
 - `SeekPreviewController` handles throttling, request generations, and PixelMap release;
 - `PlaybackQueueController` owns queue paths, current index, and repeat/random selection;
 - `RecorderLaunchController` owns media asset creation, primary/secondary descriptors, native initialization, route transition, and failure cleanup;
-- `RecorderVideoSession.cpp` groups encoder, preprocessing, dual-output Muxer, and Dump setup.
+- `recorder/core/RecorderVideoSession.cpp` groups encoder, preprocessing, dual-output Muxer, and Dump setup.
+- `PlaybackSubtitleController` owns subtitle loading and cue lookup; `PlaybackControlsController` owns the auto-hide timer;
+- `PlaybackWindowController` owns fullscreen orientation and system-bar changes; `PlaybackAudioController` owns track selection and mute state;
+- `PlaybackAbLoopController` owns A-B markers, its monitor timer, and seek generation checks;
+- `PlayerViewport` owns the stable XComponent surface, status overlay, HDR/subtitle overlay, and diagnostics overlay; `PlayerPage` owns the gesture layer composition;
+- `TranscodeExecutionController` runs the preflight and Native task from a fixed request snapshot. It closes the input and output files, publishes the MP4 once closure is confirmed, and records the outcome.
+- `TranscodeHistoryController` owns history pagination, storage totals, and request invalidation. `TranscodeHistoryPanel` observes it through `@ObjectLink`.
+- `recorder/output/audio/RecorderAudio.cpp` groups audio encoder creation, PCM input and AAC output; sync queries and async callback consumption remain separate methods.
+- `recorder/output/video/RecorderVideoOutput.cpp` handles primary video output and PTS conversion; `recorder/output/video/RecorderSecondaryOutput.cpp` keeps the secondary sync/async acquisition loops separate. `recorder/diagnostics/RecorderDiagnostics.cpp` reads the normalized timestamps and updates statistics without changing media data.
+- `recorder/core/RecorderRelease.cpp` owns EOS submission, drain waits and teardown. `recorder/core/RecorderWorker.h` catches encoding-worker creation failures and joins each worker after its exit condition has been signalled.
+
+Native modules use the same responsibility-based layout as the player: `core/` coordinates sessions, `napi/` handles the ArkTS boundary, and `diagnostics/` holds measurements. Recording separates camera Buffer input in `input/video/`, audio workers in `output/audio/`, video output in `output/video/`, and bitstream saving in `output/dump/`. Transcoding keeps codec acquisition and callbacks in `codec/`, audio/video processing in `process/`, and finalized-file checks in `output/`. Synchronous and asynchronous examples remain separate entry points.
 
 `SettingsDraftModels.ets` now owns playback and recording drafts. Two `@Observed` models load, validate, and apply settings; Index keeps two `@State` draft objects rather than dozens of separate fields. Pickers update object properties, child components receive the matching `@Prop` values, and draft changes invalidate the old capability result. Only Apply writes the applied models. Preset restoration and cancellation reuse the same draft-loading methods.
 
-Persistence, capability explanations, Dump file operations, and runtime recording controls live in `ConfigurationStore`, `ConfigurationFeedback`, `DumpFilesModel`, and `RecorderLiveParameters`. Page builders remain responsible for composition rather than Preferences or deletion logic, and UI components never receive live codec pointers.
+Persistence, capability explanations, Dump file operations, and runtime recording controls live in `ConfigurationStore`, `ConfigurationFeedback`, `DumpFilesModel`, and `RecorderLiveParameters`. Page builders compose the UI. Models handle Preferences and file deletion; UI components do not hold live codec pointers. The playback page keeps the `XComponentController` in `Index.ets` and passes it to `PlayerViewport`; changing tabs or opening a sheet therefore does not create a second surface controller.
 
-Playback continues to use `PlayOptions`; recording start now returns a success flag that the page checks. Descriptor ownership moves to the recorder page only after the route succeeds; failed initialization or routing closes descriptors in the launch controller. `Recorder.ets` retains camera lifecycle, start/stop controls, file closure, history saving, and statistics display. Encoder and Muxer setup belongs to the Native session file.
+Playback uses `PlayOptions`; recording start returns a success flag that the page checks. Descriptor ownership moves to the recording session only after routing succeeds; failed initialization or routing closes descriptors in the launch controller. `Recorder.ets` displays state and coordinates camera, diagnostics and segment controllers. `RecordingSessionController` owns pause/finalization ordering, descriptor closure and history saving. Encoder and Muxer setup belongs to the Native session file.
 
 ### Usage
 
-Playback does not require camera or microphone permission. Camera and microphone permissions are requested only when the user taps **Record**. The MP4 or FLV container is selected through **Container format** in recording settings; MP4 is the default.
+When the user taps **Record**, the app checks camera permission. It also checks microphone permission if audio recording is enabled. The default container is MP4. Choose FLV in **Container format** if needed.
 
 If a permission is denied, the system may prevent the application from showing the same ordinary runtime-permission dialog again. The sample therefore calls `requestPermissionOnSetting()` to open the permission settings dialog and guide the user through granting the missing permission.
 
-Push a media file to File Manager:
-
-```text
-hdc file send xx.mp4 storage/media/100/local/files/Docs
-```
-
-Push a media file to Gallery and trigger a media scan:
-
-```text
-hdc file send xx.mp4 storage/media/100/local/files
-hdc shell mediatool send /storage/media/100/local/files/xx.mp4
-```
+Transfer a test clip to File Manager or Gallery using the device's file transfer options. Use the corresponding picker in the app to grant access.
 
 #### Playback
 
@@ -448,9 +626,15 @@ Automated tests are located in `entry/src/ohosTest/ets/test` and use Hypium to c
 - playback state, speed, track, time, and seek-boundary formatting;
 - source, audio/video track, decoder, and raw Format panel formatting;
 - playback, recording, container, dump, and NativeWindow transform configuration;
-- playback modes, bounded recovery, seek-request merging, subtitle styles, and system audio/background recovery policies.
+- playback modes, bounded recovery policies, seek-request merging, and subtitle styles.
 
-In DevEco Studio, select the `entry > ohosTest` target and run the test suite. Demuxing, hardware/software codecs, SurfaceMode/BufferMode output, audio sync/async output, permission dialogs, and camera recording depend on real-device capabilities and are covered by the manual test document: [AVCodecSample Manual Test Cases](./ohosTest.md).
+In DevEco Studio, select the `entry > ohosTest` target and run the test suite. Its entry point registers 13 suites with 49 test cases.
+
+The Host suites in `tests/host` use the SDK TypeScript loader and system API mocks to check recording, transcoding, history persistence, and media-session races. A separate runner test checks process failures, logs, and timeout cleanup. The 20 C++ test entry points in `tests/native` check codec-wrapper error handling, Buffer layouts, geometry, frame processing, PCM conversion, callback queues, statistics, and lifecycle components. Some Native tests replace system APIs with test doubles. Host tests do not replace an ArkTS build, and Native test doubles do not verify device codecs or graphics drivers.
+
+Demuxing, device codecs, graphics, permissions, camera streams and file providers require device checks. The [test guide](./ohosTest.md) records 324 passing manual cases, including playback, timing, recording and output-validation regressions. Results apply to the tested environment; repeat device-dependent cases on each target configuration.
+
+Run `node scripts/verify.mjs --only device --studio <DevEco installation>` to build, install and execute the default device tests. The runner matches all 49 suite and case names against the [default case list](scripts/DefaultDeviceCases.mjs) and reports missing or unexpected cases. Missing, stale, empty or failed reports fail the command. Each run archives its report and log in `.validation/device-run-*/`. The latest structured result is available at `.validation/device-result.json`. [Verification instructions](tests/README.md#设备报告校验)
 
 The test HAPs can also be built and run from the command line:
 
@@ -483,7 +667,13 @@ AVCodec/
     │   │   │   └── video_encoder.cpp        # Video encoding
     │   │   ├── common                       # Shared Native utilities
     │   │   │   ├── dfx                      # Logging and error codes
+    │   │   │   ├── graphics                 # EGL context and OpenGL helpers
     │   │   │   ├── codec_buffer.h           # Codec buffer description and thread-safe queue
+    │   │   │   ├── CleanupProgress.h        # Cleanup stage and timing snapshot
+    │   │   │   ├── CleanupProgressNapi.cpp/.h # Playback and recording snapshot serialization
+    │   │   │   ├── NativeHandle.h           # Move-only owner for Native SDK handles
+    │   │   │   ├── PcmQueue.h               # Byte ring buffer used by audio playback
+    │   │   │   ├── SessionReport.cpp/.h      # Session identity and diagnostic events
     │   │   │   ├── codec_user_data.h        # Runtime context shared by callbacks and workers
     │   │   │   ├── sample_callback.cpp      # Codec and AudioRenderer callbacks
     │   │   │   ├── sample_callback.h        # Shared callback declarations
@@ -519,8 +709,10 @@ AVCodec/
     │   │   │   │   │       │   └── HdrMetadataHelper.cpp/.h
     │   │   │   │   │       └── gpu/         # YUV/RGBA conversion and GPU backends
     │   │   │   │   │           ├── VideoFrameConverter.cpp/.h
+    │   │   │   │   │           ├── VideoPresentationGeometry.cpp/.h
     │   │   │   │   │           ├── OpenGLVideoSink.cpp/.h
-    │   │   │   │   │           └── VulkanVideoSink.cpp/.h
+    │   │   │   │   │           ├── VulkanVideoSink.cpp/.h
+    │   │   │   │   │           └── VulkanVideoSurfaceOutput.cpp
     │   │   │   │   ├── sync/                # Playback clock and synchronization policies
     │   │   │   │   │   ├── PlaybackClock.cpp/.h, AvSyncController.cpp/.h
     │   │   │   │   │   ├── PlaybackDiagnostics.cpp/.h
@@ -529,13 +721,70 @@ AVCodec/
     │   │   │   │   └── napi/                # ArkTS-to-Native boundary
     │   │   │   │       ├── PlayerNative.cpp/.h
     │   │   │   │       ├── NativePlayerContext.h, PlayerAsyncSeek.cpp
+    │   │   │   │       ├── PlayerControlParser.cpp, PlayerStartup.cpp
     │   │   │   │       ├── PlayerNapiParser.cpp/.h
     │   │   │   │       └── PlayerNapiSerializer.cpp/.h
+    │   │   │   ├── transcoder/
+    │   │   │   │   ├── core/ # Session lifecycle and coordination
+    │   │   │   │   │   ├── TranscodeInspection.cpp
+    │   │   │   │   │   ├── TranscodeJob.cpp/.h
+    │   │   │   │   │   ├── TranscodeInitialization.cpp
+    │   │   │   │   │   ├── TranscodeFramePipeline.cpp
+    │   │   │   │   │   ├── TranscodeFinalization.cpp
+    │   │   │   │   │   ├── TranscodeOperations.cpp
+    │   │   │   │   │   └── TranscodeTimeRange.cpp
+    │   │   │   │   ├── napi/ # ArkTS entry points and parsing
+    │   │   │   │   │   └── TranscoderNative.cpp
+    │   │   │   │   ├── codec/ # Sync acquisition and async callback queues
+    │   │   │   │   │   ├── TranscodeCodecCallbacks.cpp/.h
+    │   │   │   │   │   └── TranscodeCodecIO.cpp
+    │   │   │   │   ├── process/
+    │   │   │   │   │   ├── audio/ # Audio decoding, PCM conversion and AAC encoding
+    │   │   │   │   │   │   ├── TranscodeAudioPipeline.cpp/.h
+    │   │   │   │   │   │   ├── TranscodeLowPassResampler.h
+    │   │   │   │   │   │   └── TranscodePcmConverter.h
+    │   │   │   │   │   └── video/ # YUV layout, scaling, crop and grayscale
+    │   │   │   │   │       ├── gpu/ # NativeImage/OpenGL processing
+    │   │   │   │   │       │   └── TranscodeGpuProcessor.cpp/.h
+    │   │   │   │   │       └── TranscodeFrameProcessor.cpp/.h
+    │   │   │   │   ├── output/ # Finalized MP4 metadata and sampled decode checks
+    │   │   │   │   │   ├── TranscodeOutputValidation.cpp
+    │   │   │   │   │   └── TranscodeSampleValidator.cpp/.h
+    │   │   │   │   └── diagnostics/ # Statistics and timing
+    │   │   │   │       └── TranscodeDiagnostics.h
     │   │   │   └── recorder/
-    │   │   │       ├── Recorder.cpp         # Recording lifecycle and data flow
-    │   │   │       └── RecorderNative.cpp   # Recording NAPI entry
+    │   │   │       ├── core/ # Session lifecycle and coordination
+    │   │   │       │   ├── Recorder.cpp/.h
+    │   │   │       │   ├── RecorderRelease.cpp
+    │   │   │       │   ├── RecorderVideoSession.cpp
+    │   │   │       │   └── RecorderWorker.h
+    │   │   │       ├── napi/ # ArkTS entry points and parsing
+    │   │   │       │   ├── RecorderNative.cpp/.h
+    │   │   │       │   └── RecorderOptionsParser.cpp/.h
+    │   │   │       ├── input/
+    │   │   │       │   └── video/ # Camera images and encoder Buffer input
+    │   │   │       │       ├── RecorderFrameCopy.cpp/.h
+    │   │   │       │       ├── RecorderFrameEffects.cpp/.h
+    │   │   │       │       ├── RecorderFrameReceiver.cpp/.h
+    │   │   │       │       └── RecorderVideoInput.cpp
+    │   │   │       ├── output/
+    │   │   │       │   ├── audio/ # PCM input and AAC output workers
+    │   │   │       │   │   └── RecorderAudio.cpp
+    │   │   │       │   ├── dump/ # Encoded bitstream saving
+    │   │   │       │   │   └── RecorderDumpWriter.h
+    │   │   │       │   └── video/ # Primary and secondary video output
+    │   │   │       │       ├── RecorderSecondaryOutput.cpp
+    │   │   │       │       └── RecorderVideoOutput.cpp
+    │   │   │       └── diagnostics/ # Statistics and timing
+    │   │   │           ├── RecorderAudioStats.h
+    │   │   │           ├── RecorderDiagnostics.cpp
+    │   │   │           ├── RecorderOutputStats.h
+    │   │   │           └── RecorderStreamMetrics.h
     │   │   ├── types                        # ArkTS declarations for Native modules
-    │   │   └── CMakeLists.txt               # Native build entry
+    │   │   │   ├── libplayer
+    │   │   │   ├── librecorder
+    │   │   │   └── libtranscoder
+    │   │   └── CMakeLists.txt               # Builds player, recorder and transcoder shared libraries
     │   ├── ets                              # ArkTS UI and application logic
     │   │   ├── common                       # Constants and utilities
     │   │   ├── entryability/EntryAbility.ets
@@ -543,14 +792,21 @@ AVCodec/
     │   │   │   ├── CameraDataModel.ets      # Camera recording settings
     │   │   │   ├── MediaInfoModel.ets       # Media information formatting
     │   │   │   ├── PlaybackInfoModel.ets    # Playback status formatting
-    │   │   │   ├── PlaybackHistoryModel.ets # Playback queue and resume history
+    │   │   │   ├── PlaybackHistoryModel.ets # Recent files and resume positions
     │   │   │   ├── PlaybackModeModel.ets, PlaybackRecoveryModel.ets
     │   │   │   ├── PlayerSettingsModel.ets  # Playback settings and NAPI options
     │   │   │   ├── SubtitleStyleModel.ets
-    │   │   │   └── RecorderSettingsModel.ets # Recording settings parsing
-    │   │   ├── controller
+    │   │   │   ├── RecorderSettingsModel.ets # Recording settings parsing
+    │   │   │   ├── TranscodeModel.ets       # Request, queue and page result state
+    │   │   │   └── TranscodeQueueStore.ets  # Versioned queue and failure policy
+    │   │   ├── controller                   # Application workflows and resource ownership
+    │   │   │   ├── PlaybackFlowController.ets # Playback startup, stop and continuation
+    │   │   │   ├── PlaybackStartupController.ets # Playback input file and task lease
     │   │   │   ├── PlaybackSessionController.ets # AVSession metadata and system controls
-    │   │   │   └── SeekRequestController.ets
+    │   │   │   ├── SeekRequestController.ets # Seek coalescing and cancellation
+    │   │   │   ├── RecorderLaunchController.ets # Output initialization and route handoff
+    │   │   │   ├── RecordingSessionController.ets # Recording controls and finalization
+    │   │   │   └── TranscodeExecutionController.ets # Preflight, Native job and output publication
     │   │   ├── viewmodel                    # Playback state ViewModel
     │   │   │   └── PlaybackViewModel.ets    # Polling, progress, HDR, and reset state
     │   │   ├── components                   # Reusable UI components
@@ -558,8 +814,13 @@ AVCodec/
     │   │   │   ├── MediaInfoPanel.ets       # Scrollable media information panel
     │   │   │   ├── PlaybackProgressPanel.ets # Status, slider, and seek preview
     │   │   │   └── SubtitleSettingsPanel.ets
-    │   │   ├── pages/Index.ets              # Home, playback, and recording entry
-    │   │   └── recorder/pages/Recorder.ets  # Camera preview and recording page
+    │   │   ├── pages/
+    │   │   │   ├── Index.ets               # Main tabs and UI event handlers
+    │   │   │   ├── RecorderPage.ets        # Recording entry and history
+    │   │   │   └── TranscodePage.ets        # Transcode settings, queue and results
+    │   │   └── recorder/pages/
+    │   │       ├── Recorder.ets            # Camera preview and recording controls
+    │   │       └── RecordingResult.ets     # Finalized recording result
     │   ├── resources                        # Localized resources
     │   └── module.json5
     └── ohosTest/                            # Hypium test module
@@ -575,7 +836,7 @@ AVCodec/
         │   ├── PlaybackPolicy.test.ets       # Mode, recovery, and subtitle-style tests
         │   ├── PlaybackViewModel.test.ets   # Playback ViewModel state tests
         │   ├── PlayerSettingsModel.test.ets # Playback setting model tests
-        │   ├── SubtitleModel.test.ets       # SRT parsing and cue lookup tests
+        │   ├── SubtitleModel.test.ets       # SRT / WebVTT parsing and cue lookup tests
         │   ├── SeekRequestController.test.ets # Seek coalescing and cancellation tests
         │   ├── RecorderSettingsModel.test.ets # Recording setting model tests
         │   └── TestCaseLogger.ets           # Case naming and Hilog helper
@@ -585,17 +846,52 @@ AVCodec/
         └── module.json5
 ```
 
+The following source entries complement the directory tree for transcoding and shared session handling:
+
+| Source | Responsibility |
+|---|---|
+| [PlaybackFlowController.ets](entry/src/main/ets/controller/PlaybackFlowController.ets), [PlaybackStartupController.ets](entry/src/main/ets/controller/PlaybackStartupController.ets) | Playback order, input lifetime and completion handling |
+| [RecorderLaunchController.ets](entry/src/main/ets/controller/RecorderLaunchController.ets), [RecordingSessionController.ets](entry/src/main/ets/controller/RecordingSessionController.ets) | Output initialization, route handoff, session controls and recording finalization |
+| [TranscodePage.ets](entry/src/main/ets/pages/TranscodePage.ets), [TranscodeModel.ets](entry/src/main/ets/model/TranscodeModel.ets) | UI, request construction, queue orchestration and result display |
+| [TranscodeExecutionController.ets](entry/src/main/ets/controller/TranscodeExecutionController.ets) | Preflight, Native job execution, file closure, MP4 publication and history |
+| [TranscodePreviewController.ets](entry/src/main/ets/controller/TranscodePreviewController.ets), [TranscodeQueueRunner.ets](entry/src/main/ets/controller/TranscodeQueueRunner.ets), [TranscodeExportController.ets](entry/src/main/ets/controller/TranscodeExportController.ets) | Paired-image lifetime, sequential queue dispatch/failure policy and per-file export outcomes |
+| [TranscodeGpuProcessor.cpp](entry/src/main/cpp/sample/transcoder/process/video/gpu/TranscodeGpuProcessor.cpp), [EglWindowContext.cpp](entry/src/main/cpp/common/graphics/EglWindowContext.cpp) | Worker-owned NativeImage/OpenGL processing and encoder-window submission, independent of playback |
+| [RecorderSegmentController.ets](entry/src/main/ets/controller/RecorderSegmentController.ets), [RecorderOutputController.ets](entry/src/main/ets/controller/RecorderOutputController.ets), [RecorderSettingsController.ets](entry/src/main/ets/controller/RecorderSettingsController.ets) | Segment thresholds/results, asset and descriptor initialization, settings selection outside Index |
+| [TranscodeQualityModel.ets](entry/src/main/ets/model/TranscodeQualityModel.ets), [TranscodeQueueModel.ets](entry/src/main/ets/model/TranscodeQueueModel.ets), [TranscodeQueueStore.ets](entry/src/main/ets/model/TranscodeQueueStore.ets) | Quality snapshots, queue state, persistence and legacy-format reading |
+| [TranscodeSourcePicker.ets](entry/src/main/ets/model/TranscodeSourcePicker.ets), [TranscodeFilesModel.ets](entry/src/main/ets/model/TranscodeFilesModel.ets) | Source selection, export, history and private files |
+| [MediaTaskCoordinator.ets](entry/src/main/ets/model/MediaTaskCoordinator.ets), [MediaFileActivity.ets](entry/src/main/ets/model/MediaFileActivity.ets) | Task leases and compatible launch/cleanup entry points |
+| [MediaStateFiles.ets](entry/src/main/ets/model/MediaStateFiles.ets), [MediaSessionStore.ets](entry/src/main/ets/model/MediaSessionStore.ets), [MediaRecoveryFiles.ets](entry/src/main/ets/model/MediaRecoveryFiles.ets) | Ordered state writes, session registration and leftover-file cleanup |
+| [MediaSessionReport.ets](entry/src/main/ets/model/MediaSessionReport.ets), [MediaPerformanceBaseline.ets](entry/src/main/ets/model/MediaPerformanceBaseline.ets), [CodecCapabilityMatrix.ets](entry/src/main/ets/model/CodecCapabilityMatrix.ets) | Error classification, sharing filters, baselines and capability snapshots |
+| [libtranscoder/index.d.ts](entry/src/main/cpp/types/libtranscoder/index.d.ts) | Native request, result and diagnostic types |
+
 ### Implementation
 
-#### End-to-End Architecture
+<a id="architecture"></a>
 
-An operation follows this path: **the UI selects a scenario -> ArkTS prepares options and Surfaces -> Native creates media objects -> worker threads move input/output buffers -> graphics, audio, or file consumers receive the result**.
+#### Code Architecture
+
+The project has three media workflows for playback, recording, and transcoding. They share task coordination and persistence in ArkTS. Each Native library manages its own codecs and workers. `EntryAbility` loads `Index.ets`, and `MainTabsPage` lays out Playback, Media Library, Recording, Transcode, and Device. Recording opens the camera preview after startup preparation. The explicit Stop button opens the recording result page when a result is available. [EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets) · [Page routes](entry/src/main/resources/base/profile/main_pages.json)
+
+| Layer | Responsibilities | Source |
+|---|---|---|
+| ArkTS pages and components | Receive user actions, pass URIs and settings, and display progress and results. `Index.ets` owns the playback XComponent controller. | [Index.ets](entry/src/main/ets/pages/Index.ets) · [MainTabsPage.ets](entry/src/main/ets/pages/MainTabsPage.ets) |
+| ArkTS workflow controllers | Playback coordinates launch, stop, source changes, and queue continuation. Recording prepares resources, transfers ownership when navigation succeeds, and finishes the session. Transcoding handles preflight, execution, progress, and output publication. | [Playback flow](entry/src/main/ets/controller/PlaybackFlowController.ets) · [Recording launch](entry/src/main/ets/controller/RecorderLaunchController.ets) · [Recording session](entry/src/main/ets/controller/RecordingSessionController.ets) · [Transcode execution](entry/src/main/ets/controller/TranscodeExecutionController.ets) |
+| ArkTS models and persistence | Models hold settings, history, and queue state. The task coordinator uses leases to prevent conflicting playback, recording, transcoding, and cleanup operations. Session records, queue snapshots, and recovery data are stored in the application sandbox. | [Task coordinator](entry/src/main/ets/model/MediaTaskCoordinator.ets) · [State files](entry/src/main/ets/model/MediaStateFiles.ets) · [Session store](entry/src/main/ets/model/MediaSessionStore.ets) · [Transcode queue store](entry/src/main/ets/model/TranscodeQueueStore.ets) |
+| NAPI interfaces and build targets | The three shared libraries declare request, status, and result types. C++ entry points validate arguments, dispatch Native operations, and convert results for ArkTS. | [libplayer](entry/src/main/cpp/types/libplayer/index.d.ts) · [librecorder](entry/src/main/cpp/types/librecorder/index.d.ts) · [libtranscoder](entry/src/main/cpp/types/libtranscoder/index.d.ts) · [CMakeLists.txt](entry/src/main/cpp/CMakeLists.txt) · [PlayerNative.cpp](entry/src/main/cpp/sample/player/napi/PlayerNative.cpp) · [RecorderNative.cpp](entry/src/main/cpp/sample/recorder/napi/RecorderNative.cpp) · [TranscoderNative.cpp](entry/src/main/cpp/sample/transcoder/napi/TranscoderNative.cpp) |
+| C++ engines and system APIs | `Player` manages playback, A/V sync, decoding, and presentation. `Recorder` manages camera input, audio/video encoding, and muxing. `TranscodeJob` transcodes or remuxes using the corresponding system media and graphics APIs. | [PlayerLifecycle.cpp](entry/src/main/cpp/sample/player/core/PlayerLifecycle.cpp) · [Recorder.cpp](entry/src/main/cpp/sample/recorder/core/Recorder.cpp) · [TranscodeJob.cpp](entry/src/main/cpp/sample/transcoder/core/TranscodeJob.cpp) |
+
+The playback startup controller owns the open source file. Native borrows the descriptor, and the completion callback closes it after release. Recording launch prepares the outputs and hands them over to the recording session when navigation succeeds. That session closes the original descriptors after Native stops. The transcode controller holds the original files while the Native work item uses duplicated descriptors. Once encoding and output validation finish, ArkTS confirms its files are closed before renaming `.mp4.pending` to the final filename. [Playback lifecycle](#player-lifecycle) · [Recording ownership](#recorder-controller-ownership) · [Transcode call flow](#transcode-call-flow)
+
+Cancellation requests and resource release occur at different points. ArkTS checks task identities and request generations before applying late results. Native controls worker shutdown, codec Buffer handoff, and graphics resource release. If a close operation cannot be confirmed, the file-related task gate remains held. Playback and recording expose the current stop stage, elapsed time, and cleanup state through Native `cleanupProgress` diagnostics. [Task coordination and recovery](#task-recovery) · [Buffer ownership](#buffer-ownership)
+
+#### Main Processing Paths
 
 | Scenario | UI entry | Native entry | Main modules | Destination |
 |---|---|---|---|---|
 | Playback | Play controls and XComponent in `Index.ets` | `PlayerNative.cpp`, `Player.cpp` | `Demuxer`, `VideoDecoder`, `AudioDecoder`, `AudioOutputPump`, `BufferRenderer`, `PluginRender` | Video to XComponent/NativeWindow; PCM to AudioRenderer |
-| Recording | Record controls in `Index.ets`; preview in `Recorder.ets` | `RecorderNative.cpp`, `Recorder.cpp` | `VideoEncoder`, `AudioCapturer`, `AudioEncoder`, `Muxer` | Camera video and microphone audio to MP4/FLV |
-| Graphics output | XComponents on playback/recording pages | `PluginManager`, `PluginRender`, `BufferRenderer` | Native XComponent, NativeWindow, NativeBuffer | Direct codec output in SurfaceMode; application copy in BufferMode |
+| Recording | Record controls in `Index.ets`; preview in `Recorder.ets` | `recorder/napi/RecorderNative.cpp`, `recorder/core/Recorder.cpp` | `VideoEncoder`, `AudioCapturer`, `AudioEncoder`, `Muxer` | Camera video and microphone audio to MP4/FLV |
+| Transcoding and remuxing | `TranscodePage.ets`, `TranscodeModel.ets` | `TranscoderNative.cpp`, `TranscodeJob.cpp`, `TranscodeOperations.cpp` | `OH_AVDemuxer`, video decoder/encoder, `TranscodeFrames`, `TranscodeAudioPipeline`, `OH_AVMuxer` | An MP4 in the app sandbox, then optional export to Gallery or File Manager |
+| Graphics output | Playback XComponent or camera preview | `PluginManager`, `PluginRender`, playback `VideoSink` | `SurfaceVideoSink`, `BufferVideoSink`, `OpenGLVideoSink`, `VulkanVideoSink` | Playback presents decoded frames in the XComponent window. CameraKit supplies the recording preview. |
 | Demuxing | Selected source file | `Demuxer.cpp` | `OH_AVSource`, `OH_AVDemuxer` | Track metadata and compressed samples to decoders |
 | Muxing | Media-library output file | `Muxer.cpp` | `OH_AVMuxer` | Encoded audio/video to the destination file |
 
@@ -607,21 +903,26 @@ The Native layer revolves around these data structures:
 - `SampleCallback` receives async `OnNeedInputBuffer` and `OnNewOutputBuffer` callbacks and enqueues work in `CodecUserData`.
 - `AudioOutputPump` unifies asynchronous queue consumption and synchronous output queries, appends PCM to `renderQueue`, and delegates buffer release and clock accounting to `Player`.
 
-These objects describe what may be used for the current handoff; they do not take ownership of SDK buffers. `CodecBufferInfo` keeps the borrowed `OH_AVBuffer*`, the index required to return it, and an attribute snapshot. It never caches a pixel address or destroys an `OH_AVBuffer`. Once an input sample has been submitted, the application no longer accesses that input buffer. An output buffer is readable only while it is being presented, dumped, or converted to PCM. Seek, Stop, and Surface destruction first unblock queue waits and wait for workers to exit, then release codecs and clear queues. A late callback can therefore observe an invalidated context, but cannot continue into a destroyed player or window.
+`CodecBufferInfo` keeps a borrowed `OH_AVBuffer*`, its return index and attributes; it neither owns the SDK Buffer nor caches pixel addresses. Queues pass these descriptions. Input access ends at submission; output is handed back to its codec after processing. See [ownership and release order](#buffer-ownership) for each mode's resources, threads and handoff points.
 
-#### Playback and Recording Flow
+The playback PCM path uses `PcmQueue`, a byte ring buffer. The decode worker writes each output block while holding `outputMutex`; the AudioRenderer callback drains available bytes in one read and fills any underrun with silence. The queue starts with 64 KiB and grows on the producer side when needed, so the render callback does not allocate. `tests/native/PcmQueueBenchmark.cpp` compares this path with the previous `std::queue` byte operations; its Host result measures queue work only, not device codec, AudioRenderer or GPU performance.
+
+`NativeHandle` provides move-only ownership for Native SDK handles in `TranscodeJob`. Callers use `Close()` to observe destroy results; the destructor is a fallback for handles left during early returns. `TranscodeJob` also owns a revisioned wake signal shared with codec callbacks and GPU processing, so the worker sleeps until work or a state change arrives.
+
+#### Playback, Recording and Transcoding Flow
 
 The later sections describe individual modules and APIs. This section follows one user operation from the page to Native processing and back again. The page prepares input and renders results; Native creates media objects, schedules workers, and releases resources. On failure, the page becomes usable again and Native does not keep a partially initialized codec or worker.
 
 | Feature | Trigger and input | Main processing | Completion, failure, and state boundary |
 |---|---|---|---|
-| Open media | The user selects a File Manager or Gallery item | The UI validates its size, opens an fd, builds `PlayOptions` from `PlayerSettingsModel`, and `PlayerNative` parses it before `Player::Init()` | Cancelling only dismisses the picker; an empty file is reported by the UI; source creation, demuxing, capability, or decoder failures return `error` without leaving playback workers half initialized |
+| Transcode or remux | Select source/options or execute a queued item | `TranscodeModel` → `TranscodeExecutionController` → `transcoder.start()` → `TranscodeJob::Run()`, using codecs or compressed-sample copy by mode | Rename `.mp4.pending` only after output drain and MP4 validation; cancellation waits for Native cleanup; see [transcode flow](#transcode-call-flow) |
+| Open media | The user selects a File Manager or Gallery item | `PlaybackStartupController` opens the file, checks its size and passes `PlayOptions` to `playAsync`. NAPI validates the options and queues `Player::Init()` and `Player::Start()`. | Cancelling dismisses the picker. Empty input is reported to the user. Initialization errors start cleanup of any acquired resources. |
 | Demuxing and media information | Native receives the fd, offset, and size | `OH_AVSource` reads the source format, `OH_AVDemuxer` enumerates tracks, and the sample stores structured fields plus copied raw Format text | The panel reads an immutable snapshot instead of rereading the file during playback; initialization fails cleanly if no playable audio or video track exists |
-| Video decoding | A video track and playback settings are selected | The player creates an automatic, hardware, or software decoder, writes capability-validated fields, and continuously moves compressed input and decoded output through Sync or Async workers | Automatic mode tries software once only after its initial create/capability/configure failure; an explicit hardware failure remains visible and is not silently changed to software |
-| Video presentation | A decoder produces an output buffer | `AvSyncController` decides whether to wait, present now, or drop; `VideoSink` then uses a Surface or Buffer copy path | Every codec output buffer is returned whether it is presented, dropped, or fails to present; a destroyed Surface clears its non-owning window reference before later frames are released |
+| Video decoding | A video track and playback settings are selected | The player creates an automatic, hardware, or software decoder and moves compressed input and decoded output through Sync or Async workers | Automatic mode can prioritize software for extended AVC profiles and retry with software when the default decoder fails to initialize |
+| Video presentation | A decoder produces an output buffer | `AvSyncController` decides whether to wait, present now, or drop; `VideoSink` then presents through direct Surface output, Buffer copy, OpenGL, or Vulkan | Every ordinary codec output buffer is returned whether it is presented, dropped, or fails to present; empty EOS and stopped-worker buffers are reclaimed by Destroy or Seek Flush; a destroyed Surface clears its non-owning window reference before later frames are released |
 | HDR Vivid and dump | BufferMode receives a decoded frame | `HdrMetadataHelper` checks and propagates color/HDR metadata; an enabled dump writes valid image rows before presentation | Metadata propagation is an enhancement: an unsupported metadata operation keeps normal pixel presentation; dump never extends the lifetime of a codec buffer |
 | Audio and audio tracks | Demuxing finds audio, or the user selects another track | AudioDecoder produces PCM, `AudioOutputPump` queues it under lock, and the AudioRenderer callback consumes it; track switching performs a temporary Create + Configure probe first | A failed probe does not remove the current decoder, renderer, or clock, so sound and seek continue; a successful switch rebuilds only the audio path and does not restart video |
-| Subtitles | The user selects an external `.srt` file | The UI parses cue start/end times and text, then maps the polled playback position plus subtitle offset to the active cue | Read, syntax, or timeline errors only produce a prompt and do not change Native playback; media changes, Stop, and no active cue clear the overlay |
+| Subtitles | The user selects an external `.srt` or `.vtt` file | The UI parses cue start/end times and text, then maps the polled playback position plus subtitle offset to the active cue | Read, syntax, or timeline errors only produce a prompt and do not change Native playback; media changes, Stop, and no active cue clear the overlay |
 | Speed, smart fluency, and sync | A press-and-hold gesture or X1/X2/X3 selection | The page sends a target speed; supported X2/X3 playback uses ADAPTIVE retention; `PlaybackClock` builds an audio-master timeline from AudioRenderer timestamps | Retention does not rewrite PTS or represent audio speed; with audio, video wait/drop follows actual audio progress, while video-only playback advances from presented video PTS |
 | Pause, frame step, and seek | Pause, +/-15 seconds, slider, or frame-step control | Pause keeps decoders alive and pauses the renderer; seek stops workers and in-flight presentation, usually Flushes and reuses the video decoder, rebuilds the audio path, then decodes from a sync frame to the target | Pre-target video is returned without presentation; audio is dropped or trimmed to the target sample; a seek failure enters common release, while paused frame steps present only the target frame |
 | Queue, resume, and A-B loop | Multi-file selection, reopening history, or setting A/B | Natural EOS advances the in-session queue; preferences store positions; reaching B invokes the same precise seek back to A | Explicit Stop and errors do not advance the queue; near-end history restarts at zero; changing media, Stop, or clearing markers turns off A-B looping |
@@ -630,33 +931,29 @@ The later sections describe individual modules and APIs. This section follows on
 | Diagnostics, state, and release | Polling, EOS, Stop, or error | Native atomics build a read-only snapshot, the state machine validates transitions, and `ReleaseWorker` stops workers and releases renderer/codecs in a fixed order | Diagnostics never affect scheduling; repeated Stop is safe; the completion callback is invoked outside the Player mutex to avoid re-entrant UI deadlocks |
 | Camera recording and muxing | The user confirms recording settings and permissions | The UI creates a media-library fd; preview and encoder Surfaces split camera output; audio/video encoder output is serialized through the Muxer | Camera and codec capability checks happen before recording; Stop waits for both EOS paths and muxer finalization before closing the fd |
 
-**Playback initialization.** After a file is selected, the UI opens an fd and sends the valid byte range as offset and size. Gallery and File Manager sources therefore share the same Native input path. `PlayerNapiParser` validates each field before filling the responsibility-oriented `SampleInfo` members. `Player::Init()` accepts only `IDLE`: it creates the source and demuxer, freezes the media snapshot, chooses tracks, creates decoders/AudioRenderer/output policy, and enters `READY` after the required steps succeed. Any earlier failure follows the same cleanup path and returns a reason to ArkTS, so the next task cannot reuse partial objects.
+**Playback startup.** After file selection, `PlaybackStartupController` opens the source and passes its fd, offset, and size. Gallery and File Manager sources therefore share the same Native input path. `PlayerNapiParser` validates each field before filling the responsibility-oriented `SampleInfo` members. The controller calls `playAsync`, and `PlayerNative` queues `Player::Init()` and `Player::Start()` on an NAPI worker. `Init()` accepts only `IDLE`: it creates the source and demuxer, freezes the media snapshot, chooses tracks, creates decoders/AudioRenderer/output policy, and enters `READY` after the required steps succeed. Any earlier failure follows the same cleanup path and returns a reason to ArkTS, so the next task cannot reuse partial objects.
 
-Initialization prepares the pipeline but does not read frames. `Start()` first seeks the Demuxer to zero, starts each decoder that exists, creates its input/output workers, starts the AudioRenderer when audio is present, and enters `PLAYING` only after startup succeeds. A video-only file has no audio renderer or audio workers; an audio-only file has no video decoder or video workers. If starting one side fails after the other side has started, startup rollback stops the active workers and delegates cleanup to the same release path used by Stop.
+Initialization prepares the pipeline but does not read frames. `Start()` first seeks the Demuxer to zero, starts each decoder that exists, creates its input/output workers, starts the AudioRenderer when audio is present, and enters `PLAYING` only after startup succeeds. A video-only file has no audio renderer or audio workers; an audio-only file has no video decoder or video workers. If starting one side fails after the other side has started, startup rollback stops the active workers and delegates cleanup to the same release path used by Stop. `playAsync()` resolves with whether startup succeeded; its completion callback arrives separately after release. When `completionOwned` is true, the input fd remains open until that callback.
 
-At playback start, the audio output clock may not yet have a valid hardware timestamp. Video then follows its nominal frame interval until the AudioRenderer timestamp and consumed-frame position stabilize; it does not interpret a zero timestamp as permission to drop a run of frames. Once valid, the audio clock drives video wait/drop decisions. For video-only media, successful video presentation PTS advances the visible position. This is why decoder output count and progress are separate observations: decoded PCM is not yet played until the AudioRenderer consumes it.
+`NativePlayerSession` serializes asynchronous start, seek, and audio-track operations for one NAPI environment. A Stop received during one of these operations marks it pending; the session calls `Player::Stop()` when the active operation reaches its safe boundary. The `stop()` return only confirms that the request was accepted. The completion callback confirms that playback cleanup has finished.
+
+At playback start, the audio output clock may not yet have a valid hardware timestamp. Video then follows its nominal frame interval until the AudioRenderer timestamp and consumed-frame position stabilize; it does not interpret a zero timestamp as permission to drop a run of frames. Once valid, the audio clock drives video wait/drop decisions. For video-only media, successful video presentation PTS advances the visible position. Decoder output count and playback position are tracked separately; audio progress follows PCM consumed by AudioRenderer.
 
 ```text
-File selection -> fd + PlayOptions -> Init / demux / validation -> READY
-                                                        |
-                                                        v
-                           Seek to 0 -> decoder workers -> PLAYING
-                                                        |
-                    ┌───────────────────────────────────┴──────────────────┐
-                    v                                                      v
-             Both active outputs drain                              Stop or error
-                    └─────────────────────────┬───────────────────────────┘
-                                              v
-                             ReleaseWorker -> completion callback -> IDLE
+File selection -> fd + PlayOptions -> playAsync -> NAPI worker
+                                                -> Init / demux / validation -> READY
+                                                -> Start / decoder workers -> PLAYING
+Stop during start/seek/track change -> pending Stop -> Player::Stop()
+PLAYING -> EOS / Stop / error -> ReleaseWorker -> completion callback -> IDLE
 ```
 
 **Decoder and queue flow.** In Async mode, framework callbacks only enqueue buffer indexes and pointers. They never perform file I/O, sleep, or graphics work on a codec callback thread. In Sync mode, workers query buffers themselves. Both paths converge on the same input, output, and release routines. An input worker reads a compressed Demuxer sample, preserves its PTS, flags, and EOS marker, then pushes it to the codec. An output worker recognizes EOS, seek preroll, and normal frames before it schedules or presents them. EOS on the input side only tells the codec that no more compressed samples follow; delayed decoded frames can still arrive. The track is complete only when its output worker handles EOS. Queue closure, errors, Stop, and Surface destruction wake waiting workers so no thread waits indefinitely for a buffer that can no longer arrive.
 
-**Graphics and buffer ownership.** In SurfaceMode, decoded image ownership remains between the decoder and the Surface; the application only chooses render or free. In BufferMode, the application borrows a decoder buffer only while processing that output callback and must not retain its address for a later frame. `BufferRenderer` requests a separate NativeWindow destination buffer, waits for its fence, maps it, copies rows, unmaps it, sets a desired presentation time, and flushes it. The destination has then returned to the graphics system and the source immediately returns to the decoder. There is no attach/detach or cross-frame shared ownership, so completion of display cannot block codec buffer reuse. Every output index reaches exactly one return point, including frames dropped by sync, discarded as seek preroll, or rejected because a layout or presentation operation failed. A failure changes playback status; it does not transfer buffer ownership to the application.
+**Graphics and buffer ownership.** In SurfaceMode, the application hands the decoder output to the Surface with Render or returns the index with Free. In BufferMode, the output worker borrows the decoder Buffer until it returns the index. It gets the index and Buffer from the callback queue in Async mode or queries the decoder in Sync mode. `BufferRenderer` requests a separate NativeWindow destination buffer, waits for its fence, maps it, copies rows, unmaps it, sets a desired presentation time, and flushes it. The flush hands the destination back to the graphics system, and the worker returns the source index to the decoder. Ordinary output indexes reach one return point, including frames dropped by sync, discarded as seek preroll, or rejected because a layout or presentation operation failed. A picture carried by EOS follows the same Render/Free handoff. Codec Destroy or Seek Flush reclaims empty EOS and buffers still held when the worker stops.
 
 **Audio master clock.** Writing PCM into `renderQueue` does not mean it has played. Only complete sample frames actually removed by the AudioRenderer write callback increment `audioFramesWritten`. The player combines the renderer timestamp, hardware-consumed frames, and a monotonic-clock anchor to estimate played media time. During renderer startup, route changes, or after Flush, timestamp data may be unstable; the player temporarily uses the nominal video interval rather than using invalid values to drop frames. Video that is far behind audio is dropped and early video waits near its presentation time. All wall-clock waits divide media-time differences by requested speed, preventing X2/X3 from treating media time as real time.
 
-**Playback controls.** A playback-window tap reuses the pause/resume operation only when Native state is `PLAYING` or `PAUSED`; it is ignored during seek, stop, and before a task starts. It shares an exclusive gesture group with press-and-hold speed, so holding the window changes speed without also pausing playback. While the slider is dragged, the UI owns an independent preview position and thumbnail, so periodic real-position polls cannot overwrite the gesture. Releasing the slider submits exactly one Native seek. Thumbnails use a separate fd and `AVImageGenerator`, completely isolated from the active Demuxer/Decoder path. Rewind, forward, replay, previous frame, and next frame reuse precise seek instead of merely changing a UI label or skipping output buffers. Subtitles, A-B looping, diagnostics, queue logic, and resume persistence all observe the same playback position.
+**Playback controls.** A playback-window tap reuses the pause/resume operation only when Native state is `PLAYING` or `PAUSED`; it is ignored during seek, stop, and before a task starts. It shares an exclusive gesture group with press-and-hold speed, so holding the window changes speed without also pausing playback. While the slider is dragged, the UI owns an independent preview position and thumbnail, so periodic real-position polls cannot overwrite the gesture. Releasing the slider submits exactly one Native seek. Thumbnail requests use a separate file descriptor and decoder. Reading a thumbnail leaves the playback sample position intact. Rewind, forward, replay, previous frame, and next frame reuse precise seek instead of merely changing a UI label or skipping output buffers. Subtitles, A-B looping, diagnostics, queue logic, and resume persistence all observe the same playback position.
 
 ##### Entry Points from UI to Native
 
@@ -670,17 +967,17 @@ These are the main entry points to follow in code. Besides logs, Media informati
 
 4. **Decoder creation and software fallback.** Automatic selection first uses the system-recommended decoder and validates size, rate, and pixel format using that decoder's own capability object. Only a create failure, missing capability, or failed `Configure` destroys that failed instance and triggers a single SOFTWARE-category query/create/validation attempt. The outcome is stored in playback diagnostics and media information. It is not retried per frame and never overrides an explicit hardware/software choice. Optional keys such as low latency, decoding-order output, and blank-on-shutdown are written only where their mode and capability preconditions hold, so an unsupported enhancement does not become a general playback failure.
 
-5. **Unified Sync/Async output.** Async callbacks use `SampleCallback` to place `CodecBufferInfo` in `inputBufferQueue` or `outputBufferQueue`; Sync workers issue interruptible timeout queries. `VideoPipeline` and `AudioPipeline` only encapsulate thread creation, startup rollback, and joining; they do not change the codec-mode policy. Regardless of origin, a video frame reaches `ProcessVideoWithAudio()` or `ProcessVideoWithoutAudio()`, while audio reaches `AudioOutputPump`. Normal frames, EOS, seek preroll, and errors all converge on the same output-buffer return point.
+5. **Unified Sync/Async output.** Async callbacks use `SampleCallback` to place `CodecBufferInfo` in `inputBufferQueue` or `outputBufferQueue`; Sync workers issue interruptible timeout queries. `VideoPipeline` and `AudioPipeline` only encapsulate thread creation, startup rollback, and joining; they do not change the codec-mode policy. Regardless of origin, a video frame reaches `ProcessVideoWithAudio()` or `ProcessVideoWithoutAudio()`, while audio reaches `AudioOutputPump`. Normal frames, seek preroll, and presentation errors share the ordinary output-buffer return path. Both video output loops check EOS and process any picture it carries before stopping. Codec Destroy or Seek Flush reclaims empty EOS and any buffers still held when the worker stops. Audio retains its existing output-buffer return path.
 
 6. **SurfaceMode, BufferMode, and transforms.** SurfaceMode obtains the active XComponent window from `PluginManager` before preparing the decoder and calls `OH_VideoDecoder_SetSurface()`; the output frame is handed off with render/free APIs. BufferMode deliberately does not set this Surface, allowing `BufferVideoSink` to read `OH_AVBuffer` image contents and delegate the copy to `BufferRenderer`. Rotation and mirroring change composition through the current window's `SET_TRANSFORM` hint; they do not re-encode frames or change dump files. Output mode changes apply before the next playback rather than changing decoder-buffer ownership midstream.
 
 7. **HDR, color, and diagnostics counter scope.** `HdrMetadataHelper` confirms HDR Vivid only when a frame both declares the HDR Vivid type and carries non-empty dynamic metadata. A container Format declaration is exposed in media information but cannot independently enable the watermark. After confirmation, BufferMode transfers readable color-space and static/dynamic metadata to the destination NativeBuffer. A failed metadata write degrades only that enhancement and does not prevent pixel flush. BufferMode's copy/present count, average time, and failure count cover actual `VideoSink::Present()` work only; dropped and seek-preroll frames are excluded, and a Stop or new task resets the atomics.
 
-8. **Audio queue, mute, and track switching.** Decoded PCM is checked against offset, size, and capacity before entering the byte queue protected by `renderQueueMutex`. When AudioRenderer asks for bytes, `OnRenderWriteData()` copies only present data and fills the remainder with silence; that generated silence is not counted as media samples. Mute adjusts renderer volume without stopping input or the clock. A failed audio initialization falls back to video-only playback when a valid video track exists; an audio-only file still reports initialization failure. After a track switch, PCM before the current position is discarded; the first playable segment establishes the new clock, so video cannot mistake an old-track timestamp for progress on the new track.
+8. **Audio queue, mute, and track switching.** The audio worker checks the decoded PCM offset, size, and capacity before writing to `renderQueue`. The writer, `OnRenderWriteData()`, and the water-level wait all use `CodecUserData::outputMutex`. AudioRenderer receives silence for any unfilled bytes, which do not count as media samples. Mute adjusts renderer volume without stopping input or the clock. If audio initialization fails and a valid video track exists, playback continues with video. An audio-only file reports the initialization failure. After a track switch, PCM before the current position is discarded. The first playable samples establish the new clock.
 
 9. **Speed, smart fluency, and thermal policy.** `setPlaybackSpeed()` updates the target speed used by both audio output and video scheduling. When the active decoder supports smart fluency, X2/X3 send ADAPTIVE plus the speed key and X1 returns to FULL. A thermal callback uses UNIFORM and a retention ratio only when load reduction is needed, then restores the user-requested speed policy. The application never treats the number of frames retained as audio speed and never rewrites PTS for 240 fps input; RenderService's own refresh-rate limit remains handled by `renderAtTime`.
 
-10. **Seek, thumbnails, frame step, and A-B.** Native seek starts from the sync frame before the target so dependent reference frames can be decoded. It stops and joins codec workers, waits for in-flight sink work, clears codec queues, and Flushes the existing video decoder when it can be retained. The audio decoder and AudioRenderer are recreated; the video decoder is recreated only when it cannot be reused. Video before the target is returned without presentation, and audio before it is discarded or trimmed; neither is displayed or dumped. Some rotated 10-bit HEVC files have an unusable previous-sync index, so a forward seek uses the following sync frame to avoid decoding from a missing reference. UI thumbnails use a separate `AVImageGenerator`, apply media rotation to preview orientation and container ratio, and simply hide the preview on failure. Previous/next frame derive a target from frame rate and preserve pause state. Reaching B calls the same seek API back to A, so diagnostics, subtitles, and progress share one actual position.
+10. **Seek, thumbnails, frame step, and A-B.** Native seek starts from the sync frame before the target so dependent reference frames can be decoded. It stops and joins codec workers, waits for in-flight sink work, clears codec queues, and Flushes the existing video decoder when it can be retained. The audio decoder and AudioRenderer are recreated; the video decoder is recreated only when it cannot be reused. Video before the target is returned without presentation, and audio before it is discarded or trimmed; neither is displayed or dumped. Some rotated 10-bit HEVC files have an unusable previous-sync index, so a forward seek uses the following sync frame to avoid decoding from a missing reference. The preview controller uses video geometry and rotation to size the thumbnail and releases images that arrive after slider release or a media change. Previous/next frame derive a target from frame rate and preserve pause state. Reaching B calls the same seek API back to A, so diagnostics, subtitles, and progress share one actual position.
 
 11. **Queue, history, fullscreen, PiP, and auto-hide.** `PlaybackHistoryModel` stores recent position, duration, and update time per URI with throttled writes; a position is restored only after a new playback initializes successfully. Fullscreen changes window layout and orientation while retaining the same control-event handlers. PiP playback, pause, forward, and rewind callbacks map to those handlers too. A single XComponent tap only toggles `PLAYING`/`PAUSED`, while a press-and-hold remains the speed gesture. Auto-hide changes only ArkUI visibility and never stops Native workers; tapping or long-pressing XComponent, dragging progress, or pressing any control shows the UI again and resets the five-second timer.
 
@@ -707,13 +1004,14 @@ When building with an older Native SDK that does not provide these APIs, disable
 
 #### Playback Entry and Structured Configuration
 
-The UI uses ArkUI's declarative programming model. `Index.ets` is the home and playback page, while `Recorder.ets` is the camera preview and recording page. Both are declared in `main_pages.json`:
+ArkUI declares the home page, camera preview, and recording result in [main_pages.json](entry/src/main/resources/base/profile/main_pages.json).
 
 ```json
 {
   "src": [
     "pages/Index",
-    "recorder/pages/Recorder"
+    "recorder/pages/Recorder",
+    "recorder/pages/RecordingResult"
   ]
 }
 ```
@@ -724,7 +1022,7 @@ The home page provides both playback and recording entry points:
 - Playback settings are displayed in a scrollable ArkUI `bindSheet`. Decoder type, output mode, and codec mode each occupy one row and open a single-column picker. Decoded-frame dump uses a switch. User-facing labels such as **Automatic**, **Hardware decoder**, **Software decoder**, **SurfaceMode direct output**, and **BufferMode copy output** are mapped to the original Native enum values.
 - Opening the settings sheet creates a temporary copy of `PlayerSettingsModel`. **Apply** validates and commits the settings, **Cancel** discards the temporary copy, and **Restore Defaults** resets only the temporary values until Apply is selected. Audio volume is available from 0% to 100% and is applied immediately to the active output through `OH_AudioRenderer_SetVolume()`. Audio output latency can be Normal or Low and is applied through `OH_AudioStreamBuilder_SetLatencyMode()` when the next AudioRenderer is created. Low latency reduces output buffering but increases underrun risk.
 - The **Auto-hide playback controls** switch applies to both normal and fullscreen modes. After five seconds without input, controls and the progress bar hide and a notice appears on each hide. A tap, slider drag, or control-button action resets the timer. When controls are hidden, the first playback-surface tap only reveals them; the next tap can pause or resume. Disabling auto-hide keeps controls visible.
-- After a source is selected, ArkTS opens the URI with `fileIo.openSync()`, records the fd and file size, and calls the structured `player.play(options, callback)` API.
+- After source selection, `PlaybackStartupController` opens the URI with `fileIo.openSync()`, reads the file size with `statSync()`, and passes `PlayOptions` and a completion callback to `player.playAsync()`.
 - The completion callback returns `{ success, reason }`, where `reason` is `completed`, `stopped`, or `error`. Only an actual error produces the invalid-media prompt.
 - During playback the main button becomes **Stop**. `player.stop()` moves the UI into a stopping state until the shared Native release path invokes the completion callback.
 - `player.getPlaybackInfo()` refreshes state, speed, position, duration, tracks, smart-fluency availability, and confirmed HDR Vivid state.
@@ -756,10 +1054,7 @@ The structured `PlayOptions` object has the following shape:
 
 Audio playback settings also expose volume (0–100%), applied immediately through `OH_AudioRenderer_SetVolume()`, and Normal/Low output latency, applied with `OH_AudioStreamBuilder_SetLatencyMode()` when the next `AudioRenderer` is created. Low latency reduces buffering but may increase underrun risk. Track-derived sample rate, channel count, channel layout, and sample format are not overridden by the UI.
 
-`PlayerNapiParser` reads named fields and fills `SampleInfo`. `PlayerNative` retains NAPI registration,
-completion-callback dispatch, and the calls to `Player::Init()` / `Player::Start()`. `PlayerNapiSerializer` converts
-playback results, playback state, and media information into ArkTS objects. This keeps parsing, serialization, and
-playback orchestration independent while preserving the existing NAPI contract.
+`PlayerNapiParser` reads named fields and fills `SampleInfo`; `PlayerControlParser` validates control arguments. `PlayerStartup` coordinates `Player::Init()` and `Player::Start()` on the asynchronous worker used by `playAsync`. `NativePlayerSession` serializes start, seek and track changes, and defers a pending Stop until the active operation exits. `PlayerNative` retains NAPI registration and completion-callback dispatch, while `PlayerNapiSerializer` converts playback results, state and media information into ArkTS objects. The synchronous `play(options, callback)` and positional `playNative(...)` entry points remain available for compatibility; the page uses `playAsync`.
 
 <a id="recording-entry"></a>
 
@@ -768,19 +1063,20 @@ playback orchestration independent while preserving the existing NAPI contract.
 Recording also starts from `Index.ets`:
 
 - A separate scrollable settings sheet, sized to 85% of the screen, groups recording options into Container and output, Video encoding, Audio encoding, and Encoding control. Users select MP4 or FLV, video parameters, AAC sample rate/channel count/bitrate, audio capture latency, video stabilization, and sync/async mode there. `RecorderSettingsModel` validates all temporary values and updates `CameraDataModel` only when **Apply** is selected.
-- `checkIsProfileSupport()` queries `camera.getCameraManager()` for the selected video profile. Unsupported settings fall back to 1080p, or to the first device-supported profile if 1080p is unavailable.
-- `photoAccessHelper.createAsset()` creates the destination media asset and `fileIo.open()` obtains the output fd.
-- `recorder.initNative(...)` creates the encoder and muxer. `OH_NativeWindow_GetSurfaceId()` returns the encoder input SurfaceId.
-- The home page navigates with `getUIContext().getRouter().pushUrl()` and passes `CameraDataModel`, including the encoder SurfaceId, to `recorder/pages/Recorder`.
+- `checkIsProfileSupport()` queries `camera.getCameraManager()` for the selected profile. Surface input can fall back to 1080p or the first supported video profile. Buffer input requires the selected YUV preview profile and never silently changes the input mode or resolution.
+- `RecorderLaunchController` registers the pending session. `RecorderOutputController` then calls `photoAccessHelper.createAsset()` and opens the output fd with `fileIo.open()`.
+- If startup fails before handoff to the recording page, the app releases Native resources and closes the output descriptors before asking Gallery to remove the unused entries created by that attempt. If Gallery cannot remove them, the app tells you where to find them.
+- `recorder.initNative(...)` creates the encoder and muxer. Surface input returns the encoder SurfaceId through `OH_NativeWindow_GetSurfaceId()`; Buffer input returns the Native ImageReceiver's receiving SurfaceId.
+- `RecorderOutputController` saves the input SurfaceId in `CameraDataModel.outputId`. `RecorderLaunchController` passes the model to `recorder/pages/Recorder` through `pushUrl()`.
 
 The recording page connects the camera to two Surfaces:
 
 - XComponent `.onLoad()` obtains the preview SurfaceId.
-- `createRecorder()` creates CameraManager, CameraInput, VideoSession, preview output, and recording output.
+- `CameraSessionController.prepare()` obtains CameraManager and configures CameraInput, VideoSession, display preview output, and either a VideoOutput or a second YUV PreviewOutput.
 - The preview stream targets the XComponent Surface.
-- The recording stream targets the Native encoder Surface.
-- Starting recording first enables camera video output and then starts the Native muxer, video encoder, AudioCapturer, and audio encoder.
-- Stopping waits for camera output and `frameEnd`, then runs `stopBeginNative()` and `stopEndNative()`. The output fd is closed and the camera is released after encoder EOS and muxer finalization.
+- Surface input targets the Native encoder Surface. Buffer input targets ImageReceiver, which supplies YUV frames to the encoder's input Buffers.
+- Starting recording calls `RecordingSessionController.start()` to start Native workers, then `CameraSessionController.start()` to start camera video output in Surface mode. In Buffer mode, both preview outputs already run during preparation, and Native starts consuming their YUV frames.
+- Stopping waits for the camera video output in Surface mode or the camera session in Buffer mode. After five seconds the page shows that it is still waiting for the camera to stop. In Surface mode, after the stop call returns, the page waits up to five seconds for `frameEnd` if the event has yet to arrive. If stopping and fallback cleanup leave frame delivery unconfirmed, the page asks the user to restart the app and retains the recording session. Otherwise, it runs `stopBeginNative()` and `stopEndNative()`. `RecordingSessionController` closes the output descriptors after confirming `native.released` for the same session. Camera release has its own five-second notice. If it is still pending after the output files close, the recording result can appear while the task lease remains held. The result page enables playback once the camera release is confirmed.
 
 <a id="graphics-output"></a>
 
@@ -906,18 +1202,24 @@ OH_AVBuffer_GetBufferAttr(buffer, &attr);
 
 The resulting `OH_AVCodecBufferAttr` and compressed bytes are passed to the matching decoder. EOS is propagated with `AVCODEC_BUFFER_FLAGS_EOS`.
 
+If the system cannot create a media source from a local file descriptor, the player probes the contents for MPEG-2 Video or MPEG-4 Part 2 elementary streams. It reads the dimensions and timing from the video headers and indexes pictures and keyframes for playback, seeking, and drag thumbnails. The fallback supports I-, P-, and B-pictures with stable video parameters. It handles frame pictures for MPEG-2 and rectangular pictures for MPEG-4 Part 2. Each stream is limited to 512 MiB and 1,000,000 pictures and requires a compatible device decoder. [MPEG-2 reader](entry/src/main/cpp/capabilities/Mpeg2ElementaryStream.cpp) · [MPEG-4 Part 2 reader](entry/src/main/cpp/capabilities/Mpeg4ElementaryStream.cpp)
+
 <a id="video-decoding"></a>
 
 #### Video Decoding
 
-The selected decoder MIME and decoder type are used to create and configure `VideoDecoder`. The configuration includes width, height, pixel format, frame rate, codec configuration, run mode, and optional API 26 smart-fluency settings.
+The selected decoder MIME and decoder type are used to create and configure `VideoDecoder`. The configuration includes width, height, output pixel format, the frame-rate hint, codec configuration from the selected track, run mode, and optional API 26 smart-fluency settings. For decoding, a frame rate outside the capability range is logged and passed to the decoder for validation. Presentation follows the sample timestamps.
+
+When a video track is labeled `image/jpeg` or `image/mjpeg`, the player uses the Motion JPEG video decoder.
+
+For uncompressed RAWVIDEO tracks, `Demuxer` reads the input pixel format from the track metadata and `VideoDecoder` passes it to the decoder. The output pixel format still follows the selected presentation path.
 
 - Async mode registers callbacks. Input/output buffer notifications are queued in `CodecUserData`, then consumed by worker threads.
 - Sync mode actively queries input/output buffers with bounded timeouts so Stop and Seek do not wait for a multi-second codec timeout.
 - SurfaceMode binds the XComponent NativeWindow before the decoder starts.
 - BufferMode leaves `sampleInfo.video.window` null and routes decoded pixels to `BufferRenderer`.
 - Output release is centralized so rendering, dropping, dump, HDR propagation, playback position, and error handling remain consistent.
-- In automatic mode, if the system-selected decoder cannot be created, capability-validated, or configured, the player retries once with a software decoder. An explicit hardware choice never falls back silently. The active decoder type and fallback result are exposed through media information and playback diagnostics.
+- In automatic mode, the player checks AVC sequence parameter sets in the track configuration. For extended profiles such as High 4:2:2, it tries software first when the decoder supports the requested configuration. For other streams, it starts with the system choice and retries once with software if initialization fails. A decoder selected explicitly is used as requested. The result is shown in media information and playback diagnostics.
 
 SurfaceMode also exposes **Retain last frame on stop**. When enabled, the sample sets `OH_MD_KEY_VIDEO_DECODER_BLANK_FRAME_ON_SHUTDOWN` to `0`, so the last displayed image remains after decoder stop or destroy. When disabled, it sets the key to `1`, so the decoder outputs a blank frame and avoids a stale image. This key is SurfaceMode-only and is not configured in BufferMode.
 
@@ -926,6 +1228,8 @@ SurfaceMode also exposes **Retain last frame on stop**. When enabled, the sample
 #### Audio Decoding and Playback
 
 The demuxer selects the audio track and `AudioDecoder` decodes it to S16LE PCM. `OH_AudioStreamBuilder` creates an AudioRenderer using the media sample rate and channel count.
+
+The decoder receives the block alignment from the selected audio track when available. For local AVI files with conflicting AMR-NB timing units, the demuxer checks the track headers before correcting sample timestamps used for progress and audio/video sync.
 
 `AudioOutputPump` removes duplicated sync/async output logic:
 
@@ -949,7 +1253,7 @@ The output path validates `offset`, `size`, and buffer capacity before reading P
 
 When a file contains multiple audio tracks, `Demuxer` selects the first audio track by default and accepts an explicit container track index through `PlayOptions.audioTrackIndex`. The media-information snapshot includes each track's MIME, sample rate, channel count, and bitrate, so the **Audio track** picker provides an identifiable label. Before replacing an active audio pipeline, the player reads candidate metadata without changing the demuxer selection and creates a temporary `AudioDecoder` for a real `Create + Configure` check. An unsupported candidate is rejected without pausing the current renderer or disturbing video, audio clock, or position. Only a validated candidate rebuilds the audio decoder, `AudioRenderer`, and audio workers; video decoding, presentation, and the current playback position continue without restarting the video. The new track first discards audio frames older than the current playback position and resumes A/V synchronization after its clock catches up, preventing the video scheduler from dropping a long run of frames while the replacement audio starts. Single-track files produce an explanatory toast. **Mute/Unmute** calls `OH_AudioRenderer_SetVolume()` immediately; unmute restores the volume saved in playback settings.
 
-The important part of a track switch is preserving the failure path. The old decoder, renderer, and demuxer selection remain live while the candidate is probed. Only after the temporary decoder has completed creation and configuration does the player stop the old audio workers, select the new track, clear stale PCM, and build the replacement renderer. The new track is read near the current media position; audio before that point never reaches the renderer. Once usable PCM establishes a new audio clock, video resumes audio-master scheduling. A MIME, codec-config, or configuration failure therefore leaves the original sound and Seek path usable.
+Track switching keeps the current audio pipeline active until the candidate passes validation. The old decoder, renderer, and demuxer selection remain live while the candidate is probed. Only after the temporary decoder has completed creation and configuration does the player stop the old audio workers, select the new track, clear stale PCM, and build the replacement renderer. The new track is read near the current media position; audio before that point never reaches the renderer. Once usable PCM establishes a new audio clock, video resumes audio-master scheduling. A MIME, codec-config, or configuration failure therefore leaves the original sound and Seek path usable.
 
 <a id="audio-interruption"></a>
 
@@ -957,17 +1261,17 @@ The important part of a track switch is preserving the failure path. The old dec
 
 The player registers `OH_AudioStreamBuilder_SetRendererInterruptCallback()` to receive system audio-focus changes. On `PAUSE`, the callback records the interruption, pauses `AudioRenderer`, and wakes the condition variable used by both audio output and video synchronization workers. They wait at a resumable boundary instead of continuing to consume or present data. A system interruption is not reported as a codec failure and does not enter the bounded playback-recovery path. On `RESUME`, the renderer is started again, the interruption flag is cleared, and both pipelines continue from the same media position. `DUCK/UNDUCK` temporarily lowers and restores the renderer volume; `MUTE/UNMUTE` changes volume only. A `STOP` hint keeps the task stopped so a late system callback cannot restart a finished player.
 
-The ability lifecycle forwards foreground/background changes to Native. With **Background playback** disabled, entering the background pauses the renderer, audio output, and video scheduling and marks the diagnostic snapshot as background-paused. Returning to the foreground resumes only this policy pause. With the option enabled, Native does not stop workers merely because the page is backgrounded; whether the system takes over the picture through PiP still depends on device support and PiP settings. User pause, Stop, media changes, and release always take precedence over automatic background recovery.
+The ability lifecycle submits foreground and background changes to Native. The callback returns while the playback worker applies the latest policy. Startup and Seek also check the policy before restarting output. With **Background playback** disabled, entering the background pauses the renderer, audio output, and video scheduling. Returning to the foreground resumes a policy pause. With the option enabled, playback can continue in the background, and PiP still depends on device support and settings. A manual pause persists across these transitions.
 
 The diagnostic snapshot exposes the interruption count, the latest interruption hint, whether an interruption is active, and whether playback is paused by the background policy. Atomic flags and a condition variable carry these events between callbacks and workers. During release, callback contexts are marked destroyed before renderer and decoder resources are reclaimed, so a late callback cannot dereference freed state.
 
 <a id="subtitle-playback"></a>
 
-#### External SRT Subtitles
+#### External SRT / WebVTT Subtitles
 
-Subtitles are an optional UI-side feature and do not alter the Native decode pipeline. The **Subtitle** control opens `DocumentViewPicker` with an `.srt` filter. `SubtitleModel.parseSrt()` parses cue time ranges and multiline text, while `PlaybackViewModel` reports the current position every 250 ms and `findSubtitleText()` selects the active cue for the overlay. More playback options provide Subtitle timing choices of early by 0.5 seconds, synchronized, or late by 0.5 seconds; the selected offset is applied before cue lookup.
+Subtitles are an optional UI-side feature and do not alter the Native decode pipeline. The **Subtitle** control opens `DocumentViewPicker` for an `.srt` or `.vtt` file. `SubtitleModel.parseSubtitle()` selects the parser by extension and reads cue time ranges and multiline text. `PlaybackViewModel` reports the current position every 250 ms and `PlaybackSubtitleController` owns parsing and a `SubtitleTimeline` that tracks the next cue in the sorted cue list. Forward playback advances this index and joins overlapping cues in start-time order. A backward seek or a forward jump over one second uses a binary search of maximum end-time prefixes, so long overlapping cues remain visible. Subtitle settings accept integer offsets from -600000 to 600000 ms; positive values show text later. Timing changes affect only the overlay.
 
-Each usable cue is converted to start/end microseconds plus its original multiline text, then ordered before lookup. Empty blocks, malformed time lines, and ranges whose end precedes their start are ignored. The page stores only the active overlay text; no SRT data reaches the decoder or muxer, so selecting a subtitle, changing its style, or applying an offset does not interrupt workers. During a slider drag the lookup uses the preview position, then naturally returns to the Native position after release. The thumbnail, progress control, and subtitle therefore refer to the same visible time.
+Each usable cue is converted to start/end microseconds and text, then ordered before lookup. WebVTT requires a `WEBVTT` header; simple cue markup becomes plain text, with no WebVTT region, positioning, or CSS rendering. Empty blocks, malformed time lines, and nonpositive ranges are ignored. The page stores only the active overlay text; no subtitle data reaches the decoder or muxer, so selecting a subtitle, changing its style, or applying an offset does not interrupt workers. During a slider drag the lookup uses the preview position, then returns to the Native position after release. The thumbnail, progress control, and subtitle refer to the same visible time.
 
 **Subtitle style** opens a separate scrollable panel. `SubtitleStyleModel` stores visibility, small/medium/large size, white/yellow/cyan text, transparent/translucent-black/dark-black background, and top/bottom placement. A fixed dark text shadow preserves readability even with a transparent background. These settings affect only the ArkUI overlay: they do not recreate a decoder or alter Cue timing. Reset returns to visible, 18fp, white text, translucent black, and bottom placement. Empty, invalid, or unreadable files produce separate prompts; subtitle text is cleared when playback stops or media changes, and follows seek preview while dragging.
 
@@ -1010,15 +1314,17 @@ Transforms affect only the display layer. They do not modify decoded pixels, med
 
 The page displays current position, total duration, and a draggable Slider. It polls `getPlaybackInfo()` every 250 ms. While the user is dragging, periodic updates do not overwrite the preview position.
 
-ArkTS uses a separate file descriptor and `AVImageGenerator.fetchFrameByTime()` to generate a preview thumbnail. The first request is immediate; later requests are throttled to at least 100 ms. If a request is already running, only the newest position is retained and processed next.
+The preview controller opens a separate file descriptor for thumbnails. Container files use `AVImageGenerator.fetchFrameByTime()`. For detected MPEG-2 Video and MPEG-4 Part 2 elementary streams, Native looks up the sync frame closest to the drag position and decodes it with a separate Buffer-mode decoder for the detected codec. ArkTS converts the returned RGBA pixels to a PixelMap. [Preview controller](entry/src/main/ets/controller/SeekPreviewController.ets) · [Native frame extraction](entry/src/main/cpp/sample/player/output/video/SeekPreviewFrame.cpp)
+
+The controller starts preview requests at least 100 ms apart. While a request is running, it keeps the newest target for the next request. The controller releases the system image generator before closing its file. If release fails, it retains the generator and file, drops the preview image and prompts the user to restart before starting another media task. If the user has already released the slider or selected a different file, the controller releases the late image.
 
 Codec seek itself is not run synchronously on the ArkTS thread. `seekToAsync()` uses NAPI async work to invoke the existing precise-seek routine on a Native worker. `SeekRequestController` holds one running request and one pending target. Further slider releases, track taps, rewind/forward actions, or A-B-loop requests replace the pending target with the newest position; the replaced Promise resolves as `superseded`, so a burst does not execute every obsolete target. Stop, media change, and page disappearance invalidate pending work, then wait for the active seek operation to finish before releasing the player. This keeps callback contexts valid during teardown.
 
-Rapid requests first pass through a short convergence window, and execution still retains only the newest pending position. Slider releases, double-tap seeks, frame steps, and A-B return therefore share one path rather than maintaining separate UI-only positions or starting overlapping timeline changes. Cancellation removes only work that has not begun; an active seek completes its Flush/audio-path recovery and state restoration before Stop or the next request takes over. Codec callbacks, workers, and old output buffers must all leave the current timeline before the player can switch to another target.
+When idle, the controller starts a seek immediately. While it runs, only the newest pending position is retained. Slider releases, double-tap seeks, frame steps, and A-B return share this entry point, with Native timeline changes executed in order. Cancellation removes work that has not begun; an active seek completes its Flush/audio-path recovery and state restoration before Stop or the next request takes over. Codec callbacks, workers, and old output buffers must all leave the current timeline before the player can switch to another target.
 
 The playback controls provide pause/resume, 15-second rewind, 15-second forward, and replay. A single playback-window tap uses the same pause/resume operation, but only when the player is `PLAYING` or `PAUSED` and no seek or stop is active. A double tap on the left or right half of the video window reuses the same precise seek as the rewind/forward buttons; it gives a short direction prompt and clamps the target to `[0, durationUs]`. Single tap, double tap, and press-and-hold speed are in one exclusive gesture group, so a double tap does not pause playback and a hold changes speed without also pausing it. Pause moves Native playback to `PAUSED`; worker loops wait without destroying decoders while `AudioRenderer` is paused. Resume restarts the renderer and wakes the workers. Replay keeps the selected file and starts a new playback task from 0.
 
-`seekTo()` is accepted in `PLAYING` or `PAUSED`, clamps the target to `[0, durationUs]`, and performs the following sequence:
+`seekTo()` accepts requests in `PLAYING` or `PAUSED` while at least one track is still active. For example, the user can seek during the video tail after audio has ended. The player clamps the target to `[0, durationUs]` and performs the following sequence:
 
 1. Enter `SEEKING`, pause AudioRenderer, stop codec loops, and wake all queue waits.
 2. Join the old input/output threads so no thread can access an old decoder buffer.
@@ -1029,7 +1335,7 @@ The playback controls provide pause/resume, 15-second rewind, 15-second forward,
 7. Decode video preroll normally, but immediately return every output frame whose PTS is below the target without rendering or dumping it. Only the first frame at or after the target enters A/V scheduling and display. Drop audio PCM buffers that end before the target. If the target lies inside a PCM buffer, calculate complete sample frames from sample rate, channel count, and two bytes per S16LE sample; then adjust `offset`, `size`, and `pts` so playback starts from the first sample frame at or after the target.
 8. Restore requested speed, smart-fluency mode, and thermal policy, then restore the state active before seek. A successful return means the timeline and workers are ready again; it does not mean that the first target frame has already reached the sink.
 
-Audio/video seeks use a first-video-frame gate. After the audio path is recreated, the AudioRenderer remains stopped and audio output waits until the first video frame at or after the requested target has been presented. The renderer is then started and the requested speed is restored, preventing audio from resuming noticeably before the video.
+After an audio/video seek, the AudioRenderer waits for the first video frame at or after the target before starting at the requested speed. When the target falls in an audio-only tail, video EOS releases the wait so the remaining audio can play. A seek while paused keeps audio paused until playback resumes.
 
 Flushing the retained video decoder discards output from the old timeline while keeping its configured Surface and codec settings. `VideoSink::Quiesce()` waits for in-flight GPU work, and `DiscardPendingFrames()` removes frames already queued by the old timeline. Audio is recreated because Seek resets the PCM queue and audio clock; a new AudioRenderer starts from the requested position with fresh timestamp state. SurfaceMode, BufferMode, OpenGL/Vulkan, sync mode, and async mode share this timeline policy, while each sink cleans up its own pending images.
 
@@ -1041,7 +1347,7 @@ If demuxer positioning, Flush, or playback-path recovery fails, playback enters 
 
 The queue panel lets the user select multiple media files from File Manager and choose sequential, repeat-one, repeat-all, or shuffle playback. URIs remain in the current-session queue; when a file completes naturally, the completion callback calculates the next index from the selected mode. Shuffle avoids immediately repeating the just-finished item. Explicit stop and playback errors do not advance the queue. The same panel lists recent playback entries.
 
-Recent entries are persisted with `@ohos.data.preferences` and contain the URI, display name, last position, duration, and update time. Position writes are throttled. When a URI is opened again and initialization succeeds, the UI performs one precise seek after the player enters the playback state. Positions close to the end restart from zero, while the Replay button always starts from zero.
+Recent entries are persisted with `@ohos.data.preferences` and contain the URI, display name, last position, duration, and update time. Position writes are throttled. **Resume last playback position** is off by default. Enable it under playback settings > **Advanced settings** and apply the change; the choice is saved with the configuration. With the switch off, opening a file starts from zero. With it on, reopening a URI performs one precise seek after the player enters the playback state. Positions close to the end and the Replay button still start from zero. Disabling the switch preserves history and leaves the separate playback-error retry policy in effect.
 
 **Retry once after a playback error** is enabled by default. A recovery snapshot is recorded only after the task has produced audio or video output; it contains the position, requested speed, and paused state. On a Native `error` completion, the page reopens the same URI at most once. User stop, media change, page disappearance, and errors before any output cancel this path. This handles a transient codec or renderer failure without reopening corrupt input or unsupported configurations repeatedly.
 
@@ -1089,7 +1395,11 @@ Previous frame and Next frame derive a frame interval from the media frame rate.
 
 The Picture in picture action uses `@ohos.PiPWindow` to create a `VIDEO_PLAY` system PiP controller and reuses the player XComponent's `XComponentController` as the content source. PiP playback, pause, fast-forward, and fast-backward actions are forwarded to the Native player. Unsupported devices and creation failures produce a visible prompt without breaking normal playback.
 
+If playback is paused or resumed while the system starts PiP, the latest command takes precedence. PiP synchronizes the current playback state when startup completes.
+
 The Background playback switch controls the PiP controller's `setAutoStartEnabled()` setting and the Native background policy. When enabled, returning home may automatically move the current video into PiP and the Native workers continue running. When disabled, PiP is not entered automatically and entering the background pauses audio, video scheduling, and synchronization until the app returns to the foreground. Manual PiP remains available in either mode.
+
+`PlayerPictureInPictureController` owns the background policy and reports success after the current window is usable and automatic entry is enabled. Turning the switch off during creation or startup cancels the request. A window retained for cleanup cannot report success. Stopping playback clears the policy. Page, PiP and AVSession pause/resume commands use Native state to handle repeated target commands.
 
 <a id="av-session"></a>
 
@@ -1133,20 +1443,20 @@ Video presentation is isolated behind `VideoSink`. `SurfaceVideoSink` uses the d
 The player uses an explicit state machine:
 
 ```text
-IDLE -> INITIALIZING -> READY -> PLAYING <-> PAUSED -> STOPPING -> IDLE
-                                  |                  ^
-                                  v                  |
-                                SEEKING -------------+
+IDLE -> INITIALIZING -> READY -> PLAYING <-> PAUSED
+                         |        |          |
+                         +--------+----------+-> STOPPING -> IDLE
+PLAYING/PAUSED <-> SEEKING; seek failure -> STOPPING
 ```
 
 - `Init()` accepts only `IDLE` and enters `INITIALIZING`.
 - `Start()` accepts only `READY` and enters `PLAYING` after worker startup.
-- `Stop()` accepts `PLAYING` or `PAUSED`; a repeated call while stopping is treated idempotently.
+- `Stop()` accepts `READY`, `PLAYING` or `PAUSED`; a repeated call while stopping is treated idempotently.
 - `pause()` accepts `PLAYING` and `resume()` accepts `PAUSED`; neither destroys the active decoders.
 - `seekTo()` accepts `PLAYING` or `PAUSED`, temporarily enters `SEEKING`, and restores the state active before seek or transitions to `STOPPING` on failure.
 - Natural EOS, explicit Stop, and errors converge on the same release path.
 
-The structured NAPI surface includes `play(options, callback)`, `stop()`, `pause()`, `resume()`, `seekTo(positionUs)`, `getState()`, `getPlaybackInfo()`, and `getMediaInfo()`. The older positional `playNative(...)` API remains for compatibility, while the page uses the structured API.
+The NAPI surface exposes `playAsync(options, callback)` for page startup, plus `stop()`, `pause()`, `resume()`, `seekTo(positionUs)`, `seekToAsync(positionUs)`, `selectAudioTrackAsync(trackIndex)`, `getState()`, `getPlaybackInfo()`, and `getMediaInfo()`. `play(options, callback)` and the positional `playNative(...)` remain synchronous compatibility entry points. `NativePlayerSession` serializes start, seek, and track changes per environment; Stop marks an in-flight operation pending and is applied after that operation exits. The `stop()` return acknowledges the request, while the completion callback reports finished cleanup.
 
 `ReleaseWorker` waits until active audio and video outputs are complete. Missing tracks are marked complete before startup. The worker then:
 
@@ -1160,7 +1470,7 @@ The structured NAPI surface includes `play(options, callback)`, `stop()`, `pause
 
 Worker threads are joined rather than detached. `CodecUserData` is owned by `unique_ptr`, callback entry points check destruction/running state, and `renderQueue` access is consistently protected by its mutex.
 
-`PlayerStateMachine` defines the only legal transitions: `IDLE -> INITIALIZING -> READY -> PLAYING <-> PAUSED -> STOPPING -> IDLE` and `PLAYING/PAUSED <-> SEEKING`. `Player` is no longer a global singleton. The NAPI module owns one `Player` through environment instance data, and environment cleanup destroys it; every NAPI call resolves the player associated with its current environment.
+`PlayerStateMachine` defines the only legal transitions: `IDLE -> INITIALIZING -> READY`, `READY -> PLAYING`, `READY/PLAYING/PAUSED -> STOPPING -> IDLE`, and `PLAYING/PAUSED <-> SEEKING`. `Player` is no longer a global singleton. The NAPI module owns one `Player` through environment instance data, and environment cleanup destroys it; every NAPI call resolves the player associated with its current environment.
 
 Window resources follow the same release boundary. XComponent and `OHNativeWindow` belong to ArkUI; the player borrows the active window through a generation-aware lease. Surface destruction first withdraws that borrowable reference, and an asynchronous presentation worker releases its lease after the current frame. A rebuilt Surface, Stop, or late graphics callback therefore cannot keep using an old window, while the player never destroys an object owned by the framework.
 
@@ -1168,7 +1478,7 @@ Window resources follow the same release boundary. XComponent and `OHNativeWindo
 
 #### Camera Capture and Recording
 
-The recording pipeline uses a camera preview Surface and an encoder input Surface:
+The default Surface recording pipeline uses a camera preview Surface and an encoder input Surface. [Buffer recording](#recorder-buffer-input) replaces the encoder Surface with ImageReceiver and an explicit YUV copy:
 
 ```text
 CameraInput
@@ -1182,11 +1492,11 @@ Camera     -> VideoEncoder                  ├-> Muxer -> MP4/FLV
 
 The selected camera profile is validated before navigation. The preview page creates a `VideoSession`, attaches preview and recording outputs, and starts the session. The **Encoding control** group exposes disabled/auto video stabilization; auto mode queries `VideoSession` support before it is enabled, and an unsupported device does not block recording. Native recording starts only after the user taps **Start Recording**.
 
-Preview and recording are independent consumers of the same camera input. The recording-page XComponent receives the preview stream, while the encoder Surface receives the recording stream; Native code does not read or release either framework-owned Surface. Before navigation, the selected profile is checked against the active camera. An unsupported combination falls back to the default profile or the first available profile, and that resolved profile is used consistently by CameraKit and the encoder. The sample does not switch resolution between the two outputs after recording starts.
+In Surface mode, preview and recording are independent consumers of the same camera input. The recording-page XComponent receives the preview stream, while the encoder Surface receives the recording stream. Before navigation, the selected profile is checked against the active camera. An unsupported Surface profile falls back to the default profile or the first available profile, and that resolved profile is used consistently by CameraKit and the encoder. Buffer mode checks the selected YUV profile, the two-preview combination, and 30 fps support; a failure is reported without falling back. The sample does not switch resolution after recording starts.
 
 For supported HDR recording configurations, the sample selects P010 output and the required color-space/encoder options. Actual availability is device dependent and must be checked against camera and codec capabilities.
 
-The camera and XComponent own their Surface objects. Native code stores non-owning window references where necessary and releases only objects created by the sample itself.
+ArkUI owns the preview XComponent Surface. CameraKit borrows the encoder input Surface by ID. Native holds its `OHNativeWindow` reference until CameraKit stops sending frames and the video encoder is destroyed. In Buffer mode, `RecorderFrameReceiver` owns the ImageReceiver and releases it after the video input worker exits.
 
 <a id="video-preprocessing"></a>
 
@@ -1266,15 +1576,15 @@ Once recording starts, the preview offers bitrate and key-frame controls. The bi
 
 The UI calls `updateParameters(sessionId, primary, bitrate, requestKeyFrame)`. NAPI validates types, integer ranges, and the session ID, then runs the native request on a worker. Recorder holds its lifecycle lock, verifies that recording is active and EOS teardown has not started, selects the encoder, and calls `SetParameter()`. Stop closes the update window before draining. A queued request carrying an old session ID cannot modify a new recording.
 
-Success means that the encoder accepted the request. Diagnostics show the accepted target, recent one-second output bitrate, and session average separately. Use the recent output to observe a change; the session average still includes earlier output. Key-frame detection uses output Buffer flags. A key frame observed after an accepted request may also be a periodic key frame, so it does not establish causation. Unsupported or stale requests show a failure without stopping recording, and request values plus return codes are included in the session report.
+Success means that the encoder accepted the request. Diagnostics show the accepted target, recent one-second output bitrate, and session average separately. Use the recent output to observe a change; the session average still includes earlier output. Key-frame detection uses output Buffer flags. A key frame observed after an accepted request may also be a periodic key frame, so it does not establish causation. Unsupported or stale requests show a failure without stopping recording. Request values and return codes remain in the live recording diagnostics only.
 
 <a id="recording-session-results"></a>
 
-#### Recording timeline, historical reports, and results
+#### Recording timeline, results, and history
 
-Stop enters a finalizing state and ignores repeated clicks. Camera output stops first. Native then sends video/audio EOS, drains and returns output buffers, releases muxers and codecs, and resolves the stop request. Only then does ArkTS close the media-library descriptors and release the camera. The result page opens after cleanup. Back uses the same finalization task; backgrounding saves the result without unexpectedly navigating to another page.
+Stop enters a finalizing state and ignores repeated clicks. Camera output stops first. Native then sends video/audio EOS, consumes ordinary output until each output worker reads EOS, releases muxers and codecs, and resolves the stop request. Video EOS buffers are reclaimed during codec destruction; audio output retains its existing Free calls. Only then does ArkTS close the media-library descriptors and release the camera. The result page opens after cleanup. Back uses the same finalization task; backgrounding saves the result without unexpectedly navigating to another page.
 
-The result page offers primary/secondary playback, the full report, clipboard copy, and TXT/JSON export through the system file picker. New Recent recordings items also have a Result action. Reports survive app restarts and later recordings. Old entries without session IDs retain their playback actions. Failed starts and sub-second recordings can have report entries; empty files are not offered as playable outputs.
+The result page offers primary/secondary playback, a completion state, and metadata read from finalized files. New Recent recordings items also have a Result action. The result parameters are kept in the page route, not saved as a diagnostic report. Old entries without session IDs retain their playback actions. Failed starts and sub-second recordings can have result entries; empty files are not offered as playable outputs.
 
 The timeline records monotonic milliseconds from initialization:
 
@@ -1284,17 +1594,47 @@ The timeline records monotonic milliseconds from initialization:
 | Encoder and camera started | Separate events reveal delays between encoder readiness and camera output |
 | First primary/secondary/AAC output | First media payload, excluding codec configuration and EOS |
 | Stop and camera frameEnd | Stop request and tail-frame observation are distinct; missing frameEnd is recorded as a timeout |
-| Primary/secondary/audio EOS | Recorded only after processing and returning the actual EOS buffer, never inferred from worker exit |
+| Primary/secondary/audio EOS | Video records the actual EOS marker after bookkeeping; audio retains its existing processing and Buffer return. Worker exit alone does not imply EOS. |
 | Drain and muxer/native release | A timeout or ended_without_eos stays visible even when cleanup continues |
 | File close and camera release | Close failures are separate events and do not skip the remaining cleanup |
 
 A timeline holds at most 128 distinct stages. Parameter changes retain their separate 128-entry bound. Neither stores a per-frame log or retains media buffers. End reasons distinguish user stop, storage protection, startup failure, output failure, and incomplete EOS draining. Failure details remain available alongside the timeline.
 
-Each session writes `filesDir/recording_reports/<sessionId>.json` and a matching TXT file in the app sandbox. Up to 30 sessions are retained. JSON holds requested settings, final stream/audio diagnostics, parameter changes, the timeline, end reason, and local media/Dump associations. Writes are serialized: write and sync temporary files, then rename, publishing JSON last. Report failure does not bypass codec or file cleanup; the latest result remains available in memory with a persistence warning. Retention removes only matching report/temporary files, never recordings or Dump data.
+The timeline and diagnostics are for the active recording view only. Recording completion does not write a diagnostic JSON/TXT snapshot, and the session reports panel excludes recording details. The recording history retains the output file references, timestamp, duration, finalization state and per-output validation needed to reopen results; existing media files and encoded Dumps are unaffected.
 
-The result page reopens finalized files with independent read-only descriptors to obtain dimensions, duration, container MIME, track count, and audio sample rate. The metadata extractor is released before its descriptor is closed. It does not reuse a descriptor owned by a muxer or player, and missing fields remain unavailable rather than falling back to requested settings. Container metadata does not prove valid HDR Vivid dynamic metadata. API 26 metadata retrieval uses a three-second timeout; unavailable extraction does not block the original diagnostic snapshot or export.
+After Native releases its Muxers and the output descriptors close, `RecordingSessionController` calls `RecordingMetadataReader` separately for both outputs of every segment. Independent read-only descriptors supply dimensions, audio presence, duration and file size. The extractor is released before its descriptor closes. `RecordingOutputValidation` compares requested output dimensions, the audio setting, elapsed recording time excluding pauses, and Native final file size. Duration tolerance is max(1.5 seconds, 10% of expected duration); final file sizes are compared byte for byte.
 
-Local JSON retains file associations. Clipboard/TXT output omits media locations; exported JSON also clears media URIs, titles, and absolute Dump paths.
+Finalization and validation have separate results: successful cleanup does not establish matching metadata. Validation reports matched, different or unavailable. Missing fields, unavailable capability, failed close or extraction preserve errors and file associations without deleting output or substituting requested values for actual values. Checks persist with every segment; old history remains readable without retrospective comparisons. API 26 extraction has a three-second timeout; earlier APIs use the regular asynchronous method. Container metadata does not establish HDR Vivid bitstream correctness or full-file A/V synchronization.
+
+<a id="recording-segments"></a>
+
+#### Duration and size based recording segments
+
+Recording settings can limit a segment to 60/180/300 seconds, 256/512/1024 MiB, or leave either limit unlimited. The feature is available for MP4. Reaching either enabled limit starts a switch; dual-output recording checks the larger file and switches both outputs together. File size is checked once per second, so the threshold is a trigger rather than a hard byte ceiling.
+
+`RecorderSegmentController` decides when to switch and groups results. The page first stops camera delivery, requests codec EOS, drains encoded audio/video, finishes the muxers and waits for Native release. Only then are descriptors closed and a fresh recording session created through `RecorderLaunchController`/`RecorderOutputController`. The new codecs begin a separate MP4; compressed packets are not split at an arbitrary boundary or appended into an old file. Camera/codec reinitialization leaves a short gap between segments.
+
+The initial save action creates the first segment in Gallery. Automatic switches save subsequent files in the app's private directory. Open the recording result from Recent recordings to play those segments.
+
+Each completed segment is persisted immediately under the recording group ID in `RecordingHistoryModel`. History shows one recording entry; its result page lists and plays individual primary/secondary files. Duration totals exclude the switching gaps. A later initialization/storage failure keeps prior segments and marks the visible result incomplete. Back navigation, page hiding and manual completion set the ending flag and wait for an in-flight switch, preventing another segment from starting after exit.
+
+When you leave preview before starting a recording, the app waits for the Native recorder, camera and output files to close. It then asks the system to delete only the Gallery entries created for that preview and skips adding a zero-duration history entry. If the system rejects deletion or you cancel it, the entries stay in Gallery and the app displays a message if the page is still active. A failed start, camera failure or partial output still produces a failure result.
+
+Before starting CameraKit, the recording page binds the input Surface or ImageReceiver to the current Native session. An encoder failure stops the recording workers and retains those input resources. The page calls `stopEndNative()` after it confirms that the camera has stopped delivering frames, allowing Native to release the recorder.
+
+History models for the same application storage directory share state and serialize reads, changes and saves. Each save tries at most twice. On failure, the result page shows that history is unsaved. Pending changes stay in memory and are retried when the recording page reloads history. If an earlier read failed, recovery merges pending changes with stored history before saving. Exiting the process before a successful save can still lose those pending changes.
+
+A failed initial read or reload of playback history retains known entries and new progress, blocks writes and returns a failed save result. Malformed JSON and non-array roots such as `{}` or `null` follow the same failure path, so progress updates cannot overwrite the original text. Corrupt playback history is not repaired automatically. Progress updates and completion marks retry the read after five seconds; concurrent retries share one load. Final flush attempts recovery immediately. Completion operations for unread records remain pending. Reading a valid array merges stored entries with pending progress and completion marks before saving. Later progress from a new playback of the same file supersedes its older completion mark; repeated read failures keep writes blocked.
+
+Each ordinary progress save makes at most two attempts. A failure starts a five-second backoff: updates retain the latest in-memory snapshot without more writes or save warnings. A later progress update retries after the deadline, and success clears the backoff. Explicit stop, background finalization, completion marks and final flush can retry immediately. Natural completion always saves its completion mark and runs a final flush in a separate asynchronous task, including when the page has no cached duration. It reads the Native completion snapshot when needed and can create a completed history entry for short media with no progress record. UI cleanup and queue continuation proceed while storage is pending. A failed final save retains the pending snapshot and logs a warning; changes can still be lost if the process exits before they reach storage.
+
+Selecting a document, media-library item, recent entry or recording while playback is active or preparing first stops the old task. Progress remains bound to the actual playback URI. The selected path changes and the latest selection starts only after the old task completes. Repeated selections replace the pending target; clearing the queue, leaving or stopping can cancel a continuation that has not started. Source selection retains the resume-position setting, while queue switches still start from zero. Stop requests recheck the playback generation after waiting for Seek so an older request cannot stop a newer playback.
+
+If recording history is read successfully but contains malformed JSON or a non-array root, its original text is written to a separate `entries_corrupt_<timestamp>_<sequence>` key in the same Preferences and flushed before normal writes can resume. Within the same process, models sharing the storage directory reuse the confirmed backup while its contents still match. Changed source text, a missing backup or changed backup contents creates a new backup without overwriting earlier ones. A failed backup preserves the original data and pending in-memory changes for another load attempt. A later successful segment save also persists earlier pending history changes, so it clears the stale unsaved warning; an unspecified save result leaves the previous status unchanged.
+
+Playback closes its input only after Native releases it. A successful close or EBADF allows the pending session and task lease to finish. Other close errors retain the File, lease and pending session, block further media tasks and prompt an app restart. The same process does not retry the uncertain descriptor. Manual queue switching, natural continuation and playback-error recovery all stop at this boundary.
+
+Completed segments are independent MP4 files. A process kill can still leave the active segment unfinished; this implementation does not repair that file or provide seamless splitting. Live bitrate changes belong to the active Native session; a new segment uses the applied recording configuration. One recording stops normally after 1000 segments so restored history can retain every segment reference.
 
 <a id="recorder-audio-storage"></a>
 
@@ -1311,7 +1651,7 @@ The capture callback counts S16LE bytes and pending PCM, converting them to samp
 
 The storage summary estimates time before the reserve boundary after at least three growth intervals and three seconds. It averages up to five recent intervals using both container files and Dump growth. Dual output uses the smaller available-space value with combined growth instead of adding shared-volume free space twice. Buffering, rate changes, other writers, and different storage locations affect this conservative estimate. Missing space data, zero growth, or insufficient samples show “--”.
 
-Stop safely when storage runs low is an opt-in recording setting, also saved in configurations/presets. Below the larger of 256 MiB or ten seconds of estimated growth, it requests normal finalization once: EOS, draining, muxer release, then file close. It does not destroy an encoder while the camera is still producing frames. Polling and buffered writes can lag, so this cannot guarantee that storage never fills. Real media write failures still take the error-cleanup path and remain in the report. Dump size/time/space limits stop Dump only.
+Stop safely when storage runs low is an opt-in recording setting, also saved in configurations/presets. Below the larger of 256 MiB or ten seconds of estimated growth, it requests normal finalization once: EOS, draining, muxer release, then file close. It does not destroy an encoder while the camera is still producing frames. Polling and buffered writes can lag, so this cannot guarantee that storage never fills. Real media write failures still take the error-cleanup path. Dump size/time/space limits stop Dump only.
 
 <a id="recorder-controller-ownership"></a>
 
@@ -1322,11 +1662,11 @@ The preview page renders the Surface, controls, and a projection of one phase en
 | Owner | Responsibility |
 |---|---|
 | `CameraSessionController` | Camera input, preview/output/session ownership, setup, start, stop, zoom, and idempotent release |
-| `RecordingSessionController` | Native finalization, descriptor closure, final snapshot, reports, and history; repeated stops share one promise |
+| `RecordingSessionController` | Native finalization, descriptor closure, basic result state, and history; repeated stops share one promise |
 | `RecorderDiagnosticsController` | Once-a-second snapshots, storage estimates, and opt-in stop evaluation; removes its timer on exit |
 | `RecordingMetadataReader` | Independent finalized-file metadata reads with extractor/descriptor cleanup |
 | `RecorderPage` | Recent-recording state and stale-load protection; Index only requests a refresh |
-| `RecordingResult` | Current/historical snapshots, playback actions, copy, and export; never substitutes a live encoder snapshot for a historical report |
+| `RecordingResult` | Current/historical playback actions and finalized-file metadata; does not load a persistent diagnostic snapshot |
 
 Playback remains with the existing playback controllers. Choosing a result passes its URI back to the existing Index playback entry. Recording controllers do not create a player or change Surface/Buffer/OpenGL/Vulkan selection.
 
@@ -1336,14 +1676,14 @@ Playback remains with the existing playback controllers. Choosing a result passe
 
 #### Live recording diagnostics
 
-During recording, a top overlay updates once a second with each stream's recent output FPS, video bitrate, and container file size. Expand recording diagnostics opens a scrollable detail area without resizing the camera Surface. Stop and runtime parameter controls stay at the bottom. The diagnostic report includes the same per-stream details. A finished session retains its final snapshot until the next initialization.
+During recording, a top overlay updates once a second with each stream's recent output FPS, video bitrate, and container file size. Expand recording diagnostics opens a scrollable detail area without resizing the camera Surface. Stop and runtime parameter controls stay at the bottom. Finalizing the session clears detailed diagnostics; history retains only basic result information.
 
 | Measurement | Source and interpretation |
 |---|---|
 | Target, recent, and session bitrate | The accepted target comes from Configure and successful SetParameter calls. Recent bitrate uses output-processing monotonic timestamps and bytes; the session average uses successfully muxed video bytes and their PTS span. Deviation from target helps comparison but is not a rate-control or quality pass criterion. |
 | Output cadence | Recent FPS, time since the last frame, longest output gap, and PTS regressions. Expected FPS uses the preprocessing drop target when configured, otherwise the input rate. Intentional 60-to-30-fps preprocessing is therefore compared against 30 fps. |
 | Key frames and runtime parameters | Key-frame count, latest key-frame PTS, latest interval, accepted request count, accepted/failed update counts, and time from the latest accepted request to an observed key frame. A request still pending at session end remains explicitly unobserved. |
-| Queue and write stages | Current/peak output queue depth, output-retrieval wait, asynchronous queue residence, muxer write, Dump write, and application-held output Buffer duration. Each stage includes sample count, mean, P95, and maximum. |
+| Retrieval and write stages | Output-retrieval wait, muxer write, Dump write, and application-held output Buffer duration. Each stage includes sample count, mean, P95, and maximum. Shared-queue depth and residence are no longer measured. |
 | Files and Dump | Container size, growth over the latest sampling interval, available storage, Dump state, written bytes, and stop reason. Failed space queries remain unavailable rather than appearing as zero free space. |
 | Requested and reported configuration | Requested settings, the codec's initial size/rate/bitrate description, and output measurements remain separate. Missing returned fields are unavailable. Bitstream dimensions and HDR remain unverified unless parsed independently. |
 
@@ -1353,9 +1693,9 @@ Low FPS just after startup or a parameter change needs context. The overlay wait
 
 Timing means and maxima cover the session; P95 uses the most recent 256 samples and sorts only when a snapshot is read. The recent output window retains at most 1024 timestamp/byte samples, with no Buffer or pixel retention. File size and space are sampled at most once per second, with an additional sample after finalization updates the file tail.
 
-Buffer-held duration starts after successful retrieval and ends after release in both codec modes. Asynchronous queue residence is reported separately. Retrieval wait includes ordinary waiting for the next frame and is not encoding compute time; muxer duration may include waiting for concurrent audio writes. EOS and codec configuration buffers do not count as recent video frames or key frames, although stage timing can include their processing. Disabled Dump and unavailable callback-queue timing are shown as having no samples.
+Recording workers measure retrieval wait in both synchronous and asynchronous modes, recording only successful retrievals; timeouts and cancelled empty returns are excluded. Shared `CodecBufferQueue` only handles enqueue, dequeue, and cancellation wakeups, without diagnostic timing. For ordinary output, Buffer-held duration starts after successful retrieval and ends after release. For video EOS it ends after EOS bookkeeping and excludes the later Destroy. Retrieval wait includes ordinary waiting for the next frame and is not encoding compute time; muxer duration may include waiting for concurrent audio writes. Empty EOS buffers and codec configuration buffers do not count as recent video frames or key frames, although stage timing can include their processing. Disabled Dump is shown as having no samples.
 
-`RecorderStreamMetrics` maintains each stream's recent window and key-frame state. `RecorderOutputStats` combines cumulative data and read-only snapshots, while `StageTiming` stores bounded timing samples. `RecorderLiveDiagnosticsModel` formats values and warnings without calling the encoder or changing EOS, Buffer return, or muxer finalization. The report identifies the codec description as an initialization snapshot so its bitrate cannot be mistaken for a later runtime target.
+`RecorderStreamMetrics` maintains each stream's recent window and key-frame state. `RecorderOutputStats` combines cumulative data and read-only snapshots, while `StageTiming` stores bounded timing samples. `RecorderLiveDiagnosticsModel` formats values and warnings without calling the encoder or changing EOS, Buffer return, or muxer finalization. The panel identifies the codec description as an initialization snapshot so its bitrate cannot be mistaken for a later runtime target.
 
 ##### How Recording Settings Reach the Two Encoding Paths
 
@@ -1365,7 +1705,7 @@ Buffer-held duration starts after successful retrieval and ends after release in
 
 | Group | Fields |
 |---|---|
-| `video` | MIME, codec name, source size/rate, bitrate, pixel format, HDR, and synchronous mode |
+| `video` | MIME, codec name, source size/rate, bitrate, pixel format, HDR, synchronous mode, and `bufferInput` (`false`: Surface; `true`: Buffer) |
 | `audio` | Sample rate, channels, bitrate, and capture latency |
 | `preprocess` | Mode, downsampling dimensions, drop target, and crop coordinates |
 | `secondary` | Enabled flag, output fd, and target dimensions |
@@ -1443,7 +1783,9 @@ This ownership rule has three consequences: the Buffer cannot be returned after 
 
 Initialization can fail after only part of a session exists, for example after the primary muxer is created or after Primary is prepared but Secondary configuration fails. Recorder handles these cases through one cleanup path: stop new input, cancel queue waits, join any started output workers, then release resources in ownership order, `Muxer -> Secondary -> Primary -> AudioEncoder -> AudioCapturer -> CodecUserData`. ArkTS closes the primary and secondary fds only after Native cleanup completes.
 
-For device testing, keep single-output and dual-output results separate. Check that both files play, that each video track has the effective output size, that audio starts at the same time, and that another recording can start after Stop. Cover Async and Sync modes, MP4 and FLV, H.264 and H.265, 30 and 60 fps, HDR Vivid, and systems below API 26. This separates an unsupported codec feature from a file-finalization or fd-lifetime problem.
+An output fd is cleared only after close succeeds or returns EBADF. Other close errors retain the fd, task lease and pending session, and the UI asks for an application restart. The process does not retry an uncertain close, because the descriptor may already have been reused. History-save status and file-close status are reported separately from encoding completion.
+
+Record single-output and dual-output device results separately. Check that both files play, that each video track has the effective output size, that audio starts at the same time, and that another recording can start after Stop. Cover Async and Sync modes, MP4 and FLV, H.264 and H.265, 30 and 60 fps, HDR Vivid, and systems below API 26. This separates an unsupported codec feature from a file-finalization or fd-lifetime problem.
 
 <a id="recording-stop"></a>
 
@@ -1451,24 +1793,108 @@ For device testing, keep single-output and dual-output results separate. Check t
 
 Stopping recording follows this order:
 
-1. Stop camera video output so no new frame is submitted.
-2. Wait for the camera frame-end signal.
-3. Notify the video encoder of end of stream.
+1. Stop camera video output in Surface mode, or stop the camera session in Buffer mode, so no new frame is submitted.
+2. Wait for the camera frame-end signal in Surface mode; Buffer mode has no VideoOutput frame-end event to wait for.
+3. Notify the Surface encoder of end of stream, or request the Buffer input worker to submit an empty EOS Buffer and exit, then join that worker.
 4. Stop audio capture and push audio EOS.
-5. Wait for audio/video encoder output threads to consume EOS.
-6. Stop and release the muxer so container indexes and trailers are written.
+5. Wait for the active encoder output threads to consume EOS. If a video EOS buffer carries a sample, write it to that output before signalling completion. The encoder reclaims the EOS buffer when destroyed.
+6. Destroy the muxer to finalize and release the container after output has drained.
 7. Release encoders and Native resources.
-8. Close the media-library output fd.
-9. Release camera objects and navigate back to the home page.
+8. Confirm `native.released` for this session before closing the media-library output descriptors.
+9. Release camera objects and validate metadata for the closed outputs. The Stop button opens the result page when a result is available. Back exits the recording page after the same cleanup.
 
+
+##### Audio recording and Buffer pixel effects
+
+Record audio defaults to enabled. When disabled, only camera permission is checked/requested. Native creates no audio capturer, AAC encoder or audio workers; neither Muxer gets an audio track, and stopping sends/waits for no audio EOS. This applies to Surface, Buffer, both outputs and each segment. Older configurations still default to audio enabled.
+
+Buffer mode offers grayscale and an AVCODEC watermark. `SubmitVideoInputImage()` copies NV12 using the encoder stride/sliceHeight, calls `RecorderFrames::ApplyEffects()`, then submits the input Buffer. Grayscale sets only valid UV pixels to 128. The watermark writes a 5×7 luma font and black background in the valid top-left image area. Capacity and even dimensions are checked; row and slice padding stay unchanged. Camera Images and the preview Surface retain their original pixels. These three settings extend the recording snapshot to 29 fields; 25/26-field snapshots remain readable.
+
+##### Playback and recording clocks
+
+For video-only playback or unavailable audio timestamps, `VideoFramePacer` anchors the first PTS to `steady_clock` and computes presentation deadlines from PTS intervals and speed. Pause, resume, Seek and speed changes invalidate the anchor; stop wakes the condition variable. Once audio timestamps are available, audio remains the master clock and its video waits are interruptible too. `RecordingClock` uses `getUptime(STARTUP)` for elapsed recording time and excludes pauses; segment duration thresholds use that timeline. Filenames and `recordedAt` retain wall-clock dates.
+
+<a id="recorder-buffer-input"></a>
+
+#### Camera Buffer Input Recording
+
+`OH_ImageReceiverNative_OnImageArrive` only updates independent notification state and wakes the receiver worker. That worker replaces the pending Image with `ReadLatestImage` and wakes encoder input. Empty waits retain a timeout for stall detection, while frame arrival wakes them immediately. Stop cancels input waits. Release closes notification state, unregisters and removes the callback entry, joins the worker, then releases Images and the Receiver. In-flight callbacks hold shared notification state and never access the recorder object.
+
+**Video encoder input** in recording settings selects Surface (the default) or Buffer. Surface connects the camera directly to the encoder window. Buffer demonstrates acquiring raw camera images, filling encoder-owned `OH_AVBuffer` objects and calling `PushInputBuffer()`. Synchronous/asynchronous scheduling is a separate setting.
+
+```text
+CameraKit VideoSession
+    +-- PreviewOutput --> XComponent (display preview)
+    +-- YUV PreviewOutput --> Native ImageReceiver
+                                    | ReadLatestImage
+                              Video input worker
+                                    | Copy planes into encoder NV12 layout
+                              Encoder OH_AVBuffer
+                                    | PushInputBuffer
+                              Encoded video --> Existing Muxer --> MP4 / FLV
+Microphone --> Existing PCM / AAC pipeline --------^
+```
+
+| Entry point | Responsibility |
+|---|---|
+| `CameraSessionController.configure()` | Selects the YUV preview profile, checks the two-preview output combination, commits the session and configures 30fps |
+| `Recorder::CreateVideoEncoder()` / `GetCameraInputSurfaceId()` | Configures without an encoder Surface, creates `RecorderFrameReceiver`, and supplies its receiving SurfaceId to the camera |
+| `Recorder::VideoEncInputSyncThread()` | Reads the latest Image, actively queries an encoder input Buffer through `VideoEncoder::GetInputBuffer()`, then fills and submits it |
+| `Recorder::VideoEncInputAsyncThread()` | Reads the latest Image and dequeues the Buffer/index supplied by `OnNeedInputBuffer` from `inputBufferQueue`, then fills and submits it; does not call synchronous Query/Get APIs |
+| `Recorder::SubmitVideoInputImage()` | Validates layout, copies pixels, computes PTS and pushes an already acquired Buffer; does not select a scheduling mode |
+| `RecorderFrameReceiver::Copy()` | Checks actual NativeBuffer format, plane offsets, row/pixel strides and capacities; converts NV12/NV21/planar YUV420 into the encoder NV12 layout |
+| `Recorder::SendBufferVideoEndOfStream()` | After camera stop, sets `videoInputStopping_`, wakes and joins the input worker; the worker submits EOS while output workers continue draining |
+| EOS branches in `VideoEncInputSyncThread()` / `VideoEncInputAsyncThread()` | Acquire an input Buffer by query or callback queue, set empty EOS attributes, submit it, log and break; failures abort recording |
+
+`StartVideoInputThread()` selects one input worker at startup. Buffer acquisition is visible in each worker in separate sync and async functions. The independent example tags are `recorder_video_buffer_input_sync` and `recorder_video_buffer_input_async`; EOS examples use `recorder_video_buffer_eos_sync` and `recorder_video_buffer_eos_async`. `videoInputStopping_` requests only Buffer video input to stop. Each input loop handles that request by submitting EOS and breaking before reading another image, including while paused or when no image is available. `isStarted_` remains true so output workers can drain; clearing it for input stop would also end output early. Abort and release clear `isStarted_`, so they exit without another EOS submission. Both workers share camera image retrieval, pixel copying and PTS calculation. Video output acquisition remains separate in `VideoEncOutputSyncThread()` and `VideoEncOutputAsyncThread()`.
+
+Synchronous encoder and decoder acquisition use the same contract. `GetInputBuffer(info, timeoutUs)` and `GetOutputBuffer(info, timeoutUs)` return an `int32_t` status and store the Buffer, index and attributes in `CodecBufferInfo`. `AVCODEC_SAMPLE_ERR_OK` means success; `AVCODEC_SAMPLE_ERR_AGAIN` means the worker should check its running state and retry. Other errors terminate recording. Repeated output format changes also return `AGAIN`, keeping retries bounded within the wrapper. During stop, output workers keep draining until each stream receives EOS or finalization times out.
+
+Input layout initialization corresponds to decoder first-frame initialization. The synchronous worker calls `InitSyncVideoInputContext()` after acquiring its first Buffer; the asynchronous path reads `OH_VideoEncoder_GetInputDescription()` in the first `OnNeedInputBuffer` callback. Both read the actual `VIDEO_STRIDE`, `VIDEO_SLICE_HEIGHT` and `PIXEL_FORMAT` instead of inferring strides from resolution. `CodecUserData` stores these in `inputWidthStride`, `inputHeightStride` and `inputPixelFormat`, separately from output format fields so output callbacks cannot overwrite copy parameters. Later frames reuse this layout and validate NV12, dimensions and capacities before copying.
+
+The four primary video input/output workers are parameterless member functions, matching the player decoder workers. Dual-output secondary workers live in `recorder/output/video/RecorderSecondaryOutput.cpp`: `SecondaryVideoEncOutputSyncThread()` and `SecondaryVideoEncOutputAsyncThread()` use their own encoder and callback queue. Both streams share muxing, Dump and Buffer release rules while tracking EOS separately. `VideoEncoder::Stop()` only calls the system Stop API; `Flush()` remains an independent operation.
+
+Buffer recording requires API 23+, 8-bit SDR, 1280x720 or 1920x1080, and 30fps. Selecting it resets incompatible draft settings and disables HDR, platform encoder preprocessing, target frame dropping and dual output. Switch back to Surface to configure those features. Input mode is persisted with recording settings; older snapshots default to Surface.
+
+The camera must also support simultaneous display and YUV preview outputs. An encoder capability query cannot confirm that stream combination or CPU-readable camera storage. Unsupported profiles/combinations produce an error. Unreadable images, missing NV12 encoder layout, regressing timestamps or a stalled input terminate the recording; the sample does not silently select Surface or reduce the resolution.
+
+Receiver capacity is three. A receiver worker continuously consumes camera output and keeps only the latest Image, including while the page is ready but encoding has not started; this prevents a full receiver from stalling display preview. The encoder input worker takes that image and releases it when no encoder input is available, rather than building a growing frame queue. Pixel copies remain in Native code. Image objects are released after use and mapped NativeBuffers are unmapped before their Image is released. Input Buffers retain their original encoder indices.
+
+`MapPlanes()` may describe semiplanar YUV as two physical planes or three Y/U/V components. For NV21, the U offset is one byte after V, so the second component is not necessarily the start of the chroma plane. `ResolveYuv420Planes()` uses actual offsets and pixel format to identify U/V. Some devices return row and column strides in the opposite direction to the SDK field descriptions; the sample normalizes them only when pixel-step and capacity checks pass. It rejects layouts that cannot be validated.
+
+Camera timestamps are nanoseconds; codec Buffer timestamps are microseconds. The first video frame keeps its offset from Native recording start and subsequent frames retain camera timestamp intervals. Audio keeps its capture-start offset as well. Buffer output bypasses the Surface path's timestamp division, preventing a second unit conversion. This does not establish hardware-level capture synchronization; verify the resulting audio/video alignment on the target device.
+
+Stopping first stops the camera session and both preview outputs, then requests the video input worker to submit an EOS input Buffer and exit before joining it. The existing audio, output, muxer, file-descriptor and segment-finalization paths handle the remainder. Surface-only `NotifyEndOfStream()` is not used for Buffer input. CPU pixel copying makes this an encoding example; Surface remains preferable for high-resolution or high-frame-rate recording.
+
+<a id="recorder-color"></a>
+
+##### SDR recording color configuration
+
+`CameraSessionController` requests BT.709 limited range before committing the camera session, checks that the mode is supported, and confirms the active color space after commit. A mismatch fails preparation. `VideoEncoder` writes limited range, BT.709 primaries, transfer and matrix metadata for SDR instead of relying on encoder defaults. HDR Vivid retains its separate metadata.
+
+Buffer capture also reads the NativeBuffer color space before mapping pixels. Explicit metadata that differs from BT.709 limited is rejected. Missing metadata is treated as unknown and relies on the camera-session check; this is not a pixel-level color measurement or color conversion. There is no silent switch to BT.601 or full range.
+
+For interleaved NV12, `CopyChroma()` copies each UV row directly when offsets, strides and pixel steps match. NV21 and planar layouts keep their conversion branches. Only destination row and bottom padding is initialized; valid pixels are written once. Bounds checks run before modifying the destination, and the original encoder index remains responsible for submission. This reduces CPU memory traffic but does not make Buffer capture zero-copy.
+
+<a id="recorder-pause"></a>
+
+##### Pause and resume within one recording
+
+The recording preview offers Pause/Resume for single-output SDR Buffer input, in both codec scheduling modes. Surface direct input, HDR and dual output do not expose Pause. This implementation controls Buffer timestamps and PCM submission; it does not assume that a camera Surface or two independently encoded streams can be paused the same way.
+
+`RecordingSessionController.setPaused()` sends the session ID and target state to Native and changes the displayed phase only after success. Repeated taps share one Promise. Finalization waits for an outstanding pause request, and its completion cannot restore a finishing page to the recording phase. Failure leaves the preceding state visible.
+
+Native serializes the state change with audio/video input submission. Paused camera images are discarded while display preview keeps running; new captured PCM is discarded without growing the audio cache. Video PTS subtracts accumulated pause time, while audio PTS advances only for submitted sample frames. Already submitted frames continue through encoding and muxing. No EOS, new codec, new file or new muxer is created for a pause.
+
+The elapsed display, history duration and duration-based segmentation exclude paused time. Stop works while paused: camera production ends, input workers exit, EOS is submitted, and output is drained before descriptors close. The fixed capture start offset is retained, but pause edges are limited by camera/audio Buffer boundaries, not sample-accurate hardware synchronization.
 
 <a id="video-encoding"></a>
 
 #### Video Encoding
 
-`VideoEncoder` is created from the selected H.264/H.265 MIME and configured with dimensions, frame rate, pixel format, bitrate, CBR/VBR bitrate mode, key-frame interval, and codec mode. The recording settings organize these options under **Video encoding** and provide 10/20/30 Mbps and 100 ms/1 s/2 s presets. Bitrate and bitrate mode are validated through encoder capability query; the encoder validates the key-frame interval when the format is configured. Its input is a Surface returned by `OH_VideoEncoder_GetSurface()`.
+`VideoEncoder` is created from the selected H.264/H.265 MIME and configured with dimensions, frame rate, pixel format, bitrate, CBR/VBR bitrate mode, key-frame interval, and codec mode. The recording settings organize these options under **Video encoding** and provide 10/20/30 Mbps and 100 ms/1 s/2 s presets. Bitrate and bitrate mode are validated through encoder capability query; the encoder validates the key-frame interval when the format is configured. By default, input uses a Surface returned by `OH_VideoEncoder_GetSurface()`. [Buffer input](#recorder-buffer-input) skips GetSurface and lets the application fill and submit encoder input Buffers.
 
-CameraKit produces frames directly into that Surface. Encoder output is handled in either callback-driven async mode or active-query sync mode:
+In Surface mode, CameraKit produces frames directly into that Surface. Encoder output is handled in either callback-driven async mode or active-query sync mode:
 
 ```text
 Camera -> encoder Surface -> OH_VideoEncoder
@@ -1504,6 +1930,23 @@ Muxer::WriteSample(audioTrackId, buffer, attr)
 
 Audio and video encoder outputs may arrive concurrently. The muxer wrapper serializes sample writes and starts only after the required tracks have been added.
 
+Audio input, output and EOS acquisition also have separate entry points:
+
+| Mode | Input worker | Output worker | EOS submission |
+|---|---|---|---|
+| Synchronous | `AudioEncInputSyncThread()` actively calls `AudioEncoder::GetInputBuffer()` | `AudioEncOutputSyncThread()` actively calls `GetOutputBuffer()` | `GetDrainAudioInput()` acquires a Buffer by synchronous query |
+| Asynchronous | `AudioEncInputAsyncThread()` dequeues input callback Buffers | `AudioEncOutputAsyncThread()` dequeues output callback Buffers | `GetDrainAudioInputAsync()` dequeues an input callback Buffer |
+
+At a normal stop, `SendAudioEndOfStream()` stops accepting PCM and joins the audio input worker. `FinishAudioInput()` submits the remaining complete sample frames. If the total is short of a full AAC-LC frame, it adds silence to reach the next 1,024-sample boundary before submitting an empty EOS. Acquisition for these input Buffers shares a five-second deadline. The output workers keep draining while AAC is written to the primary muxer and, when enabled, the secondary muxer. Each ordinary output index is returned after those writes.
+
+`AudioEncoder` and `AudioDecoder` return `int32_t` status codes from synchronous acquisition methods and put the borrowed Buffer and index in `CodecBufferInfo`. Only a query timeout returns `AVCODEC_SAMPLE_ERR_AGAIN`; query, Get or attribute-read failures return an error. Encoder output EOS returns `OK` with its flags intact, so the output worker identifies and returns it once. Synchronous audio decode EOS is freed inside `AudioDecoder::GetOutputBuffer()`, which clears `info.buffer` and returns `AVCODEC_SAMPLE_ERR_END`; the output worker ends normally without returning it again. This EOS branch retains its existing behavior and does not check the Free result. Asynchronous decode EOS is returned by the output worker. `PushInputBuffer(info)` submits input, and ordinary output is returned by the same index through `FreeOutputBuffer(info)`.
+
+Capturer initialization checks builder creation, parameter configuration and capturer generation before recording can start. Failure releases partially created capture resources and makes `Recorder::Init()` roll back the session. Audio Configure owns its temporary Format through RAII, including early returns. Worker creation failures also enter the common release path: cancel waits, join workers already started, destroy muxers and codecs, then release callback contexts. Recorder owns these contexts with `unique_ptr`; SDK callbacks only borrow them until Destroy completes.
+
+Input-stop, output-worker completion and output EOS are separate states. Stopping input leaves output workers running; a completed output worker is considered drained only if it has read EOS and completed the corresponding bookkeeping. A timeout, missing EOS, muxer failure or ordinary Buffer-return failure makes finalization fail instead of reporting a complete file. A video worker interrupted immediately after acquisition exits and leaves that buffer to codec Destroy or Seek Flush. Audio workers retain their existing EOS and stopping-buffer return behavior. Successful PCM submissions and consumed outputs are counted at the same points in sync and async modes.
+
+`AudioEncoder::Stop()` flushes first and calls the system Stop API only if Flush succeeds. `AudioDecoder::Stop()` calls the system Stop API directly. Both Release methods call Flush, Stop and Destroy in that order, continue to Destroy after earlier cleanup failures, and clear the handle to prevent repeated destruction. This order is retained. Audio encoder Flush failures also log whether Start and EOS submission succeeded. Muxer release calls Destroy, clears the handle and retains its existing success return; file descriptors remain open until native teardown finishes. Audio codec destruction errors propagate to the finalization result.
+
 <a id="muxing"></a>
 
 #### Muxing
@@ -1523,14 +1966,7 @@ Recording finalization cannot release the encoder immediately after the user tap
 
 ### Buffer Ownership Summary
 
-Surface and codec buffers have explicit ownership transitions:
-
-- In SurfaceMode decoding, codec output is released to the Surface by `RenderOutputBufferAtTime()` or returned without rendering by `FreeOutputBuffer()`.
-- In BufferMode decoding, the application reads shared-memory pixels, copies them to a requested NativeWindowBuffer, flushes that destination buffer, and then frees the decoder output.
-- In Surface-input encoding, CameraKit produces buffers and the encoder consumes them automatically.
-- Encoded output buffers are read by the muxer and then returned to the encoder.
-
-Applications must never retain a decoder or encoder buffer after it has been returned to the codec. Framework-owned XComponent and NativeWindow pointers are non-owning references and are cleared on Surface destruction.
+Codec input access ends at successful submission. Decoded/encoded output is handed back after its consumer finishes. See the [resource and thread tables](#buffer-ownership) for codec, NativeWindow, NativeImage, GPU and fd lifetimes; a successful submission does not imply that GPU sampling has finished.
 
 <a id="av-sync"></a>
 
@@ -1639,9 +2075,9 @@ The UI always sends an explicit target speed. Smart-fluency ADAPTIVE mode decide
 
 The previous sections describe the modules separately. The notes below collect the boundaries that are most useful when reading the code or comparing behavior across devices. They describe the sample's current behavior; they are not extra runtime requirements.
 
-#### How playback initialization avoids half-created objects
+#### Playback initialization and failure cleanup
 
-After a file is selected, the page does not pass the URI directly to a decoder. `Index.ets` opens the file and obtains its fd, offset, and size. The structured NAPI call passes those values to `PlayerNative::Play()`, which builds the task in this order:
+After file selection, `PlaybackStartupController` opens the file and obtains its fd, offset, and size. It calls `playAsync` with those values. `PlayerNapiParser` validates them and the NAPI worker runs `Player::Init()` followed by `Player::Start()`:
 
 ```text
 fd / offset / size
@@ -1676,23 +2112,29 @@ OpenGL uses the transform matrix returned by NativeImage. That matrix already co
 
 HDR Vivid, 10-bit, and dynamic-HDR frames do not enter an RGBA8 fallback conversion. OpenGL keeps a direct Surface when metadata preservation is required, and Vulkan samples the external NativeBuffer in its original format. The settings page therefore disables HDR Vivid to BT.709 for these two paths instead of moving a 4K tone-mapping operation into a CPU copy loop.
 
+<a id="video-sink-lifecycle"></a>
+
 #### Why VideoSink Is a Separate Boundary
 
 `VideoSink` does not take over player state or decide A/V synchronization. `Player` still owns demuxing, clocks, frame dropping, and lifetime. A sink handles a frame after the sync decision and owns only the resources needed by its output backend. Adding another backend therefore does not require another decoder worker, and Seek/Stop do not need EGL- or Vulkan-specific branches.
 
-Each frame enters a sink as a `VideoPresentRequest`, carrying the decoder, Buffer index, media context, render/drop decision, and optional absolute render time. The sink does not own these objects and must not retain an `OH_AVBuffer*` for a later frame. Before `Present()` returns, it must present or drop the frame and return its index exactly once:
+Each `VideoPresentRequest` borrows the decoder, `CodecBufferInfo` and media context, and carries the render decision and target time. A sink does not retain a codec output pointer. Before `Present()` returns it submits or drops that output and checks the handoff result. GPU work can continue afterwards using graphics resources acquired from NativeImage.
 
 ```text
 Player::PresentAndReleaseVideoBuffer()
     -> Player::PresentVideoBuffer(request)
     -> VideoSink::Present(request)
-    -> VideoDecoder::FreeOutputBuffer(index, render, timestamp)
-       |- render && timestamp > 0: OH_VideoDecoder_RenderOutputBufferAtTime()
-       |- render:                  OH_VideoDecoder_RenderOutputBuffer()
-       `- !render:                 OH_VideoDecoder_FreeOutputBuffer()
+       |- SurfaceVideoSink / GPU producer-Surface submission
+       |  -> FreeOutputBuffer(bufferInfo, render, timestamp)
+       |     |- render:  OH_VideoDecoder_RenderOutputBufferAtTime()
+       |     `- !render: OH_VideoDecoder_FreeOutputBuffer()
+       `- BufferVideoSink
+          -> BufferRenderer::Render()
+          -> FreeOutputBuffer(bufferInfo, false)
+             -> OH_VideoDecoder_FreeOutputBuffer()
 ```
 
-`FreeOutputBuffer()` is the sample's dispatch wrapper; it does not mean every call invokes the codec Free API. SurfaceSink selects timed render, normal render, or drop. BufferSink first copies to NativeWindow and then returns the decoder Buffer with `render=false`. OpenGL/Vulkan hand the frame to the producer Surface, then consume the corresponding graphics Buffer from NativeImage. Scheduling stays in one place while backend-specific work stays inside each sink.
+`FreeOutputBuffer()` is a sample wrapper whose overload and `render` flag select the operation. The three-argument overload calls timed rendering when `render=true`; it does not test whether timestamp is positive to select another API. The two-argument overload uses ordinary `OH_VideoDecoder_RenderOutputBuffer()` when rendering. BufferSink copies to NativeWindow then returns decoder output with `render=false`; OpenGL/Vulkan submit to the producer Surface then consume NativeImage graphics Buffers. Scheduling stays in Player and backend handoff stays in the sink.
 
 The lifecycle is split as well. `PrepareForPlayback()` creates the output target before decoder `Configure()`. `BeginPlayback()` allows new frames, `Quiesce()` waits for in-flight EGL/Vulkan work, `DiscardPendingFrames()` removes NativeImage frames from the old timeline, and only then does `Reset()` destroy callbacks, graphics resources, and the window lease. A Seek usually reuses the configured sink: stop new work, Flush the decoder, discard old-generation frames, then resume. A mode change or invalid window requires a full rebuild. If all of these steps lived in a destructor, an in-flight GPU submission could outlive the NativeBuffer it samples.
 
@@ -1708,18 +2150,34 @@ Initialization failure, a first-frame timeout, and a presentation failure during
 
 In diagnostics, an “output frame” is handed off by the codec or Surface, while a “presented frame” is successfully submitted by the sample. The sample does not count actual display-compositor refreshes. GPU sink time includes acquire/fence work, external-image updates, and submission; Buffer sink time includes destination acquisition, stride-aware copying, and Flush. Counts and timings from the old timeline are reset together when new media, a Seek, or recovery starts.
 
+<a id="buffer-ownership"></a>
+
 #### Ownership of one frame and the release order
 
 Decoder input and output use separate Buffer pools. An input callback supplies an empty Buffer and index. The application fills the compressed sample, sets `size`, `offset`, `pts`, and `flags`, then calls `PushInputBuffer()`. Once submitted, it must not read or write that input Buffer until a later callback or query supplies it again. An output callback supplies a completed Buffer; its attributes and pixels are valid only during the current processing window.
 
-The output handoff is deliberately simple:
+| Resource | Provider and user | Return/release boundary |
+|---|---|---|
+| Codec input `OH_AVBuffer` | Codec pool, filled by input worker | Stop accessing it after successful Push; use it again only when returned by another callback/Query |
+| Playback decoded output | Decoder lends it to output worker/sink | Render to Surface or Free a dropped frame; BufferMode completes Dump and destination copy before Free |
+| Transcode decoded output | Decoder lends it to `TranscodeJob` | Buffer keeps at most one pending frame until encoder input is submitted; Surface Render hands it to the encoder |
+| Encoded output | Encoder lends it to recording/transcode worker | Return the original encoder index after muxer reads the sample; muxer does not own it |
+| NativeWindow destination Buffer | Requested by `BufferRenderer` for pixel writes | Flush transfers it; failure uses Abort as appropriate for current ownership; returning source decoder output does not replace this step |
+| NativeImage consumer Buffer / Vulkan import | NativeImage lends a consumer slot; GPU backend manages separate import/cache references | Finish in-flight sampling before returning the slot; cache references live until eviction/Reset, not merely submission of the current frame |
+| XComponent window / encoder Surface | ArkUI / encoder provides it, player/decoder borrows it | Window lease expires by generation; transcode destroys the borrowing decoder before encoder and acquired window reference |
+| Transcode input/output fd | ArkTS opens it; Native duplicates it | Cleanup closes Native duplicates; ArkTS closes its original file objects once |
 
-1. SurfaceMode calls `RenderOutputBufferAtTime()` according to the sync decision, or `FreeOutputBuffer()` when the frame is dropped.
-2. BufferMode completes optional dump, metadata handling, and NativeWindow copy before calling `FreeOutputBuffer()`.
-3. OpenGL/Vulkan submit the output to the NativeImage producer Surface. The presentation worker consumes the Surface's NativeBuffer; the codec output wrapper remains valid only until Render/Free returns it.
-4. Stop, Seek, and Surface destruction first stop new work and wake queue waits, then join presentation and audio workers, and only then release decoders and graphics objects.
+Converting a NativeWindowBuffer to `OH_NativeBuffer*` does not make the application its exclusive owner. A current-frame borrow and an explicit cache reference have different release rules. The acquire fence signals producer writes are ready; GPU completion signals sampling is finished. One does not replace the other. Close or transfer fence descriptors according to each Acquire/Release path, never by retaining them in the UI and closing them again.
 
-`OHNativeWindow*`, `OHNativeWindowBuffer*`, and `OH_NativeBuffer*` belong to different owners. An XComponent window belongs to ArkUI; the player borrows it through a generation-aware lease. A requested destination Buffer belongs to the application until Flush or Abort. A decoder `OH_AVBuffer*` must never be saved for a later frame. Callback contexts are marked as destroying before release, so a late callback returns without touching a destroyed `Player` or old window.
+| Execution context | Work | Boundary |
+|---|---|---|
+| ArkTS page/controller | Drafts, task lease, file objects, status snapshots | No Native pixel pointer retention; cancel request is not completion |
+| Playback/recording codec callback | Receive Buffer descriptions and enqueue them | Callback return does not mean output consumption; queue descriptions do not own SDK Buffers |
+| Playback/recording worker | Sample reads, Push, sync decisions, Dump, muxing and returns | Use the correct codec's index; do not pass returned Buffers to later async work |
+| GPU presentation thread | NativeImage acquire, fences, image import and draw submission | Present submission differs from GPU completion; quiesce before destroying in-flight resources |
+| Transcode N-API async worker | Poll video/audio pipelines in one `Run()` | Publish locked snapshots and keep the file/task lease until completion |
+
+See [VideoSink lifecycle](#video-sink-lifecycle) for Stop/Seek and [transcode flow](#transcode-call-flow) for EOS/cancellation/failure. Ordinary video output follows one Render/Free handoff. Pictures carried by EOS use the ordinary Render/Free handoff. Empty EOS and buffers held when a video output worker stops are reclaimed by the subsequent codec Destroy or Seek Flush. Video transcoding still consumes data carried by EOS before cleanup; Surface frames that contain pixels still require the render handoff. Audio retains its existing Buffer return behavior. Failed Get/attribute retrieval follows its existing failure path; do not add a speculative extra Free.
 
 #### Why Seek, frame stepping, and dragging share one path
 
@@ -1732,7 +2190,7 @@ User drags: 10s → 20s → 35s → 52s
                               └─ one rebuild at 52s
 ```
 
-The 100 ms convergence window only lets a gesture settle; it is not a substitute for Native lifetime protection. An active rebuild is allowed to finish. Stop or a media change cancels pending work, waits for the active request, and then enters the common release path. Double-tap skip, previous/next frame, and A-B return use the same entry point, so progress, subtitles, resume history, and diagnostics observe one actual timeline.
+An idle Seek controller executes immediately; a busy controller replaces its pending target with the newest request. The 100 ms throttle applies to thumbnail previews, not Native Seek. An active rebuild finishes before resource release. Stop or a media change cancels pending work, waits for the active request, and then enters the common release path. Double-tap skip, previous/next frame, and A-B return use the same entry point, so progress, subtitles, resume history, and diagnostics observe one actual timeline.
 
 Frame stepping while paused does not start audio. The video worker is temporarily allowed to decode once, returns all output before the target, presents the target frame, and waits again. The diagnostic output count therefore changes for a real submitted frame. If the container has no usable frame rate, the UI uses 30 fps only to calculate the step interval; it never rewrites the media timestamps.
 
@@ -1763,16 +2221,238 @@ The page reads a read-only snapshot every 250 ms. Frame counts, PCM water level,
 
 #### Why recording waits for EOS before closing the file
 
-Stopping a recording is more than closing its fd. The page first stops CameraKit video output and waits for `frameEnd`, so the camera cannot submit another frame to the encoder Surface. Native then sends EOS to the video and audio encoders. After both output workers consume EOS, `Muxer` can write the MP4 index or FLV trailer and stop. Only then are encoders released, the media-library fd closed, camera objects released, and the page returned to the home screen.
+A stop request ends input; already buffered encoder output still needs to reach the file. [Stopping a recording](#recording-stop) describes camera frame-end, video/audio EOS, muxer finalization and fd closure. See [muxing](#muxing) for concurrent writes and [ownership](#buffer-ownership) for returning codec output.
 
-Audio and video encoder threads may produce samples concurrently, so `Muxer::WriteSample()` serializes writes. The muxer starts only after all required track formats have been added. Encoded output Buffers remain owned by their encoders and are returned immediately after `WriteSample()` reads them. Completion uses a state predicate; an EOS that arrives before the wait begins cannot be lost as a notification.
+<a id="transcode-call-flow"></a>
+
+### Transcoding from the Page to Each Frame
+
+`TranscodeModel` submits a captured request and receives the result for the page. `TranscodeExecutionController` handles preflight, execution, and file cleanup. `TranscoderNative` queues a NAPI work item, where `TranscodeJob` advances the video and audio pipelines.
+
+#### Page-to-worker handoff
+
+```text
+TranscodePage / TranscodeModel.start()
+  -> TranscodeExecutionController.run(): acquire the lease, register the session, open source
+  -> transcoder.inspect(): inspect source and requested configuration
+  -> create transcodes/transcoded_<timestamp>.mp4.pending
+  -> request(): build TranscodeRequest
+  -> transcoder.start()
+     -> StartWork() in TranscoderNative.cpp
+        -> ReadOptions(): validate options and duplicate descriptors
+        -> Execute() -> TranscodeJob::Run()
+  <- Complete(): settle the Promise with the final snapshot
+  -> confirm both files are closed, then publish a successful .mp4.pending and save history
+```
+
+ArkTS keeps its own open file objects. Before queuing work, Native duplicates the descriptors with `F_DUPFD_CLOEXEC` and closes only those duplicates. Both descriptors refer to the same file; this does not copy media content. The execution controller polls `getStatus()` every 250 ms, while the `start()` Promise supplies the final result. Handled failures and cancellation attempt to remove the partial file; leftovers after process termination are covered by [task recovery](#task-recovery).
+
+`Run()` calls `OpenSource()`, `InspectCodecs()`, `CheckStorage(true)`, `InitializeDemuxer()` and `ConfigureCodecs()`. Source opening rejects an empty source and identical input/output files, then reads tracks, color information and the selected audio track. Demuxer initialization selects tracks, prepares passthrough audio or the AAC pipeline, and seeks to the preceding sync frame for a selected range. Codec setup creates the inspected codec names, registers callbacks only for asynchronous mode, configures the selected scheduling mode, and starts the encoder before the decoder. Configure, Prepare and Start are checked even after capability inspection succeeds.
+
+#### Why output is drained before more input is fed
+
+The full video-transcode loop advances in this order and exits on any failed step:
+
+```text
+CheckCodecCallbacks() -> CheckStorage(false)
+  -> DrainEncoder()        write encoded output, then return it
+  -> SubmitDecodedFrame() submit the already borrowed decoded frame
+  -> DrainDecoder()        borrow at most one decoded output
+  -> FeedDecoder()         read and submit a compressed video sample
+  -> CopyAudio()           advance passthrough or AAC audio
+```
+
+Synchronous video Query calls use zero timeout; asynchronous mode takes the callback's Buffer/index from its queue instead. Either an empty queue or Query timeout yields `AV_ERR_TRY_AGAIN_LATER`, leaving that step for the next iteration rather than failing the job. Draining encoded output first reduces input stalls caused by a full output pool. `pendingDecoded_` holds at most one frame awaiting submission; `DrainDecoder()` will not borrow another until it is handled. Without progress, the job polls again after 2 ms in synchronous mode or waits up to 100 ms for a callback in asynchronous mode. Sample processing and EOS advance the job. Format changes alone do not reset the 30-second timeout. The job checks for cancellation between iterations. Remux uses the same 30-second limit. Writing a sample or reaching EOS on a track resets the remux timer.
+
+`DrainEncoder()` waits for the AAC output description when AAC is selected. `StartMuxer()` adds the video track from the actual encoder output description, fills MIME, size and frame rate, and retains the encoder's codec config. The audio track uses the source description or actual AAC description. Source AVC/HEVC codec config must not describe a newly encoded stream.
+
+#### Buffer mode: where a frame is copied
+
+```text
+DrainDecoder()
+  -> pendingDecoded_ / pendingDecodedIndex_ / pendingDecodedAttr_
+SubmitDecodedFrame() -> SubmitBufferFrame()
+  -> AcquireCodecBuffer(true, true): Query/GetInputBuffer or queued onNeedInputBuffer
+  -> ProcessBufferFrame()
+     -> ReadLayout(): actual size, stride and slice height on both sides
+     -> TranscodeFrames::Process(): read source pixels, write encoder input
+  -> OH_AVBuffer_SetBufferAttr()
+  -> OH_VideoEncoder_PushInputBuffer()
+  -> OH_VideoDecoder_FreeOutputBuffer(): return source decoded frame
+```
+
+Pixel reads and writes occur in `TranscodeFrames::Process()` in `TranscodeFrameProcessor.cpp`. Equal-size NV12 copies visible rows; resizing uses aspect-fit, center crop or letterboxing with optional grayscale and nearest/bilinear/area sampling. `ProcessBufferFrame()` checks source offset/capacity and both actual layouts. Encoder input size comes from the destination layout; a format change invalidates cached layouts.
+
+The processor reads I420, NV12 or NV21 and writes NV12 for encoder input. `RequiredBytes()` validates capacity from stride and slice height; dimensions, stride and slice height require even alignment for YUV420. `PlanGeometry()` aligns crop/content coordinates to chroma samples. Letterboxing fills black luma and neutral chroma; grayscale preserves luma and writes neutral chroma. Equal-size NV12 can copy visible rows; I420/NV21 require UV rearrangement rather than a whole-buffer memcpy across different layouts.
+
+If encoder input is unavailable, the decoded frame remains in `pendingDecoded_`; it is neither returned early nor copied into another frame-sized staging allocation. After successful encoder submission the application stops accessing that input Buffer, then returns the source decoder output. Failures leave through `Cleanup()`; callers must not keep using a cached pixel address.
+
+The page edits seconds, the request carries milliseconds, and Native compares PTS in microseconds. Buffer encoder input uses `max(0, sourcePTS - rangeStart)`. Frames before the start or at/after the end are discarded, but the decoder is still drained to real EOS: compressed PTS may be reordered by B frames. The frame-rate cap drops excess PTS buckets without rewriting retained timestamps from a frame counter.
+
+`CopyAudio()` advances audio in the same async work item, without the player's AudioRenderer or audio master clock. Passthrough writes compressed audio samples to the muxer; AAC uses `TranscodeAudioPipeline`; no-audio is already audioDone. See [audio processing](#transcode-audio) for PCM framing, rate conversion, output timestamps and tail padding. Video EOS still waits for audio completion; 99% page progress is not permission to close the file.
+
+#### Surface input and its different handoff
+
+`ConnectSurface()` obtains the encoder input Surface and passes it to the decoder with `OH_VideoDecoder_SetSurface()`. `SubmitSurfaceFrame()` calls `OH_VideoDecoder_RenderOutputBuffer()` for an output carrying a picture, sending it to the encoder Surface. Empty EOS output is freed, and `OH_VideoEncoder_NotifyEndOfStream()` ends Surface input. This video path does not read or copy pixels on the application CPU.
+
+Direct Surface mode retains source dimensions and does not offer pixel resizing, grayscale or range trimming. The separate OpenGL Surface mode adds SDR processing through NativeImage. All three modes drain encoded output, write MP4 and return encoded indices.
+
+#### Input EOS, cancellation and a completed file
+
+Input EOS only sets `decoderInputDone_`. Processing continues until both encoded-video EOS (`encoderOutputDone_`) and audio completion (`audioDone_`). If the final decoded Buffer carries data and EOS, Buffer mode first submits the picture as a normal frame, then submits a separate empty EOS input in a later iteration so the encoder does not lose the tail picture.
+
+Normal completion calls `FinalizeOutput()`: require video samples, stop the muxer, `fsync` the file and reopen the MP4 for validation. Invalid MIME/dimensions, track count or nonpositive duration fail the job. Color, rotation, audio-layout or duration differences can produce `validationNotes` and a warning result. This validates container metadata, not frame-by-frame decoded picture quality. ArkTS renames the partial file only after Native succeeds; a rename failure remains a file-operation failure.
+
+Cancellation and failure skip normal finalization and enter `Cleanup()`. Cleanup destroys the audio pipeline and stops/destroys the video decoder. GPU mode then unregisters the frame callback, finishes GL work and destroys NativeImage and EGL before releasing the encoder. Finally it releases the encoder Surface reference, muxer, application-owned temporary Buffers and demuxer/source, then closes Native's fd duplicates. Direct Surface mode also ends the decoder's use of the encoder Surface before releasing that Surface. Playback and export become available once the transcode is published.
+
+#### Remuxing and preprocessing preview
+
+`RunRemux()` builds MP4 tracks from source descriptions. `CopyVideoSample()` writes compressed demuxer samples to the muxer; audio is copied or omitted. No video codec is created, but compressed bytes still pass through application Buffers. The current operation covers the full file, without range trimming, resizing, grayscale or AAC conversion. An MP4-incompatible source track fails explicitly.
+
+`RunPreview()` creates only a synchronous video decoder and obtains the first retained frame at or after the chosen preview time within the selected range. `CapturePreview()` reuses that decoded Buffer to build original and processed thumbnails, caps each long edge at 640 and converts both to RGBA. `TranscodePreviewController` owns the paired PixelMaps and releases late results. Preview is cancellable and has a 15-second timeout; it creates neither a video encoder nor an output MP4. It checks composition and basic effects, not GPU color conversion, encoded quality, full-job duration or compatibility of every frame.
+
+<a id="task-recovery"></a>
+
+### Session Coordination, Recovery and the Transcode Queue
+
+`MediaTaskCoordinator` keeps one active lease on the ArkTS thread, recording task kind, ID and start time. `acquire()` fails while another lease is active; running, cancelling and release operations check its ID. A late completion from an old task cannot release a newer task. Native queues, worker synchronization and GPU lifetime remain the responsibility of their own modules.
+
+| Task | Lease acquired by | Released after |
+|---|---|---|
+| Playback | Playback launch in `Index.ets` | Failed-launch cleanup or playback completion handling |
+| Recording | `RecorderLaunchController` | Failed-launch cleanup, or `RecordingSessionController` after a successful handoff |
+| Transcoding | `MediaFileActivity.beginTranscode()` | Native Promise completion and file/report handling, through `endTranscode()` |
+| File cleanup | `MediaFileActivity.beginCleanup()` | The cleanup `finally` calls `endCleanup()` |
+
+`MediaFileActivity` also counts launches to block cleanup between starting a launch and publishing its active state. Entry points check actual player/recorder state too. A Tab change is not task completion. Controller disposal must stop or cancel its task through the owning flow rather than merely clearing UI busy state.
+
+When a transcode accepts cancellation, the app pauses the queue and marks the lease as cancelling. The worker observes cancellation and cleans up before returning. ArkTS then closes its files, records the result and releases the lease. Another media task cannot start during this interval.
+
+Native accepts cancellation until it commits the final result. A cancellation accepted during cleanup marks both the status and stage as cancelled. After the final result is committed, the page shows that it is finalizing the result and disables cancellation. The queue can still pause after the current task.
+
+<a id="transcode-batch"></a>
+
+#### Batch selection, ordering and export
+
+The queue can select several Files or Gallery videos at once, up to its remaining capacity of 30 tasks. Every selected URI gets a separate settings/quality/range snapshot. Source dimensions, audio-track availability and codec compatibility are checked again when that task executes; an option suitable for one file is not assumed to work on all files.
+
+Move up/down swaps only waiting tasks. Running and finished tasks keep their positions. Each card shows codec, input path, output limit, bitrate, scheduling, filter, geometry and time range. **Pause on failure** stops before the next task; turning it off lets failed tasks remain visible while the queue continues. Cancel always pauses. “Pause after the current task” lets the active Native job finish and finalizes its MP4 before stopping queue progression.
+
+`TranscodeQueueRunner` owns dispatch, pause, and failure policy. The model waits for queue restore before applying edits. If the saved queue cannot be read, select **Retry queue restore** to try again. The app preserves the saved record while restore is incomplete. `TranscodeQueueStore` writes the tasks and stop-on-failure setting in one versioned `transcode_queue.json` snapshot. For a legacy array, it also reads `transcode_queue_policy.json` for the setting. A restored queue stays paused until the user starts it.
+
+If item execution rejects, the queue saves the item as failed and follows the pause-on-failure setting. If file closure is unconfirmed, the queue pauses until the app restarts. Recovery loads the last saved running item as interrupted so it can be retried.
+
+Queue restore marks a completed task as failed when both its published and pending video files are confirmed missing. The task can then be run again. A temporary storage error preserves the stored state. Batch export checks that each completed source is a nonempty regular file before opening the system save or asset creation dialog. The page reports how many sources it skipped. Document exports write only to empty destinations. If a destination already contains data, choose a new name. The app keeps its source copy if a write fails. A failed write may leave partial data in the newly created destination. A copy failure allows the next item to run. If a file close cannot be confirmed, the batch stops and asks the user to restart.
+
+#### What recovery restores
+
+`MediaSessionStore.begin()` writes the task ID, kind and start time to `pending_sessions.json`. The device page lists interrupted tasks for acknowledgement. Acknowledging playback or transcoding can create an interrupted report. For interrupted recordings, acknowledgement removes the registration. The recording page handles completed recordings that still need a history entry.
+
+`TranscodeQueueModel` keeps each source URI/title, basic option array, quality snapshot, selected range, state and result path. Enqueue captures the settings; later edits to the current page do not rewrite queued requests. Execution restores each item's options and runs items sequentially. The queue holds up to 30 entries; the active entry cannot be removed. Retry changes failed, cancelled or interrupted items to waiting at zero progress and starts them from the beginning. Overall progress is a simple average of item percentages, not weighted by duration or file size.
+
+`restoreQueue()` validates records and keeps the queue paused until the user continues it. Before encoding, the app reserves the output path in the queue. Before publishing the MP4, it records the queue item ID in the output report. On restart, a matching report and video restore the item as completed or awaiting publication. A running item whose output cannot be attributed to it becomes interrupted. Legacy videos without a recorded owner are still available from transcode history. If several completed legacy items point to the same video and ownership cannot be established, those items return to interrupted. If source access has expired or the file moved, select the source again. Retrying an interrupted transcode encodes it from the beginning.
+
+`MediaRecoveryFiles` lists only regular files named `transcoded_<timestamp>.mp4.part` under the app's `filesDir/transcodes/`, without following symlinks. Cleanup acquires the cleanup lease and rechecks each file. It does not repair MP4 indexes, remove successful `.mp4` files or scan Gallery/source files.
+
+If renaming a validated video fails, the app keeps the `.mp4.pending` file and its diagnostics. The queue marks the item **Awaiting publication**. Select **Retry publication** in the queue, result or transcode history to publish the same video from app storage. If publication succeeds but saving the queue fails, the app reports both outcomes. On the next queue load, the app checks the corresponding private video and updates the item to completed if publication already succeeded. It also restores failed items to **Awaiting publication** when the staged video and its report belong to that item.
+
+If Native cleanup fails or ArkTS cannot confirm that its files closed after validation, the app keeps the staged MP4 and records the cleanup error. A Native release with an unconfirmed result also pauses the queue and blocks new media tasks until restart. Restart the app, then select **Retry publication** in transcode history. The app checks the video metadata again before renaming. If neither the staged nor the published video exists, the queue marks the item failed and offers a fresh transcode. A storage read error leaves the item pending.
+
+History can also inspect a staged video left by a process exit. When both the final and staged reports are missing, retry checks the video metadata before renaming. A report that fails to read or contains invalid data blocks publication and the staged video remains in app storage. Refresh history once the report can be read. Automatic cleanup preserves staged videos and their associated reports, and shows how many files it deleted or could not delete. Delete an unwanted staged video from its history card after any required restart.
+
+When deleting a history entry, the app removes its video files before deleting the reports. If removal of a staged video fails, its report stays in place and still determines whether the video can be published.
+
+<a id="state-files"></a>
+
+#### Configuration and task storage
+
+`filesDir` below comes from the current application context. Do not hardcode it for another application or device.
+
+| Storage | Contents and owner | Written/read when |
+|---|---|---|
+| Preferences: `avcodec_configuration_v1` | `ConfigurationStore` values `current.snapshot` and `custom.snapshot`, with a version and playback/recording/Dump arrays | Applied/saved presets; validated on startup; no running fd |
+| `filesDir/media_state/pending_sessions.json` | Up to 30 unfinished task registrations and recording entries awaiting history storage | Added on start. Playback and transcode clear their entry at completion. The recording page can restore finished recordings by session ID. |
+| `filesDir/media_state/session_reports.json` | Up to 30 final playback/transcode reports | Saved at completion and read/exported by the device page; excludes recording |
+| `filesDir/media_state/transcode_queue.json` | Versioned queue entries, captured requests, and stop-on-failure setting | Saved during queue operations/state changes; validated and restored paused |
+| `filesDir/media_state/capability_snapshot.json` | Versioned `CodecCapabilityMatrix` snapshot | Replaced when the user saves a snapshot for later comparison |
+| `filesDir/media_state/baselines.json` | Completed reports selected as baselines, up to 20 in the panel | Saved on selection and matched when displaying reports |
+| `filesDir/transcodes/transcoded_<timestamp>.mp4` and matching `.json` | Completed video and transcode history; failed/cancelled attempts can retain JSON without a successful video | Written at completion and read by history; video has a `.mp4.pending` suffix while being generated |
+
+`MediaStateFiles` serializes JSON writes through one Promise chain. Reads wait for queued writes. Each write uses a `.pending` file, `MediaFileWriter.writeAll()` to handle partial writes and detect zero progress, then `fsync`, close, and rename. It checks for symlink directories and files and accepts lowercase letters and underscores followed by `.json` as state filenames. Reads are limited to 8 MiB and write snapshots to 2 Mi string code units. A missing file returns the caller's default. Read and write errors propagate to the caller. If closure cannot be confirmed, subsequent writes are blocked until the process restarts.
+
+Session completion saves the report before removing the pending entry. An interruption between these writes can leave both records on disk. The recovery list hides entries with a saved report, and confirming a recovery preserves the original report. Capability/report parsers also validate versions, field ranges and record counts. `MediaReports.shareable()` replaces URI/path patterns before sharing; review remaining device information and text yourself.
+
+The session panel reports read errors by section. Sections that load successfully remain available. If performance baselines could not be read, refresh the panel before saving another baseline. JSON and TXT export recheck file closure after the save dialog returns, before opening the destination for writing.
+
+<a id="configuration-mapping"></a>
+
+#### From a page selection to Native options
+
+Playback/recording sheets edit drafts and apply them to their models. Transcoding captures options when creating a request or enqueuing an item. Page values describe the request; output descriptions/status provide actual results. Follow the complete mapping when adding an option.
+
+| Option | Model to request | Applied in Native | Actual result and limits |
+|---|---|---|---|
+| Video codec | `codecIndex` → `mime`: `video/avc` or `video/hevc` | `InspectCodecs()` selects instances; `ConfigureEncoderFormat()` builds Format | `StartMuxer()` reads actual encoder output; file validation checks MIME again |
+| Size and filtering | `sizeIndex` → `longEdge`, `resizeMode`, `quality.filter` → `scalingFilter` | Size calculation and `TranscodeFrames::Process()` or GPU `PlanGeometry()` | Buffer nearest/bilinear/area; GPU nearest/bilinear; direct Surface retains source size |
+| Frame-rate cap | `quality.frameRate` → `frameRateLimit`: 0/24/30/60/120 | PTS buckets in `DropFrame()`; encoder request uses `OutputFrameRate()` | 0 follows source; no interpolation; distinguish requested rate from output counts |
+| Bitrate and keyframes | `bitrateIndex` → bit/s, `bitrateMode` → VBR/CBR, keyframe choice → ms | `OH_MD_KEY_BITRATE`, `OH_MD_KEY_VIDEO_ENCODE_BITRATE_MODE`, `OH_MD_KEY_I_FRAME_INTERVAL` | Inspection and Configure are checked; a target bitrate is not a promise for each short window |
+| AAC output layout | `quality.audioRate/audioChannels/audioBitrate/audioSourceLayout` → Hz, output channels, bit/s and an explicit six-channel input order | `TranscodeAudioPipeline::Configure()` and streaming PCM conversion | AAC conversion only; rate/channel 0 follows source where supported; six-channel input requires a declared 5.1 order, output remains mono/stereo |
+| Selected range | Page seconds → `startTimeMs/endTimeMs` → Native microseconds | Previous-sync seek, decoded-frame filtering, true EOS draining and PTS rebasing | Buffer/GPU only; remux processes the full file |
+
+<a id="diagnostic-definitions"></a>
+
+### Time Domains, Metrics and Baselines
+
+Media time locates content; elapsed time measures execution. `Date.now()` supplies millisecond record timestamps/names, transcode stage durations use `steady_clock`, and the nanosecond target for `RenderOutputBufferAtTime()` comes from playback scheduling. A file PTS is not an absolute system render time.
+
+| Field/metric | Unit and source | Interpretation |
+|---|---|---|
+| Buffer `pts`, Native range and position | Microseconds from sample attributes/timeline | UI range requests use ms and display uses seconds; convert at boundaries |
+| `PlaybackTimelineEvent.elapsedUs` / report `elapsedMs` | Session-relative microseconds / serialized milliseconds | Event time in a session, not file PTS |
+| `avOffsetUs` | Microseconds before video sync decision | Positive means video ahead, negative late; unavailable audio clock cannot yield a valid sync conclusion |
+| `seekRebuildUs` / `seekFirstOutputUs` | Timeline recovery / first eligible output, microseconds | Includes reuse/Flush paths; does not mean decoder recreation; unknown is not zero |
+| Present P95/max and `VideoSinkDiagnostics` | Microseconds for application submission/backend stages | Present P95/max use up to 512 recent records; sink averages use their cumulative counts; neither measures GPU frame-completion latency |
+| Transcode calls/total/average/max | Per-stage count and milliseconds in `TranscodeDiagnostics` | Total/average/max cover recorded calls in the job; P95 uses only the latest 256 samples |
+| Decoder-output / encoder-input / encoder-output wait | Milliseconds from TRY_AGAIN to that channel's next non-TRY_AGAIN result | Includes polling gaps and other work; intervals can overlap and are not additive frame latency |
+| Transcode frames/fps/speed/ETA | Valid video outputs and media/elapsed-time estimates | Codec config is excluded; initialization is included; ETA is unknown without usable output |
+| copiedBytes, video/audio bytes, file size | Accumulated bytes | copiedBytes counts visible destination pixels without padding; payload counters differ from container size |
+
+Playback reads a snapshot every 250 ms; the session, Seek and each diagnostics module control their own resets. Transcode creates diagnostics per job, publishes roughly every 250 ms, and closes pending wait intervals before a final snapshot. UI polling frequency is not per-frame sampling frequency. Match session ID, actual output path and units before comparing FPS or duration.
+
+`MediaPerformanceBaseline` compares completed reports with a full source SHA256. Operation, device, API, requested and observed summaries, source SHA256 and byte size must match. Metrics are matched by name and unit; the baseline must be positive and the current value nonnegative and finite. Delta is `(current - baseline) / baseline × 100%`. A changed request/result summary can prevent a match. Higher FPS and higher duration have different meanings; the page displays differences without an automatic regression verdict.
+
+Expand a completed playback or transcode report on the device page, calculate its source checksum, then save it as a baseline. Calculate the checksum for a new report before comparing it. Hashing reads the full source asynchronously in chunks after timing ends and holds the file-task lease. Size and modification time are checked before and after reading. Changed files, expired access or read failures leave the report intact; restore access to the unchanged original and retry, or run the task again if the source changed. Old reports remain readable and exportable, but reports without source identity cannot be compared.
+
+Reports also include the application version, build time, Git revision and source SHA256, generated during the build. Source archives without Git history record the revision as unknown. The source checksum includes local code changes and excludes generated files and local signing settings. Revision and source checksum identify the code; they may differ across a comparison. Source URIs stay in local reports and are removed from JSON/TXT exports, while checksums remain available.
+
+<a id="capability-snapshots"></a>
+
+### Comparing Device Capability Snapshots
+
+The device page captures queried codecs as a `CodecCapabilityMatrix` snapshot with version, capture time, device, API and rows. Row identity is `codecType:mime:codecName`. Pixel/profile/level/sample-rate lists are sorted before formatting, avoiding false differences caused by enumeration order. Comparison reports added, removed and changed rows. Imported JSON is validated for version, count, keys and field types first.
+
+Unknown ranges remain `?`, not zero or unsupported. These snapshots record system declarations. Independent maximum-instance, resolution and frame-rate values cannot be multiplied into a guaranteed concurrent configuration. Combination queries and actual Create/Configure/Start still validate each use. Snapshots help explain device/system changes; they do not mean every combination has been exercised.
 
 ### Where to Make Changes
+
+Queue changes go through business operations on `PlaybackQueueController`; path snapshots are independent copies. Each switch request carries a queue version, selection number and target path. Appending preserves valid requests; clearing or replacing invalidates them. `PlaybackCommandController` owns Seek, desired speed and pause exclusion. Seek completion applies the current speed and thermal state; stale results cannot restore controls or display feedback.
+
+`PlaybackFlowState` distinguishes `idle`, `preparing`, `active`, `stopping`, `releasing` and `close_pending`. Only `idle` allows startup and only `active` allows playback commands. New tasks wait for Native release; an unconfirmed close keeps the restart notice available. Page capabilities derive from these phases, while Native retains codec state ownership.
+
+Playback entry points call [PlaybackFlowController](entry/src/main/ets/controller/PlaybackFlowController.ets). It owns URI preparation cancellation, stop ordering, completion dispatch, queue continuation, one-shot runtime recovery, resume Seek. `PlaybackFlowState` exposes observable playback state; `Index.ets` supplies snapshots and handles UI events. `PlaybackStartupController` retains file and Native lease ownership. [PlaybackHistoryCoordinator](entry/src/main/ets/controller/PlaybackHistoryCoordinator.ets) owns the active history source, progress throttling, completion marks and final flush. Source selection only selects inputs and loads recent entries. `PlaybackFlowRuntime` supplies URI preparation, Native operations and timers. Add or change flow rules in the controller and [its direct Host tests](tests/host/PlaybackFlow.test.cjs). Core tests provide business inputs and inspect requests, state and events; page adapter tests check UI fields, resources and page hooks.
+
+The existing `entry/controller` directory remains the scene-business location for this migration. Codec interfaces and Native code keep their current locations. This change does not reorganize the full Sample into Library and scene directories. Device regression for this migration is tracked separately in [ohosTest.md](ohosTest.md#playback-flow-migration).
 
 Playback settings, Native configuration, and page feedback form one data path. Adding a control to the settings panel is only the first step. Confirm when it takes effect, whether it belongs in media information or diagnostics, and whether applying it requires rebuilding an active codec.
 
 | Change | Layers to update | Boundary to preserve |
 |---|---|---|
+| Change queue or pending-target rules | `PlaybackQueueController` → `PlaybackQueueState.test.cjs`, `PlaybackOrdering.test.cjs` | Use queue operations; validate request identity after asynchronous waits. Appending and replacing have different invalidation rules. |
+| Change Seek, speed or pause rules | `PlaybackCommandController` → `PlaybackCommand.test.cjs`; page adapters forward inputs and map resources | Stop, leave and replay invalidate old Seek results. Retain the latest speed during Seek and restore the current thermal policy afterward. |
+| Change history saving policy | `PlaybackHistoryCoordinator` → `PlaybackHistoryCoordinator.test.cjs` | Bind progress to the launched source. Old save results cannot change throttling for a replay of the same URI. Reuse model backoff; forced saves and final flush can retry immediately. |
+| Add a playback entry or change stop rules | `PlaybackFlowController` → `PlaybackFlow.test.cjs`; entry points delegate to `play`, `stop`, `leave` or `switchQueue` | Keep cancellation generations, late-result checks and continuation decisions in the flow. The page handles UI events; the startup controller releases the input and lease after Native completion. |
+| Add a transcode option | `TranscodeModel`/`TranscodeQualityModel` → `TranscodeRequest` type → `TranscoderNative::ReadOptions()` → `TranscodeOptions` → Native processing stage | Update queue snapshots/validation, preflight, actual results and preview. State Buffer/Surface/remux applicability; a label change alone is insufficient. |
+| Add recovery/report fields | Model snapshot → `MediaStateFiles` and report validation → queue restore/device panel | Update version/range checks and share filtering. Recovery does not reuse an old fd; one-file replacement is not a multi-file transaction. |
 | Add a playback setting | `PlayerSettingsModel` validates and creates `PlayOptions` → `PlayerNapiParser` parses it → `SampleInfo` stores it → `Player` or decoder applies it | Distinguish immediate changes from next-playback settings. Volume can update the current renderer; Surface, decoder type, and low-latency configuration must be decided when the relevant object is created. The settings sheet edits draft values, so Cancel must not modify saved settings. |
 | Add a media-information field | `Demuxer` reads Source/Track Format → copies values into `MediaSourceInfo` or an audio/video track structure → `PlayerNapiSerializer` creates the JS object → `MediaInfoPanel` displays it | Format objects and strings returned by `OH_AVFormat_DumpInfo()` are temporary. Copy the values that the UI needs; do not retain an `OH_AVFormat*` or a pointer into its storage after the format is destroyed. |
 | Add live playback status | Native `PlaybackInfo` or diagnostics snapshot → `PlayerNapiSerializer` → `PlaybackViewModel` → the relevant UI panel | Keep frequent polls small. Do not put raw Format dumps, PCM blocks, or codec buffers into the 250 ms snapshot. Use atomics or short-lived locks for cross-thread counters; rendering callbacks must not wait for UI work. |
@@ -1838,7 +2518,7 @@ When playback fails, first confirm the active mode and tracks, then inspect the 
 | Seek fails or the picture takes a long time to move | Whether the request was `superseded`, timeline-recovery time, first target-frame time, and nearby sync frames | Separate a request merged by a newer drag position, an unusable sync-frame index, slow Flush/audio-path recovery, and a late target frame after recovery. Long-GOP media must decode preroll from a sync frame; do not display preroll or treat the UI slider as Native completion. |
 | OpenGL/Vulkan output is black, green, or incorrectly scaled | Sink type in logs, `UsesSurfaceDecoder()`, whether the decoder received the NativeImage producer Surface, and presentation failures/duration | Confirm the run did not fall back to Buffer output. Check NativeBuffer acquire and fences, external-image import, window extent, crop/stride matrix, and rotation. If the problem remains after Stop or switching media, verify the previous sink was quiesced, old Buffers returned, and the window lease refreshed. |
 | HDR Vivid watermark is absent | Separately inspect the container declaration, output Buffer HDR type, dynamic-metadata read, and confirmed UI state | The container declaration is only shown as media information; the app watermark indicates output-metadata confirmation. Surface/GPU paths may not expose the decoder output Buffer, so “unconfirmed” does not prove the system is not displaying HDR. The BT.709 conversion result must be checked separately. |
-| Recording file exists but cannot be opened | Camera frame-end, audio/video EOS, Muxer Stop/Destroy, and fd-close order | Ensure both encoder output workers consume EOS before stopping the muxer, and close the fd only after container finalization. Destroying the muxer while audio is still being captured or encoded can leave an incomplete container. |
+| Recording file exists but cannot be opened | Camera frame-end, audio/video EOS, Muxer Destroy, and fd-close order | Return audio and video EOS Buffers and join all workers before destroying the muxer. Close the fd only after container finalization. Destroying the muxer while audio is still being captured or encoded can leave an incomplete container. |
 
 When collecting logs, include device and system versions, container and track information, decoder/output/sync modes, speed or HDR options, and whether the issue occurred on first play, track switch, Seek, or Stop. Start the reproduction from a fresh app launch and change one setting at a time. If several files and modes were switched in sequence, record their order and timestamps so a retained frame or diagnostic count from the previous task is not mistaken for current output.
 
@@ -1860,40 +2540,148 @@ When collecting logs, include device and system versions, container and track in
 
 ### Environment Configuration
 
-#### OpenHarmony
+The repository's Stage project uses `OpenHarmony` for `runtimeOS`. Its compile, target, and compatible SDK versions are `26.0.0`. Install the corresponding SDK in DevEco Studio, configure local debug signing for `entry`, and run on a compatible standard-system device. If the tools report a missing system capability, check the device and SDK capability declarations against the project configuration. [Build profile](build-profile.json5) · [System capabilities](entry/src/main/syscap.json)
 
-After switching to an OpenHarmony project and signing it, a missing system-capability error may appear. Add the required capability to `entry/src/main/syscap.json`.
-
-![OpenHarmony system-capability error](screenshots/syscap-configuration-error.png)
+[Example system-capability error](screenshots/syscap-configuration-error.png)
 
 ### Permissions
 
-- [ohos.permission.CAMERA](https://docs.openharmony.cn/pages/v4.1/en/application-dev/security/AccessToken/permissions-for-all.md#ohospermissioncamera)
-- [ohos.permission.MICROPHONE](https://docs.openharmony.cn/pages/v4.1/en/application-dev/security/AccessToken/permissions-for-all.md#ohospermissionmicrophone)
+- `ohos.permission.CAMERA` gives access to the camera for preview and recording. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissioncamera)
+- `ohos.permission.MICROPHONE` allows audio capture when audio recording is enabled. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissionmicrophone)
+- `ohos.permission.FILE_ACCESS_PERSIST` retains document access granted by the picker so the app can reopen entries from playback history. [Playback URI access](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
+- `ohos.permission.INTERNET` supports network media through `inputUri` at the Native playback entry. The File Manager and Gallery pickers use local media. [Playback request types](entry/src/main/cpp/types/libplayer/index.d.ts)
 
 ### Dependencies
 
-- ArkUI XComponent
-- CameraKit
-- AVCodec, AVSource/AVDemuxer, AVMuxer
-- OHAudio AudioRenderer and AudioCapturer
-- NativeWindow and NativeBuffer
+System dependencies include ArkUI XComponent, CameraKit, AVCodec, AVSource/AVDemuxer, AVMuxer, OHAudio, NativeWindow, and NativeBuffer. The OpenGL and Vulkan paths use system graphics APIs. [Native build targets](entry/src/main/cpp/CMakeLists.txt)
 
 ### Constraints
 
-1. The sample is intended for standard-system devices, including phones and RK3568-based development devices.
-2. It uses the Stage model and targets API 26 or later. The current project expects SDK 6.1.0.31 or later and a compatible system image.
-3. DevEco Studio 6.0 or later is recommended for building and running the sample.
-4. Hardware codecs, HDR Vivid, smart fluency, camera profiles, and exact pixel formats depend on device capabilities.
+1. Use a standard-system device compatible with API 26. The module declares `default` and `tablet` device types. Individual features depend on device capabilities.
+2. Use a version of DevEco Studio that supports the API 26 SDK. The build uses the SDK version in the project profile, and the device system must provide the corresponding APIs.
+3. Check hardware codecs, HDR Vivid, smart fluency, camera profiles, and pixel formats on the target device.
 
 ### Download
 
-To download only this sample with sparse checkout:
+To download only this sample, run these commands in Git Bash on Windows or a shell with Git on Linux or macOS. Start in a new, empty directory outside an existing Git checkout.
 
-```text
+```bash
 git init
 git config core.sparsecheckout true
 echo code/DocsSample/Media/AVCodec/AVCodec/ > .git/info/sparse-checkout
 git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ```
+
+After checkout, open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio.
+
+### Automated verification
+
+Use the separate media suite to check frame counts and end timestamps on an arm64 device. It runs the production Native player with an offscreen surface in asynchronous Surface and synchronous Buffer modes. [Fixture list and commands](tests/README.md#device-media-regression)
+
+For monotonic-clock playback, the player reanchors after a forward PTS jump larger than four nominal frame intervals, with the threshold limited to 10–60 seconds. This leaves room for low frame rates and ordinary variable frame intervals. [Presentation clock](entry/src/main/cpp/sample/player/sync/VideoFramePacer.h)
+
+Video export opens and checks the source before writing to the picker-granted destination. Dump export preserves the copy error when closing either file also fails. If file closure cannot be confirmed, restart the app before starting another media task.
+
+The first transcode history page loads independently of storage totals, and subsequent pages use the same ordered list until the next refresh. The storage summary displays the update time after a successful scan. Incomplete-file cleanup scans the directory again after confirmation.
+
+Recorder diagnostics report camera cleanup separately from the MP4 result. When the camera release cannot be confirmed, restart the app before starting another media task.
+
+File Manager and Gallery grant access to individual destination URIs. The SDK rename API applies to sandbox paths. A write failure after export starts can leave an incomplete copy at the selected destination. The app retains the original transcode for retry.
+
+Run the following from this sample directory. The SDK path must point to a version directory containing both ets and native. On Windows, the Native host tests use the LLVM C++ compiler inside WSL. Set `CXX` or `--cxx` to its Linux executable path.
+
+```powershell
+$env:OHOS_SDK_HOME = '<SDK version directory>'
+$env:DEVECO_STUDIO_HOME = '<DevEco Studio installation>'
+$env:AVCODEC_WSL_DISTRO = '<distribution name from wsl --list>'
+node scripts/verify.mjs
+```
+
+The script runs the Host suites and runner checks, the Native tests in `tests/native/targets.json`, CodeLinter and the HAP build. Each command has a timeout and writes a log under `.validation/logs/`; any failed stage returns a nonzero exit code. Use `--only host|native|lint|build` to run one stage. Use the Node version bundled with DevEco Studio, or add it to PATH first. See [verification details](tests/README.md) for timeout options, dependencies, scope, existing findings and PR requirements. CI can call this script; repository maintainers must configure required remote checks.
+
+The foreground app keeps the screen on during video playback or active recording. Pause, stop, page exit and background transitions restore the system timeout policy. Audio-only playback and idle pages do not keep the screen on. Media asset queries attempt to release PhotoAccessHelper on success, lookup failure and result-close failure. Recording initialization retains the original error object so its stage, code and message remain available.
+
+Playback history updates wait for initialization. Each save makes at most two attempts and reports whether it reached storage. Failed ordinary saves back off for five seconds while coalescing the latest snapshot, without advancing the saved-position throttle. Reloading retains unsaved progress; malformed JSON and non-array roots block writes. Stop and final flush can retry immediately. Natural completion runs its final save without delaying UI cleanup or queue continuation. A new file selection, queue clear or page exit invalidates older picker results and scheduled playback, including results returned after a permission request.
+
+Stopping during URI preparation invalidates that startup request. A late success or failure cannot start playback or change a newer task's controls. Active playback retains its completion callback for cleanup. Queue switches capture the playback generation, queue and target path, then recheck them after AVSession and Seek waits before changing the selected path or index. Selecting a queue item during stop replaces the pending target; selecting the stopping item requests playback from the beginning after cleanup. These selections do not request another Native stop. Appending entries preserves the queue identity and any valid pending switch. Clearing or replacing the queue, or selecting another source, still invalidates the older switch. Host verification and device regression cover combinations of the production page methods and source/queue controllers.
+
+If any AVSession control listener fails to register, startup cleans up that session before activation. The next start creates a fresh session. Changing a valid A-B loop endpoint invalidates earlier Seek results, so an old failure cannot clear the new points. Setting A stops the previous polling timer; setting a valid B starts it again.
+
+Audio-track dialogs, resume-Seek feedback and subtitle results belong to the playback generation that created them. Cancelled subtitle loads stop before the next read or parse; cancelled drag previews release a late image generator without fetching another frame. AVSession cleanup attempts every listener removal and still sends STOP if one removal fails. Queued controls from an older generation cannot operate new playback, including when the session is reused. History access returns independent entries; completion updates recent-history order before applying the 20-entry limit during recovery. Transcode queue insertion and restoration copy options and quality settings. The ten review rounds and their Host regression coverage are listed in [verification details](tests/README.md#ten-round-review).
+
+Hiding or leaving the page invalidates recording authorization and save requests. Late permission results cannot display a prompt or open the save sheet, and repeated clicks cannot start concurrent requests. Startup rechecks cancellation after session registration and output initialization. A cancelled request does not navigate; resources still owned by startup are closed and released after Native shutdown. Once routing has been requested, its result determines ownership: the recording page takes over on success, while startup cleans up on failure.
+
+The save sheet close button, Back action and dismiss gesture cancel recording startup before handoff. Once camera stop or release begins, the controller rejects further preparation requests. The recording page also ignores late load and preparation results after finish or page hide, preventing the camera from reopening after release.
+
+### Verification results
+
+PiP startup is tied to the playback generation. Duplicate starts share one request; stop invalidates callbacks before waiting for creation or startup to finish. Cleanup attempts all listener removals and retains a controller when system closure fails so it can retry. PiP controls and frame stepping use `PlaybackCommandController`, including its Seek exclusion and target pause state. Startup now returns an explicit `started`, `releasing`, `rejected` or `close_pending` result with a reason, while the startup attempt retains file and lease cleanup responsibility.
+
+The earlier migration ran 17 Host suites, including tests combining the production Flow, Command and Seek controllers, plus PiP races and cleanup failures. Three device polling runs passed all nine checks on SGT-AL10. Mean full model updates measured 0.581ms idle, 0.862ms playing and 0.914ms paused. The existing 250ms polling interval remains; the measurements cover audio and an unmounted view model, excluding ArkUI rendering and video/GPU load. Commands, raw log paths and limits are in [verification details](tests/README.md). System PiP and migrated page-flow device regressions all pass; see [the test guide](ohosTest.md#playback-flow-migration).
+
+| Check | Result |
+|---|---|
+| 324 functional, compatibility, stability and added regression cases | Pass |
+| Container and elementary-stream playback, seek thumbnails and video EOS in both codec modes | Pass. [Results](ohosTest.md#current-avcodec-regression) |
+| 19 Host suites and three verification runner groups | Pass |
+| 24 Native host tests in Debug and Release | Pass |
+| Five device checks for queue recovery, output publication, cleanup diagnostics and file closure | Pass |
+| ASan and UBSan: five selected Native tests each | Pass |
+| Playback flow, PiP, resource handling and EOS device regressions | Pass |
+| CodeLinter | Pass: 245 existing findings, zero new findings; baseline unchanged |
+| HAP build and signing | Pass |
+| Default Hypium device suite: 49 cases | Pass |
+| Audio polling samples: three runs, nine checks | Pass |
+
+See [test cases and results](ohosTest.md) and [verification instructions](tests/README.md) for scope and commands. The build still reports existing warnings.
+
+## Contributing
+
+Follow the repository [CodeCommitChecklist.md](../../../../../CodeCommitChecklist.md) and [test guidance](tests/README.md) for function size, explicit lambda captures, ArkTS member visibility, terminology and validation.
+
+### Transcode snapshots and Native resource ownership
+
+Transcode captures the request and configuration text before its first asynchronous wait. Preflight, range validation, size estimates, submission and reports use those captured values. One versioned file saves both the queue and its stop-on-failure setting. Recovery also reads the legacy queue and separate policy file, and converts older seven- or eight-element settings arrays. The next saved queue edit writes the new format.
+
+The transcode execution controller owns the source and the `.mp4.pending` output until cleanup finishes. It renames the temporary file to the final output after Native succeeds and both files are confirmed closed. If closure is uncertain, the temporary file and pending session remain available after restart.
+
+Transcode, inspection and preview merge concurrent closure of the same descriptor. EBADF confirms closure. Other errors retain the File and resource gate, pause the queue and request an application restart. The UI leaves its busy state, but another media task cannot start; a transcode pending-session record remains. The process does not retry an uncertain descriptor because the system may already have reused it.
+
+Preview keeps both PixelMaps private while it closes the source file. It publishes the images, timestamp, and configuration only after close is confirmed and the request is still current. A failed close or an obsolete request releases the temporary images. A close failure keeps the resource gate held and preserves any earlier processing error.
+
+Playback and recording Native diagnostics expose `cleanupProgress` with the current stage, stage and total elapsed milliseconds, stage revision, and whether cleanup is active. Playback also includes the final snapshot in its completion diagnostics. These fields help locate waits in worker shutdown, codec release, or output finalization.
+
+If releasing the audio renderer during Seek or an audio track switch fails, playback ends and final cleanup attempts to release the same renderer. The report keeps the SDK error code. If track startup and rollback both fail, the startup error and the rollback release error are recorded separately. If final release fails, the player enters `CLEANUP_PENDING` and keeps the disabled callback context alive until the process exits. The completion callback preserves the playback outcome and reports `rendererReleasePending`. The app keeps the media task lease, stops automatic queue playback, and asks the user to restart.
+
+An audio decoder destroy error also stops the switch or Seek and keeps the SDK error code. The SDK consumes the decoder handle on destroy, so final cleanup retires the old callback context.
+
+If closing the playback input cannot be confirmed, the app retains the open file object and completes page cleanup with a restart message. Subtitle selection applies the cues and filename together after checking the current media and playback session.
+
+When AVSession destruction fails, the app waits for confirmed destruction before creating a replacement. If a service error persists after the immediate retry, the current item gets up to two more attempts, each scheduled after 500 ms. The new session receives the latest playback state after activation. Stop and media changes cancel the previous item's scheduled attempt.
+
+If recording ends without confirmation that Native released the recorder, the page asks the user to restart the app before starting another media task. The output descriptors and recording lease stay held.
+
+If the audio capturer reports a release error, recording diagnostics retain the SDK code. The recorder keeps the old capturer and its disabled callback context until the process exits.
+
+After recording resources are released, the app saves the information needed to rebuild the history entry before returning the recording lease. It removes that entry from the recovery journal after history storage succeeds. If history storage fails, opening the recording page retries the write using the session ID to avoid duplicate entries. The recovery journal stores the video references, timing and completion status from before metadata validation.
+
+Metadata validation releases the extractor before closing its file descriptor. If extractor release fails, the app retains both resources until the process exits. If descriptor closure is uncertain, it retains the file handle. Either failure prompts the user to restart before starting another media task. The validation message keeps the original read error when both reading and cleanup fail.
+
+History keeps the 30 newest entries by recording time, including recovered entries. A group of segments uses the first segment's recording time.
+
+The output identifier skips paths reserved in the saved queue as well as names already used by completed media, reports or temporary files. If a history report cannot be confirmed closed, the app keeps any published media, retains the pending session and pauses the queue. Session recovery hides pending entries that already have a matching saved report. See [the five review rounds](tests/README.md#five-round-review) for the regression results.
+
+Recording preallocates a fixed S16LE PCM ring for two seconds of samples, at least one maximum input block and at most 4MiB. Invalid or oversized settings fail initialization. Capture callbacks do not grow the queue or move pending samples. Overflow enters the existing error cleanup path and preserves queued data. The diagnostics audio object exposes peak pending bytes, capacity, overflow count and queue-handling time including lock waits; it excludes later diagnostics accounting. Audio EOS and Flush/Stop ordering remain as before.
+
+Player owns one audio callback context until the renderer is released and workers exit. Vulkan groups frame, swapchain and upload resources by lifetime, with repeatable cleanup after partial initialization. The sink explicitly waits for GPU work before freeing dependent objects; destructors do not hide that wait. NativeBuffer import-cache ownership is unchanged. Host regression scope, the recording queue benchmark and completed device regressions are described in [verification details](tests/README.md#转码与native资源调整) and [the test guide](ohosTest.md#native-resource-regression).
+
+### Merge regression fixes
+
+The asynchronous video input worker checks and submits the same callback Buffer. The index-based audio output release delegates to the existing checked release path. Muxer keeps its existing release behavior: call Destroy, clear the handle and return success. The audio output example loads its atomic frame counter before logging. Native regression tests exercise the production implementations; see [merge verification](tests/README.md#合并回归验证) for results and device coverage.
+
+### Asynchronous playback controls and benchmark cleanup
+
+Track switching and Seek share the same operation gate. Pause and mute report busy during a track switch; speed changes update the requested value and apply after the current operation finishes. A queued Seek then follows the existing queue rules. Stop invalidates results and waits for submitted work, so an old completion cannot update the next playback session.
+
+Application foreground state survives playback initialization. The lifecycle callback submits the state without waiting for codec or demuxer operations. When background playback is disabled, startup or Seek in the background keeps playback paused. The polling benchmark preserves the processing error when cleanup also fails, logs the cleanup result, and retains its input until Native completion. See [review regression coverage](tests/README.md#检视修复回归).

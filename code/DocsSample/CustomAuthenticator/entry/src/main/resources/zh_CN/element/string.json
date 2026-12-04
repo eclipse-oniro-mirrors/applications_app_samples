@@ -1,0 +1,66 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "自定义认证服务", "description": "模块描述" },
+    {
+      "name": "permission_access_custom_auth_label",
+      "value": "访问自定义认证",
+      "description": "权限标签"
+    },
+    {
+      "name": "permission_access_custom_auth_desc",
+      "value": "允许访问自定义认证 ServiceExtension",
+      "description": "权限描述"
+    },
+    { "name": "service_ready", "value": "服务就绪", "description": "服务就绪状态" },
+    {
+      "name": "status_summary",
+      "value": "· %d 个模板 · 当前 UKey：%s",
+      "description": "模板数量与当前 UKey"
+    },
+    { "name": "ukey_pin", "value": "UKey PIN", "description": "UKey PIN 区块标题" },
+    {
+      "name": "passcode_prompt",
+      "value": "Passcode 提示（发送 onPrompt）",
+      "description": "Passcode 提示开关标题"
+    },
+    {
+      "name": "passcode_on_desc",
+      "value": "开启 · 发送 onPrompt 并校验 UKey Passcode（Model B，默认）",
+      "description": "Passcode 提示开启说明"
+    },
+    {
+      "name": "passcode_off_desc",
+      "value": "关闭 · 不发送 onPrompt，beginAuthenticate 内联完成（Model A，跳过 Passcode 校验）",
+      "description": "Passcode 提示关闭说明"
+    },
+    { "name": "enrolled_bindings", "value": "已录入绑定", "description": "已录入绑定区块标题" },
+    { "name": "refresh", "value": "刷新", "description": "刷新按钮" },
+    { "name": "no_templates", "value": "  （无模板）", "description": "模板列表为空提示" },
+    {
+      "name": "rotation_hint",
+      "value": "  轮换：标记/取消“下次认证使用新 UKey”以触发密钥轮换（绑定 != 当前）",
+      "description": "轮换操作提示"
+    },
+    {
+      "name": "delete_hint",
+      "value": "  删除：移除模板密钥记录",
+      "description": "删除操作提示"
+    },
+    { "name": "template_title", "value": "模板 %s", "description": "模板卡片标题" },
+    { "name": "cancel_rotation", "value": "↩ 取消", "description": "取消轮换按钮" },
+    { "name": "rotate", "value": "⟳ 轮换", "description": "标记轮换按钮" },
+    { "name": "delete", "value": "删除", "description": "删除按钮" },
+    { "name": "binding_seq", "value": "seq=%s", "description": "绑定序号" },
+    { "name": "binding_shared_key_len", "value": "sharedKey %dB", "description": "共享密钥长度" },
+    { "name": "pending_rotation", "value": "⟳ 待轮换", "description": "待轮换状态" },
+    { "name": "matches_present", "value": "✓ 与当前匹配", "description": "绑定与当前 UKey 匹配" },
+    { "name": "bound_ukey", "value": "绑定 %s", "description": "绑定的 UKey 标识" },
+    {
+      "name": "record_unreadable",
+      "value": "⚠ 记录不可读/损坏 — loadKeys 失败",
+      "description": "记录损坏提示"
+    },
+    { "name": "event_log", "value": "事件日志", "description": "事件日志区块标题" },
+    { "name": "clear", "value": "清空", "description": "清空日志按钮" }
+  ]
+}

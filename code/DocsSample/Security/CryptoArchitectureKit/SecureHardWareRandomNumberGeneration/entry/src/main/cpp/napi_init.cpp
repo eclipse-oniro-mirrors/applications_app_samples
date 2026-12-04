@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doTestHardwareRandomNumber(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestHardwareRandomNumber(), &ret);
+    napi_create_int32(env, DoTestHardwareRandomNumber(), &ret);
     return ret;
 }
 

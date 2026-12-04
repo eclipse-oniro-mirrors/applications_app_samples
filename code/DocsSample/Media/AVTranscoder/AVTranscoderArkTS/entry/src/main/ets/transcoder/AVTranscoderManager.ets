@@ -47,14 +47,14 @@ export class AVTranscoderDemo {
       if (this.avTranscoder != undefined) {
         // 转码完成回调函数。
         this.avTranscoder.on('complete', async () => {
-          console.log(`AVTranscoder is completed`);
-          await this.releaseTranscoderingProcess();
+          console.info(`AVTranscoder is completed`);
+          await this.releaseTranscoderProcess();
         });
         // 错误上报回调函数。
         this.avTranscoder.on('error', (err: BusinessError) => {
           console.error(`AVTranscoder failed, code is ${err.code}, message is ${err.message}`);
         });
-        // 进度上报回调函数
+        // 进度上报回调函数。
         this.avTranscoder.on('progressUpdate', (progress: number) => {
           console.info(`AVTranscoder progressUpdate = ${progress}`);
           this.currentProgress = progress;
@@ -65,7 +65,7 @@ export class AVTranscoderDemo {
   // [StartExclude createCallback]
 
   // 开始转码对应的流程。
-  async startTranscoderingProcess() {
+  async startTranscoderProcess() {
     if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
       if (this.avTranscoder != undefined) {
         await this.avTranscoder.release();
@@ -82,6 +82,7 @@ export class AVTranscoderDemo {
         try {
           // 获取输入文件fd，H264_AAC.mp4为rawfile目录下的预置资源，需要开发者根据实际情况进行替换。
           let fileDescriptor = await this.context.resourceManager.getRawFd('H264_AAC.mp4');
+          // 设置转码的源文件属性fdSrc。
           this.avTranscoder.fdSrc = fileDescriptor;
         } catch (error) {
           console.error('Failed to get the file descriptor, please check the resource and path.');
@@ -90,6 +91,7 @@ export class AVTranscoderDemo {
         // [Start createFddst]
         let outputFilePath = this.context.filesDir + '/output.mp4';
         let file = fileIo.openSync(outputFilePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+        // 设置转码的目标文件属性fdDst。
         this.avTranscoder.fdDst = file.fd;
         // [End createFddst]
         this.currentProgress = 0;
@@ -107,7 +109,7 @@ export class AVTranscoderDemo {
 
   //[Start doPause]
   // 暂停转码对应的流程。
-  async pauseTranscoderingProcess() {
+  async pauseTranscoderProcess() {
     if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
       if (this.avTranscoder != undefined) { // 仅在调用start返回后调用pause为合理调用。
         await this.avTranscoder.pause();
@@ -118,7 +120,7 @@ export class AVTranscoderDemo {
 
   //[Start doResume]
   // 恢复对应的转码流程。
-  async resumeTranscoderingProcess() {
+  async resumeTranscoderProcess() {
     if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
       if (this.avTranscoder != undefined) { // 仅在调用pause返回后调用resume为合理调用。
         await this.avTranscoder.resume();
@@ -129,7 +131,7 @@ export class AVTranscoderDemo {
 
   //[Start doRelease]
   // 释放转码流程。
-  async releaseTranscoderingProcess() {
+  async releaseTranscoderProcess() {
     if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
       if (this.avTranscoder != undefined) {
         // 1.释放转码实例。
@@ -141,6 +143,7 @@ export class AVTranscoderDemo {
         if (lastFdDst != undefined) {
           fileIo.closeSync(lastFdDst);
         }
+        // 3.关闭转码源文件fd。
         if (lastFdSrc != undefined) {
           fileIo.closeSync(lastFdSrc.fd);
         }
@@ -150,7 +153,7 @@ export class AVTranscoderDemo {
   //[End doRelease]
 
   // [EndExclude createCallback]
-  // 获取当前进度
+  // 获取当前进度。
   getCurrentProgress(): number {
     console.info(`getCurrentProgress = ${this.currentProgress}`);
     return this.currentProgress;
@@ -160,9 +163,9 @@ export class AVTranscoderDemo {
   // [Start transcoderProcess]
   // 一个完整的【开始转码-暂停转码-恢复转码-转码完成】示例。
   async avTranscoderDemo() {
-    await this.startTranscoderingProcess(); // 开始转码。
-    await this.pauseTranscoderingProcess(); //暂停转码。
-    await this.resumeTranscoderingProcess(); // 恢复转码。
+    await this.startTranscoderProcess(); // 开始转码。
+    await this.pauseTranscoderProcess(); // 暂停转码。
+    await this.resumeTranscoderProcess(); // 恢复转码。
   }
   // [End transcoderProcess]
   // [EndExclude AVTranscoderDemo]

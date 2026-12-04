@@ -21,6 +21,7 @@
 
 #include <queue>
 
+#include "AvcDecoderProfile.h"
 #include "codec_capability.h"
 #include "av_codec_sample_log.h"
 #include "dfx/error/av_codec_sample_error.h"
@@ -31,7 +32,7 @@
 int32_t Player::CreateAudioDecoder()
 {
     if (sampleInfo_.audio.audioCodecMime.empty()) {
-        // 无音轨是合法输入；音频上下文为空时 Start() 只启动视频流水线。
+        // 无音轨是合法输入；音频上下文为空时Start() 只启动视频流水线。
         audioDecoder_.reset();
         audioDecContext_.reset();
         isAudioDone.store(true);
@@ -104,7 +105,7 @@ int32_t Player::CreateAudioRenderer()
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
     const int32_t volumeRet = OH_AudioRenderer_SetVolume(audioRenderer_, sampleInfo_.audioPlayback.volume);
-    audioVolume_.store(sampleInfo_.audioPlayback.volume);
+    audioCallbackContext_.volume.store(sampleInfo_.audioPlayback.volume);
     if (volumeRet != AUDIOSTREAM_SUCCESS) {
         AVCODEC_SAMPLE_LOGW("Set initial audio volume failed, ret: %{public}d", volumeRet);
     }
@@ -154,12 +155,25 @@ int32_t Player::CreateVideoDecoder()
         isVideoDone.store(true);
         return AVCODEC_SAMPLE_ERR_OK;
     }
+    const bool canChoose = sampleInfo_.codec.codecName.empty() && requestedVideoDecoderType_ == AUTO &&
+        activeVideoDecoderType_ == AUTO;
+    bool triedSoftware = false;
+    if (canChoose && sampleInfo_.video.videoCodecMime == OH_AVCODEC_MIMETYPE_VIDEO_AVC &&
+        HasExtendedAvcProfile(sampleInfo_.video.codecConfig) && CanUseSoftwareVideoDecoder()) {
+        triedSoftware = true;
+        if (CreateVideoDecoderForType(VIDEO_SW_DECODER) == AVCODEC_SAMPLE_ERR_OK) {
+            RecordSoftwareDecoderSelection();
+            diagnostics_.RecordEvent("video.decoder.ready");
+            return AVCODEC_SAMPLE_ERR_OK;
+        }
+        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    }
     int32_t ret = CreateVideoDecoderForType(activeVideoDecoderType_);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
         diagnostics_.RecordEvent("video.decoder.ready");
         return ret;
     }
-    if (!sampleInfo_.codec.codecName.empty() || requestedVideoDecoderType_ != AUTO || activeVideoDecoderType_ != AUTO) {
+    if (!canChoose || triedSoftware) {
         isVideoDone.store(true);
         return ret;
     }
@@ -168,10 +182,7 @@ int32_t Player::CreateVideoDecoder()
         "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", ret,
         sampleInfo_.codec.codecRunMode, sampleInfo_.codec.convertHdrVividToBt709,
         sampleInfo_.video.videoCodecMime.c_str());
-    SampleInfo softwareFallbackInfo = sampleInfo_;
-    softwareFallbackInfo.codec.codecType = VIDEO_SW_DECODER;
-    if (!CodecCapability::ValidateVideoConfiguration(softwareFallbackInfo, false) ||
-        !CodecCapability::ValidateVideoFeatureConfiguration(softwareFallbackInfo)) {
+    if (!CanUseSoftwareVideoDecoder()) {
         isVideoDone.store(true);
         AVCODEC_SAMPLE_LOGW("Software decoder fallback is unsupported for this media, skip fallback, mime: %{public}s",
             sampleInfo_.video.videoCodecMime.c_str());
@@ -179,18 +190,30 @@ int32_t Player::CreateVideoDecoder()
     }
     ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
-        activeVideoDecoderType_ = VIDEO_SW_DECODER;
-        softwareDecoderFallbackUsed_.store(true);
-        diagnostics_.RecordEvent("video.decoder.software.fallback");
-        AVCODEC_SAMPLE_LOGI("Software video decoder fallback succeeded, mime: %{public}s",
-            sampleInfo_.video.videoCodecMime.c_str());
+        RecordSoftwareDecoderSelection();
         return AVCODEC_SAMPLE_ERR_OK;
     }
     isVideoDone.store(true);
     AVCODEC_SAMPLE_LOGE("Software video decoder fallback failed, mime: %{public}s",
         sampleInfo_.video.videoCodecMime.c_str());
     return ret;
+}
+
+bool Player::CanUseSoftwareVideoDecoder() const
+{
+    SampleInfo softwareInfo = sampleInfo_;
+    softwareInfo.codec.codecType = VIDEO_SW_DECODER;
+    return CodecCapability::ValidateVideoConfiguration(softwareInfo, false) &&
+        CodecCapability::ValidateVideoFeatureConfiguration(softwareInfo);
+}
+
+void Player::RecordSoftwareDecoderSelection()
+{
+    failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    softwareDecoderFallbackUsed_.store(true);
+    diagnostics_.RecordEvent("video.decoder.software.fallback");
+    AVCODEC_SAMPLE_LOGI("Selected software video decoder for automatic playback, mime: %{public}s",
+        sampleInfo_.video.videoCodecMime.c_str());
 }
 
 int32_t Player::CreateVideoDecoderForType(int32_t decoderType)
@@ -215,8 +238,8 @@ int32_t Player::CreateVideoDecoderForType(int32_t decoderType)
     SampleInfo configureInfo = sampleInfo_;
     configureInfo.codec.codecType = decoderType;
     if (sampleInfo_.codec.codecRunMode == VULKAN && videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder()) {
-        // Vulkan 直接采样原始 NativeBuffer；容器旋转由纹理坐标统一完成。
-        // 保留 sampleInfo_ 中的原始角度供显示区域和媒体信息使用，避免生产端再次旋转。
+        // Vulkan直接采样原始NativeBuffer；容器旋转由纹理坐标统一完成。
+        // 保留sampleInfo_ 中的原始角度供显示区域和媒体信息使用，避免生产端再次旋转。
         configureInfo.video.rotation = 0;
     }
     videoDecoder_ = std::make_unique<VideoDecoder>();
@@ -256,25 +279,27 @@ int32_t Player::HandleInitError(std::unique_lock<std::mutex>& outerLock)
     if (outerLock.owns_lock()) {
         outerLock.unlock();
     }
-    StartRelease();
+    StartReleaseOrRun();
     return AVCODEC_SAMPLE_ERR_ERROR;
 }
 
 void Player::ResetPlaybackState()
 {
+    cleanupProgress_.Reset();
     mediaInfo_ = {};
+    completedPlaybackInfo_ = {};
+    cleanupFailure_.Reset("", "", 0);
     dumpLayoutKey_ = 0;
     failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
     diagnostics_.Reset();
     sampleInfo_.output.sessionId = CreateCodecSessionId("playback");
     diagnostics_.SetSession(sampleInfo_.output.sessionId, DescribeCodecRequest(sampleInfo_, false));
     playbackFailed_ = false;
-    audioInterrupted_ = false;
-    audioResumePending_ = false;
-    audioInterruptCount_ = 0;
-    audioInterruptHint_ = AUDIOSTREAM_INTERRUPT_HINT_NONE;
-    audioDucked_ = false;
-    appBackgrounded_ = false;
+    audioCallbackContext_.interrupted = false;
+    audioCallbackContext_.resumePending = false;
+    audioCallbackContext_.interruptCount = 0;
+    audioCallbackContext_.interruptHint = AUDIOSTREAM_INTERRUPT_HINT_NONE;
+    audioCallbackContext_.ducked = false;
     backgroundPausedPlayback_ = false;
     hasDecodedOutput_ = false;
     stopRequested_ = false;
@@ -310,32 +335,32 @@ void Player::ResetPlaybackState()
 void Player::PrepareForInitialization(const SampleInfo &sampleInfo)
 {
     sampleInfo_ = sampleInfo;
-    // Surface 解码器 Configure() 前不修改 XComponent NativeWindow。
-    // HDR Vivid 转 BT.709 在 Configure() 中创建后处理链路；并发更新生产者状态会打断该过程。
+    // Surface解码器Configure() 前不修改XComponent NativeWindow。
+    // HDR Vivid转BT.709在Configure() 中创建后处理链路；并发更新生产者状态会打断该过程。
     transformHint = NATIVEBUFFER_ROTATE_NONE;
     if (videoSink_ != nullptr && videoSinkRunMode_ != sampleInfo_.codec.codecRunMode) {
-        // 新解码器绑定共享窗口前释放上一运行模式的 GPU sink，清除旧的显示资源和几何状态。
+        // 新解码器绑定共享窗口前释放上一运行模式的GPU sink，清除旧的显示资源和几何状态。
         videoSink_->Reset();
         videoSink_.reset();
         videoSinkRunMode_ = -1;
     } else if (videoSink_ != nullptr) {
         videoSink_->BeginPlayback();
     }
-    // Demuxer::Create 填充实际视频尺寸。GPU sink 解析后再创建 NativeImage；0x0 尺寸会回退为 Buffer 输出。
+    // Demuxer::Create填充实际视频尺寸。GPU sink解析后再创建NativeImage；0x0尺寸会回退为Buffer输出。
     ResetPlaybackState();
 }
 
 bool Player::PrepareVideoSinkForPlayback()
 {
-    // 音频-only 媒体没有视频输出链路，不需要创建 GPU sink。
+    // 纯音频媒体没有视频输出链路，无需创建GPU送显对象。
     if (sampleInfo_.video.videoCodecMime.empty()) {
         return true;
     }
     if (sampleInfo_.codec.codecRunMode == SURFACE) {
         return true;
     }
-    // Surface 窗口只属于当前一次解码器配置。非 Surface 模式必须先清空旧租约留下的指针，
-    // 否则本轮 GPU 建链失败时可能把已释放的 NativeWindow 误传给新的 decoder。
+    // Surface窗口只属于当前一次解码器配置。非Surface模式先清空旧租约指针，
+    // 避免GPU建链失败后将已释放的NativeWindow传给新解码器。
     sampleInfo_.video.window = nullptr;
     if (videoSink_ == nullptr) {
         switch (sampleInfo_.codec.codecRunMode) {
@@ -362,7 +387,7 @@ bool Player::PrepareVideoSinkForPlayback()
         return true;
     }
     if (sampleInfo_.codec.codecRunMode == OPENGL) {
-        // OpenGL 保留已有的 Buffer fallback，避免 EGL/NativeImage 不可用时影响普通播放。
+        // OpenGL保留已有的Buffer fallback，避免EGL/NativeImage不可用时影响普通播放。
         if (sampleInfo_.video.window == nullptr) {
             AVCODEC_SAMPLE_LOGW("OpenGL NativeImage surface unavailable, using decoder Buffer output");
         }
@@ -391,6 +416,7 @@ void Player::UpdateSmartFluencyAvailability()
 void Player::UpdateMediaInfoSnapshot()
 {
     mediaInfo_.available = true;
+    mediaInfo_.elementaryStream = demuxer_ != nullptr && demuxer_->GetElementaryStream() != nullptr;
     mediaInfo_.fileSize = sampleInfo_.source.inputFileSize;
     mediaInfo_.durationUs = sampleInfo_.source.durationUs;
     mediaInfo_.trackCount = sampleInfo_.source.trackCount;
@@ -459,7 +485,7 @@ int32_t Player::InitializePlaybackResources(std::unique_lock<std::mutex> &lock)
     }
     const bool usesSurfaceDecoder = videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder();
     if (sampleInfo_.codec.codecRunMode == VULKAN && (!usesSurfaceDecoder || sampleInfo_.video.window == nullptr)) {
-        // Vulkan 只支持 Surface -> NativeImage -> Vulkan 外部纹理链路，不回退到 decoder Buffer 输出。
+        // Vulkan只支持Surface -> NativeImage -> Vulkan外部纹理链路，不回退到decoder Buffer输出。
         AVCODEC_SAMPLE_LOGE("Vulkan Surface decoder is not ready, abort initialization");
         return HandleInitError(lock);
     }
@@ -493,19 +519,21 @@ int32_t Player::InitializePlaybackResources(std::unique_lock<std::mutex> &lock)
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
-int32_t Player::Init(SampleInfo &sampleInfo)
+int32_t Player::Init(SampleInfo &sampleInfo, bool *completionOwned)
 {
+    if (completionOwned != nullptr) { *completionOwned = false; }
     JoinReleaseThread();
     const PlayerState previousState = stateMachine_.GetState();
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginInitialization(), AVCODEC_SAMPLE_ERR_ERROR,
         "Init is not allowed in state: %{public}d", static_cast<int32_t>(previousState));
     std::unique_lock<std::mutex> lock(mutex_);
-    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr) {
+    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr || audioRenderer_ != nullptr) {
         stateMachine_.AbortInitialization();
         AVCODEC_SAMPLE_LOGE("Player resources were not released before Init");
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
     PrepareForInitialization(sampleInfo);
+    if (completionOwned != nullptr) { *completionOwned = true; }
     AVCODEC_SAMPLE_LOGI("Smart fluency supported: %{public}d", isSmartFluencySupported_);
     return InitializePlaybackResources(lock);
 }
@@ -543,8 +571,7 @@ int32_t Player::StartAudioDecoder()
         "Audio threads already running");
     {
         std::lock_guard<std::mutex> lock(audioDecContext_->outputMutex);
-        std::queue<unsigned char> emptyQueue;
-        audioDecContext_->renderQueue.swap(emptyQueue);
+        audioDecContext_->renderQueue.Clear();
     }
     audioWorkerRunning_ = true;
     int32_t ret = audioDecoder_->Start();
@@ -591,7 +618,7 @@ void Player::CleanupAfterStartFailure(bool videoStarted)
         isReleased_ = false;
     }
     doneCond_.notify_all();
-    StartRelease();
+    StartReleaseOrRun();
 }
 
 int32_t Player::Start()
@@ -607,6 +634,8 @@ int32_t Player::Start()
         isVideoDone = videoDecContext_ == nullptr;
     }
     isStarted_ = true;
+    paused_ = ShouldPauseForBackground();
+    backgroundPausedPlayback_ = paused_.load();
     audioWorkerRunning_ = audioDecContext_ != nullptr;
     bool videoStarted = false;
     const int32_t ret = StartPlaybackDecoders(videoStarted);
@@ -617,8 +646,20 @@ int32_t Player::Start()
     }
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginPlayback(), AVCODEC_SAMPLE_ERR_ERROR,
         "Failed to enter playing state");
+    if (backgroundPausedPlayback_.load()) {
+        stateMachine_.BeginPause();
+        diagnostics_.SetBackgroundPaused(true);
+    }
+    ApplyBackgroundPolicy();
+    if (!StartRelease()) {
+        failure_.Record("release.thread.start", AVCODEC_SAMPLE_ERR_ERROR, "Start playback release thread failed");
+        playbackFailed_ = true;
+        stateMachine_.BeginStop();
+        lock.unlock();
+        ReleaseWorker();
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
     AVCODEC_SAMPLE_LOGI("Player started successfully");
-    StartRelease();
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
@@ -644,8 +685,11 @@ int32_t Player::StartPlaybackDecoders(bool &videoStarted)
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         return ret;
     }
+    paused_ = ShouldPauseForBackground();
+    backgroundPausedPlayback_ = paused_.load();
     std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-    if (audioRenderer_ != nullptr && OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
+    if (!paused_.load() && audioRenderer_ != nullptr &&
+        OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
         AVCODEC_SAMPLE_LOGE("Start audio renderer failed");
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
@@ -661,17 +705,7 @@ void Player::InitializeAudioDecoderContext()
     audioDecContext_->runningFlag = &audioWorkerRunning_;
     audioDecContext_->playbackFailure = &playbackFailed_;
     audioDecContext_->failureDetails = &failure_;
-    audioDecContext_->pausedFlag = &paused_;
-    audioDecContext_->audioInterrupted = &audioInterrupted_;
-    audioDecContext_->audioResumePending = &audioResumePending_;
-    audioDecContext_->audioInterruptCount = &audioInterruptCount_;
-    audioDecContext_->audioInterruptHint = &audioInterruptHint_;
-    audioDecContext_->audioVolume = &audioVolume_;
-    audioDecContext_->audioDucked = &audioDucked_;
-    audioDecContext_->pauseCond = &pauseCond_;
-    audioDecContext_->audioUnderruns = &diagnostics_.audioUnderruns;
-    audioDecContext_->audioQueueDurationUs = &diagnostics_.audioQueueDurationUs;
-    audioDecContext_->playbackPositionUs = &playbackPositionUs_;
+    audioDecContext_->audioPlayback = &audioCallbackContext_;
     audioDecContext_->sampleInfo = &sampleInfo_;
 }
 

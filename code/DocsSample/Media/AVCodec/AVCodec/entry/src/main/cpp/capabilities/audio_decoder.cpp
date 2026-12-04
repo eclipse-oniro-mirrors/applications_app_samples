@@ -16,6 +16,15 @@
 
 #include "audio_decoder.h"
 #include "codec_capability.h"
+// [Start AudioDecoder::IncludeDrmHeaders]
+#include <multimedia/drm_framework/native_mediakeysystem.h>
+#include <multimedia/drm_framework/native_mediakeysession.h>
+#include <multimedia/drm_framework/native_drm_err.h>
+#include <multimedia/drm_framework/native_drm_common.h>
+// [End AudioDecoder::IncludeDrmHeaders]
+// [Start AudioDecoder::IncludeCencHeaders]
+#include <multimedia/player_framework/native_cencinfo.h>
+// [End AudioDecoder::IncludeCencHeaders]
 
 #undef LOG_TAG
 #define LOG_TAG "AudioDecoder"
@@ -65,6 +74,33 @@ int32_t AudioDecoder::SetCallback(CodecUserData *codecUserData)
 }
 // [End AudioDecoder::SetCallback]
 
+// [Start AudioDecoder::SetDecryptionConfig]
+int32_t AudioDecoder::SetDecryptionConfig()
+{
+    // 根据DRM信息创建指定的DRM系统，以创建“com.clearplay.drm”为例。
+    MediaKeySystem *system = nullptr;
+    int32_t ret = OH_MediaKeySystem_Create("com.clearplay.drm", &system);
+    CHECK_AND_RETURN_RET_LOG(ret == DRM_ERR_OK && system != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
+        "Create media key system failed, ret: %{public}d", ret);
+    
+    // 创建解密会话。
+    MediaKeySession *session = nullptr;
+    DRM_ContentProtectionLevel contentProtectionLevel = CONTENT_PROTECTION_LEVEL_SW_CRYPTO;
+    ret = OH_MediaKeySystem_CreateMediaKeySession(system, &contentProtectionLevel, &session);
+    CHECK_AND_RETURN_RET_LOG(ret == DRM_ERR_OK && session != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
+        "Create media key session failed, ret: %{public}d", ret);
+    
+    // 获取许可证请求、设置许可证响应等。
+    // 设置解密配置，即将解密会话、安全通路标志（当前音频解密不支持安全通路，应设置为false）设置到解码器中。
+    bool secureAudio = false;
+    ret = OH_AudioCodec_SetDecryptionConfig(decoder_, session, secureAudio);
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+        "Set decryption config failed, ret: %{public}d", ret);
+
+    return AVCODEC_SAMPLE_ERR_OK;
+}
+// [End AudioDecoder::SetDecryptionConfig]
+
 // [Start AudioDecoder::Configure]
 int32_t AudioDecoder::Configure(const SampleInfo &sampleInfo)
 {
@@ -75,31 +111,33 @@ int32_t AudioDecoder::Configure(const SampleInfo &sampleInfo)
             "continue with decoder configure", sampleInfo.audio.audioCodecMime.c_str());
     }
     // format仅用于本次Configure；所有失败路径和成功路径都要在返回前销毁。
-    OH_AVFormat *format = OH_AVFormat_Create();
+    auto format = std::shared_ptr<OH_AVFormat>(OH_AVFormat_Create(), OH_AVFormat_Destroy);
     CHECK_AND_RETURN_RET_LOG(format != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "AVFormat create failed");
 
     // 必选：采样格式、声道数、声道布局、采样率。
-    OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUDIO_SAMPLE_FORMAT, SAMPLE_S16LE);
-    OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_CHANNEL_COUNT, sampleInfo.audio.audioChannelCount);
-    OH_AVFormat_SetLongValue(format, OH_MD_KEY_CHANNEL_LAYOUT, sampleInfo.audio.audioChannelLayout);
-    OH_AVFormat_SetIntValue(format, OH_MD_KEY_AUD_SAMPLE_RATE, sampleInfo.audio.audioSampleRate);
+    OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUDIO_SAMPLE_FORMAT, SAMPLE_S16LE);
+    OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_CHANNEL_COUNT, sampleInfo.audio.audioChannelCount);
+    OH_AVFormat_SetLongValue(format.get(), OH_MD_KEY_CHANNEL_LAYOUT, sampleInfo.audio.audioChannelLayout);
+    OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_SAMPLE_RATE, sampleInfo.audio.audioSampleRate);
+    if (sampleInfo.audio.audioBlockAlign > 0) {
+        CHECK_AND_RETURN_RET_LOG(OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_BLOCK_ALIGN,
+            sampleInfo.audio.audioBlockAlign), AVCODEC_SAMPLE_ERR_ERROR, "Set audio block alignment failed");
+    }
     // 可选：同步模式，按需设置。
     if (sampleInfo.codec.codecSyncMode) {
-        OH_AVFormat_SetIntValue(format, OH_MD_KEY_ENABLE_SYNC_MODE, sampleInfo.codec.codecSyncMode);
+        OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_ENABLE_SYNC_MODE, sampleInfo.codec.codecSyncMode);
     }
 
     // 可选：编解码器特定数据（codec config），由解封装获取，没有则不设置。
     if (sampleInfo.audio.codecConfigLen > 0 &&
         sampleInfo.audio.codecConfig.size() >= sampleInfo.audio.codecConfigLen) {
-        OH_AVFormat_SetBuffer(format, OH_MD_KEY_CODEC_CONFIG, sampleInfo.audio.codecConfig.data(),
+        OH_AVFormat_SetBuffer(format.get(), OH_MD_KEY_CODEC_CONFIG, sampleInfo.audio.codecConfig.data(),
             sampleInfo.audio.codecConfigLen);
     }
 
     // 配置解码器。
-    int ret = OH_AudioCodec_Configure(decoder_, format);
+    int ret = OH_AudioCodec_Configure(decoder_, format.get());
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Config failed, ret: %{public}d", ret);
-    OH_AVFormat_Destroy(format);
-    format = nullptr;
 
     return AVCODEC_SAMPLE_ERR_OK;
 }
@@ -137,27 +175,22 @@ int32_t AudioDecoder::ValidateConfiguration(const SampleInfo &sampleInfo)
 }
 
 // [Start AudioDecoder::GetInputBuffer]
-OH_AVBuffer *AudioDecoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t AudioDecoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 {
-    CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, nullptr, "Decoder is null");
-    int32_t ret = OH_AudioCodec_QueryInputBuffer(decoder_, &info.bufferIndex, timeoutUs);
-    switch (ret) {
-        case AV_ERR_OK: {
-            OH_AVBuffer *buffer = OH_AudioCodec_GetInputBuffer(decoder_, info.bufferIndex);
-            CHECK_AND_RETURN_RET_LOG(buffer != nullptr, nullptr, "Input buffer is null");
-            // Buffer由codec管理，业务侧只在PushInputBuffer前写入，不能缓存地址或跨线程长期持有。
-            info.buffer = buffer;
-            return buffer;
-        }
-        case AV_ERR_TRY_AGAIN_LATER: {
-            AVCODEC_SAMPLE_LOGE("Get input buffer timeout.");
-            return nullptr;
-        }
-        default: {
-            return nullptr;
-        }
+    info.buffer = nullptr;
+    CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null");
+    const int32_t ret = OH_AudioCodec_QueryInputBuffer(decoder_, &info.bufferIndex, timeoutUs);
+    if (ret == AV_ERR_TRY_AGAIN_LATER) {
+        AVCODEC_SAMPLE_LOGD("Get input buffer timeout.");
+        return AVCODEC_SAMPLE_ERR_AGAIN;
     }
-    return nullptr;
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+        "Query input buffer failed, ret: %{public}d", ret);
+    OH_AVBuffer *buffer = OH_AudioCodec_GetInputBuffer(decoder_, info.bufferIndex);
+    CHECK_AND_RETURN_RET_LOG(buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer is null");
+    // Buffer和索引成对保存，调用PushInputBuffer后不能继续访问该Buffer。
+    info.buffer = buffer;
+    return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End AudioDecoder::GetInputBuffer]
 
@@ -169,12 +202,12 @@ int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
     OH_AVErrCode ret = OH_AudioCodec_QueryOutputBuffer(decoder_, &info.bufferIndex, timeoutUs);
     if (ret == AV_ERR_TRY_AGAIN_LATER) {
         // 超时通常说明等待时间过短，或已有输出Buffer未及时归还导致codec暂无可用Buffer。
-        AVCODEC_SAMPLE_LOGW("Get output buffer timeout.");
-        return AVCODEC_SAMPLE_ERR_AGAIN; // continue;
+        AVCODEC_SAMPLE_LOGD("Get output buffer timeout.");
+        return AVCODEC_SAMPLE_ERR_AGAIN;
     }
     if (ret != AV_ERR_OK) {
         AVCODEC_SAMPLE_LOGE("query output buffer failed, ret: %{public}d", ret);
-        return AVCODEC_SAMPLE_ERR_ERROR; // break;
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
 
     OH_AVBuffer *outputBuf = OH_AudioCodec_GetOutputBuffer(decoder_, info.bufferIndex);
@@ -184,6 +217,7 @@ int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
         "Get output buffer attr failed, ret: %{public}d", ret);
     info.buffer = outputBuf;
+
     if (info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
         // EOS输出也必须归还，之后不再访问outputBuf或该索引。
         OH_AudioCodec_FreeOutputBuffer(decoder_, info.bufferIndex);
@@ -207,6 +241,62 @@ int32_t AudioDecoder::Start()
 }
 // [End AudioDecoder::Start]
 
+// [Start AudioDecoder::SetAVBuffer]
+void AudioDecoder::SetAVBuffer(OH_AVBuffer *buffer)
+{
+    uint32_t keyIdLen = DRM_KEY_ID_SIZE;
+    uint8_t keyId[] = {
+        0xd4, 0xb2, 0x01, 0xe4, 0x61, 0xc8, 0x98, 0x96,
+        0xcf, 0x05, 0x22, 0x39, 0x8d, 0x09, 0xe6, 0x28};
+    uint32_t ivLen = DRM_KEY_IV_SIZE;
+    uint8_t iv[] = {
+        0xbf, 0x77, 0xed, 0x51, 0x81, 0xde, 0x36, 0x3e,
+        0x52, 0xf7, 0x20, 0x4f, 0x72, 0x14, 0xa3, 0x95};
+    uint32_t encryptedBlockCount = 0;
+    uint32_t skippedBlockCount = 0;
+    uint32_t firstEncryptedOffset = 0;
+    uint32_t subsampleCount = 1;
+    DrmSubsample subsamples[1] = { { .clearHeaderLen = 0x10, .payLoadLen = 0x16 } };
+    // 创建CencInfo实例。
+    OH_AVCencInfo *cencInfo = OH_AVCencInfo_Create();
+    if (cencInfo == nullptr) {
+        // 异常处理。
+    }
+    // 设置解密算法。
+    OH_AVErrCode errNo = OH_AVCencInfo_SetAlgorithm(cencInfo, DRM_ALG_CENC_AES_CTR);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    // 设置KeyId和Iv。
+    errNo = OH_AVCencInfo_SetKeyIdAndIv(cencInfo, keyId, keyIdLen, iv, ivLen);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    // 设置Sample信息。
+    errNo = OH_AVCencInfo_SetSubsampleInfo(cencInfo, encryptedBlockCount, skippedBlockCount, firstEncryptedOffset,
+        subsampleCount, subsamples);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    // 设置模式：KeyId、Iv和SubSamples已被设置。
+    errNo = OH_AVCencInfo_SetMode(cencInfo, DRM_CENC_INFO_KEY_IV_SUBSAMPLES_SET);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    // 将CencInfo设置到AVBuffer中。
+    errNo = OH_AVCencInfo_SetAVBuffer(cencInfo, buffer);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    // 销毁CencInfo实例。
+    errNo = OH_AVCencInfo_Destroy(cencInfo);
+    if (errNo != AV_ERR_OK) {
+        // 异常处理。
+    }
+    cencInfo = nullptr;
+}
+// [End AudioDecoder::SetAVBuffer]
+
 // [Start AudioDecoder::PushInputBuffer]
 int32_t AudioDecoder::PushInputBuffer(CodecBufferInfo &info)
 {
@@ -221,12 +311,12 @@ int32_t AudioDecoder::PushInputBuffer(CodecBufferInfo &info)
 // [End AudioDecoder::PushInputBuffer]
 
 // [Start AudioDecoder::FreeOutputBuffer]
-int32_t AudioDecoder::FreeOutputBuffer(uint32_t bufferIndex, bool render)
+int32_t AudioDecoder::FreeOutputBuffer(const CodecBufferInfo &info)
 {
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null");
 
     int32_t ret = AVCODEC_SAMPLE_ERR_OK;
-    ret = OH_AudioCodec_FreeOutputBuffer(decoder_, bufferIndex);
+    ret = OH_AudioCodec_FreeOutputBuffer(decoder_, info.bufferIndex);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Free output data failed");
     return AVCODEC_SAMPLE_ERR_OK;
 }
@@ -274,8 +364,10 @@ int32_t AudioDecoder::Release()
         // 销毁前刷新并停止解码器，不可重复destroy。
         Flush();
         Stop();
-        OH_AudioCodec_Destroy(decoder_);
+        const int32_t ret = OH_AudioCodec_Destroy(decoder_);
         decoder_ = nullptr;
+        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret,
+            "Destroy failed, ret: %{public}d", ret);
     }
     return AVCODEC_SAMPLE_ERR_OK;
 }

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, bundleManager, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import Logger from '../common/utils/Logger';
@@ -34,7 +34,7 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     Logger.info('Ability onWindowStageCreate');
-    windowStage.loadContent('pages/Index', (error: BusinessError) => {
+    windowStage.loadContent('pages/IndexPage', (error: BusinessError) => {
       if (error !== undefined && error.code !== 0) {
         Logger.error(`onWindowStageCreate, failed to load content, code: ${error.code}`);
         return;

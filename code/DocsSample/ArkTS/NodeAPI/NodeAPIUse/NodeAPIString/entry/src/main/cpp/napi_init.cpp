@@ -156,7 +156,7 @@ static void StringFinalizerUTF16(void* data, void* hint)
     // 由于回调是在其它非注册线程执行，因此需要保证回调是线程安全的。
 }
 
-static napi_value CreateExternalStringUtf16(napi_env env, napi_callback_info info)
+static napi_value createExternalStringUtf16(napi_env env, napi_callback_info info)
 {
     const char16_t source[] = u"你好, World!, successes to create UTF-16 string! 111";
     napi_value result = nullptr;
@@ -196,7 +196,7 @@ static void StringFinalizerASCII(void* data, void* hint)
     // 由于回调是在其它非注册线程执行，因此需要保证回调是线程安全的。
 }
 
-static napi_value CreateExternalStringAscii(napi_env env, napi_callback_info info)
+static napi_value createExternalStringAscii(napi_env env, napi_callback_info info)
 {
     const char source[] = "hello, World!, successes to create ASCII string! 111";
     napi_value result = nullptr;
@@ -236,9 +236,9 @@ static napi_value Init(napi_env env, napi_value exports)
         {"createStringUtf16", nullptr, CreateStringUtf16, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getValueStringLatin1", nullptr, GetValueStringLatin1, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"createStringLatin1", nullptr, CreateStringLatin1, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"CreateExternalStringUtf16", nullptr, CreateExternalStringUtf16,
+        {"createExternalStringUtf16", nullptr, createExternalStringUtf16,
             nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"CreateExternalStringAscii", nullptr, CreateExternalStringAscii,
+        {"createExternalStringAscii", nullptr, createExternalStringAscii,
             nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);

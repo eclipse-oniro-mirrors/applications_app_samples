@@ -16,6 +16,8 @@
 // [Start action_menu_after_migrate]
 import { DialogPresenter, DialogResult } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+// 导入的resource用来把Resource转成字符串
+import resource from '../../common/resource';
 
 @Entry
 @Component
@@ -27,19 +29,19 @@ export struct ActionMenuAfterMigrate {
     NavDestination() {
       Row() {
         Column() {
-          Text('showActionMenu 迁移示例')
+          Text('showActionMenu' + resource.resourceToString($r('app.string.migrate_sample_zh')))
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
             .margin({ bottom: 20 })
 
-          Button('老接口：promptAction.showActionMenu')
+          Button(resource.resourceToString($r('app.string.old_interface_zh')) + '：promptAction.showActionMenu')
             .width('90%')
             .margin({ bottom: 10 })
             .onClick(() => {
               this.result = $r('app.string.OldInterfacePromptActionShowActionMenuOnClick');
             })
 
-          Button('新接口：DialogPresenter.present（操作菜单）')
+          Button(resource.resourceToString($r('app.string.new_interface_zh')) + '：DialogPresenter.present')
             .width('90%')
             .margin({ bottom: 10 })
             .onClick(() => {

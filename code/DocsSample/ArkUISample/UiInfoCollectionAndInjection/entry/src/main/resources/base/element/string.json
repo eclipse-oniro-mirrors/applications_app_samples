@@ -1,0 +1,404 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "UI info collection and command injection"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "UI info collection and command injection"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "UIInfoCollection"
+    },
+    {
+      "name": "index_title",
+      "value": "UI Info Collection and Injection"
+    },
+    {
+      "name": "index_intro",
+      "value": "This sample demonstrates ArkUI NDK UI tree collection, node image capture and high-level command injection. Use it together with the development guides."
+    },
+    {
+      "name": "nav_tree",
+      "value": "Collect UI Tree"
+    },
+    {
+      "name": "nav_command",
+      "value": "Inject Commands"
+    },
+    {
+      "name": "tree_page_title",
+      "value": "Collect UI Tree"
+    },
+    {
+      "name": "tree_input_placeholder",
+      "value": "Target input"
+    },
+    {
+      "name": "tree_hidden_node",
+      "value": "Hidden node"
+    },
+    {
+      "name": "option_visible_only",
+      "value": "Visible tree only"
+    },
+    {
+      "name": "option_filter_occluded",
+      "value": "Filter occluded nodes"
+    },
+    {
+      "name": "option_occlusion_threshold",
+      "value": "Occluder opacity threshold"
+    },
+    {
+      "name": "occlusion_hint",
+      "value": "Occlusion filtering needs a visible tree; a lower threshold lets more nodes count as occluders."
+    },
+    {
+      "name": "occlusion_demo_title",
+      "value": "Occlusion filtering demo: the next two rows are covered by an opaque layer and a 0.5 opacity layer"
+    },
+    {
+      "name": "occluded_opaque_label",
+      "value": "Occluded by an opaque layer"
+    },
+    {
+      "name": "occluded_faint_label",
+      "value": "Occluded by a 0.5 opacity layer"
+    },
+    {
+      "name": "option_filter_layout",
+      "value": "Filter pure layout nodes"
+    },
+    {
+      "name": "option_interaction",
+      "value": "Interaction info"
+    },
+    {
+      "name": "option_accessibility",
+      "value": "Accessibility info"
+    },
+    {
+      "name": "option_visual",
+      "value": "Advanced visual properties"
+    },
+    {
+      "name": "option_functional",
+      "value": "Advanced functional properties"
+    },
+    {
+      "name": "tree_sync_button",
+      "value": "Collect synchronously"
+    },
+    {
+      "name": "tree_async_button",
+      "value": "Collect asynchronously"
+    },
+    {
+      "name": "command_page_title",
+      "value": "Inject Commands"
+    },
+    {
+      "name": "target_input",
+      "value": "Input"
+    },
+    {
+      "name": "command_input_placeholder",
+      "value": "Text editing target"
+    },
+    {
+      "name": "command_input_state",
+      "value": "Target text: %s"
+    },
+    {
+      "name": "command_swiper_state",
+      "value": "Current Swiper index: %d"
+    },
+    {
+      "name": "command_tabs_state",
+      "value": "Current Tabs index: %d"
+    },
+    {
+      "name": "command_json_placeholder",
+      "value": "Command JSON"
+    },
+    {
+      "name": "preset_set_text",
+      "value": "setText"
+    },
+    {
+      "name": "preset_add_text",
+      "value": "addText"
+    },
+    {
+      "name": "preset_delete_text",
+      "value": "deleteText"
+    },
+    {
+      "name": "preset_select_text",
+      "value": "selectText"
+    },
+    {
+      "name": "preset_copy",
+      "value": "copy"
+    },
+    {
+      "name": "preset_swiper_switch",
+      "value": "swiperSwitch"
+    },
+    {
+      "name": "preset_tabs_switch",
+      "value": "tabsSwitch"
+    },
+    {
+      "name": "command_submit",
+      "value": "Submit"
+    },
+    {
+      "name": "target_swiper",
+      "value": "Swiper"
+    },
+    {
+      "name": "target_tabs",
+      "value": "Tabs"
+    },
+    {
+      "name": "swiper_item_0",
+      "value": "Swiper 0"
+    },
+    {
+      "name": "swiper_item_1",
+      "value": "Swiper 1"
+    },
+    {
+      "name": "swiper_item_2",
+      "value": "Swiper 2"
+    },
+    {
+      "name": "tabs_item_0",
+      "value": "Tabs 0"
+    },
+    {
+      "name": "tabs_item_1",
+      "value": "Tabs 1"
+    },
+    {
+      "name": "tabs_item_2",
+      "value": "Tabs 2"
+    },
+    {
+      "name": "tree_target_a11y",
+      "value": "Tree collection target input"
+    },
+    {
+      "name": "nav_image",
+      "value": "Capture Node Images"
+    },
+    {
+      "name": "image_page_title",
+      "value": "Capture Node Images"
+    },
+    {
+      "name": "image_card_label",
+      "value": "Container"
+    },
+    {
+      "name": "image_text_label",
+      "value": "Text"
+    },
+    {
+      "name": "capture_image_button",
+      "value": "Capture Image"
+    },
+    {
+      "name": "capture_batch_button",
+      "value": "Capture 3 nodes"
+    },
+    {
+      "name": "capture_stale_button",
+      "value": "Capture with a removed node"
+    },
+    {
+      "name": "image_ghost_label",
+      "value": "To remove"
+    },
+    {
+      "name": "nav_change",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "change_page_title",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "change_page_intro",
+      "value": "Register a content change subscription, trigger common page, scroll, overlay, Swiper and Tabs changes, and check the reported events."
+    },
+    {
+      "name": "change_page_hilog_hint",
+      "value": "Native logs of registration and each event are printed with the UiInfoCollection hilog tag."
+    },
+    {
+      "name": "change_section_register",
+      "value": "Registration options"
+    },
+    {
+      "name": "change_option_with_start",
+      "value": "Report start events"
+    },
+    {
+      "name": "change_event_mask_caption",
+      "value": "Event categories (eventMask): PAGE=1, SCROLL=2, OVERLAY=4"
+    },
+    {
+      "name": "change_category_page",
+      "value": "Page changes"
+    },
+    {
+      "name": "change_category_scroll",
+      "value": "Scroll changes"
+    },
+    {
+      "name": "change_category_overlay",
+      "value": "Overlay changes"
+    },
+    {
+      "name": "change_ignore_mask_caption",
+      "value": "Ignored sources (ignoreMask): SCROLL_BY=1, SCROLL_TO=2, TOAST=4"
+    },
+    {
+      "name": "change_ignore_scrollby",
+      "value": "Ignore scrollBy"
+    },
+    {
+      "name": "change_ignore_scrollto",
+      "value": "Ignore scrollTo"
+    },
+    {
+      "name": "change_ignore_toast",
+      "value": "Ignore toast"
+    },
+    {
+      "name": "change_register_button",
+      "value": "Register"
+    },
+    {
+      "name": "change_unregister_button",
+      "value": "Unregister"
+    },
+    {
+      "name": "change_section_scenario",
+      "value": "Common scenarios"
+    },
+    {
+      "name": "change_scenario_page_caption",
+      "value": "Router push and back report PAGE_CHANGE events"
+    },
+    {
+      "name": "change_push_page_button",
+      "value": "Push secondary page"
+    },
+    {
+      "name": "change_scenario_scroll_caption",
+      "value": "Animated scrollTo and scrollBy report SCROLL events"
+    },
+    {
+      "name": "change_scroll_down_button",
+      "value": "Scroll down"
+    },
+    {
+      "name": "change_scroll_top_button",
+      "value": "Back to top"
+    },
+    {
+      "name": "change_scroll_by_button",
+      "value": "Scroll by step"
+    },
+    {
+      "name": "change_scroll_row",
+      "value": "Row %d"
+    },
+    {
+      "name": "change_scenario_overlay_caption",
+      "value": "Dialog, toast and popup report OVERLAY events"
+    },
+    {
+      "name": "change_dialog_button",
+      "value": "Show dialog"
+    },
+    {
+      "name": "change_dialog_title",
+      "value": "Dialog"
+    },
+    {
+      "name": "change_dialog_message",
+      "value": "A dialog has finished appearing."
+    },
+    {
+      "name": "change_dialog_confirm",
+      "value": "Close"
+    },
+    {
+      "name": "change_toast_button",
+      "value": "Show toast"
+    },
+    {
+      "name": "change_toast_message",
+      "value": "Toast of the sample"
+    },
+    {
+      "name": "change_popup_button",
+      "value": "Show popup"
+    },
+    {
+      "name": "change_popup_message",
+      "value": "Popup"
+    },
+    {
+      "name": "change_scenario_swiper_caption",
+      "value": "Swiper switching reports SWIPER events"
+    },
+    {
+      "name": "change_swiper_next_button",
+      "value": "Next page"
+    },
+    {
+      "name": "change_swiper_state",
+      "value": "Current Swiper index: %d"
+    },
+    {
+      "name": "change_scenario_tabs_caption",
+      "value": "Tabs switching reports TABS events"
+    },
+    {
+      "name": "change_tabs_next_button",
+      "value": "Next tab"
+    },
+    {
+      "name": "change_section_log",
+      "value": "Reported events"
+    },
+    {
+      "name": "change_event_count",
+      "value": "Received events: %d"
+    },
+    {
+      "name": "change_clear_log_button",
+      "value": "Clear"
+    },
+    {
+      "name": "change_sub_title",
+      "value": "Secondary page"
+    },
+    {
+      "name": "change_sub_intro",
+      "value": "Pushing and returning this page reports PAGE_CHANGE events."
+    },
+    {
+      "name": "change_sub_back",
+      "value": "Back"
+    }
+  ]
+}

@@ -18,7 +18,7 @@
 #include "CryptoArchitectureKit/crypto_common.h"
 #include "CryptoArchitectureKit/crypto_asym_key.h"
 
-OH_Crypto_ErrCode generateRSAKey();
-OH_Crypto_ErrCode generateSM2Key();
+OH_Crypto_ErrCode GenerateRSAKey();
+OH_Crypto_ErrCode GenerateSM2Key();
 
 #endif // FILE_H

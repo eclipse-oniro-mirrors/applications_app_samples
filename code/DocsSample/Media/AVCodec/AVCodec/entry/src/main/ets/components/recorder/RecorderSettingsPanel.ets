@@ -15,8 +15,13 @@
 
 import { LocalizedText } from '../../common/LocalizedText';
 import { RecorderPreprocessPreview } from './RecorderPreprocessPreview';
+import { RecorderSegmentSettings } from './RecorderSegmentSettings';
+import { RecorderSettingsDraft } from '../../model/SettingsDraftModels';
+
+const BUFFER_REQUIREMENTS_FONT_SIZE: number = 12;
 
 export enum RecorderSettingsOption {
+  INPUT_MODE,
   OUTPUT_FORMAT,
   VIDEO_CODEC,
   VIDEO_RESOLUTION,
@@ -47,6 +52,7 @@ interface RecorderSettingRowOptions {
 
 @Component
 export struct RecorderSettingsPanel {
+  @ObjectLink draft: RecorderSettingsDraft;
   @Prop capabilityHint: string = '';
   onCheckCapabilities: () => void = (): void => {};
   @Prop videoDumpEnabled: boolean = false;
@@ -174,6 +180,31 @@ export struct RecorderSettingsPanel {
             available: true })
           Divider().color('#E5E7EB')
           this.GroupHeader($r('app.string.setting_group_video'))
+          this.OptionRow({ title: $r('app.string.recorder_input_mode'),
+            selectedText: LocalizedText.get(this.draft.inputMode === 1 ?
+              $r('app.string.recorder_input_buffer') : $r('app.string.recorder_input_direct')),
+            onClick: (): void => this.onChooseOption(RecorderSettingsOption.INPUT_MODE),
+            available: true })
+          if (this.draft.inputMode === 1) {
+            Row() {
+              Text($r('app.string.recorder_buffer_grayscale')).layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.draft.bufferGrayscale })
+                .onChange((isOn: boolean): void => { this.draft.bufferGrayscale = isOn; })
+            }.width('100%').height(52)
+            Row() {
+              Text($r('app.string.recorder_buffer_watermark')).layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.draft.bufferWatermark })
+                .onChange((isOn: boolean): void => { this.draft.bufferWatermark = isOn; })
+            }.width('100%').height(52)
+            Text($r('app.string.recorder_buffer_effect_preview')).fontSize(12).fontColor('#667085')
+              .width('100%')
+            Text($r('app.string.recorder_buffer_requirements'))
+              .fontSize(BUFFER_REQUIREMENTS_FONT_SIZE)
+              .fontColor('#667085')
+              .width('100%')
+              .padding({ bottom: 8 })
+          }
+          Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_codec'), selectedText: this.videoCodecText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.VIDEO_CODEC),
             available: true })
@@ -184,7 +215,7 @@ export struct RecorderSettingsPanel {
           Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_frame_rate'), selectedText: this.videoFrameRateText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.VIDEO_FRAME_RATE),
-            available: true })
+            available: this.draft.inputMode === 0 })
           Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_video_bitrate'), selectedText: this.videoBitrateText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.VIDEO_BITRATE),
@@ -199,21 +230,26 @@ export struct RecorderSettingsPanel {
             available: true })
           Divider().color('#E5E7EB')
           this.GroupHeader($r('app.string.setting_group_audio'))
+          Row() {
+            Text($r('app.string.recorder_record_audio')).layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.draft.recordAudio })
+              .onChange((isOn: boolean): void => { this.draft.recordAudio = isOn; })
+          }.width('100%').height(52)
           this.OptionRow({ title: $r('app.string.setting_audio_sample_rate'), selectedText: this.audioSampleRateText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.AUDIO_SAMPLE_RATE),
-            available: true })
+            available: this.draft.recordAudio })
           Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_audio_channel_count'), selectedText: this.audioChannelCountText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.AUDIO_CHANNEL_COUNT),
-            available: true })
+            available: this.draft.recordAudio })
           Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_audio_bitrate'), selectedText: this.audioBitrateText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.AUDIO_BITRATE),
-            available: true })
+            available: this.draft.recordAudio })
           Divider().color('#E5E7EB')
           this.OptionRow({ title: $r('app.string.setting_audio_capture_latency'), selectedText: this.audioCaptureLatencyText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.AUDIO_CAPTURE_LATENCY),
-            available: true })
+            available: this.draft.recordAudio })
           Divider().color('#E5E7EB')
           this.GroupHeader($r('app.string.setting_group_control'))
           Row() {
@@ -222,6 +258,7 @@ export struct RecorderSettingsPanel {
               .onChange((enabled: boolean): void => this.onStorageProtectionChanged(enabled))
           }.width('100%').padding({ top: 8, bottom: 8 })
           Text($r('app.string.rec_storage_note')).fontSize(12).fontColor('#667085').width('100%')
+          RecorderSegmentSettings({ draft: this.draft })
           this.OptionRow({ title: $r('app.string.setting_sync_mode'), selectedText: this.syncModeText,
             onClick: (): void => this.onChooseOption(RecorderSettingsOption.SYNC_MODE),
             available: true })

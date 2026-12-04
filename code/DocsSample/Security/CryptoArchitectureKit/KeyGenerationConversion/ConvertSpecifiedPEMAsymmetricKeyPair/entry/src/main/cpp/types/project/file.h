@@ -17,6 +17,6 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestPemDataConvertAsymKey();
+OH_Crypto_ErrCode DoTestPemDataConvertAsymKey();
 
 #endif // FILE_H

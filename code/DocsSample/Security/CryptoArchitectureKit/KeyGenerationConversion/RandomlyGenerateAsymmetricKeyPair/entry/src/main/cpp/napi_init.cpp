@@ -19,13 +19,13 @@
 static napi_value NAPI_Global_generateRSAKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, generateRSAKey(), &ret);
+    napi_create_int32(env, GenerateRSAKey(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_generateSM2Key(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, generateSM2Key(), &ret);
+    napi_create_int32(env, GenerateSM2Key(), &ret);
     return ret;
 }
 EXTERN_C_START
