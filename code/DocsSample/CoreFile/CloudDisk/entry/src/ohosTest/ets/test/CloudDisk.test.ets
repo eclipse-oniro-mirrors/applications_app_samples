@@ -720,6 +720,8 @@ export default function cloudDiskTest() {
           await assertComponentId(submit, 'getSubmitBtn');
           await submit.click();
           await sleep(800);
+          const table: Component = await driver.findComponent(ON.id('getSyncStatesResultTable'));
+          await assertComponentId(table, 'getSyncStatesResultTable');
           const page: Component = await driver.findComponent(ON.id('getSyncStatesPage'));
           await assertComponentId(page, 'getSyncStatesPage');
         } catch (err) {
