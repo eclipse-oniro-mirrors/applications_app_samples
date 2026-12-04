@@ -12,8 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// [Start recoverable_storage_module_config]
 {
   "module": {
+    // [StartExclude recoverable_storage_module_config]
     "name": "entry",
     "type": "entry",
     "srcEntry": "./ets/myabilitystage/MyAbilityStage.ets",
@@ -26,8 +28,8 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
+    // [EndExclude recoverable_storage_module_config]
     "abilities": [
-      // [Start recoverable_storage_module_config]
       {
         "name": "EntryAbility",
         // [StartExclude recoverable_storage_module_config]
@@ -53,7 +55,7 @@
         ]
         // [EndExclude recoverable_storage_module_config]
       },
-      // [End recoverable_storage_module_config]
+      // [StartExclude recoverable_storage_module_config]
       {
         "name": "PdfEntryAbility",
         "srcEntry": "./ets/pages/internalmigrate/LocalStorageMultiInstance/PdfEntryAbility.ets",
@@ -64,7 +66,9 @@
         "startWindowBackground": "$color:start_window_background",
         "launchType": "specified"
       }
+      // [EndExclude recoverable_storage_module_config]
     ],
+    // [StartExclude recoverable_storage_module_config]
     "extensionAbilities": [
       {
         "name": "EntryBackupAbility",
@@ -84,5 +88,7 @@
         "moduleName": "demo"
       }
     ]
+    // [EndExclude recoverable_storage_module_config]
   }
 }
+// [End recoverable_storage_module_config]
