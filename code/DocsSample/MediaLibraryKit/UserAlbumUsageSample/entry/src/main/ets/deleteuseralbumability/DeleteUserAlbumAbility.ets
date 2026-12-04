@@ -38,12 +38,7 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, cont
   };
 
   try {
-    let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = 
-      await phAccessHelper.getAlbums(
-        photoAccessHelper.AlbumType.USER, 
-        photoAccessHelper.AlbumSubtype.USER_GENERIC, 
-        fetchOptions
-      );
+    let fetchResult: photoAccessHelper.FetchResult<photoAccessHelper.Album> = await phAccessHelper.getAlbums(photoAccessHelper.AlbumType.USER, photoAccessHelper.AlbumSubtype.USER_GENERIC, fetchOptions);
     let album: photoAccessHelper.Album = await fetchResult.getFirstObject();
     console.info('getAlbums successfully, albumName: ' + album.albumName);
     await photoAccessHelper.MediaAlbumChangeRequest.deleteAlbums(context, [album]);
