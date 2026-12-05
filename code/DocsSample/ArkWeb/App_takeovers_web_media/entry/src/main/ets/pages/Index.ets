@@ -207,7 +207,7 @@ struct NativePlayerComponent {
   build() {
     Column() {
       Stack() {
-        XComponent({ id: 'video_player_id', type: 0 as XComponentType, controller: this.mXComponentController })
+        XComponent({ id: 'video_player_id', type: XComponentType.SURFACE, controller: this.mXComponentController })
           .width(this.video_width_percent + '%')
           .height(this.video_height_percent + '%')
           .onLoad(()=>{
