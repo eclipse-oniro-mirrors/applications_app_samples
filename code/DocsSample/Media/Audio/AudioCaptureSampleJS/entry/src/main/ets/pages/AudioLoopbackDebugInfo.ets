@@ -15,7 +15,7 @@
 import { audio } from '@kit.AudioKit'; // 导入audio模块。
 import { BusinessError } from '@kit.BasicServicesKit'; // 导入BusinessError。
 import { common, abilityAccessCtrl, PermissionRequestResult } from '@kit.AbilityKit'; // 导入UIAbilityContext。
-import { fileIo as fs } from '@kit.CoreFileKit'; // 导入文件管理模块。
+import { fileIo as fileio } from '@kit.CoreFileKit'; // 导入文件管理模块。
 
 const TAG = 'AudioLoopbackDebugInfoDemo';
 let mode: audio.AudioLoopbackMode = audio.AudioLoopbackMode.HARDWARE;
@@ -110,11 +110,11 @@ function printLoopbackInfo(updateCallback?: (msg: string, isError: boolean) => v
 
   // 输出到文件。
   let filePath = getContext().filesDir + '/audio_loopback_debug.txt';
-  let file = fs.openSync(filePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+  let file = fileio.openSync(filePath, fileio.OpenMode.READ_WRITE | fileio.OpenMode.CREATE);
   try {
     debugManager.printLoopbackInfo(audioLoopback, file.fd);
   } finally {
-    fs.closeSync(file);
+    fileio.closeSync(file);
   }
   // [End print_loopback_info]
   const successMsg = `Loopback debug info written to: ${filePath}`;
