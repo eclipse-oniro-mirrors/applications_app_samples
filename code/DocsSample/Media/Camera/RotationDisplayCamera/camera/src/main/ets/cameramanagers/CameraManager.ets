@@ -191,12 +191,17 @@ export class CameraManager {
   }
 
   getAndSetPreviewRotationWithoutDisplayRotation() {
-    // [Start display_change_listener_without_display_rotation]
-    display.off('change');
-    display.on('change', () => {
-      outputManager.GetAndSetPreviewRotationWithoutDisplayRotation();
-    });
-    // [End display_change_listener_without_display_rotation]
+    for (const outputManager of this.outputManagers) {
+      if (outputManager.isActive && outputManager instanceof PreviewManager) {
+        outputManager.GetAndSetPreviewRotation();
+        // [Start display_change_listener_without_display_rotation]
+        display.off('change');
+        display.on('change', () => {
+          outputManager.GetAndSetPreviewRotationWithoutDisplayRotation();
+        });
+        // [End display_change_listener_without_display_rotation]
+      }
+    };
   }
 
   // [Start enable_physical_camera_orientation]

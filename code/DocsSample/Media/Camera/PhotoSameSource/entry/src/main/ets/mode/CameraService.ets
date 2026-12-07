@@ -868,8 +868,8 @@ class CameraService {
     try {
       // [Start capture_start_with_info]
       // 监听拍照开始。
-      photoOutput.on('captureStart', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
-        Logger.info(TAG, `photoOutputCallBack captureStart success: ${JSON.stringify(captureStartInfo)}`);
+      photoOutput.on('captureStartWithInfo', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
+        Logger.info(TAG, `photoOutputCallBack captureStartWithInfo success: ${JSON.stringify(captureStartInfo)}`);
       });
       // [End capture_start_with_info]
       // 监听拍照帧输出捕获。
@@ -1727,9 +1727,9 @@ class CameraService {
     try {
 
       // 监听拍照开始。
-      photoOutput.on('captureStart', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
+      photoOutput.on('captureStartWithInfo', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
         if (err) {
-          console.error(`captureStart failed, err code:${err.code}`);
+          console.error(`captureStartWithInfo failed, err code:${err.code}`);
           return;
         }
         console.info(`capture is called, captureId: ${captureStartInfo.captureId}.`);
