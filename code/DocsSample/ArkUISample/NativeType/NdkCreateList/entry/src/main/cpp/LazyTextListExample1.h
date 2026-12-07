@@ -37,7 +37,7 @@ using AdapterWeakHolder = std::shared_ptr<std::weak_ptr<StringAdapter>>;
 std::vector<std::string> BuildSampleData()
 {
     std::vector<std::string> data;
-    data.reserve(1000); // 每个分组预分配1000条数据空间。
+    data.reserve(1000); // 预分配1000条数据空间。
     for (int32_t i = 0; i < 1000; i++) { // 1000：1000条数据空间
         data.emplace_back(std::to_string(i));
     }
