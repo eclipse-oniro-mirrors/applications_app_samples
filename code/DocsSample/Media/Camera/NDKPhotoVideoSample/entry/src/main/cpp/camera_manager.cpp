@@ -112,7 +112,7 @@ NDKCamera::~NDKCamera()
         if (ret != CAMERA_OK) {
             OH_LOG_ERROR(LOG_APP, "Delete CameraOutputCapability failed.");
         } else {
-            OH_LOG_ERROR(LOG_APP, "Release OH_CameraManager_DeleteSupportedCameraOutputCapability. ok");
+            OH_LOG_INFO(LOG_APP, "Release OH_CameraManager_DeleteSupportedCameraOutputCapability. ok");
         }
 
         OH_LOG_ERROR(LOG_APP, "Release OH_CameraManager_DeleteSupportedCameras. enter");
@@ -120,14 +120,14 @@ NDKCamera::~NDKCamera()
         if (ret != CAMERA_OK) {
             OH_LOG_ERROR(LOG_APP, "Delete Cameras failed.");
         } else {
-            OH_LOG_ERROR(LOG_APP, "Release OH_CameraManager_DeleteSupportedCameras. ok");
+            OH_LOG_INFO(LOG_APP, "Release OH_CameraManager_DeleteSupportedCameras. ok");
         }
 
         ret = OH_Camera_DeleteCameraManager(cameraManager_);
         if (ret != CAMERA_OK) {
             OH_LOG_ERROR(LOG_APP, "Delete CameraManager failed.");
         } else {
-            OH_LOG_ERROR(LOG_APP, "Release OH_Camera_DeleteCameraMananger. ok");
+            OH_LOG_INFO(LOG_APP, "Release OH_Camera_DeleteCameraMananger. ok");
         }
         cameraManager_ = nullptr;
     }
@@ -1118,7 +1118,7 @@ void PreviewOutputOnFrameEnd(Camera_PreviewOutput *previewOutput, int32_t frameC
 // [Start error_callback]
 void PreviewOutputOnError(Camera_PreviewOutput *previewOutput, Camera_ErrorCode errorCode)
 {
-    OH_LOG_INFO(LOG_APP, "PreviewOutput errorCode = %{public}d", errorCode);
+    OH_LOG_ERROR(LOG_APP, "PreviewOutput errorCode = %{public}d", errorCode);
 }
 // [End error_callback]
 
