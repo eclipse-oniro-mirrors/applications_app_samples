@@ -48,7 +48,7 @@ async function unregisterProvider(): Promise<void> {
   }
 }
 
-async function testRegisterProvider() {
+async function testUnregisterProvider() {
   await unregisterProvider();
 }
 // [End unregister_single_arkts]
