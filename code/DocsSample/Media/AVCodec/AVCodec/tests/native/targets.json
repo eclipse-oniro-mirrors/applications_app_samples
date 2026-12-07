@@ -17,6 +17,7 @@
     "common/SessionReport.cpp"
   ],
   "PlayerLifecycleIntegrationTest": [
+    "common/sample_callback.cpp",
     "sample/player/napi/PlayerStartup.cpp",
     "sample/player/output/video/PlayerVideoOutput.cpp",
     "sample/player/output/video/PlayerVideoPresentation.cpp",
@@ -51,6 +52,7 @@
     "common/sample_callback.cpp"
   ],
   "VideoDecoderTrackFormatTest": [
+    "common/sample_callback.cpp",
     "capabilities/demuxer.cpp",
     "capabilities/AviAudioTiming.cpp",
     "capabilities/ElementaryVideoStream.cpp",
@@ -73,6 +75,9 @@
     "sample/recorder/input/video/RecorderFrameEffects.cpp"
   ],
   "VideoFramePacerTest": [],
+  "HdrMetadataHelperTest": [
+    "sample/player/output/video/renderer/HdrMetadataHelper.cpp"
+  ],
   "PlaybackLifecycleTest": [
     "sample/player/output/pipeline/VideoPipeline.cpp",
     "sample/player/sync/PlayerStateMachine.cpp"

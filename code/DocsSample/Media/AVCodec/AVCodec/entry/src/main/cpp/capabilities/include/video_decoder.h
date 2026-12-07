@@ -78,6 +78,7 @@ public:
 
 private:
     int32_t SetCallback(CodecUserData *codecUserData);
+    int32_t SetReclaimCallback(CodecUserData *codecUserData);
     // SampleInfo配置入口保留为私有实现，统一执行能力校验和播放设置映射，避免绕过示例的配置约束。
     int32_t Configure(const SampleInfo &sampleInfo);
     OH_AVCodec *GetCodecByMime(const char *mime);

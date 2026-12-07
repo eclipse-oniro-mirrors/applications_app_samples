@@ -290,6 +290,9 @@ void Player::WriteDecodedDumpFrame(OH_AVPixelFormat pixelFormat, uint8_t *buffer
 
 bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp)
 {
+    if (videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
     const uint64_t outputFrameCount = videoOutputFrames_.fetch_add(1) + 1;
     if (!render) {
         videoDroppedFrames_.fetch_add(1);
@@ -325,7 +328,9 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
     const int32_t result = PresentVideoBuffer(request, measureBufferPresent);
     const auto presentElapsed = PlaybackDiagnostics::Clock::now() - presentStartedAt;
     if (result != AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        if (!RecordVideoDecoderReclaim()) {
+            failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        }
         diagnostics_.RecordEvent("sink.present.failed", bufferInfo.attr.pts);
         AVCODEC_SAMPLE_LOGE("Present video output failed: %{public}d", result);
         playbackFailed_ = true;
@@ -333,16 +338,21 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         return false;
     }
     ProbeHdrVividFromSurface(render, outputFrameCount);
+    RecordVideoPresentation(bufferInfo.attr.pts, render,
+        std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+    return true;
+}
+
+void Player::RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs)
+{
     hasDecodedOutput_ = true;
     if (render) {
         videoRenderedFrames_.fetch_add(1);
-        diagnostics_.RecordVideoSubmission(bufferInfo.attr.pts,
-            std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+        diagnostics_.RecordVideoSubmission(pts, elapsedUs);
     }
     if (render && (!hasAudioTrack_.load() || isAudioDone.load())) {
-        playbackPositionUs_.store(bufferInfo.attr.pts);
+        playbackPositionUs_.store(pts);
     }
-    return true;
 }
 
 void Player::ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo)

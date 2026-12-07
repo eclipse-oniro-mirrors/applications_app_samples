@@ -35,6 +35,7 @@ export interface TranscodeQueueItem {
 
 @Observed
 export class TranscodeQueueModel {
+  private static readonly MAX_ITEMS: number = 30;
   public items: TranscodeQueueItem[] = [];
   public paused: boolean = true;
   public stopOnFailure: boolean = false;
@@ -69,7 +70,7 @@ export class TranscodeQueueModel {
           (item.endTimeMs ?? 0) !== 0 || item.quality.filter !== 0 || item.quality.frameRate !== 0))) { return false; }
       seen.add(item.id);
       return true;
-    }).slice(0, 30).map((item: TranscodeQueueItem): TranscodeQueueItem => ({
+    }).slice(0, TranscodeQueueModel.MAX_ITEMS).map((item: TranscodeQueueItem): TranscodeQueueItem => ({
       id: item.id,
       uri: item.uri,
       title: item.title,
@@ -151,9 +152,13 @@ export class TranscodeQueueModel {
       (TranscodeQueueModel.settings(item).modeIndex !== 1 || (start === 0 && end === 0));
   }
 
+  remainingCapacity(): number {
+    return Math.max(0, TranscodeQueueModel.MAX_ITEMS - this.items.length);
+  }
+
   add(uri: string, title: string, settings: TranscodeQueueSettings, grayscale: boolean, startTimeMs: number = 0,
-    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot): void {
-    if (this.items.length >= 30) { return; }
+    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot): boolean {
+    if (this.remainingCapacity() === 0) { return false; }
     const timestamp: number = Date.now();
     let id: string = this.nextId(timestamp);
     while (this.items.some((item: TranscodeQueueItem): boolean => item.id === id)) {
@@ -172,6 +177,7 @@ export class TranscodeQueueModel {
       endTimeMs: endTimeMs,
       quality: TranscodeQueueModel.copyQuality(quality)
     }]);
+    return true;
   }
   private nextId(timestamp: number): string {
     this.sequence++;

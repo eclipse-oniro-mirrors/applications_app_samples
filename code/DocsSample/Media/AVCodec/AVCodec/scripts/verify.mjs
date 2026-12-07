@@ -82,6 +82,9 @@ async function nativeTarget(name, sources, compiler, flags, binaryDirectory) {
   const source = path.join(root, 'entry/src/main/cpp');
   const binary = linuxPath(path.join(binaryDirectory, name));
   const definitions = name === 'VideoEncoderBufferTest' ? ['-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID'] : [];
+  if (name === 'VideoDecoderTrackFormatTest') {
+    definitions.push('-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM', '-Wl,--wrap=dlsym');
+  }
   const compile = [...flags, ...definitions, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
     ...sources.map(file => linuxPath(path.join(source, file))), '-o', binary];
   console.info('Native: ' + name);

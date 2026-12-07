@@ -18,6 +18,7 @@
 
 #include <chrono>
 #include <cstring>
+#include <dlfcn.h>
 
 #undef LOG_TAG
 #define LOG_TAG "VideoDecoder"
@@ -208,6 +209,25 @@ int32_t VideoDecoder::SetCallback(CodecUserData *codecUserData)
 }
 // [End decoder_set_callback]
 
+int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
+{
+#ifdef AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM
+    using RegisterReclaimCallback = OH_AVErrCode (*)(OH_AVCodec *, decltype(&SampleCallback::OnReclaim), void *);
+    // 26.1.0之前的系统没有此符号，动态查询可继续使用旧版SDK和设备运行示例。
+    const auto registerCallback = reinterpret_cast<RegisterReclaimCallback>(
+        dlsym(RTLD_DEFAULT, "OH_VideoDecoder_RegisterReclaimCallback"));
+    if (registerCallback == nullptr) {
+        return AV_ERR_OK;
+    }
+    const int32_t ret = registerCallback(decoder_, SampleCallback::OnReclaim, codecUserData);
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret, "Register decoder reclaim callback failed, ret: %{public}d", ret);
+    AVCODEC_SAMPLE_LOGI("Video decoder reclaim callback registered");
+#else
+    (void)codecUserData;
+#endif
+    return AV_ERR_OK;
+}
+
 // [Start decoder_configure]
 int32_t VideoDecoder::Configure(const SampleInfo &sampleInfo)
 {
@@ -284,6 +304,10 @@ int32_t VideoDecoder::Config(const SampleInfo &sampleInfo, CodecUserData *codecU
         CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
                                  "Set callback failed, ret: %{public}d", ret);
     }
+
+    // 同步和异步解码都在Prepare前注册。Flush后复用同一实例时无需重复注册。
+    ret = SetReclaimCallback(codecUserData);
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret, "Set decoder reclaim callback failed");
 
     ret = Prepare();
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,

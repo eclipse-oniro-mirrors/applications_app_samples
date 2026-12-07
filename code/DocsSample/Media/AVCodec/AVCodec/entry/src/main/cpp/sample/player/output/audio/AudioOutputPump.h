@@ -23,7 +23,7 @@
 
 class AudioOutputPump {
 public:
-    using OutputCallback = std::function<bool(CodecBufferInfo &)>;
+    using OutputCallback = std::function<void(int32_t size, int64_t pts)>;
     using OutputPrepareCallback = std::function<bool(CodecBufferInfo &)>;
     using DumpCallback = std::function<void(CodecBufferInfo &)>;
 
@@ -44,6 +44,7 @@ public:
 
 private:
     bool HandleOutputBuffer(CodecBufferInfo &bufferInfo, bool dumpOutput);
+    bool QueueOutputBuffer(CodecBufferInfo &bufferInfo, bool dumpOutput);
     bool EnqueueOutput(CodecBufferInfo &bufferInfo);
     bool ReleaseOutputBuffer(const CodecBufferInfo &bufferInfo, const char *reason);
     void MarkPlaybackFailed(const char *message);

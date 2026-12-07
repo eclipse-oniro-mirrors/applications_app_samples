@@ -1121,6 +1121,37 @@ CONCURRENT-018至027对应后续10轮修复，均先通过Host断言复现，再
 | EOS-EXIT-002 | SYNC/ASYNC播放自然结束、Seek片尾、暂停后停止和立即重播；检查尾音、视频尾帧、Flush/Destroy顺序与错误状态。 | Pass |
 | EOS-EXIT-003 | Buffer、Surface和GPU转码，包含空EOS、带数据EOS、时间区间和预览；检查尾帧、AAC尾包、成品抽样校验与销毁结果。 | Pass |
 
+<a id="decoder-reclaim-regression"></a>
+
+## 视频解码器资源回收
+
+| 检查项 | 操作与预期 | 结果 |
+| --- | --- | --- |
+| 注册与兼容 | 用 SDK 替身验证同步、异步均在 Prepare 前注册。缺少注册符号时继续配置，注册返回错误时结束初始化。 | Native Debug、Release 通过 |
+| 回收与销毁 | 注入 SDK 查询错误，确认按查询失败处理。随后注入回收通知，确认回调只发出通知，调用方只执行一次 Destroy。另在暂停后注入通知，确认待处理帧随实例销毁，重播使用新的回调上下文。 | Native Debug、Release 通过 |
+| 构建开关 | 用默认参数构建并签名 HAP。在独立 CMake 构建目录将 `AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM` 设为 `OFF`，构建 arm64 播放器库。 | 两种构建均通过 |
+| 真机播放 | 用 `3.h263.avi` 和 `5.h264_yuv422.mp4` 分别做同步 Buffer 和异步 Surface 离屏播放，并用 `3.h263.avi` 验证同实例重播。 | 5 项通过 |
+
+将回收处理集中到回调后，默认 Hypium 真机套件 49 项通过。`3.h263.avi` 的同步 Buffer、异步 Surface 和同实例重播三项复测通过。回收通知及错误路径由宿主注入验证。报告位置见[验证说明](tests/README.md#decoder-reclaim-validation)。
+
+本次提交对应的回归用例全部通过，结果为 Pass。
+
+移除回收回调对播放器收尾线程的专用通知后，使用实际回调实现复验注册、同步和异步播放暂停时的销毁及再次播放。两项 Native 宿主测试的 Debug 和 Release 均通过，Release 负向断言检查和签名 HAP 构建通过。回收事件由宿主注入。
+
+<a id="storage-audio-subtitle-queue-regression"></a>
+
+## 录制空间、播放尾音、字幕和转码队列回归
+
+| 检查项 | 操作与预期 | 验证方式 |
+| --- | --- | --- |
+| 录制空间保护 | 固定写入速率并模拟回拨系统时间。剩余空间充足时录制继续，随后模拟空间低于保留量，只触发一次停止。 | Host 注入时钟和空间数据 |
+| 播放尾音 | 同步和异步模式分别输入普通 PCM，再输入空 EOS 或带 PCM 的 EOS。核对样本顺序、PTS、归还次数，以及停止和 Seek 时丢弃的尾帧。 | Native 替身 |
+| 真机自然播完和重播 | 播放 `3.h263.avi`，分别使用同步 Buffer 和异步 Surface。两条路径自然结束时应各提交并离屏接收 63 帧。再以异步 Surface 在同一播放器实例上连续播放两遍，每遍都应有音频输出。 | 真机素材探针，3 项通过 |
+| WebVTT 非字幕块 | 解析带 `NOTE` 的文件，确认注释里的时间行不生成字幕。Host 另查 `STYLE`、`REGION`、有无标识的 Cue 和 SRT 兼容性。 | Host 和真机 Hypium |
+| 转码队列容量 | 填到上限后再次添加，确认队列长度不变。模拟选择器等待期间余量减少，核对实际加入数、跳过数、取消及保存失败提示。 | Host 注入选择器和存储结果 |
+
+最终默认 Hypium 真机套件 49 项全部通过，0 失败、0 错误、0 忽略。验证命令和报告位置见[验证说明](tests/README.md#storage-audio-subtitle-queue-validation)。
+
 ## 合并修复回归
 
 在`c77adf42`内容基础上，异步视频输入统一使用回调队列取得的`bufferInfo`检查及提交，避免普通帧路径引用EOS分支内变量。音频按索引归还接口复用既有释放实现；Muxer保留本地释放约定并避免重复销毁；音频输出示例读取原子计数后再打印日志。音频EOS和Flush/Stop处理顺序保持原状。

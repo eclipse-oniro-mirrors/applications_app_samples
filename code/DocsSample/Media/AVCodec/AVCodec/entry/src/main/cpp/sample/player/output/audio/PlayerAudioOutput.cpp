@@ -111,27 +111,22 @@ void Player::AudioDecInputSyncThread()
 }
 // [End Player::AudioDecInputSyncThread]
 
-bool Player::ProcessAudioOutput(CodecBufferInfo &bufferInfo)
+void Player::OnAudioOutputQueued(int32_t size, int64_t pts)
 {
     if (!hasVideoTrack_.load()) {
         diagnostics_.RecordSeekOutput();
     }
     audioOutputBuffers_.fetch_add(1);
-    const int32_t ret = audioDecoder_->FreeOutputBuffer(bufferInfo);
-    if (ret != AVCODEC_SAMPLE_ERR_OK) {
-        AVCODEC_SAMPLE_LOGW("FreeOutputBuffer failed: %{public}d", ret);
-        playbackFailed_ = true;
-        isStarted_ = false;
-        return false;
+    const int32_t channels = sampleInfo_.audio.audioChannelCount;
+    if (channels > 0) {
+        playbackClock_.AddWrittenSamples(size / channels / BYTES_PER_SAMPLE_2);
     }
-    playbackClock_.AddWrittenSamples(bufferInfo.attr.size / sampleInfo_.audio.audioChannelCount / BYTES_PER_SAMPLE_2);
-    playbackClock_.SetAudioBufferPts(bufferInfo.attr.pts);
+    playbackClock_.SetAudioBufferPts(pts);
     hasDecodedOutput_ = true;
     std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
-    audioDecContext_->renderCond.wait_for(lockRender, 20ms, [this, bufferInfo]() {
-        return audioDecContext_->renderQueue.Size() < BALANCE_VALUE * bufferInfo.attr.size;
+    audioDecContext_->renderCond.wait_for(lockRender, 20ms, [this, size]() {
+        return audioDecContext_->renderQueue.Size() < BALANCE_VALUE * static_cast<size_t>(size);
     });
-    return true;
 }
 
 AudioOutputPump Player::CreateAudioOutputPump()
@@ -158,7 +153,7 @@ AudioOutputPump Player::CreateAudioOutputPump()
         audioWorkerRunning_,
         playbackFailed_,
         [this](CodecBufferInfo &bufferInfo) { return PrepareAudioOutputAfterSeek(bufferInfo); },
-        [this](CodecBufferInfo &bufferInfo) { return ProcessAudioOutput(bufferInfo); },
+        [this](int32_t size, int64_t pts) { OnAudioOutputQueued(size, pts); },
         std::move(dumpCallback),
     });
 }

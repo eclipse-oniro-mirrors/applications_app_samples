@@ -116,16 +116,30 @@ void Player::RecordCleanup(const char *stage, int32_t result)
     cleanupFailure_.Record(stage, result, "Native resource cleanup failed");
     AVCODEC_SAMPLE_LOGW("Playback cleanup failed: %{public}s, ret: %{public}d", stage, result);
 }
+
+bool Player::RecordVideoDecoderReclaim()
+{
+    if (videoDecContext_ == nullptr || !videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
+    failure_.Record("video.decoder.reclaim", AVCODEC_SAMPLE_ERR_ERROR, "视频解码器已被系统回收");
+    return true;
+}
+
 // [Start player_release]
 void Player::ReleaseVideoDecoder(bool trackCleanup)
 {
     OHNativeWindow *decoderWindow = decoderWindowLease_.GetWindow();
+    const bool reclaimed = videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load();
+    if (videoDecContext_ != nullptr) {
+        videoDecContext_->isDestroyed = true;
+    }
     if (videoDecoder_ != nullptr) {
         // [StartExclude player_release]
-        if (trackCleanup) {
+        if (trackCleanup && !reclaimed) {
             cleanupProgress_.Enter("gpu.quiesce");
         }
-        if (videoSink_ != nullptr && !videoSink_->Quiesce()) {
+        if (!reclaimed && videoSink_ != nullptr && !videoSink_->Quiesce()) {
             RecordCleanup("sink.quiesce", AVCODEC_SAMPLE_ERR_ERROR);
             AVCODEC_SAMPLE_LOGW("Wait video presentation before decoder release failed");
         }
@@ -208,6 +222,11 @@ void Player::ReleasePlaybackResources()
 {
     audioWorkerRunning_ = false;
     audioTrackSwitching_ = false;
+    // 回收后优先销毁解码器。送显线程已退出，输出Surface保留到Destroy完成。
+    const bool videoReclaimed = videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load();
+    if (videoReclaimed) {
+        ReleaseVideoDecoder(true);
+    }
     if (videoDecContext_ != nullptr) {
         videoDecContext_->isDestroyed = true;
     }
@@ -230,15 +249,10 @@ void Player::ReleasePlaybackResources()
     }
     // 先销毁codec。OpenGL的NativeImage和直连XComponent surface仍是其输出端，
     // 必须等codec完全释放后才能拆除sink。
-    ReleaseVideoDecoder(true);
-    // 每个sink持有当前解码器和XComponent的送显资源。全部释放后再创建新的Surface解码器。
-    if (videoSink_ != nullptr) {
-        completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
-        cleanupProgress_.Enter("gpu.reset");
-        videoSink_->Reset();
-        videoSink_.reset();
-        videoSinkRunMode_ = -1;
+    if (!videoReclaimed) {
+        ReleaseVideoDecoder(true);
     }
+    ReleaseVideoSink();
     ReleaseAudioDecoder(true);
     if (outputFile_ != nullptr && outputFile_->is_open()) {
         cleanupProgress_.Enter("dump.close");
@@ -255,6 +269,19 @@ void Player::ReleasePlaybackResources()
     doneCond_.notify_all();
 }
 
+void Player::ReleaseVideoSink()
+{
+    if (videoSink_ == nullptr) {
+        return;
+    }
+    // 先保存诊断，再释放解码输出和XComponent使用的送显资源。
+    completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
+    cleanupProgress_.Enter("gpu.reset");
+    videoSink_->Reset();
+    videoSink_.reset();
+    videoSinkRunMode_ = -1;
+}
+
 void Player::Release()
 {
     cleanupProgress_.Enter("control.wait");
@@ -269,6 +296,7 @@ void Player::Release()
     CancelAudioStartAfterVideoSeek();
     CancelWorkerWaits();
     JoinWorkerThreads(true);
+    (void)RecordVideoDecoderReclaim();
     bool playbackSucceeded = false;
     const PlaybackCompletionReason completionReason = GetCompletionReason(playbackSucceeded);
     diagnostics_.RecordEvent(completionReason == PlaybackCompletionReason::ERROR ? "playback.failed" :

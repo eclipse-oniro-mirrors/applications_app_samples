@@ -1,0 +1,28 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#101825"
+    },
+    {
+      "name": "recorder_page",
+      "value": "#101825"
+    },
+    {
+      "name": "recorder_card",
+      "value": "#1A273A"
+    },
+    {
+      "name": "recorder_text",
+      "value": "#EAF2FF"
+    },
+    {
+      "name": "recorder_secondary_text",
+      "value": "#B9CBE3"
+    },
+    {
+      "name": "recorder_outline",
+      "value": "#34475E"
+    }
+  ]
+}

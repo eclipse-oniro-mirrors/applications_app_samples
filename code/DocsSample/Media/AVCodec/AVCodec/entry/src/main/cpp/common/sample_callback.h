@@ -35,6 +35,8 @@ public:
     static int32_t OnRenderError(OH_AudioRenderer *renderer, void *userData, OH_AudioStream_Result error);
 
     static void OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *userData);
+    // 收到回收通知后停止送流，播放器收尾线程负责销毁解码器。
+    static void OnReclaim(OH_AVCodec *codec, void *userData);
     static void OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format, void *userData);
     static void OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData);
     static void OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData);

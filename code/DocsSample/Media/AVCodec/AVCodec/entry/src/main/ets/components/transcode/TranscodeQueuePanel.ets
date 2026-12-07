@@ -27,6 +27,7 @@ export struct TranscodeQueuePanel {
   onRun: () => void = (): void => {};
   @Prop queueReady: boolean = false;
   @Prop queueLoading: boolean = false;
+  @Prop public additionNotice: string = '';
   onRestore: () => void = (): void => {};
   onChange: (change: (queue: TranscodeQueueModel) => void) => void =
     (_change: (queue: TranscodeQueueModel) => void): void => {};
@@ -69,12 +70,18 @@ export struct TranscodeQueuePanel {
         Button($r('app.string.transcode_queue_retry_restore'))
           .onClick((): void => this.onRestore())
       }
+      if (this.additionNotice.length > 0) {
+        Text(this.additionNotice).fontSize(12).fontColor('#667085')
+      }
+      if (this.queueReady && this.queue.remainingCapacity() === 0) {
+        Text($r('app.string.transcode_queue_full')).fontSize(12).fontColor('#667085')
+      }
       Row({ space: 8 }) {
         Button($r('app.string.transcode_batch_files')).layoutWeight(1).fontSize(12)
           .onClick((): void => this.onBatch(false))
         Button($r('app.string.transcode_batch_gallery')).layoutWeight(1).fontSize(12)
           .onClick((): void => this.onBatch(true))
-      }.enabled(this.canBatch)
+      }.enabled(this.canBatch && this.queue.remainingCapacity() > 0)
       Row() {
         Text($r('app.string.transcode_queue_stop_failure')).layoutWeight(1).fontSize(13)
         Toggle({ type: ToggleType.Switch, isOn: this.queue.stopOnFailure })
@@ -86,7 +93,8 @@ export struct TranscodeQueuePanel {
       Text($r('app.string.transcode_relink_hint')).fontSize(12).fontColor('#667085')
       Progress({ value: this.queue.totalProgress(), total: 100, type: ProgressType.Linear }).width('100%')
       Row({ space: 8 }) {
-        Button($r('app.string.task_enqueue')).layoutWeight(1).fontSize(13).enabled(this.canAdd)
+        Button($r('app.string.task_enqueue')).layoutWeight(1).fontSize(13)
+          .enabled(this.canAdd && this.queue.remainingCapacity() > 0)
           .onClick((): void => this.onAdd())
         Button(this.running && !this.queue.paused ? $r('app.string.task_pause_queue') : $r('app.string.task_run_queue'))
           .layoutWeight(1).fontSize(13).enabled(this.queueReady && (this.running ? !this.queue.paused :

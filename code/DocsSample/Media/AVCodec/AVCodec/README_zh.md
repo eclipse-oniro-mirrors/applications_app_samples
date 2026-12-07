@@ -16,13 +16,13 @@
 
 ### 快速上手
 
-1. 下载后，在 DevEco Studio 中打开 `code/DocsSample/Media/AVCodec/AVCodec`，使用 API 26 SDK 同步工程。连接兼容设备，为 `entry` 配置本机调试签名，再选择该模块运行。[下载命令](#下载) · [环境要求](#环境配置)
+1. 下载后，在 DevEco Studio 中打开 `code/DocsSample/Media/AVCodec/AVCodec`，使用 SDK `26.0.0` 同步工程。连接系统 API 版本为 `26.1.0` 或更高的标准系统设备，为 `entry` 配置本机调试签名，再选择该模块运行。[下载命令](#下载) · [环境要求](#环境配置)
 2. 在设备的文件管理或图库中准备一段 H.264 + AAC 的 MP4。打开应用，点击“播放”，选择文件来源和视频。
 3. 视频在播放窗口显示，音频可听见且进度向前变化，即可确认基础音视频路径正常。点击“停止”后可以再次选片或播放。
 
 ### 介绍
 
-面向 API 26 的 AVCodec 示例，包含音视频播放、相机录制、视频转码和原码流转封装。
+本示例在系统 API 版本为 `26.1.0` 或更高的标准系统设备上演示音视频播放、相机录制、视频转码和原码流转封装。
 
 - 视频播放的主要流程是将媒体文件解封装、解码，再送显和播放音频。
 - 视频录制的主要流程是相机和麦克风采集、编码，再封装为 MP4 或 FLV 文件。
@@ -933,7 +933,7 @@ AVSession 销毁失败时，应用确认旧会话销毁后才创建新会话。�
 - `CodecUserData`：定义在 `codec_user_data.h`，是 codec 回调和工作线程之间共享的运行时上下文，包含输入/输出 Buffer 队列、音频播放/采集缓存、首帧标记、宽高步长等状态。播放侧由 `Player` 使用 `unique_ptr` 独占，传给 C 接口时仅临时使用 `.get()`。
 - `CodecBufferInfo` / `CodecBufferQueue`：定义在 `codec_buffer.h`，分别封装 codec buffer 信息和线程安全队列，便于在解封装、编解码、送显、封装之间传递数据。`sample_info.h` 保留为兼容聚合入口，让原有调用方无需改变包含方式。
 - `SampleCallback`：异步模式下 codec 的统一回调入口，负责接收 `OnNeedInputBuffer` / `OnNewOutputBuffer` 并放入 `CodecUserData` 的队列。
-- `AudioOutputPump`：统一处理音频 async 输出队列和 sync 主动查询，将 PCM 写入 `renderQueue`，并把释放 Buffer、音频时钟统计等动作回调给 `Player`。
+- `AudioOutputPump` 处理异步输出队列和同步查询。它在归还 Buffer 前将 PCM 复制到 `renderQueue`，再把实际入队的字节数和时间戳交给 `Player` 更新音频时钟。
 
 `CodecBufferInfo` 保存 codec 借出的 `OH_AVBuffer*`、交还所需 index 和属性快照，不拥有 SDK Buffer，也不缓存像素地址。队列只传递描述对象；输入提交后停止访问，输出处理完后按所属 codec 交还。各模式的交接时点、线程和图形资源寿命见[所有权与释放顺序](#buffer-ownership)。
 
@@ -1034,12 +1034,17 @@ PLAYING -> EOS、Stop或错误 -> ReleaseWorker -> 完成回调 -> IDLE
 
 高级选项包括低时延解码、按解码顺序输出和 HDR Vivid 转 BT.709。前两项会先通过 `OH_AVCapability_IsFeatureSupported()` 查询；设备或 codec 不支持时，页面会拒绝该配置并记录原因。第三项只在 HDR Vivid 媒体使用 decoder Surface 时下发 `OH_MD_KEY_VIDEO_DECODER_OUTPUT_COLOR_SPACE=OH_COLORSPACE_BT709_LIMIT`。OpenGL 的 NativeImage 直连路径和 Vulkan 的 NativeImage/外部内存路径没有通用的 HDR Vivid 转 BT.709 能力约定，页面会禁用该选项，而不是依赖应用层处理 4K HDR 色调映射。解码请求格式与实际输出格式分别保存：跳转重建时仍使用原请求格式；送显和 Dump 使用解码器返回的输出格式。
 
-Native 构建默认开启以下两个 API 26 能力开关：
+Native 构建默认开启以下可选能力。
 
 - `AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY`：仅作用于 `player`，编译智能流畅解码的帧保留模式、倍速参数和温控参数下发能力。支持该能力的视频在 X1 时使用 FULL；切换到 X2/X3 时，无论是否包含音频轨，都下发 ADAPTIVE 和目标倍速；恢复 X1 时切回 FULL。
 - `AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID`：仅作用于 `recorder`，从视频编码输出 Buffer 的参数中读取时域层级 ID。
+- `AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM` 用于播放器接收系统的视频解码器回收通知。
 
 如需使用不包含相应接口的旧版 Native SDK 构建，可在 CMake 参数中分别设置 `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` 或 `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`。
+
+播放器在运行时查找 26.1.0 引入的 `OH_VideoDecoder_RegisterReclaimCallback`，旧版 Native SDK 也可构建。系统库没有该符号时跳过注册。若要在所有设备上关闭注册，在 CMake 参数中设置 `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`。
+
+同步和异步解码器都在 `Prepare` 前注册。回调标记当前实例和播放失败状态，停止继续送流，并唤醒等待解码 Buffer 的线程。收尾线程在被唤醒或 100 毫秒等待到期后检查失败状态，等在途解码操作退出后直接调用 `OH_VideoDecoder_Destroy`。原实例的 Buffer 随实例回收。重试时创建新实例，重新配置和注册。SDK 返回的错误码按各接口原有的失败路径处理，包括 `AV_ERR_RECLAIM`（13）。回调触发收尾时，可在播放报告中查看 `video.decoder.reclaim`。
 
 <a id="playback-entry"></a>
 
@@ -1339,7 +1344,7 @@ decoder_ = OH_AudioCodec_CreateByMime(codecMime.c_str(), false);
 
 音频输出线程创建一个局部 `AudioOutputPump`。异步模式从 `outputBufferQueue` 取回调送来的 Buffer，同步模式调用 `AudioDecoder::GetOutputBuffer()` 主动查询；两条路径随后复用同一个 Buffer 校验、PCM 入队和错误传播流程。`AudioOutputPump` 不拥有线程、解码器、`CodecUserData` 或 AudioRenderer，也不调用 `StartRelease()`，这些生命周期职责仍由 `Player` 管理。
 
-拿到解码后的PCM后，`AudioOutputPump`会在持有`outputMutex`时调用`PcmQueue::Write()`，再通过回调让`Player`释放codec输出Buffer、更新已写采样数和音频PTS。AudioRenderer需要数据时，`OnRenderWriteData()`在同一把锁下批量调用`PcmQueue::Read()`：
+拿到解码后的 PCM 后，`AudioOutputPump` 持有 `outputMutex` 调用 `PcmQueue::Write()`，归还 Buffer 后由 `Player` 更新已写采样数和音频 PTS。带 PCM 的 EOS 同样经过 Seek 检查和入队。同步模式在解码器归还 EOS Buffer 前完成复制，异步模式由输出线程复制后归还。空 EOS 直接结束输出循环，渲染器继续排空已入队的数据。AudioRenderer 需要数据时，`OnRenderWriteData()` 在同一把锁下批量调用 `PcmQueue::Read()`。
 
 ```cpp
 index = codecUserData->renderQueue.Read(dest, length);
@@ -1370,7 +1375,7 @@ std::fill(dest + index, dest + length, 0);
 
 字幕为 UI 侧的可选能力，不修改 Native 解码链路。用户点击“字幕”后通过 `DocumentViewPicker` 选择 `.srt` 或 `.vtt` 文件，`SubtitleModel.parseSubtitle()` 按扩展名调用相应解析器，读取时间范围和多行文本；`PlaybackViewModel` 每 250 ms 提供当前播放位置，`PlaybackSubtitleController`负责文件读取和`SubtitleTimeline`游标。顺序播放时游标只向前推进，重叠Cue按开始时间合并显示；向后Seek或向前跳跃超过一秒时，二分定位结束时间前缀上界，保留跨越目标位置的长字幕。字幕设置支持-600000到600000毫秒的整数偏移，正值延后、负值提前，只影响叠加文本。
 
-解析阶段把每个 Cue 转成起止微秒和文本，排序后再用于查找；WebVTT 文件需要以 `WEBVTT` 开头，Cue 中的简单标记会转为纯文本，不实现 WebVTT 的区域、定位和 CSS 样式。空块、无法解析的时间行和结束时间不晚于开始时间的项会被忽略。播放页只保存当前命中的文本，不把字幕内容交给解码器或封装器，因此切换字幕、调整字号或修改偏移不会打断音视频工作线程。拖动进度条时使用预览位置查找字幕，松手后自然回到 Native 的实际播放位置，避免缩略图、进度条和字幕各自显示不同的时间点。
+解析阶段把每个 Cue 转成起止微秒和文本，排序后再用于查找。WebVTT 文件需要以 `WEBVTT` 开头，解析时跳过文件头和 `NOTE`、`STYLE`、`REGION` 块。时间行应位于 Cue 首行，或紧跟在标识行之后。Cue 中的简单标记会转为纯文本，不实现 WebVTT 的区域、定位和 CSS 样式。空块、无法解析的时间行和结束时间不晚于开始时间的项会被忽略。播放页只保存当前命中的文本，不把字幕内容交给解码器或封装器，因此切换字幕、调整字号或修改偏移不会打断音视频工作线程。拖动进度条时使用预览位置查找字幕，松手后自然回到 Native 的实际播放位置，避免缩略图、进度条和字幕各自显示不同的时间点。
 
 字幕读取完成后，应用核对发起选择时的素材和播放代次。字幕正文与文件名一起生效，同一文件重播也会阻止迟到的读取结果。
 
@@ -1771,7 +1776,7 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 
 每段完成后，`RecordingHistoryModel` 立即按录制组 ID 保存文件关联。历史列表显示为同一次录制，结果页列出各段的主路／辅路播放入口；总时长不计段间间隔。后续初始化或空间不足时，已经完成的段继续保留，当前结果提示不完整。手动结束、返回或页面隐藏都会先设置结束标记，并等待在途切换，避免退出后又启动一段。
 
-已经完成的 MP4 可独立打开。进程被杀仍可能损坏正在写入的那一段；这里没有修复残段或无缝分段。录制中动态调整的码率属于当前 Native 会话，下一段使用已应用的录制配置。单次录制达到 1000 段后正常结束，避免历史恢复时截断文件关联。
+已经完成的 MP4 可独立打开。进程被杀仍可能损坏正在写入的那一段；这里没有修复残段或无缝分段。录制中动态调整的码率属于当前 Native 会话，下一段使用已应用的录制配置。新录制达到 1,000 段后正常结束。旧记录中的有效分段全部保留，结果页每页显示 20 段。
 
 <a id="recorder-audio-storage"></a>
 
@@ -1789,6 +1794,8 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 存储摘要会估算“距存储保留线还有多久”。估算至少等三个增长区间、累计 3 秒后才显示，使用最近最多 5 个区间的主文件、副文件及 Dump 合计增长。双路不把同一个卷的空闲空间加两遍；取较小可用空间配合合计增长，属于保守估计。容器缓存、短时码率变化、其余应用写入和存储位置差异都会影响结果，显示值不能保证还能录这么久。空间查询失败、增长暂时为零或样本不足时显示“--”。
 
 录制设置中的“空间不足时安全停止”默认关闭，可随配置和预设保存。开启后，当可用空间低于 256 MiB 与预计 10 秒增长量中的较大值时，只触发一次普通停止流程，继续发送 EOS、排空、释放封装器和关闭文件。它不会直接销毁仍被相机写入的编码器。每秒查询仍有间隔，估算也可能滞后，不能保证任何情况下都不会写满；正式媒体写入失败时走错误收尾，原因通过实时诊断和结束结果展示，不生成录制诊断报告。Dump 自己的限额、低空间和写入失败只关闭 Dump，不自动算成录像文件失败。
+
+空间估算使用系统运行时长计算两次采样的间隔，避免自动对时或手动校时放大估算写入速率。
 
 <a id="recorder-controller-ownership"></a>
 
@@ -2756,13 +2763,15 @@ Native 在提交最终结果前接受取消。清理期间接受取消时，最�
 
 单项执行抛出异常时，队列将该项保存为失败，并按设置决定是否暂停。文件关闭结果不明时，队列暂停，需重启应用。
 
-恢复队列时，如果确认某个已完成任务的成品和暂存视频都已缺失，任务标为失败，可以重新转码。临时存储错误会保留原状态。批量导出在打开系统保存或图库创建对话框之前，检查成品是否为非空普通文件，并提示跳过的数量。导出到文件管理时，应用只写入空目标文件。目标已有内容时，请使用新文件名另存。写入失败时保留应用内原文件，新建的目标文件可能只写入了一部分内容。单项拷贝失败时继续处理下一项，关闭结果不明时暂停批次并提示重启。
+恢复队列时，如果确认某个已完成任务的成品和暂存视频都已缺失，任务标为失败，可以重新转码。临时存储错误会保留原状态。批量导出在打开系统保存或图库创建对话框之前，检查成品是否为非空普通文件，并提示跳过的数量。导出到文件管理时，应用只写入空目标文件。目标已有内容时，请使用新文件名另存。导出报告时，写入或同步失败会尝试将原本为空的目标恢复到零字节，以便重试。回滚失败时显示原错误，并提示目标可能残留部分内容。视频复制失败时，应用内原文件仍可使用，目标文件可能只写入了一部分内容。单项拷贝失败时继续处理下一项，关闭结果不明时暂停批次并提示重启。
 
 #### 恢复的是记录和待执行任务
 
 `MediaSessionStore.begin()` 将任务 ID、类型和开始时间写到 `pending_sessions.json`。设备页列出待确认的中断任务。确认播放或转码中断后可留下中断报告。确认录制中断时只移除任务登记，已完成但等待补写历史的录制由录制页处理。
 
 转码队列由 `TranscodeQueueModel` 保存，每项包含源 URI、标题、基础选项数组、质量参数快照、区间、状态和结果路径。加入队列时保存配置，后续编辑当前页面不改写已排队项。开始下一项时再还原该项配置，依次执行，最多保留 30 项；活动项不能被移除。重试失败、取消或中断项会把状态改回 waiting、进度归零，从头执行。总进度是各项百分比的简单平均，没有按文件时长或大小加权。
+
+队列满时，添加当前文件和两个批量添加入口会禁用，移除一项即可继续添加。批量选择器按打开时的空位限制选择数量，返回后按实际空位加入。保存成功后，队列面板显示已加入的数量，空位不足时也显示未加入的数量。
 
 `restoreQueue()` 校验持久化记录，恢复后的队列保持暂停。编码前应用在队列中预留输出路径，发布 MP4 前将队列项 ID 写入成品报告。重启时，报告和视频都匹配的队列项会恢复为完成或待发布。无法确认成品归属的运行中任务恢复为中断，可从头重试。缺少归属信息的旧成品仍可从转码历史找回。多条旧的完成记录指向同一个视频且无法确认归属时，这些记录恢复为中断。源文件权限失效或文件移动时，需要重新选择并关联源文件。
 
@@ -2954,7 +2963,7 @@ GPU 后端的每帧回调只应通知送显线程“有新帧”，不应在 cod
 
 ### 环境配置
 
-仓库工程采用 Stage 模型，`runtimeOS` 为 `OpenHarmony`，编译、目标和兼容 SDK 均配置为 `26.0.0`。在 DevEco Studio 安装相应 SDK，在本机为 `entry` 配置调试签名，并选择兼容的标准系统设备运行。系统能力报错时，对照设备和 SDK 的能力声明检查工程的系统能力配置。[构建配置](build-profile.json5) · [系统能力配置](entry/src/main/syscap.json)
+运行本示例需要系统 API 版本为 `26.1.0` 或更高的标准系统设备。视频解码器资源回收回调从该版本开始提供。工程采用 Stage 模型，`runtimeOS` 为 `OpenHarmony`，编译、目标和兼容 SDK 均配置为 `26.0.0`。在 DevEco Studio 安装该版本的 SDK，并在本机为 `entry` 配置调试签名。[构建配置](build-profile.json5) · [系统能力配置](entry/src/main/syscap.json)
 
 [系统能力报错示例](screenshots/syscap-configuration-error.png)
 
@@ -2971,8 +2980,8 @@ GPU 后端的每帧回调只应通知送显线程“有新帧”，不应在 cod
 
 ### 约束与限制
 
-1. 面向兼容 API 26 的标准系统设备。工程声明 `default` 和 `tablet`，各功能的可用性取决于设备能力。
-2. 使用支持 API 26 SDK 的 DevEco Studio。构建使用工程配置中的 SDK 版本，设备系统需提供对应接口。
+1. 使用系统 API 版本为 `26.1.0` 或更高的标准系统设备。工程声明 `default` 和 `tablet`，各功能的可用性取决于设备能力。
+2. 使用支持工程所配置的 SDK `26.0.0` 的 DevEco Studio。
 3. 硬件编解码、HDR Vivid、智能流畅、相机规格及像素格式以设备实际查询和配置结果为准。
 
 ### 下载
@@ -3046,6 +3055,7 @@ PiP启动绑定播放代次，重复启动共用同一请求；停止先让旧�
 | CodeLinter | Pass：245条存量结果，0条新增；基线未修改 |
 | HAP构建与签名 | Pass |
 | 默认Hypium设备测试：49条 | Pass |
+| 解码器资源回收、播放尾音、WebVTT 和转码队列回归 | Pass。[资源回收](ohosTest.md#decoder-reclaim-regression) · [专项记录](ohosTest.md#storage-audio-subtitle-queue-regression) |
 | 音频轮询设备采样：3轮、9项 | Pass |
 
 测试步骤和逐项结果见[测试指南](ohosTest.md)，自动验证范围与运行方法见[验证说明](tests/README.md)。构建仍有存量警告。

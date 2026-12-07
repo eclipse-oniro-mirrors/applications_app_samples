@@ -14,7 +14,7 @@
  */
 
 import { describe, expect, it } from '@ohos/hypium';
-import { findSubtitleText, parseSrt } from '../../../main/ets/model/SubtitleModel';
+import { findSubtitleText, parseSrt, parseWebVtt } from '../../../main/ets/model/SubtitleModel';
 import { runTestCase } from './TestCaseLogger';
 
 export default function subtitleModelTest(): void {
@@ -26,6 +26,10 @@ export default function subtitleModelTest(): void {
         expect(findSubtitleText(cues, 2000000)).assertEqual('Hello\nWorld');
         expect(findSubtitleText(cues, 3500000)).assertEqual('');
         expect(findSubtitleText(cues, 4500000)).assertEqual('Bye');
+        const vtt = parseWebVtt('WEBVTT\n\nNOTE editorial\n00:00.000 --> 00:09.000\nDraft\n\n' +
+          'Cue 1\n00:01.000 --> 00:03.000 align:start\nHello');
+        expect(vtt.length).assertEqual(1);
+        expect(findSubtitleText(vtt, 2000000)).assertEqual('Hello');
       });
     });
 

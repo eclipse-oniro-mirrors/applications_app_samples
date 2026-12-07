@@ -16,13 +16,13 @@ The application package is `com.samples.avcodecsample`, and `entry` is the build
 
 ### Quick Start
 
-1. Download the sample and open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio. Sync with the API 26 SDK, connect a compatible device, configure local debug signing for `entry`, and run that module. [Download](#download) · [Environment configuration](#environment-configuration)
+1. Download the sample and open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio. Sync with SDK `26.0.0`, connect a standard-system device running `26.1.0` or later, configure local debug signing for `entry`, and run that module. [Download](#download) · [Environment configuration](#environment-configuration)
 2. Put an H.264 + AAC MP4 in File Manager or Gallery on the device. In the app, tap **Play**, choose the source, and select the clip.
 3. Confirm that the video appears, audio is audible, and the progress indicator advances. Tap **Stop**, then select or play a clip again to check that the player is ready for the next operation.
 
 ### Introduction
 
-AVCodecSample is an API 26 sample for audio/video playback, camera recording, video transcoding and original-stream remuxing.
+AVCodecSample demonstrates audio/video playback, camera recording, video transcoding and original-stream remuxing on standard-system devices running `26.1.0` or later.
 
 - Playback pipeline: media file -> demuxer -> audio/video decoder -> graphics/audio output.
 - Recording pipeline: camera and microphone capture -> audio/video encoder -> MP4 or FLV muxer.
@@ -901,7 +901,7 @@ The Native layer revolves around these data structures:
 - `CodecUserData`, defined in `codec_user_data.h`, is the runtime context shared by codec callbacks and worker threads. `Player` owns playback contexts with `unique_ptr`; C callbacks receive temporary non-owning pointers from `.get()`.
 - `CodecBufferInfo` and `CodecBufferQueue`, defined in `codec_buffer.h`, package codec buffer data and provide the thread-safe handoff queue. `sample_info.h` remains as a compatibility aggregate for existing includes.
 - `SampleCallback` receives async `OnNeedInputBuffer` and `OnNewOutputBuffer` callbacks and enqueues work in `CodecUserData`.
-- `AudioOutputPump` unifies asynchronous queue consumption and synchronous output queries, appends PCM to `renderQueue`, and delegates buffer release and clock accounting to `Player`.
+- `AudioOutputPump` handles asynchronous queues and synchronous output queries. It copies PCM into `renderQueue` before the Buffer is returned and passes the queued byte count and timestamp to `Player` for clock accounting.
 
 `CodecBufferInfo` keeps a borrowed `OH_AVBuffer*`, its return index and attributes; it neither owns the SDK Buffer nor caches pixel addresses. Queues pass these descriptions. Input access ends at submission; output is handed back to its codec after processing. See [ownership and release order](#buffer-ownership) for each mode's resources, threads and handoff points.
 
@@ -993,12 +993,17 @@ The playback settings expose `OH_MD_KEY_VIDEO_DECODER_BLANK_FRAME_ON_SHUTDOWN`, 
 
 Advanced settings include low-latency decoding, decoding-order output, and HDR Vivid to BT.709 conversion. The first two are checked with `OH_AVCapability_IsFeatureSupported()` before configuration; unsupported codec/device combinations are rejected with a recorded reason. The color-space key `OH_MD_KEY_VIDEO_DECODER_OUTPUT_COLOR_SPACE=OH_COLORSPACE_BT709_LIMIT` is sent only for HDR Vivid media using a decoder Surface. OpenGL's direct NativeImage path and Vulkan's NativeImage/external-memory path do not offer a general HDR Vivid-to-BT.709 conversion contract, so the setting is disabled for those modes rather than relying on an application-side 4K HDR conversion. Requested decoder format and actual output format are retained separately: if a seek must recreate the video decoder, configuration uses the original request, while presentation and dump use the decoder-reported output.
 
-Two API 26 capabilities are enabled by default in the Native build:
+The Native build enables these optional features by default.
 
 - `AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY` for playback frame-retention, speed, and thermal parameters.
 - `AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID` for reading temporal-layer IDs from encoded video output.
+- `AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM` for receiving system video decoder reclaim notifications in the player.
 
 When building with an older Native SDK that does not provide these APIs, disable them with `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` or `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`.
+
+The player looks up `OH_VideoDecoder_RegisterReclaimCallback`, introduced in 26.1.0, at runtime. Older Native SDKs can build the player. On systems that lack the symbol, the player skips registration. To turn off registration for all devices, set `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`.
+
+Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance as reclaimed, sets the playback failure flag, and wakes workers waiting on codec buffers. The release worker checks the failure flag on wakeup or after its 100 ms wait. It waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
 
 <a id="playback-entry"></a>
 
@@ -1271,7 +1276,7 @@ The diagnostic snapshot exposes the interruption count, the latest interruption 
 
 Subtitles are an optional UI-side feature and do not alter the Native decode pipeline. The **Subtitle** control opens `DocumentViewPicker` for an `.srt` or `.vtt` file. `SubtitleModel.parseSubtitle()` selects the parser by extension and reads cue time ranges and multiline text. `PlaybackViewModel` reports the current position every 250 ms and `PlaybackSubtitleController` owns parsing and a `SubtitleTimeline` that tracks the next cue in the sorted cue list. Forward playback advances this index and joins overlapping cues in start-time order. A backward seek or a forward jump over one second uses a binary search of maximum end-time prefixes, so long overlapping cues remain visible. Subtitle settings accept integer offsets from -600000 to 600000 ms; positive values show text later. Timing changes affect only the overlay.
 
-Each usable cue is converted to start/end microseconds and text, then ordered before lookup. WebVTT requires a `WEBVTT` header; simple cue markup becomes plain text, with no WebVTT region, positioning, or CSS rendering. Empty blocks, malformed time lines, and nonpositive ranges are ignored. The page stores only the active overlay text; no subtitle data reaches the decoder or muxer, so selecting a subtitle, changing its style, or applying an offset does not interrupt workers. During a slider drag the lookup uses the preview position, then returns to the Native position after release. The thumbnail, progress control, and subtitle refer to the same visible time.
+Each usable cue is converted to start/end microseconds and text, then ordered before lookup. WebVTT requires a `WEBVTT` header. The parser skips the header and `NOTE`, `STYLE`, and `REGION` blocks. A cue starts with its timing line or an identifier followed by the timing line. Simple cue markup becomes plain text, with no WebVTT region, positioning, or CSS rendering. Empty blocks, malformed time lines, and nonpositive ranges are ignored. The page stores only the active overlay text; no subtitle data reaches the decoder or muxer, so selecting a subtitle, changing its style, or applying an offset does not interrupt workers. During a slider drag the lookup uses the preview position, then returns to the Native position after release. The thumbnail, progress control, and subtitle refer to the same visible time.
 
 **Subtitle style** opens a separate scrollable panel. `SubtitleStyleModel` stores visibility, small/medium/large size, white/yellow/cyan text, transparent/translucent-black/dark-black background, and top/bottom placement. A fixed dark text shadow preserves readability even with a transparent background. These settings affect only the ArkUI overlay: they do not recreate a decoder or alter Cue timing. Reset returns to visible, 18fp, white text, translucent black, and bottom placement. Empty, invalid, or unreadable files produce separate prompts; subtitle text is cleared when playback stops or media changes, and follows seek preview while dragging.
 
@@ -1634,7 +1639,7 @@ If recording history is read successfully but contains malformed JSON or a non-a
 
 Playback closes its input only after Native releases it. A successful close or EBADF allows the pending session and task lease to finish. Other close errors retain the File, lease and pending session, block further media tasks and prompt an app restart. The same process does not retry the uncertain descriptor. Manual queue switching, natural continuation and playback-error recovery all stop at this boundary.
 
-Completed segments are independent MP4 files. A process kill can still leave the active segment unfinished; this implementation does not repair that file or provide seamless splitting. Live bitrate changes belong to the active Native session; a new segment uses the applied recording configuration. One recording stops normally after 1000 segments so restored history can retain every segment reference.
+Completed segments are independent MP4 files. A process kill can still leave the active segment unfinished; this implementation does not repair that file or provide seamless splitting. Live bitrate changes belong to the active Native session; a new segment uses the applied recording configuration. Each new recording stops after 1,000 segments. History retains all valid segments from older recordings, and the result page shows 20 segments at a time.
 
 <a id="recorder-audio-storage"></a>
 
@@ -1652,6 +1657,8 @@ The capture callback counts S16LE bytes and pending PCM, converting them to samp
 The storage summary estimates time before the reserve boundary after at least three growth intervals and three seconds. It averages up to five recent intervals using both container files and Dump growth. Dual output uses the smaller available-space value with combined growth instead of adding shared-volume free space twice. Buffering, rate changes, other writers, and different storage locations affect this conservative estimate. Missing space data, zero growth, or insufficient samples show “--”.
 
 Stop safely when storage runs low is an opt-in recording setting, also saved in configurations/presets. Below the larger of 256 MiB or ten seconds of estimated growth, it requests normal finalization once: EOS, draining, muxer release, then file close. It does not destroy an encoder while the camera is still producing frames. Polling and buffered writes can lag, so this cannot guarantee that storage never fills. Real media write failures still take the error-cleanup path. Dump size/time/space limits stop Dump only.
+
+The storage estimate measures time between samples with system uptime so a wall-clock adjustment cannot inflate the estimated write rate.
 
 <a id="recorder-controller-ownership"></a>
 
@@ -1940,6 +1947,8 @@ Audio input, output and EOS acquisition also have separate entry points:
 At a normal stop, `SendAudioEndOfStream()` stops accepting PCM and joins the audio input worker. `FinishAudioInput()` submits the remaining complete sample frames. If the total is short of a full AAC-LC frame, it adds silence to reach the next 1,024-sample boundary before submitting an empty EOS. Acquisition for these input Buffers shares a five-second deadline. The output workers keep draining while AAC is written to the primary muxer and, when enabled, the secondary muxer. Each ordinary output index is returned after those writes.
 
 `AudioEncoder` and `AudioDecoder` return `int32_t` status codes from synchronous acquisition methods and put the borrowed Buffer and index in `CodecBufferInfo`. Only a query timeout returns `AVCODEC_SAMPLE_ERR_AGAIN`; query, Get or attribute-read failures return an error. Encoder output EOS returns `OK` with its flags intact, so the output worker identifies and returns it once. Synchronous audio decode EOS is freed inside `AudioDecoder::GetOutputBuffer()`, which clears `info.buffer` and returns `AVCODEC_SAMPLE_ERR_END`; the output worker ends normally without returning it again. This EOS branch retains its existing behavior and does not check the Free result. Asynchronous decode EOS is returned by the output worker. `PushInputBuffer(info)` submits input, and ordinary output is returned by the same index through `FreeOutputBuffer(info)`.
+
+When a playback EOS Buffer contains PCM, the output worker applies the same seek checks as for an ordinary frame and copies the samples before the Buffer is returned. It updates the sample count and PTS using the copied frame's attributes. An empty EOS ends the output loop, and the renderer drains the PCM that is already queued.
 
 Capturer initialization checks builder creation, parameter configuration and capturer generation before recording can start. Failure releases partially created capture resources and makes `Recorder::Init()` roll back the session. Audio Configure owns its temporary Format through RAII, including early returns. Worker creation failures also enter the common release path: cancel waits, join workers already started, destroy muxers and codecs, then release callback contexts. Recorder owns these contexts with `unique_ptr`; SDK callbacks only borrow them until Destroy completes.
 
@@ -2342,13 +2351,15 @@ Move up/down swaps only waiting tasks. Running and finished tasks keep their pos
 
 If item execution rejects, the queue saves the item as failed and follows the pause-on-failure setting. If file closure is unconfirmed, the queue pauses until the app restarts. Recovery loads the last saved running item as interrupted so it can be retried.
 
-Queue restore marks a completed task as failed when both its published and pending video files are confirmed missing. The task can then be run again. A temporary storage error preserves the stored state. Batch export checks that each completed source is a nonempty regular file before opening the system save or asset creation dialog. The page reports how many sources it skipped. Document exports write only to empty destinations. If a destination already contains data, choose a new name. The app keeps its source copy if a write fails. A failed write may leave partial data in the newly created destination. A copy failure allows the next item to run. If a file close cannot be confirmed, the batch stops and asks the user to restart.
+Queue restore marks a completed task as failed when both its published and pending video files are confirmed missing. The task can then be run again. A temporary storage error preserves the stored state. Batch export checks that each completed source is a nonempty regular file before opening the system save or asset creation dialog. The page reports how many sources it skipped. Document exports write only to empty destinations. If a destination already contains data, choose a new name. The app keeps its source copy if a write fails. If writing or syncing a text report fails, the app tries to return the initially empty destination to zero bytes so it can be retried. If that fails, the app reports the original failure and warns that partial data may remain. A failed video copy may leave partial data in the new destination. A copy failure allows the next item to run. If a file close cannot be confirmed, the batch stops and asks the user to restart.
 
 #### What recovery restores
 
 `MediaSessionStore.begin()` writes the task ID, kind and start time to `pending_sessions.json`. The device page lists interrupted tasks for acknowledgement. Acknowledging playback or transcoding can create an interrupted report. For interrupted recordings, acknowledgement removes the registration. The recording page handles completed recordings that still need a history entry.
 
 `TranscodeQueueModel` keeps each source URI/title, basic option array, quality snapshot, selected range, state and result path. Enqueue captures the settings; later edits to the current page do not rewrite queued requests. Execution restores each item's options and runs items sequentially. The queue holds up to 30 entries; the active entry cannot be removed. Retry changes failed, cancelled or interrupted items to waiting at zero progress and starts them from the beginning. Overall progress is a simple average of item percentages, not weighted by duration or file size.
+
+At capacity, the queue panel disables adding the current file and both batch add buttons. Removing an entry opens a slot. The batch picker uses the free slots at launch, and the queue checks capacity again when the selection returns. After saving, the panel shows how many files were added and how many were skipped if capacity ran out.
 
 `restoreQueue()` validates records and keeps the queue paused until the user continues it. Before encoding, the app reserves the output path in the queue. Before publishing the MP4, it records the queue item ID in the output report. On restart, a matching report and video restore the item as completed or awaiting publication. A running item whose output cannot be attributed to it becomes interrupted. Legacy videos without a recorded owner are still available from transcode history. If several completed legacy items point to the same video and ownership cannot be established, those items return to interrupted. If source access has expired or the file moved, select the source again. Retrying an interrupted transcode encodes it from the beginning.
 
@@ -2540,7 +2551,7 @@ When collecting logs, include device and system versions, container and track in
 
 ### Environment Configuration
 
-The repository's Stage project uses `OpenHarmony` for `runtimeOS`. Its compile, target, and compatible SDK versions are `26.0.0`. Install the corresponding SDK in DevEco Studio, configure local debug signing for `entry`, and run on a compatible standard-system device. If the tools report a missing system capability, check the device and SDK capability declarations against the project configuration. [Build profile](build-profile.json5) · [System capabilities](entry/src/main/syscap.json)
+Run the sample on a standard-system device with system API version `26.1.0` or later. This release introduced the video decoder resource reclaim callback. The Stage project uses `OpenHarmony` for `runtimeOS` and sets the compile, target, and compatible SDK versions to `26.0.0`. Install that SDK in DevEco Studio and configure local debug signing for `entry`. [Build profile](build-profile.json5) · [System capabilities](entry/src/main/syscap.json)
 
 [Example system-capability error](screenshots/syscap-configuration-error.png)
 
@@ -2557,8 +2568,8 @@ System dependencies include ArkUI XComponent, CameraKit, AVCodec, AVSource/AVDem
 
 ### Constraints
 
-1. Use a standard-system device compatible with API 26. The module declares `default` and `tablet` device types. Individual features depend on device capabilities.
-2. Use a version of DevEco Studio that supports the API 26 SDK. The build uses the SDK version in the project profile, and the device system must provide the corresponding APIs.
+1. Use a standard-system device with system API version `26.1.0` or later. The module declares `default` and `tablet` device types. Individual features depend on device capabilities.
+2. Use a version of DevEco Studio that supports SDK `26.0.0` as configured in the project profile.
 3. Check hardware codecs, HDR Vivid, smart fluency, camera profiles, and pixel formats on the target device.
 
 ### Download
@@ -2632,6 +2643,7 @@ The earlier migration ran 17 Host suites, including tests combining the producti
 | CodeLinter | Pass: 245 existing findings, zero new findings; baseline unchanged |
 | HAP build and signing | Pass |
 | Default Hypium device suite: 49 cases | Pass |
+| Decoder reclaim, playback audio tail, WebVTT and transcode queue regressions | Pass. [Results](ohosTest.md#decoder-reclaim-regression) · [Additional coverage](ohosTest.md#storage-audio-subtitle-queue-regression) |
 | Audio polling samples: three runs, nine checks | Pass |
 
 See [test cases and results](ohosTest.md) and [verification instructions](tests/README.md) for scope and commands. The build still reports existing warnings.
