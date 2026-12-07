@@ -16,13 +16,13 @@ import { AbilityConstant, UIAbility, Want, abilityAccessCtrl } from '@kit.Abilit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { expect } from '@ohos/hypium';
-// [Start get_favorite_object]
+// [Start cancel_favorite_object_ability]
 import { dataSharePredicates } from '@kit.ArkData';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 
-// [StartExclude get_favorite_object]
+// [StartExclude cancel_favorite_object_ability]
 const DOMAIN = 0x0000;
-// [EndExclude get_favorite_object]
+// [EndExclude cancel_favorite_object_ability]
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper){
   let predicates: dataSharePredicates.DataSharePredicates =
     new dataSharePredicates.DataSharePredicates();
@@ -58,7 +58,7 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper){
     console.error('setFavorite failed with err: ' + err);
   }
 }
-// [End get_favorite_object]
+// [End cancel_favorite_object_ability]
 
 export default class CancelFavoriteObjectAbility extends UIAbility {
   async runExample(): Promise<void> {

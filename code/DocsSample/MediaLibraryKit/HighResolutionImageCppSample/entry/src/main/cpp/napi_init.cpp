@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+ // [Start napi_init.cpp]
 #include <cstdlib>
 #include <cstring>
 #include <multimedia/image_framework/image/image_source_native.h>
@@ -74,3 +75,4 @@ static char* GetImageMimeType(int32_t fd)
     OH_ImageSourceNative_Release(source);
     return result;
 }
+ // [End napi_init.cpp]
