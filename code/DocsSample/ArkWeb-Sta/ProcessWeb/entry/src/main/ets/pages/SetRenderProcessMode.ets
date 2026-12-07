@@ -14,8 +14,7 @@
  * limitations under the License.
  */
 // [Start setRenderProcessMode_static]
-import { Button, Column, Entry, Component, Web } from '@ohos.arkui.component';
-import webview from '@ohos.web.webview';
+import { webview } from '@kit.ArkWeb';
 import { BusinessError } from '@kit.BasicServicesKit';
 
 @Entry
@@ -35,7 +34,7 @@ struct WebComponent {
           try {
             webview.WebviewController.setRenderProcessMode(webview.RenderProcessMode.MULTIPLE);
           } catch (error) {
-            console.error(`ErrorCode: ${(error as BusinessError).code},  Message: ${(error as     BusinessError).message}`);
+            console.error(`ErrorCode: ${(error as BusinessError).code},  Message: ${(error as BusinessError).message}`);
           }
         })
       Web({ src: 'www.example.com', controller: this.controller })

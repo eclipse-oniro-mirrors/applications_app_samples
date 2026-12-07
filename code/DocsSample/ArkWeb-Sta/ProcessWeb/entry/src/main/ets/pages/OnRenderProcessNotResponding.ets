@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 // [Start onRenderProcessNotResponding_static]
-import { Column, Entry, Component, Web } from '@ohos.arkui.component';
-import webview from '@ohos.web.webview';
+// xxx.ets
+import { webview } from '@kit.ArkWeb';
 
 @Entry
 @Component

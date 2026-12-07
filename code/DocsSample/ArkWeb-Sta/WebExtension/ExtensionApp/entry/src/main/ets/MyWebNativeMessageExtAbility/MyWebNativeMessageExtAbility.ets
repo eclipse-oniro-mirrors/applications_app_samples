@@ -38,8 +38,8 @@ export default class MyWebNativeMessageExtAbility extends WebNativeMessagingExte
       hilog.info(DOMAIN_NUMBER, TAG, 'read pipe %{public}s', buffer.from(arrayBuffer, 4, (readLen - 4) as int).toString());
 
       // 写
-      let strResponse : string = "pong";
-      const encoder = new util.TextEncoder("utf-8");
+      let strResponse : string = 'pong';
+      const encoder = new util.TextEncoder('utf-8');
       const strBytes = encoder.encodeInto(strResponse);
       let bufferLen = strBytes.length;
       const lenBytes = new Uint8Array(4);
@@ -52,8 +52,8 @@ export default class MyWebNativeMessageExtAbility extends WebNativeMessagingExte
       writeBuffer.set(strBytes, 4);
       let writeLen = await fileIo.write(fdWrite, writeBuffer.buffer);
       hilog.info(DOMAIN_NUMBER, TAG, 'write pipe length %{public}d', writeLen);
-    } catch (err: BusinessError) {
-      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo io failed, error code: ' + err.code + " message: " + err.code);
+    } catch (err) {
+      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo failed, error code: ' + err.code + ' message: ' + err.message);
     }
   }
 
