@@ -546,7 +546,7 @@ static napi_value UnregisterAllSyncFolder(napi_env env, napi_callback_info info)
     }
     if (ret != CLOUD_DISK_OK || count == 0) {
         // 无同步根或查询失败时直接返回
-        // （count为0时网盘服务同样分配了数组内存，仍需释放）
+        // count为0时网盘服务同样分配了数组内存，仍需释放
         delete[] syncFolders;
         napi_value result;
         napi_create_int32(env, ret, &result);
@@ -669,7 +669,7 @@ static napi_value GetAllSyncFolder(napi_env env, napi_callback_info info)
     }
     if (ret != CLOUD_DISK_OK || count == 0) {
         // 无同步根时返回空数组，避免JS侧判空逻辑复杂化
-        // （count为0时网盘服务同样分配了数组内存，仍需释放）
+        // count为0时网盘服务同样分配了数组内存，仍需释放
         delete[] syncFolders;
         napi_value emptyArray;
         napi_create_array_with_length(env, 0, &emptyArray);
@@ -763,7 +763,7 @@ static void OnChangeDataCallback(const CloudDisk_SyncFolderPath syncFolderPath,
 
     // 回调数据由网盘服务分配且回调返回后不再回收，需在回调内用完即释放：
     // 1) 释放每条变更内部的字符串；2) 释放变更数据数组；3) 释放同步根路径字符串
-    // （数组形参带const修饰，释放时需去除const；delete[]空指针是安全的）
+    // 数组形参带const修饰，释放时需去除const；delete[]空指针是安全的
     for (size_t i = 0; i < length; ++i) {
         delete[] changeDatas[i].fileId.value;
         delete[] changeDatas[i].parentFileId.value;
