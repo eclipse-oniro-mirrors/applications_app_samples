@@ -218,7 +218,7 @@ Camera_ErrorCode NDKCamera::SessionBegin(void)
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_BeginConfig success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_BeginConfig failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_BeginConfig failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -229,7 +229,7 @@ Camera_ErrorCode NDKCamera::SessionCommitConfig(void)
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_CommitConfig success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_CommitConfig failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_CommitConfig failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -241,7 +241,7 @@ Camera_ErrorCode NDKCamera::SessionStart(void)
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_Start success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Start failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Start failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -254,7 +254,7 @@ Camera_ErrorCode NDKCamera::SessionStop(void)
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_Stop success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Stop failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Stop failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -523,7 +523,7 @@ Camera_ErrorCode NDKCamera::AddVideoOutput(void)
     if (ret == CAMERA_OK) {
         OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -536,7 +536,7 @@ Camera_ErrorCode NDKCamera::AddPhotoOutput()
     if (ret == CAMERA_OK) {
         OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddPhotoOutput success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddPhotoOutput failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddPhotoOutput failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -608,7 +608,7 @@ Camera_ErrorCode NDKCamera::VideoOutputStart(void)
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_VideoOutput_Start success.");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_VideoOutput_Start failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_VideoOutput_Start failed. %{public}d.", ret);
     }
     return ret;
 }
@@ -1166,7 +1166,7 @@ void PhotoOutputOnFrameEnd(Camera_PhotoOutput *photoOutput, int32_t frameCount)
 // [Start photo_output_error_callback]
 void PhotoOutputOnError(Camera_PhotoOutput *photoOutput, Camera_ErrorCode errorCode)
 {
-    OH_LOG_INFO(LOG_APP, "PhotoOutput errorCode = %{public}d", errorCode);
+    OH_LOG_ERROR(LOG_APP, "PhotoOutput errorCode = %{public}d", errorCode);
 }
 // [End photo_output_error_callback]
 
@@ -1902,7 +1902,7 @@ Camera_ErrorCode NDKCamera::ReloadSession(Camera_CaptureSession* captureSession,
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_Stop success ");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Stop failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_Stop failed. %{public}d.", ret);
     }
     ret = OH_CaptureSession_BeginConfig(captureSession);
     if (ret != CAMERA_OK) {
@@ -1914,21 +1914,21 @@ Camera_ErrorCode NDKCamera::ReloadSession(Camera_CaptureSession* captureSession,
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_RemovePhotoOutput success ");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_RemovePhotoOutput failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_RemovePhotoOutput failed. %{public}d.", ret);
     }
     // 释放photoOutput。
     ret = OH_PhotoOutput_Release(photoOutput);
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_PhotoOutput_Release success ");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_PhotoOutput_Release failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_PhotoOutput_Release failed. %{public}d.", ret);
     }
     // 向会话中添加视频输出流。
     ret = OH_CaptureSession_AddVideoOutput(captureSession, videoOutput);
     if (ret == CAMERA_OK) {
         OH_LOG_INFO(LOG_APP, "OH_CaptureSession_AddVideoOutput success ");
     } else {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput failed. %d ", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput failed. %{public}d.", ret);
         return ret;
     }
     // 提交会话配置。

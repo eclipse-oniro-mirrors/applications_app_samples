@@ -392,8 +392,8 @@ class CameraService {
       longitude: 0,
       altitude: 0
     };
-    if (captureLocation != undefined) {
-      captureLocationDefault = captureLocation;
+    if (captureLocation == undefined) {
+      captureLocation = captureLocationDefault;
     }
     let settings: camera.PhotoCaptureSetting = {
       quality: camera.QualityLevel.QUALITY_LEVEL_HIGH,  // 设置图片质量高。
@@ -561,7 +561,7 @@ class CameraService {
         console.info(`cameraId : ${cameraArray[index].cameraId}`);  // 获取相机ID。
         console.info(`cameraPosition : ${cameraArray[index].cameraPosition}`);  // 获取相机位置。
         console.info(`cameraType : ${cameraArray[index].cameraType}`);  // 获取相机类型。
-        console.info(`isLogicalCamera : ${cameraArray[index].isLogicalCamera}`);  // 获取相机连接类型。
+        console.info(`isLogicalCamera : ${cameraArray[index].isLogicalCamera}`);  // 是否是逻辑相机。
       }
       // 过滤掉逻辑相机，只保留物理相机。
       cameraArray = cameraArray.filter((item: camera.CameraDevice) => !item.isLogicalCamera);
@@ -868,8 +868,8 @@ class CameraService {
     try {
       // [Start capture_start_with_info]
       // 监听拍照开始。
-      photoOutput.on('captureStartWithInfo', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
-        Logger.info(TAG, `photoOutputCallBack captureStartWithInfo success: ${JSON.stringify(captureStartInfo)}`);
+      photoOutput.on('captureStart', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
+        Logger.info(TAG, `photoOutputCallBack captureStart success: ${JSON.stringify(captureStartInfo)}`);
       });
       // [End capture_start_with_info]
       // 监听拍照帧输出捕获。
@@ -1727,9 +1727,9 @@ class CameraService {
     try {
 
       // 监听拍照开始。
-      photoOutput.on('captureStartWithInfo', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
+      photoOutput.on('captureStart', (err: BusinessError, captureStartInfo: camera.CaptureStartInfo): void => {
         if (err) {
-          console.error(`captureStartWithInfo failed, err code:${err.code}`);
+          console.error(`captureStart failed, err code:${err.code}`);
           return;
         }
         console.info(`capture is called, captureId: ${captureStartInfo.captureId}.`);
@@ -2100,7 +2100,7 @@ class CameraService {
   // [End camera_onTorchStatusChange]
 
   // [Start camera_isWhiteBalanceModeSupported]
-  isWhiteBalanceModeSupported(session: camera.PhotoSession | camera.VideoSession): boolean {
+  isWhiteBalanceModeSupported(session: camera.PhotoSession | camera.VideoSession | camera.SecureSession): boolean {
     let status: boolean = false;
     let whiteBalanceMode: camera.WhiteBalanceMode | undefined = undefined;
     try {
@@ -2119,7 +2119,7 @@ class CameraService {
   // [End camera_isWhiteBalanceModeSupported]
 
   // [Start camera_setWhiteBalance]
-  getWhiteBalanceRange(session: camera.PhotoSession | camera.VideoSession): number[] {
+  getWhiteBalanceRange(session: camera.PhotoSession | camera.VideoSession | camera.SecureSession): number[] {
     let range: number[] = [];
     try {
       range = session.getWhiteBalanceRange();

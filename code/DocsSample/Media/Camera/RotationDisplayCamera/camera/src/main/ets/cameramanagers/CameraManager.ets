@@ -190,6 +190,15 @@ export class CameraManager {
     }
   }
 
+  getAndSetPreviewRotationWithoutDisplayRotation() {
+    // [Start display_change_listener_without_display_rotation]
+    display.off('change');
+    display.on('change', () => {
+      outputManager.GetAndSetPreviewRotationWithoutDisplayRotation();
+    });
+    // [End display_change_listener_without_display_rotation]
+  }
+
   // [Start enable_physical_camera_orientation]
   enablePhysicalCameraOrientation(cameraInput: camera.CameraInput) {
     // 查询设备的相机镜头安装角度是否可变
