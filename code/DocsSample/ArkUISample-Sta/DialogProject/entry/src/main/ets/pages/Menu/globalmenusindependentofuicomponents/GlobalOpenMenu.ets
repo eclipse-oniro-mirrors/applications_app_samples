@@ -20,25 +20,21 @@ import {
   Component,
   Column,
   Button,
+  ButtonType,
   NavDestination,
   Builder,
   FrameNode,
   UIContext,
   ComponentContent,
   wrapBuilder,
-  Color,
-  FontWeight,
+  Menu,
+  MenuItem,
   Placement,
-  AppStorage,
   MenuOptions,
   $r
 } from '@kit.ArkUI';
 import { PromptAction } from '@ohos.arkui.UIContext';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Popup,
-  PopupIconOptions,
-  PopupTextOptions,
-  PopupButtonOptions } from '@ohos.arkui.advanced.Popup'
 
 const TAG: string = '[Sample_dialogproject]';
 const DOMAIN: int = 0xFF00;
@@ -51,57 +47,18 @@ export class Params {
   }
 }
 
-let message: Params = new Params('hello');
-let uiContext: UIContext = AppStorage.get<UIContext>('UIContext') as UIContext;
-
 // [Start build_text]
 @Builder
 export function buildText(params: Params): void {
-  Popup({
-    // 类型设置图标内容
-    icon: {
-      // 请将$r('app.media.app_icon')替换为实际资源文件
-      image: $r('app.media.app_icon'),
-      width: 32,
-      height: 32,
-      fillColor: Color.White,
-      borderRadius: 10
-    } as PopupIconOptions,
-    // 设置文字内容
-    title: {
-      text: `This is a Popup title 1`,
-      fontSize: 20,
-      fontColor: Color.Black,
-      fontWeight: FontWeight.Normal
-    } as PopupTextOptions,
-    // 设置文字内容
-    message: {
-      text: `This is a Popup message 1`,
-      fontSize: 15,
-      fontColor: Color.Black
-    } as PopupTextOptions,
-    // 设置按钮内容
-    buttons: [{
-      text: 'confirm',
-      action: (): void => {
-        hilog.info(DOMAIN, 'globalOpenMenu', 'confirm button click');
-      },
-      fontSize: 15,
-      fontColor: Color.Black,
-    },
-      {
-        text: 'cancel',
-        action: (): void => {
-          hilog.info(DOMAIN, 'globalOpenMenu', 'cancel button click');
-        },
-        fontSize: 15,
-        fontColor: Color.Black
-      },] as [PopupButtonOptions | undefined, PopupButtonOptions | undefined]
-  })
+  Column(undefined) {
+    Menu() {
+      MenuItem({ startIcon: $r('app.media.app_icon'), content: '菜单选项1' })
+      MenuItem({ startIcon: $r('app.media.app_icon'), content: '菜单选项2' })
+    }
+  }
+  .width('80%')
+  .padding('20lpx')
 }
-
-let contentNode: ComponentContent<Params> =
-  new ComponentContent<Params>(uiContext, wrapBuilder(buildText), message);
 
 // [End build_text]
 
@@ -125,7 +82,7 @@ export struct OpenPopup {
     let targetId: int = frameNode?.getChild(0)?.getUniqueId() as int;
     // [Start open_menu]
     this.getUIContext().getPromptAction()
-      .openMenu(this.contentNode, { id: targetId }, {
+      .openMenu(this.contentNode, { id: 'button' }, {
         enableArrow: true
       })
       .then(() => {
@@ -135,6 +92,12 @@ export struct OpenPopup {
         hilog.error(DOMAIN, 'globalOpenMenu', 'openMenu error: %{public}s', err);
       });
     // [End open_menu]
+    setTimeout((): void => {
+      this.updateMenu();
+    }, 2000);
+    setTimeout((): void => {
+      this.closeMenu();
+    }, 4000);
   }
 
   updateMenu(): void {
@@ -167,9 +130,11 @@ export struct OpenPopup {
 
   build(): void {
     NavDestination() {
-      Column() {
-        Button('openMenu')
-          .margin({ top: 50, left: 100 })
+      Column(undefined) {
+        Button('OpenMenu', { type: ButtonType.Normal, stateEffect: true })
+          .borderRadius('16lpx')
+          .width('80%')
+          .margin(10)
           .onClick((): void => {
             // [Start frame_node]
             let frameNode: FrameNode | null = this.getUIContext().getFrameNodeByUniqueId(this.getUniqueId());
@@ -177,6 +142,7 @@ export struct OpenPopup {
             // [End frame_node]
             this.openMenu();
           })
+          .id('button')
       }
     }
   }
