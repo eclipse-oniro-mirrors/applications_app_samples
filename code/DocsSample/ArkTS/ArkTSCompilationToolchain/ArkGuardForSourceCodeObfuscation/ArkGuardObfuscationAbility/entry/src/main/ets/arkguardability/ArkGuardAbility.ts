@@ -310,8 +310,8 @@ export { alias };
 
 // 直接导出MyClass08
 export class MyClass08 {
-  exampleName: 'jack'
-  exampleAge: 100
+  exampleName = 'jack';
+  exampleAge = 100;
 }
 // [End optionExample_keepPropertyName2]
 
