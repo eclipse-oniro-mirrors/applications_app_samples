@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+  // [Start check_high_resolution_image.cpp]
 #include <cstdint>
 #include <multimedia/image_framework/image/image_common.h>
 #include <multimedia/image_framework/image/image_source_native.h>
@@ -77,3 +78,4 @@ static bool IsHighPixelImage(int32_t fd)
     OH_ImageSourceNative_Release(imageSource);
     return isHighPixel;
 }
+  // [End check_high_resolution_image.cpp]
