@@ -521,7 +521,7 @@ Camera_ErrorCode NDKCamera::AddVideoOutput(void)
 {
     Camera_ErrorCode ret = OH_CaptureSession_AddVideoOutput(captureSession_, videoOutput_);
     if (ret == CAMERA_OK) {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput success.");
+        OH_LOG_INFO(LOG_APP, "OH_CaptureSession_AddVideoOutput success.");
     } else {
         OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddVideoOutput failed. %{public}d.", ret);
     }
@@ -534,7 +534,7 @@ Camera_ErrorCode NDKCamera::AddPhotoOutput()
 {
     Camera_ErrorCode ret = OH_CaptureSession_AddPhotoOutput(captureSession_, photoOutput_);
     if (ret == CAMERA_OK) {
-        OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddPhotoOutput success.");
+        OH_LOG_INFO(LOG_APP, "OH_CaptureSession_AddPhotoOutput success.");
     } else {
         OH_LOG_ERROR(LOG_APP, "OH_CaptureSession_AddPhotoOutput failed. %{public}d.", ret);
     }
