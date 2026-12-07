@@ -21,7 +21,7 @@ let observer: errorManager.UnhandledRejectionObserver = (reason: Error, promise:
   console.error(`未处理的 Promise 拒绝: ${reason.message}`);
 };
 
-// 注册监听（只能在主线程注册）
+// 注册监听（该监听仅对当前线程生效）
 errorManager.on('unhandledRejection', observer);
 
 // 示例：触发未处理的Promise rejection

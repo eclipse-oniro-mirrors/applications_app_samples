@@ -1052,7 +1052,7 @@ interface Point {
   y: number;
 }
 
-// object：非原始类型
+// object：非基本类型
 let point: Point = { x: 1, y: 2 };
 let ref: object = point;
 
@@ -1068,7 +1068,7 @@ if (typeof boxed === 'string') {
 
 // ===== type_alias_basic =====
 // [Start type_alias_basic]
-// 为原始类型起别名，增强语义
+// 为基本类型起别名，增强语义
 type AccountId = number;
 let accountId: AccountId = 1001;
 
@@ -1318,10 +1318,10 @@ interface UserInfo {
 
 let user: UserInfo = { id: 1, name: 'Alice' };
 
-// 向上转型：子类型到超类型，隐式完成
+// 向上转型：子类型到父类型，隐式完成
 let obj: Object = user;
 
-// 向下转型：超类型到子类型，使用as断言
+// 向下转型：父类型到子类型，使用as断言
 let restored: UserInfo = obj as UserInfo;
 console.info(`${restored.name}`); // 'Alice'
 

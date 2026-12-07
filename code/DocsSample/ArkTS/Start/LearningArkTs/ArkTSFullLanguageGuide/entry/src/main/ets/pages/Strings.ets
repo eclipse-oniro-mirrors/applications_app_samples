@@ -338,6 +338,13 @@ let newString: string = sub + ' ArkTS';  // 'HELLO ArkTS'
 let replaced: string = original.replace('Hello', 'Hi');  // 'Hi World'
 // [End substring_operations]
 
+// ===== split_usage =====
+// [Start split_usage]
+// split：按分隔符分割为数组
+let splitParts: string[] = 'one,two,three'.split(',');
+console.info(`${splitParts.join(', ')}`); // 'one, two, three'
+// [End split_usage]
+
 // ===== string_comparison =====
 // [Start string_comparison]
 let str1: string = 'Hello';
@@ -468,14 +475,14 @@ let sameComparison: number = 'a'.localeCompare('a');  // 0（相等）
 
 // ===== string_regex =====
 // [Start string_regex]
-// match：匹配正则（/quick/表示匹配子串'quick'）
+// match：匹配正则（/quick/表示匹配子字符串'quick'）
 let regexText: string = 'The quick brown fox';
 let matches: RegExpMatchArray | null = regexText.match(/quick/);
 
-// search：查找匹配位置（/brown/表示查找子串'brown'首次出现的位置）
+// search：查找匹配位置（/brown/表示查找子字符串'brown'首次出现的位置）
 let regexPos: number = regexText.search(/brown/);  // 10
 
-// replace：正则替换（/fox/表示将被替换的子串'fox'）
+// replace：正则替换（/fox/表示将被替换的子字符串'fox'）
 let regexReplaced: string = regexText.replace(/fox/, 'cat');  // 'The quick brown cat'
 
 // split：正则分割（/\d/表示以单个数字为分隔符）
@@ -544,7 +551,7 @@ if (unicodeCode !== undefined) {
 let unicodeChar: string = String.fromCodePoint(128516);
 console.info(`${unicodeChar}`);  // '😄'
 
-// 按Unicode码点遍历（而非UTF-16编码单元）
+// 按Unicode码点遍历（而非UTF-16代码单元）
 let unicodeText2: string = 'a🎉b';
 for (let uc of unicodeText2) {
   console.info(`${uc}`);  // 依次输出: a, 🎉, b
