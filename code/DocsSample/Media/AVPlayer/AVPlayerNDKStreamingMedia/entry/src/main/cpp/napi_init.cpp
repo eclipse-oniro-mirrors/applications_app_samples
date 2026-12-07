@@ -417,7 +417,7 @@ static napi_value NAPI_Global_Setup(napi_env env, napi_callback_info info) {
         LOG("player %{public}s >> URL source", url);
         LOG("call %{public}s", "OH_AVPlayer_SetURLSource");
         ret = OH_AVPlayer_SetURLSource(player, url);
-        LOG("OH_AVPlayer_SetUrlSource ret:%{public}d", ret);
+        LOG("OH_AVPlayer_SetURLSource ret:%{public}d", ret);
         // [End OH_AVPlayer_SetURLSource]
     }
     // [Start OH_AVPlayer_SetAudioRendererInfo]
