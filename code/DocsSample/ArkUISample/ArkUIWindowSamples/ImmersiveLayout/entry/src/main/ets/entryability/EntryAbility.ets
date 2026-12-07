@@ -66,7 +66,7 @@ export default class EntryAbility extends UIAbility {
       AppStorage.setOrCreate('mainWindow', this.mainWindow);
       await this.mainWindow.setWindowLayoutFullScreen(true);
       this.initSafeArea(this.mainWindow);
-      // 精确避让方案：按需只监听挖孔避让区，回调携带类型和该类型的完整AvoidArea，可精确感知避让区的位置与尺寸
+      // 只监听挖孔避让区，回调携带类型和该类型的完整AvoidArea，可精确感知避让区的位置与尺寸
       this.mainWindow.on('avoidAreaChange', (option) => {
         if (option.type === window.AvoidAreaType.TYPE_CUTOUT) {
           AppStorage.setOrCreate('cutoutAvoidArea', option.area);
@@ -80,7 +80,7 @@ export default class EntryAbility extends UIAbility {
 
   private initSafeArea(win: window.Window): void {
     try {
-      // 按需只获取挖孔避让区，返回完整AvoidArea，保留位置与尺寸
+      // 只获取挖孔避让区，返回完整AvoidArea，保留位置与尺寸
       AppStorage.setOrCreate('cutoutAvoidArea', win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT));
     } catch (err) {
       hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', 'Failed to init safe area. Code: %{public}d, message: %{public}s', err.code, err.message);
