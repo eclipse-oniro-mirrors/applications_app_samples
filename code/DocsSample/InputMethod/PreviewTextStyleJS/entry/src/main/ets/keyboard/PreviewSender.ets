@@ -48,7 +48,7 @@ class PreviewSender {
       underlineStyle: inputMethodEngine.UnderlineStyle.WAVY,
       underlineColor: 0x00FF0000
     };
-    // 省略underlineColor使用编辑框主题色；显式传入0表示黑色。
+    // 省略underlineColor由编辑框处理，默认跟随光标颜色；显式传入0表示黑色。
     try {
       await client.setPreviewTextWithStyle(this.previewText, range, style);
       this.status($r('app.string.preview_displayed'));
