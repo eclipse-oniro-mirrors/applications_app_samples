@@ -42,6 +42,7 @@ export default function abilityTest() {
         expect().assertFail();
       }
       await driver.delayMs(1000);
+      hilog.info(DOMAIN, TAG, BUNDLE + 'StartAbility_001 assert text: Set Topmost');
       await driver.assertComponentExist(ON.text('Set Topmost'));
       done();
       hilog.info(DOMAIN, TAG, BUNDLE + 'StartAbility_001 end');
@@ -56,6 +57,7 @@ export default function abilityTest() {
       let clickBtn = await driver.findComponent(ON.text('Delete'));
       await clickBtn.click();
       await driver.delayMs(1000);
+      hilog.info(DOMAIN, TAG, BUNDLE + 'ShowModalWindow_001 assert text: Are you sure you want to delete this item?');
       await driver.assertComponentExist(ON.text('Are you sure you want to delete this item?'));
       hilog.info(DOMAIN, TAG, BUNDLE + 'ShowModalWindow_001 end');
     })
@@ -69,6 +71,7 @@ export default function abilityTest() {
       let clickBtn = await driver.findComponent(ON.text('Cancel'));
       await clickBtn.click();
       await driver.delayMs(1000);
+      hilog.info(DOMAIN, TAG, BUNDLE + 'CloseModalWindow_001 assert text: Set Topmost');
       await driver.assertComponentExist(ON.text('Set Topmost'));
       hilog.info(DOMAIN, TAG, BUNDLE + 'CloseModalWindow_001 end');
     })
