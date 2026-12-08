@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_video_area]
 // 让视频画面延伸至上下避让区域，播放按钮和进度文字继续按安全区域布局。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct VideoArea {

@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_tabs_area]
 // 用底部Tabs切换路线与收藏，观察页签栏背景如何延伸至系统导航区域。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct TabsArea {

@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_rolling]
 // 将标题栏和输入栏的背景铺到窗口边缘，再切换列表裁剪范围观察上下两端的消息。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 interface TrailMessage {
   id: number;
   text: ResourceStr;

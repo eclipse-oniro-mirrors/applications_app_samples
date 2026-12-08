@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_columns]
 // 在横屏分栏页切换左栏路线图的延伸，观察右栏文字和按钮的位置。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct Columns {

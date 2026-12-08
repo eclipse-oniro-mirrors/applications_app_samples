@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_rotation]
 // 旋转窗口，对比两个方向下路线背景的覆盖范围、卡片位置和内容区尺寸。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct Rotation {
