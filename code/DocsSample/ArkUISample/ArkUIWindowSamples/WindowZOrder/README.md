@@ -8,6 +8,12 @@
 
 2. 实现应用主窗口不被遮挡：通过setWindowTopmost接口，即使打开其它应用，应用主窗口仍然前台显示（需申请ohos.permission.WINDOW_TOPMOST权限，仅在自由窗口状态下生效）。
 
+### 效果预览
+
+| 主窗口 | 模态确认窗口 |
+| ---------------------------------------- | ---------------------------------------- |
+| ![image](screenshots/screenshot_1.jpg) | ![image](screenshots/screenshot_2.jpg) |
+
 ### 使用说明
 
 1. 在PC/2in1设备上运行本示例。
@@ -32,3 +38,32 @@ entry/src/main/
 
 - 模态窗口的创建逻辑在Index页面中，源码参考：[Index.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowZOrder/entry/src/main/ets/pages/Index.ets)
 - 应用主窗口前台显示控制的实现逻辑在Index页面中，源码参考：[Index.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowZOrder/entry/src/main/ets/pages/Index.ets)
+
+### 相关权限
+
+| 权限名 | 权限级别 | 权限说明 |
+| ------ | -------- | -------- |
+| ohos.permission.WINDOW_TOPMOST | system_basic | 允许应用主窗口置顶显示，仅在自由窗口状态下生效。 |
+
+### 依赖
+
+不涉及。
+
+### 约束与限制
+
+1. 本示例仅支持标准系统上运行，建议在PC/2in1设备上验证，支持设备：华为平板、2in1。
+2. 本示例为Stage模型，支持API Version 26及以上版本SDK。
+3. 本示例需要使用DevEco Studio 6.0.0 Release及以上版本才可编译运行。
+4. 主窗口置顶功能仅在自由窗口状态下生效，且需申请ohos.permission.WINDOW_TOPMOST权限。
+
+### 下载
+
+如需单独下载本工程，执行如下命令：
+
+```
+git init
+git config core.sparsecheckout true
+echo code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowZOrder > .git/info/sparse-checkout
+git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
+git pull origin master
+```

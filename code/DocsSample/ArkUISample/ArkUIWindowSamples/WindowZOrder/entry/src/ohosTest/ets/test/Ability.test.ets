@@ -18,9 +18,9 @@ import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
 import AbilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 
-const TAG = '[Sample_CreatSubWindow]';
+const TAG = '[Sample_WindowZOrder]';
 const DOMAIN = 0xFF00
-const BUNDLE = 'CreatSubWindow_';
+const BUNDLE = 'WindowZOrder_';
 
 export default function abilityTest() {
 
@@ -34,43 +34,43 @@ export default function abilityTest() {
       let abilityDelegator = AbilityDelegatorRegistry.getAbilityDelegator();
       try {
         await abilityDelegator.startAbility({
-          bundleName: 'com.example.createsubwindow',
+          bundleName: 'com.example.windowzorder',
           abilityName: 'EntryAbility'
         });
       } catch (exception) {
-        hilog.info(DOMAIN, TAG, BUNDLE + `StartAbility_001 exception = ${JSON.stringify(exception)}`);
+        hilog.error(DOMAIN, TAG, BUNDLE + `StartAbility_001 exception = ${JSON.stringify(exception)}`);
         expect().assertFail();
       }
       await driver.delayMs(1000);
-      await driver.assertComponentExist(ON.text('Hello World'));
+      await driver.assertComponentExist(ON.text('Set Topmost'));
       done();
-      hilog.info(DOMAIN, TAG, BUNDLE + 'StartAbility_001 end')
+      hilog.info(DOMAIN, TAG, BUNDLE + 'StartAbility_001 end');
     })
 
     /**
-     * 点击Hello Window，与主窗交互
+     * 点击Delete按钮，弹出确认删除操作的模态窗口
      */
-    it (BUNDLE + 'CreateWindow_001', 2, async () => {
-      hilog.info(DOMAIN, TAG, BUNDLE + "CreateWindow_001, begin");
+    it(BUNDLE + 'ShowModalWindow_001', 0, async () => {
+      hilog.info(DOMAIN, TAG, BUNDLE + "ShowModalWindow_001, begin");
       let driver = Driver.create();
-      let abilityDelegator = AbilityDelegatorRegistry.getAbilityDelegator();
-      try {
-        await abilityDelegator.startAbility({
-          bundleName: 'com.example.createsubwindow',
-          abilityName: 'EntryAbility'
-        });
-      } catch (exception) {
-        hilog.info(DOMAIN, TAG, BUNDLE + `CreateWindow_001 exception = ${JSON.stringify(exception)}`);
-        expect().assertFail();
-      }
-      await driver.delayMs(1000);
-      await driver.assertComponentExist(ON.text('Hello World'));
-      let clickBtn = await driver.findComponent(ON.text('Hello World'));
+      let clickBtn = await driver.findComponent(ON.text('Delete'));
       await clickBtn.click();
       await driver.delayMs(1000);
+      await driver.assertComponentExist(ON.text('Are you sure you want to delete this item?'));
+      hilog.info(DOMAIN, TAG, BUNDLE + 'ShowModalWindow_001 end');
+    })
 
-
-      hilog.info(DOMAIN, TAG, BUNDLE + `Hello World_001 end`);
+    /**
+     * 点击模态窗口中Cancel按钮，关闭模态窗口，主窗口恢复响应
+     */
+    it(BUNDLE + 'CloseModalWindow_001', 0, async () => {
+      hilog.info(DOMAIN, TAG, BUNDLE + "CloseModalWindow_001, begin");
+      let driver = Driver.create();
+      let clickBtn = await driver.findComponent(ON.text('Cancel'));
+      await clickBtn.click();
+      await driver.delayMs(1000);
+      await driver.assertComponentExist(ON.text('Set Topmost'));
+      hilog.info(DOMAIN, TAG, BUNDLE + 'CloseModalWindow_001 end');
     })
 
   })
