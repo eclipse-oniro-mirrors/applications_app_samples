@@ -13,4 +13,6 @@ include_directories(${NATIVERENDER_ROOT_PATH}
 
 add_library(entry SHARED napi_init.cpp check_high_resolution_image.cpp)
 target_link_libraries(entry PUBLIC libace_napi.z.so)
+// [Start CMakeList.txt]
 target_link_libraries(entry PUBLIC libimage_source.so libimage_common.so)
+// [End CMakeList.txt]

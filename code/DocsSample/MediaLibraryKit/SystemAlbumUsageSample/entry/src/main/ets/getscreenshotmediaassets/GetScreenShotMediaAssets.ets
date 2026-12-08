@@ -16,13 +16,13 @@ import { AbilityConstant, UIAbility, Want, abilityAccessCtrl } from '@kit.Abilit
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { expect } from '@ohos/hypium';
-// [Start get_favorite_object]
+// [Start get_screenshot_media_assets]
 import { dataSharePredicates } from '@kit.ArkData';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 
-// [StartExclude get_favorite_object]
+// [StartExclude get_screenshot_media_assets]
 const DOMAIN = 0x0000;
-// [EndExclude get_favorite_object]
+// [EndExclude get_screenshot_media_assets]
 
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper) {
  let predicates: dataSharePredicates.DataSharePredicates = new dataSharePredicates.DataSharePredicates();
@@ -49,7 +49,7 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper) {
     console.error('screenshot album failed with err: ' + err);
   }
 }
-// [End get_favorite_object]
+// [End get_screenshot_media_assets]
 
 export default class GetScreenShotMediaAssets extends UIAbility {
   async runExample(): Promise<void> {
