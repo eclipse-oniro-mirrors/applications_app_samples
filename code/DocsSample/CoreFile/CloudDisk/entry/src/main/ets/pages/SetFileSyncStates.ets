@@ -14,6 +14,7 @@
  */
 
 import cloudDisk from 'libentry.so';
+import { PromptAction } from '@kit.ArkUI';
 
 @Entry
 @Component
@@ -23,6 +24,52 @@ struct SetFileSyncStates {
   private length: number = 0;
   @State inputItems: Array<FormItem> = [];
   private nextId: number = 1;
+  private promptAction: PromptAction = this.getUIContext().getPromptAction();
+
+  private resStr(res: Resource): string {
+    return getContext(this).resourceManager.getStringSync(res.id);
+  }
+
+  // 错误码与展示文案的映射
+  private errorMap: Record<number, Resource> = {
+    0: $r('app.string.err_0'), 201: $r('app.string.err_201'), 401: $r('app.string.err_401'),
+    801: $r('app.string.err_801'), 34400001: $r('app.string.err_34400001'),
+    34400002: $r('app.string.err_34400002'), 34400003: $r('app.string.err_34400003'),
+    34400004: $r('app.string.err_34400004'), 34400005: $r('app.string.err_34400005'),
+    34400006: $r('app.string.err_34400006'), 34400007: $r('app.string.err_34400007'),
+    34400008: $r('app.string.err_34400008'), 34400010: $r('app.string.err_34400010'),
+    34400014: $r('app.string.err_34400014'), 34400015: $r('app.string.err_34400015'),
+    34400016: $r('app.string.err_34400016'), 34400017: $r('app.string.err_34400017'),
+    34400018: $r('app.string.err_34400018'), 34400019: $r('app.string.err_34400019'),
+    34400020: $r('app.string.err_34400020'), 34400021: $r('app.string.err_34400021'),
+    34400022: $r('app.string.err_34400022'), 34400023: $r('app.string.err_34400023'),
+    34400024: $r('app.string.err_34400024'), 34400033: $r('app.string.err_34400033'),
+  };
+
+  getErrorCodeMsg(code: number): string {
+    const res = this.errorMap[code];
+    if (res) {
+      return this.resStr(res);
+    }
+    return this.resStr($r('app.string.err_unknown')) + code.toString();
+  }
+
+  // 提交后弹窗提示设置结果（成功/失败及错误码原因）
+  showResult(result: number) {
+    if (result === 0) {
+      this.promptAction.showDialog({
+        title: $r('app.string.execute_success'),
+        buttons: [{ text: $r('app.string.confirm'), color: '#000000' }]
+      });
+    } else {
+      this.promptAction.showDialog({
+        title: $r('app.string.execute_failed'),
+        message: this.resStr($r('app.string.error_code_label')) + result.toString() + '\n' +
+          this.resStr($r('app.string.reason_label')) + this.getErrorCodeMsg(result),
+        buttons: [{ text: $r('app.string.confirm'), color: '#000000' }]
+      });
+    }
+  }
   private stateOptions: SelectOption[] = [
     { value: $r('app.string.state_idle') },
     { value: $r('app.string.state_syncing') },
@@ -122,7 +169,8 @@ struct SetFileSyncStates {
             .onClick(() => {
               let syncStates: cloudDisk.FileSyncState[] =
                 this.inputItems.map((item: FormItem): cloudDisk.FileSyncState => item.data);
-              cloudDisk.setFileSyncStates(this.syncFolderPath, this.length, syncStates);
+              let ret: number = cloudDisk.setFileSyncStates(this.syncFolderPath, this.length, syncStates);
+              this.showResult(ret);
             })
             .margin(10)
         }
