@@ -16,6 +16,7 @@
 // [Start safe_area_expand_background]
 // 在同一页面切换纯色和图片背景，观察上下边缘的覆盖范围和前景按钮的位置。
 // 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
+// 图片资源$r('app.media.coast')位于resources/base/media/coast.svg，单独编译请复制或替换为本地图片。
 @Entry
 @Component
 struct Background {

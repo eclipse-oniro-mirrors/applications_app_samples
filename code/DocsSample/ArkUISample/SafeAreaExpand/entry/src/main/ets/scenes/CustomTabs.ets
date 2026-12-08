@@ -16,6 +16,7 @@
 // [Start safe_area_expand_custom_tabs]
 // 在Stack中叠放内容和自定义底部页签栏，让页签栏的背景延伸到窗口底边。
 // 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
+// 图片资源$r('app.media.trail_map')位于resources/base/media/trail_map.svg，单独编译请复制或替换为本地图片。
 @Entry
 @Component
 struct CustomTabs {
