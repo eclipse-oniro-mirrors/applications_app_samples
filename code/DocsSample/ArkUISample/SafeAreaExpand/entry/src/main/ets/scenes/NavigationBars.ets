@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_navigation_bars]
 // 通过Navigation的底部工具栏提供收藏操作，观察工具栏背景与系统导航区域的衔接。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct NavigationBars {

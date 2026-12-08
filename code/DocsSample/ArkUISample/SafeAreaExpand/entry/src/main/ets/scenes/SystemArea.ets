@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_system_area]
 // 切换渐变装饰层的上下延伸，观察背景覆盖范围和居中按钮的位置。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 @Entry
 @Component
 struct SystemArea {
