@@ -35,11 +35,11 @@ struct Index {
       Row({space:2} as RowOptions) {
         Button('CreateKvManager').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-            kvStore.CreateKvManager();
+            kvStore.createKvManager();
           })
         Button('GetKvStore').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.GetKvStore();
+          kvStore.getKvStore();
         })
       }
       .justifyContent(FlexAlign.Center)
@@ -50,11 +50,11 @@ struct Index {
       Row({space:2} as RowOptions) {
         Button('Put').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Put();
+          kvStore.put();
         })
         Button('Get').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Get();
+          kvStore.get();
         })
       }
       .justifyContent(FlexAlign.Center)
@@ -65,11 +65,11 @@ struct Index {
       Row({space:2} as RowOptions) {
         Button('Delete').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Delete();
+          kvStore.delete();
         })
         Button('Backup').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Backup();
+          kvStore.backup();
         })
       }
       .justifyContent(FlexAlign.Center)
@@ -80,11 +80,11 @@ struct Index {
       Row({space:2} as RowOptions) {
         Button('Restore').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Restore();
+          kvStore.restore();
         })
         Button('DeleteBackup').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.DeleteBackup();
+          kvStore.deleteBackup();
         })
       }
       .justifyContent(FlexAlign.Center)
@@ -95,11 +95,11 @@ struct Index {
       Row({space:2} as RowOptions) {
         Button('CloseKvStore').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.CloseKVStore();
+          kvStore.closeKVStore();
         })
         Button('DeleteKvStore').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.DeleteKvStore();
+          kvStore.deleteKVStore();
         })
       }
       .justifyContent(FlexAlign.Center)
@@ -110,11 +110,11 @@ struct Index {
       Row({space:2} as RowOptions){
         Button('Sync').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.Sync();
+          kvStore.sync();
         })
         Button('On').fontSize(10).fontWeight(FontWeight.Normal).type(ButtonType.Capsule).margin({} as Margin).width('50%').height('100%')
           .onClick(() => {
-          kvStore.On();
+          kvStore.on();
         })
         Column().width('33%').height('100%')
       }
