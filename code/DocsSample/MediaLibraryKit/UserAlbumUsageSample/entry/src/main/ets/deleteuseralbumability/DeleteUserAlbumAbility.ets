@@ -20,13 +20,13 @@ import { expect } from '@ohos/hypium';
 // Before running this test case if it does not exist already
 // you'll need to create a user album named 'test'
 
-// [Start get_user_album]
+// [Start delete_user_album]
 import { dataSharePredicates } from '@kit.ArkData';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 
-// [StartExclude get_user_album]
+// [StartExclude delete_user_album]
 const DOMAIN = 0x0000;
-// [EndExclude get_user_album]
+// [EndExclude delete_user_album]
 
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, context: Context) {
   let predicates: dataSharePredicates.DataSharePredicates = new dataSharePredicates.DataSharePredicates();
@@ -52,7 +52,7 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, cont
     console.error('deleteAlbums failed with err: ' + err);
   }
 }
-// [End get_user_album]
+// [End delete_user_album]
 
 export default class DeleteUserAlbumAbility extends UIAbility {
   async runExample(): Promise<void> {

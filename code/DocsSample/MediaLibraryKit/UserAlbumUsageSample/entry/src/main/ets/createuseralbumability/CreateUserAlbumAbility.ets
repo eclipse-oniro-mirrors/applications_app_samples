@@ -20,12 +20,12 @@ import { expect } from '@ohos/hypium';
 // Before running this test case if it does not exist already
 // you'll need to create a user album named 'test'
 
-// [Start get_user_album]
+// [Start create_user_album]
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 
-// [StartExclude get_user_album]
+// [StartExclude create_user_album]
 const DOMAIN = 0x0000;
-// [EndExclude get_user_album]
+// [EndExclude create_user_album]
 
 async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, context: Context) {
   try {
@@ -39,7 +39,7 @@ async function example(phAccessHelper: photoAccessHelper.PhotoAccessHelper, cont
     console.error('create album failed with err: ' + err);
   }
 }
-// [End get_user_album]
+// [End create_user_album]
 
 export default class CreateUserAlbumAbility extends UIAbility {
   async runExample(): Promise<void> {
