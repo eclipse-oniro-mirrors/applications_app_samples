@@ -924,6 +924,61 @@ static napi_value GetSyncFolderChanges(napi_env env, napi_callback_info info)
 // [End get_sync_folder_changes]
 
 // ============================================================================
+// 辅助函数：set/getFileSyncStates的入参解析、日志与NAPI侧内存释放
+// （从函数体抽出以控制函数行数，G.FUD.06）
+// ============================================================================
+
+// 解析setFileSyncStates的JS入参：同步根路径、数组长度与文件同步状态数组
+static bool ParseSetFileSyncStatesArgs(napi_env env, napi_callback_info info, char** path,
+    uint64_t* length, CloudDisk_FileSyncState** fileSyncStates, size_t* arraySize)
+{
+    // 参数索引：同步根路径、状态数组长度、文件同步状态数组
+    enum ArgIndex {
+        ARG_SYNC_PATH = 0,
+        ARG_LENGTH = 1,
+        ARG_STATE_ARRAY = 2,
+    };
+    size_t argc = 3;
+    napi_value args[3] = {nullptr};
+    GetArgs(env, info, argc, args);
+
+    *path = GetStringParam(env, args[ARG_SYNC_PATH]);
+    if (*path == nullptr) {
+        LOGE("SetFileSyncStates path is empty.");
+        return false;
+    }
+    *length = static_cast<uint64_t>(GetNumberParam(env, args[ARG_LENGTH]));
+    // 把JS数组转换为C结构体数组（内部new内存，用后需free）
+    ConvertToFileSyncStates(env, args[ARG_STATE_ARRAY], fileSyncStates, arraySize);
+    return true;
+}
+
+// 释放setFileSyncStates入参转换过程中申请的NAPI侧内存
+static void ReleaseFileSyncStatesArray(CloudDisk_FileSyncState* fileSyncStates, size_t arraySize)
+{
+    if (fileSyncStates == nullptr) {
+        return;
+    }
+    for (size_t i = 0; i < arraySize; i++) {
+        free(fileSyncStates[i].filePathInfo.value);
+    }
+    free(fileSyncStates);
+}
+
+// 打印设置失败的文件项（路径 + 错误原因），便于问题定位
+static void LogFailedLists(const CloudDisk_FailedList* failedLists, size_t failedCount)
+{
+    if (failedCount == 0 || failedLists == nullptr) {
+        return;
+    }
+    for (size_t i = 0; i < failedCount; i++) {
+        LOGE("  failed[%{public}zu]: path=%{public}s, reason=%{public}d.",
+             i, failedLists[i].pathInfo.value ? failedLists[i].pathInfo.value : "(null)",
+             failedLists[i].errorReason);
+    }
+}
+
+// ============================================================================
 // 11. setFileSyncStates(path: string, length: number, states[]): number
 //     批量设置文件同步状态（如云侧删除标记、本地删除标记等）。
 //     OH_CloudDisk_SetFileSyncStates(const CloudDisk_SyncFolderPath syncFolderPath,
@@ -933,37 +988,20 @@ static napi_value GetSyncFolderChanges(napi_env env, napi_callback_info info)
 // [Start set_file_sync_states]
 static napi_value SetFileSyncStates(napi_env env, napi_callback_info info)
 {
-    size_t argc = 3;
-    napi_value args[3] = {nullptr};
-    GetArgs(env, info, argc, args);
-
-    // SetFileSyncStates参数索引定义
-    enum ArgIndex {
-        ARG_SYNC_PATH = 0,
-        ARG_LENGTH = 1,
-        ARG_STATE_ARRAY = 2,
-    };
-
-    // 解析入参：同步根路径、状态数组长度、文件同步状态数组
-    char* path = GetStringParam(env, args[ARG_SYNC_PATH]);
-    if (!path) {
-        LOGE("SetFileSyncStates path is empty.");
+    char* path = nullptr;
+    uint64_t length = 0;
+    CloudDisk_FileSyncState* fileSyncStates = nullptr;
+    size_t arraySize = 0;
+    if (!ParseSetFileSyncStatesArgs(env, info, &path, &length, &fileSyncStates, &arraySize)) {
         napi_value result;
         napi_create_int32(env, CLOUD_DISK_INVALID_ARG, &result);
         return result;
     }
-    uint64_t length = static_cast<uint64_t>(GetNumberParam(env, args[ARG_LENGTH]));
-
-    // 把JS数组转换为C结构体数组（内部new内存，用后需free）
-    CloudDisk_FileSyncState* fileSyncStates = nullptr;
-    size_t arraySize = 0;
-    ConvertToFileSyncStates(env, args[ARG_STATE_ARRAY], &fileSyncStates, &arraySize);
 
     // 批量设置同步状态，失败项会写入failedLists（路径 + 失败原因）
     CloudDisk_FailedList* failedLists = nullptr;
     size_t failedCount = 0;
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(path);
-
     // [StartExclude set_file_sync_states]
     LOGW("OH_CloudDisk_SetFileSyncStates path: %{public}s, length: %{public}llu.", path, (unsigned long long)length);
     // [EndExclude set_file_sync_states]
@@ -976,21 +1014,10 @@ static napi_value SetFileSyncStates(napi_env env, napi_callback_info info)
     }
 
     // 打印失败项（路径 + 错误原因），便于问题定位
-    if (failedCount != 0 && failedLists) {
-        for (size_t i = 0; i < failedCount; i++) {
-            LOGE("  failed[%{public}zu]: path=%{public}s, reason=%{public}d.",
-                 i, failedLists[i].pathInfo.value ? failedLists[i].pathInfo.value : "(null)",
-                 failedLists[i].errorReason);
-        }
-    }
+    LogFailedLists(failedLists, failedCount);
 
     // 释放转换过程中申请的内存
-    if (fileSyncStates) {
-        for (size_t i = 0; i < arraySize; i++) {
-            free(fileSyncStates[i].filePathInfo.value);
-        }
-        free(fileSyncStates);
-    }
+    ReleaseFileSyncStatesArray(fileSyncStates, arraySize);
     // 释放网盘服务返回的失败列表：先释放每个元素内部的路径字符串，再释放数组本身
     if (failedLists) {
         for (size_t i = 0; i < failedCount; i++) {
@@ -1006,6 +1033,55 @@ static napi_value SetFileSyncStates(napi_env env, napi_callback_info info)
 }
 // [End set_file_sync_states]
 
+// 解析getFileSyncStates的JS入参：同步根路径、路径数量与文件相对路径数组
+static bool ParseGetFileSyncStatesArgs(napi_env env, napi_callback_info info, char** path,
+    uint64_t* length, CloudDisk_PathInfo** paths, size_t* arraySize)
+{
+    // 参数索引：同步根路径、路径数量、文件相对路径数组
+    enum ArgIndex {
+        ARG_SYNC_PATH = 0,
+        ARG_LENGTH = 1,
+        ARG_PATH_ARRAY = 2,
+    };
+    size_t argc = 3;
+    napi_value args[3] = {nullptr};
+    GetArgs(env, info, argc, args);
+
+    *path = GetStringParam(env, args[ARG_SYNC_PATH]);
+    if (*path == nullptr) {
+        LOGE("GetFileSyncStates path is empty.");
+        return false;
+    }
+    *length = static_cast<uint64_t>(GetNumberParam(env, args[ARG_LENGTH]));
+    // 把JS路径数组转换为C结构体数组（内部new内存，用后需释放）
+    ConvertToPathInfos(env, args[ARG_PATH_ARRAY], paths, arraySize);
+    return true;
+}
+
+// 把查询结果数组转换为JS数组（每个元素为一个结果对象）
+static napi_value ParseNapiResultListArray(napi_env env, CloudDisk_ResultList* resultLists, size_t resultCount)
+{
+    napi_value jsArray;
+    napi_create_array_with_length(env, resultCount, &jsArray);
+    for (size_t i = 0; i < resultCount; i++) {
+        napi_value resultValue = ParseNapiResultList(env, &resultLists[i]);
+        napi_set_element(env, jsArray, i, resultValue);
+    }
+    return jsArray;
+}
+
+// 释放getFileSyncStates入参转换过程中申请的NAPI侧内存（含入参路径字符串）
+static void ReleaseGetFileSyncStatesInputs(CloudDisk_PathInfo* paths, size_t arraySize, char* path)
+{
+    if (paths != nullptr) {
+        for (size_t i = 0; i < arraySize; i++) {
+            free(paths[i].value);
+        }
+        free(paths);
+    }
+    delete[] path;
+}
+
 // ============================================================================
 // 12. getFileSyncStates(path: string, length: number, paths[]): ResultList[]
 //     批量查询文件的同步状态。
@@ -1016,37 +1092,20 @@ static napi_value SetFileSyncStates(napi_env env, napi_callback_info info)
 // [Start get_file_sync_states]
 static napi_value GetFileSyncStates(napi_env env, napi_callback_info info)
 {
-    size_t argc = 3;
-    napi_value args[3] = {nullptr};
-    GetArgs(env, info, argc, args);
-
-    // GetFileSyncStates参数索引定义
-    enum ArgIndex {
-        ARG_SYNC_PATH = 0,
-        ARG_LENGTH = 1,
-        ARG_PATH_ARRAY = 2,
-    };
-
-    // 解析入参：同步根路径、路径数量、文件相对路径数组
-    char* path = GetStringParam(env, args[ARG_SYNC_PATH]);
-    if (!path) {
-        LOGE("GetFileSyncStates path is empty.");
+    char* path = nullptr;
+    uint64_t length = 0;
+    CloudDisk_PathInfo* paths = nullptr;
+    size_t arraySize = 0;
+    if (!ParseGetFileSyncStatesArgs(env, info, &path, &length, &paths, &arraySize)) {
         napi_value nullVal;
         napi_get_null(env, &nullVal);
         return nullVal;
     }
-    uint64_t length = static_cast<uint64_t>(GetNumberParam(env, args[ARG_LENGTH]));
-
-    // 把JS路径数组转换为C结构体数组（内部new内存，用后需释放）
-    CloudDisk_PathInfo* paths = nullptr;
-    size_t arraySize = 0;
-    ConvertToPathInfos(env, args[ARG_PATH_ARRAY], &paths, &arraySize);
 
     // 批量查询，返回每个文件的状态结果列表
     CloudDisk_ResultList* resultLists = nullptr;
     size_t resultCount = 0;
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(path);
-
     // [StartExclude get_file_sync_states]
     LOGW("OH_CloudDisk_GetFileSyncStates path: %{public}s, length: %{public}llu.", path, (unsigned long long)length);
     // [EndExclude get_file_sync_states]
@@ -1057,22 +1116,16 @@ static napi_value GetFileSyncStates(napi_env env, napi_callback_info info)
         LOGI("OH_CloudDisk_GetFileSyncStates success, resultCount: %{public}zu.", resultCount);
     }
 
-    delete[] path;
-
-    // 失败或无结果时返回null
+    // 失败或无结果时返回null（入参转换内存仍需释放）
     if (ret != CLOUD_DISK_OK || resultCount == 0 || !resultLists) {
+        ReleaseGetFileSyncStatesInputs(paths, arraySize, path);
         napi_value nullVal;
         napi_get_null(env, &nullVal);
         return nullVal;
     }
 
     // 把每个查询结果转换为JS对象并放入数组返回
-    napi_value jsArray;
-    napi_create_array_with_length(env, resultCount, &jsArray);
-    for (size_t i = 0; i < resultCount; i++) {
-        napi_value resultValue = ParseNapiResultList(env, &resultLists[i]);
-        napi_set_element(env, jsArray, i, resultValue);
-    }
+    napi_value jsArray = ParseNapiResultListArray(env, resultLists, resultCount);
 
     // 释放网盘服务返回的查询结果：先释放每个元素内部的路径字符串，再释放数组本身
     if (resultLists) {
@@ -1081,14 +1134,8 @@ static napi_value GetFileSyncStates(napi_env env, napi_callback_info info)
         }
         delete[] resultLists;
     }
-
-    // 释放转换过程中申请的内存
-    if (paths) {
-        for (size_t i = 0; i < arraySize; i++) {
-            free(paths[i].value);
-        }
-        free(paths);
-    }
+    // 释放转换过程中申请的内存（含入参路径字符串）
+    ReleaseGetFileSyncStatesInputs(paths, arraySize, path);
 
     return jsArray;
 }
