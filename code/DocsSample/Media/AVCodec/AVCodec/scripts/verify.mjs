@@ -83,7 +83,7 @@ async function nativeTarget(name, sources, compiler, flags, binaryDirectory) {
   const binary = linuxPath(path.join(binaryDirectory, name));
   const definitions = name === 'VideoEncoderBufferTest' ? ['-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID'] : [];
   if (name === 'VideoDecoderTrackFormatTest') {
-    definitions.push('-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM', '-Wl,--wrap=dlsym');
+    definitions.push('-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM');
   }
   const compile = [...flags, ...definitions, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
     ...sources.map(file => linuxPath(path.join(source, file))), '-o', binary];
@@ -196,7 +196,8 @@ async function device() {
 async function media() {
   await verifyDeviceMedia({ root, output, sdk: required(sdk, '--sdk or OHOS_SDK_HOME'),
     mediaDir: required(option('--media-dir', ''), '--media-dir'),
-    filename: option('--media-case', ''), target: option('--media-target', '') });
+    filename: option('--media-case', ''), target: option('--media-target', ''),
+    planPath: option('--media-plan', '') });
 }
 
 try {

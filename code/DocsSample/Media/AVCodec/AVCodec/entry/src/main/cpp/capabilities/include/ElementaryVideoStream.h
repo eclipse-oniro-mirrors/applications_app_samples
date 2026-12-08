@@ -22,7 +22,7 @@
 
 class ElementaryVideoStream {
 public:
-    enum class Codec { MPEG2, MPEG4_PART2 };
+    enum class Codec { MPEG2, MPEG4_PART2, AVC, HEVC };
 
     virtual ~ElementaryVideoStream() = default;
 

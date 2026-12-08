@@ -56,9 +56,14 @@
     "capabilities/demuxer.cpp",
     "capabilities/AviAudioTiming.cpp",
     "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp",
     "capabilities/Mpeg2ElementaryStream.cpp",
     "capabilities/Mpeg4ElementaryStream.cpp",
     "capabilities/video_decoder.cpp"
+  ],
+  "AnnexBVideoStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp"
   ],
   "Mpeg2ElementaryStreamTest": [
     "capabilities/ElementaryVideoStream.cpp",

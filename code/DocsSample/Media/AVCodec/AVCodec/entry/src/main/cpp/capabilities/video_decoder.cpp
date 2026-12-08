@@ -18,7 +18,6 @@
 
 #include <chrono>
 #include <cstring>
-#include <dlfcn.h>
 
 #undef LOG_TAG
 #define LOG_TAG "VideoDecoder"
@@ -212,14 +211,7 @@ int32_t VideoDecoder::SetCallback(CodecUserData *codecUserData)
 int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
 {
 #ifdef AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM
-    using RegisterReclaimCallback = OH_AVErrCode (*)(OH_AVCodec *, decltype(&SampleCallback::OnReclaim), void *);
-    // 26.1.0之前的系统没有此符号，动态查询可继续使用旧版SDK和设备运行示例。
-    const auto registerCallback = reinterpret_cast<RegisterReclaimCallback>(
-        dlsym(RTLD_DEFAULT, "OH_VideoDecoder_RegisterReclaimCallback"));
-    if (registerCallback == nullptr) {
-        return AV_ERR_OK;
-    }
-    const int32_t ret = registerCallback(decoder_, SampleCallback::OnReclaim, codecUserData);
+    const int32_t ret = OH_VideoDecoder_RegisterReclaimCallback(decoder_, SampleCallback::OnReclaim, codecUserData);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret, "Register decoder reclaim callback failed, ret: %{public}d", ret);
     AVCODEC_SAMPLE_LOGI("Video decoder reclaim callback registered");
 #else
@@ -419,7 +411,8 @@ OH_AVBuffer *VideoDecoder::GetOutputBuffer(uint32_t bufferIndex)
 }
 
 // [Start decoder_sync_get_outputbuffer]
-int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs,
+    const OutputFormatCallback &onFormatChanged)
 {
     info.buffer = nullptr;
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null.");
@@ -463,6 +456,9 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
              */
             CHECK_AND_RETURN_RET_LOG(getIntRet, AVCODEC_SAMPLE_ERR_ERROR, "Decoder get int value failed.");
             AVCODEC_SAMPLE_LOGI("Stream Changed. Width: %{public}i, height: %{public}i", width, height);
+            if (onFormatChanged) {
+                onFormatChanged(format.get());
+            }
         } else {
             AVCODEC_SAMPLE_LOGE("Query output buffer failed, ret: %{public}d", ret);
             return AVCODEC_SAMPLE_ERR_ERROR;

@@ -56,9 +56,53 @@ export function readMediaResult(log, fixture, repeat = false) {
   return repeat ? { rounds } : rounds[0];
 }
 
-function selectFixtures(directory, filename) {
+export function parseMediaPlan(source) {
+  const plan = JSON.parse(source);
+  if (plan?.version !== 1 || !Array.isArray(plan.cases) || plan.cases.length === 0) {
+    throw new Error('Expected a version 1 media plan with at least one case');
+  }
+  const files = new Set();
+  for (const fixture of plan.cases) {
+    if (!fixture || typeof fixture.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(fixture.file) ||
+        fixture.file.includes('..') || files.has(fixture.file) || !Array.isArray(fixture.runs) ||
+        fixture.runs.length === 0) {
+      throw new Error('Invalid or duplicate media plan file');
+    }
+    files.add(fixture.file);
+    const modesSeen = new Set();
+    for (const run of fixture.runs) {
+      if (!run || !['sync', 'async'].includes(run.scheduling) || !['surface', 'buffer'].includes(run.output)) {
+        throw new Error('Invalid media plan mode for ' + fixture.file);
+      }
+      const mode = run.scheduling + ':' + run.output;
+      if (modesSeen.has(mode)) { throw new Error('Duplicate media plan mode for ' + fixture.file); }
+      modesSeen.add(mode);
+      validateExpectation(run.expected, fixture.file);
+    }
+  }
+  return plan.cases;
+}
+
+function validateExpectation(expected, file) {
+  if (expected?.outcome === 'unsupported') {
+    if (typeof expected.stage !== 'string' || !/^decoder[.]/.test(expected.stage) ||
+        !Number.isInteger(expected.code) || expected.code === 0) {
+      throw new Error('Expected a decoder stage and nonzero code for an unsupported case: ' + file);
+    }
+    return;
+  }
+  if (expected?.outcome !== 'completed' || !Number.isSafeInteger(expected.frames) || expected.frames <= 0 ||
+      (expected.tailUs !== undefined && (!Number.isSafeInteger(expected.tailUs) || expected.tailUs < 0)) ||
+      (expected.layouts !== undefined && (!Array.isArray(expected.layouts) || expected.layouts.length === 0 ||
+        !expected.layouts.every(layout => typeof layout === 'string' && /^[1-9][0-9]*x[1-9][0-9]*$/.test(layout))))) {
+    throw new Error('Invalid expected frame count, timestamp or layout for ' + file);
+  }
+}
+
+function selectFixtures(directory, filename, planPath) {
+  const fixtures = planPath ? parseMediaPlan(readFileSync(planPath, 'utf8')) : cases;
   const names = filename ? new Set(filename.split(',')) : undefined;
-  const selected = names ? cases.filter(item => names.has(item.file)) : cases;
+  const selected = names ? fixtures.filter(item => names.has(item.file)) : fixtures;
   if (names && selected.length !== names.size) { throw new Error('Unknown media fixture in: ' + filename); }
   for (const item of selected) {
     const source = path.join(directory, item.file);
@@ -109,7 +153,29 @@ async function archiveCodecLogs(hdc, label, output, failure, limit) {
   }
 }
 
-async function runFixture(hdc, directory, remote, fixture, mode, report, repeat = false) {
+export function matchUnsupported(log, expected) {
+  const exit = log.match(finishedLine)?.[2];
+  const failure = log.match(/failure_stage=([^\s]+) failure_code=(-?\d+)/);
+  return exit === '1' && failure?.[1] === expected.stage && Number(failure[2]) === expected.code;
+}
+
+async function observedLayouts(hdc, label, output) {
+  const first = Number(output.match(startedLine)?.[1]);
+  const last = Number(output.match(finishedLine)?.[1]);
+  const log = await hdc(['shell', 'hilog', '-x', '-v', 'epoch', '-T', 'samplePlayer,sampleCallback'],
+    label + '-layouts', toolTimeoutMs, true);
+  const layouts = [];
+  for (const line of readFileSync(log, 'utf8').split(/\r?\n/)) {
+    const result = line.match(/^(\d+\.\d+).*\/DevicePlaybackProbe\/.*(?:Video output layout|Format changed): (\d+)\*(\d+)/);
+    if (result && Number(result[1]) >= first && Number(result[1]) <= last) {
+      const layout = result[2] + 'x' + result[3];
+      if (layouts.at(-1) !== layout) { layouts.push(layout); }
+    }
+  }
+  return layouts;
+}
+
+async function runFixture(hdc, directory, remote, fixture, mode, report, repeat = false, expected = fixture) {
   const [sync, surface] = mode;
   const label = fixture.file + '-' + sync + '-' + surface + (repeat ? '-replay' : '');
   const limit = devicePlaybackLimitSeconds * (repeat ? replayRounds : 1);
@@ -124,10 +190,25 @@ async function runFixture(hdc, directory, remote, fixture, mode, report, repeat 
     await hdc(['shell', command], label, (limit + 10) * 1000);
     output = readFileSync(logPath, 'utf8');
     const exit = output.match(finishedLine)?.[2];
+    if (expected.outcome === 'unsupported') {
+      if (!matchUnsupported(output, expected)) {
+        throw new Error('Expected ' + expected.stage + ' with code ' + expected.code);
+      }
+      report.cases.push({ case: label, pass: true, outcome: 'unsupported', log: logName,
+        failureStage: expected.stage, failureCode: expected.code });
+      return;
+    }
     if (exit !== '0') {
       throw new Error(exit === undefined ? 'Missing device exit status' : 'Playback probe exited with ' + exit);
     }
-    report.cases.push({ case: label, pass: true, log: logName, ...readMediaResult(output, fixture, repeat) });
+    const metrics = readMediaResult(output, expected, repeat);
+    const layouts = expected.layouts ? await observedLayouts(hdc, label, output) : undefined;
+    if (layouts && JSON.stringify(layouts) !== JSON.stringify(expected.layouts)) {
+      throw new Error('Observed output layouts: ' + layouts.join(', '));
+    }
+    const diagnostics = [...output.matchAll(/^MEDIA_DIAGNOSTICS first_frame_us=(-?\d+) decoder=(.*)\r?$/gm)]
+      .map(row => ({ firstFrameUs: Number(row[1]) < 0 ? null : Number(row[1]), decoder: row[2].trim() }));
+    report.cases.push({ case: label, pass: true, outcome: 'completed', log: logName, ...metrics, layouts, diagnostics });
   } catch (error) {
     if (!output && existsSync(logPath)) {
       output = readFileSync(logPath, 'utf8');
@@ -137,6 +218,21 @@ async function runFixture(hdc, directory, remote, fixture, mode, report, repeat 
       failureCode: result ? Number(result[2]) : undefined, detail: error.message };
     await archiveCodecLogs(hdc, label, output, failure, limit);
     report.cases.push(failure);
+  }
+}
+
+async function runMediaModes(hdc, directory, remote, fixture, report) {
+  if (fixture.runs) {
+    for (const run of fixture.runs) {
+      await runFixture(hdc, directory, remote, fixture, [run.scheduling, run.output], report, false, run.expected);
+    }
+    return;
+  }
+  for (const mode of modes) {
+    await runFixture(hdc, directory, remote, fixture, mode, report);
+  }
+  if (fixture.file === replayFixture) {
+    await runFixture(hdc, directory, remote, fixture, modes[0], report, true);
   }
 }
 
@@ -156,8 +252,8 @@ async function stagePlayerLibraries(root, sdk, libraries, directory) {
   return { sha256, buildId: buildId ?? null };
 }
 
-export async function verifyDeviceMedia({ root, sdk, output, mediaDir, filename, target }) {
-  const fixtures = selectFixtures(mediaDir, filename);
+export async function verifyDeviceMedia({ root, sdk, output, mediaDir, filename, target, planPath }) {
+  const fixtures = selectFixtures(mediaDir, filename, planPath);
   const directories = path.join(output, 'device-media');
   mkdirSync(directories, { recursive: true });
   const directory = mkdtempSync(path.join(directories, 'run-'));
@@ -189,12 +285,7 @@ export async function verifyDeviceMedia({ root, sdk, output, mediaDir, filename,
     for (const fixture of fixtures) {
       const localFile = path.join(mediaDir, fixture.file);
       await hdc(['file', 'send', localFile, remote + '/' + fixture.file], 'send-' + fixture.file);
-      for (const mode of modes) {
-        await runFixture(hdc, directory, remote, fixture, mode, report);
-      }
-      if (fixture.file === replayFixture) {
-        await runFixture(hdc, directory, remote, fixture, modes[0], report, true);
-      }
+      await runMediaModes(hdc, directory, remote, fixture, report);
     }
   } finally {
     writeFileSync(path.join(directory, 'result.json'), JSON.stringify(report, null, 2) + '\n');

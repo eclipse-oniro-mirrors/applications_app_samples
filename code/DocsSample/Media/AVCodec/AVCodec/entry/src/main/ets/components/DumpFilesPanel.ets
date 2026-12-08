@@ -24,6 +24,7 @@ import recorder from 'librecorder.so';
 export struct DumpFilesPanel {
   @Prop @Watch('syncPolicy') policyRevision: number = 0;
   onPolicyChanged: () => void = (): void => {};
+  public onPlayDump: (path: string) => void = (_path: string): void => {};
   @State private sessions: DumpSessionEntry[] = [];
   @State private expandedSession: string = '';
   @State private totalBytes: number = 0;
@@ -202,6 +203,18 @@ export struct DumpFilesPanel {
                   .fontSize(11).layoutWeight(1).maxLines(3)
                 Button(LocalizedText.get($r('app.string.action_export'))).fontSize(11).enabled(!this.busy)
                   .onClick((): void => { void this.exportEntry(entry); })
+                if (/\.h26[45]$/.test(entry.name)) {
+                  Button($r('app.string.dump_play_bitstream'))
+                    .fontSize(11)
+                    .enabled(!this.busy)
+                    .onClick((): void => {
+                      if (recorder.getDiagnostics().active || MediaFileActivity.isCleanupUnconfirmed()) {
+                        this.notice = LocalizedText.get($r('app.string.dump_media_busy'));
+                        return;
+                      }
+                      this.onPlayDump(entry.path);
+                    })
+                }
               }.width('100%')
             }, (entry: DumpFileEntry): string => entry.path)
           }

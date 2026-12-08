@@ -389,9 +389,20 @@ void Player::InitVideoOutputContext()
     if (!videoDecContext_->isDecFirstFrame) {
         return;
     }
-    OH_AVFormat *format = videoDecoder_->GetOutputDescription();
+    auto format = std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)>(
+        videoDecoder_->GetOutputDescription(), OH_AVFormat_Destroy);
+    UpdateVideoOutputLayout(format.get(), false);
+}
+
+void Player::UpdateVideoOutputLayout(OH_AVFormat *format, bool formatChanged)
+{
     std::unique_lock<std::shared_mutex> codecLock(videoDecContext_->codecMutex);
     if (format != nullptr) {
+        if (formatChanged) {
+            // 新格式缺少跨距时按当前尺寸推导，避免沿用上一种布局。
+            videoDecContext_->widthStride = 0;
+            videoDecContext_->heightStride = 0;
+        }
         OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_WIDTH, &videoDecContext_->width);
         OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_HEIGHT, &videoDecContext_->height);
         OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_STRIDE, &videoDecContext_->widthStride);
@@ -400,10 +411,9 @@ void Player::InitVideoOutputContext()
         if (OH_AVFormat_GetIntValue(format, OH_MD_KEY_PIXEL_FORMAT, &pixelFormat)) {
             videoDecContext_->outputPixelFormat = static_cast<OH_AVPixelFormat>(pixelFormat);
         }
-        OH_AVFormat_Destroy(format);
     }
     videoDecContext_->isDecFirstFrame = false;
-    AVCODEC_SAMPLE_LOGI("Initial video output: %{public}d*%{public}d, stride: %{public}d*%{public}d, "
+    AVCODEC_SAMPLE_LOGI("Video output layout: %{public}d*%{public}d, stride: %{public}d*%{public}d, "
         "pixel format: %{public}d", videoDecContext_->width, videoDecContext_->height,
         videoDecContext_->widthStride, videoDecContext_->heightStride, videoDecContext_->outputPixelFormat);
 }
@@ -444,6 +454,9 @@ void Player::VideoDecOutputSyncThread()
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
     VideoFramePacer pacer(sampleInfo_.video.frameRate);
     bool reachedEos = false;
+    const VideoDecoder::OutputFormatCallback onFormatChanged = [this](OH_AVFormat *format) {
+        UpdateVideoOutputLayout(format, true);
+    };
     // [Start decoder_sync_output_buffer]
     while (isStarted_) {
         // [StartExclude decoder_sync_output_buffer]
@@ -451,7 +464,7 @@ void Player::VideoDecOutputSyncThread()
         CHECK_AND_BREAK_LOG(isStarted_, "VD Decoder output thread out");
         // [EndExclude decoder_sync_output_buffer]
         CodecBufferInfo bufferInfo;
-        const int32_t ret = videoDecoder_->GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
+        const int32_t ret = videoDecoder_->GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US, onFormatChanged);
         if (!isStarted_) {
             // 停止或Seek结束本轮输出，Buffer由后续Destroy或Flush统一回收。
             break;

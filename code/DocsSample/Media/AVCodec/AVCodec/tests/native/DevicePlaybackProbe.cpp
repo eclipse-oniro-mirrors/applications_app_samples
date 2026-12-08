@@ -114,6 +114,19 @@ bool RunPlayback(Player &player, SampleInfo &config, ProbeCompletion &completion
     return completed;
 }
 
+void ReportDecoder(const PlaybackDiagnosticsInfo &diagnostics)
+{
+    int64_t firstFrame = -1;
+    for (const auto &event : diagnostics.events) {
+        if (event.stage == "video.first.submit") {
+            firstFrame = event.elapsedUs;
+            break;
+        }
+    }
+    std::printf("MEDIA_DIAGNOSTICS first_frame_us=%" PRId64 " decoder=%s\n", firstFrame,
+        diagnostics.observedConfiguration.c_str());
+}
+
 bool ProbeRound(Player &player, SampleInfo &config, ProbeCompletion &completion, OH_NativeImage *image, int round)
 {
     const auto frames = std::make_shared<ProbeFrameCount>();
@@ -128,6 +141,7 @@ bool ProbeRound(Player &player, SampleInfo &config, ProbeCompletion &completion,
         " position_us=%" PRId64 " dropped=%" PRIu64 " audio=%" PRIu64 " software_fallback=%d\n",
         round, completed, info.videoOutputFrames, info.videoRenderedFrames, frames->acquired, info.positionUs,
         info.videoDroppedFrames, info.audioOutputBuffers, info.softwareDecoderFallbackUsed);
+    ReportDecoder(info.diagnostics);
     return completed && frames->acquired > 0;
 }
 

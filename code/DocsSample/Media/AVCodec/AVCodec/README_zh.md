@@ -16,7 +16,7 @@
 
 ### 快速上手
 
-1. 下载后，在 DevEco Studio 中打开 `code/DocsSample/Media/AVCodec/AVCodec`，使用 SDK `26.0.0` 同步工程。连接系统 API 版本为 `26.1.0` 或更高的标准系统设备，为 `entry` 配置本机调试签名，再选择该模块运行。[下载命令](#下载) · [环境要求](#环境配置)
+1. 下载后，在 DevEco Studio 中打开 `code/DocsSample/Media/AVCodec/AVCodec`，使用工程配置的 SDK `26.0.0` 目录同步工程，该目录须装有更新后的 Native SDK。连接系统 API 版本为 `26.1.0` 或更高的标准系统设备，为 `entry` 配置本机调试签名，再选择该模块运行。[下载命令](#下载) · [环境要求](#环境配置)
 2. 在设备的文件管理或图库中准备一段 H.264 + AAC 的 MP4。打开应用，点击“播放”，选择文件来源和视频。
 3. 视频在播放窗口显示，音频可听见且进度向前变化，即可确认基础音视频路径正常。点击“停止”后可以再次选片或播放。
 
@@ -150,7 +150,7 @@
 
 选择器确认后，面板上的值和前处理示意立即更新，不必先应用再重新进入设置。此时更新的仍是草稿，当前录制不会被改动。
 
-录制编码器配置会先查询设备能力。B 帧属于可选特性，本示例默认不启用，也不查询或下发 `VIDEO_ENCODER_B_FRAME`；设备未暴露该能力时，不会因此产生告警或影响默认录制初始化。API 26 的前处理和一入二出先由设置页按系统版本门控；Native 再解析对应接口。前处理会继续查询 codec 是否支持降采样或裁剪，双路创建则以 API 调用及编码器配置结果作为最终判断。
+录制编码器配置会先查询设备能力。B 帧属于可选特性，本示例默认不启用，也不查询或下发 `VIDEO_ENCODER_B_FRAME`；设备未暴露该能力时，不会因此产生告警或影响默认录制初始化。设置页按系统版本开放 API 26 的前处理和一入二出选项。Native 代码查询编码器是否支持降采样或裁剪，双路录制能否启动取决于 SDK 创建接口和编码器配置的返回结果。
 
 录制设置项会沿着下面的路径传到 Native：
 
@@ -518,6 +518,8 @@ PQ/HLG、HDR10、HDR Vivid、BT.2020 10/12-bit 传递特性和 HEVC Main 10 重�
 - 文件已去除 padding，不能按源 stride 直接当作连续图像读取。
 
 播放和录制 Dump 按单文件限制大小和时长，默认 256 MiB、30 秒。设备诊断页可在 64 MiB、256 MiB、不限之间切换大小上限，在 10 秒、30 秒、不限之间切换时长上限；两项独立生效，供下次任务使用，重启应用后保留已保存的选择。计时从第一次写入开始，包含中途暂停的时间；达到任一已设置的上限后停止写入，不影响正常播放或录制。两项都选不限仍有空间保护：写入器定期查询可用空间，接近阈值时立即复查，尽量保留 128 MiB；空间不足或无法查询时只停止 Dump。这个阈值不能阻止其余应用同时占用存储，写入错误仍需单独处理。Buffer 未归还前由当前输出线程完成写入，不把 codec 裸地址交给异步任务。播放设置只保留一个“保存解码帧”开关，仅 Buffer 模式可开启；切换到其余模式会清除该设置。Surface 直出和 NativeImage 路径不提供可读像素；Vulkan 要求完整 Surface 链路，不回退到 Buffer。
+
+在“设备诊断 → Dump 文件”展开录制会话，对 `.h264` 或 `.h265` 文件点击“播放码流”。播放器沿用当前的解码和送显设置。系统无法创建媒体源时，播放器从 Annex B 参数集读取尺寸，按访问单元送入解码器。裸流没有容器时间戳，示例按 30 fps 生成播放时间线，适用于解码顺序与显示顺序一致的录制 Dump。文件须从带完整参数集的随机访问帧开始。 [Annex B 播放实现](entry/src/main/cpp/capabilities/AnnexBVideoStream.cpp)
 
 <a id="page-decomposition"></a>
 
@@ -1042,7 +1044,7 @@ Native 构建默认开启以下可选能力。
 
 如需使用不包含相应接口的旧版 Native SDK 构建，可在 CMake 参数中分别设置 `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` 或 `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`。
 
-播放器在运行时查找 26.1.0 引入的 `OH_VideoDecoder_RegisterReclaimCallback`，旧版 Native SDK 也可构建。系统库没有该符号时跳过注册。若要在所有设备上关闭注册，在 CMake 参数中设置 `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`。
+播放器直接调用 `OH_VideoDecoder_RegisterReclaimCallback`。默认构建要求 Native SDK 具备 26.1.0 引入的接口声明，且解码库导出该接口。使用缺少该接口的旧版 SDK 构建时，可在 CMake 参数中设置 `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`。
 
 同步和异步解码器都在 `Prepare` 前注册。回调标记当前实例和播放失败状态，停止继续送流，并唤醒等待解码 Buffer 的线程。收尾线程在被唤醒或 100 毫秒等待到期后检查失败状态，等在途解码操作退出后直接调用 `OH_VideoDecoder_Destroy`。原实例的 Buffer 随实例回收。重试时创建新实例，重新配置和注册。SDK 返回的错误码按各接口原有的失败路径处理，包括 `AV_ERR_RECLAIM`（13）。回调触发收尾时，可在播放报告中查看 `video.decoder.reclaim`。
 
@@ -1291,7 +1293,7 @@ SurfaceMode 还支持“停止时保留最后一帧”设置。开启时下发 `
 输入线程通过 Demuxer 读取压缩帧并调用 `OH_VideoDecoder_PushInputBuffer()`。输出路径根据 Codec 模式分为两种：
 
 - ASYNC：注册 `OnNeedInputBuffer()` 和 `OnNewOutputBuffer()`，回调只把 Buffer 放入线程安全队列，工作线程再执行解封装输入、音画同步和送显；
-- SYNC：输入/输出线程调用 `OH_VideoDecoder_QueryInputBuffer()`、`OH_VideoDecoder_QueryOutputBuffer()` 主动查询，再通过 `GetInputBuffer()`、`GetOutputBuffer()` 取得 Buffer。
+- SYNC：输入和输出线程主动查询 Buffer。收到格式变化通知时，输出线程先更新宽高、跨距、切片高度和像素格式，再处理下一帧。连续格式通知共用本次取帧的等待预算。
 
 两种模式在取得输出 Buffer 后都进入 `ProcessVideoWithoutAudio()` 或 `ProcessVideoWithAudio()`，最终由 `PresentAndReleaseVideoBuffer()` 统一完成 Dump、Surface/BufferMode 送显和解码 Buffer 归还，因此功能行为保持一致。
 
@@ -1537,6 +1539,8 @@ Codec Seek 不在 ArkTS 主线程同步执行。`seekToAsync()` 使用 NAPI asyn
 
 点击状态栏右侧“信息”后，UI 调用 `getMediaInfo()` 获取初始化阶段冻结的媒体快照。Native 快照包含文件大小、时长、轨道数、视频编码/宽高/帧率/码率/Profile、音频编码/采样率/声道/码率、解码器模式、Dump 开关、Source Format Dump 和每条 Track Format Dump。`MediaInfoModel` 将常用字段格式化为分区行，同时保留原始 Format 文本，便于查看解封装器返回但 UI 未单独建模的字段。
 
+在“信息 → 压缩样本检查”选择轨道，填写毫秒范围，再点击“读取样本”。“导出 CSV”保存本次结果。每行记录本次读取序号、PTS（微秒）、字节数，以及同步帧、配置数据和 EOS 标记。结果按解封装读取顺序显示，含 B 帧的素材可能出现 PTS 回跳。读到 EOS 时会额外列出结束标记。单次最多返回 100 行，并设有读取次数和扫描时限。检查使用独立文件描述符和系统解封装器，适用范围由系统支持的媒体源决定。 [样本检查实现](entry/src/main/cpp/sample/transcoder/napi/MediaInspectionNative.cpp)
+
 媒体快照和实时播放信息职责分离：大段 Format 文本不会参与周期轮询；实时查询只读取原子状态，不持有 Codec 回调上下文，也不会影响音画同步和送显线程。
 
 `Index.ets` 负责页面编排、文件选择、设置和播放器回调，播放状态集中在 `PlaybackViewModel`。ViewModel 处理 250 ms 状态轮询、进度边界归一化、Seek 预览、HDR Vivid 标记和智能流畅状态；`MediaInfoPanel` 展示分区媒体详情，`PlaybackProgressPanel` 负责状态栏、进度条、拖动回调和缩略图容器。新增播放状态或调整布局时，可在相应组件中处理。
@@ -1675,7 +1679,7 @@ OH_VideoEncoder_CreatePrimaryWithPreproc
        Encoded output
 ```
 
-`VideoEncoder::ValidateVideoFeatureConfiguration()` 先校验目标帧率、裁剪矩形和输出尺寸，再用 `OH_AVCapability_IsFeatureSupported()` 查询 `VIDEO_ENCODER_PREPROC_DOWNSAMPLING` 或 `VIDEO_ENCODER_PREPROC_CROP`。通过后，`SetOptionalFormatFeatures()` 才把 `OH_MD_KEY_VIDEO_ENCODER_PREPROC_*` 写入 Configure 格式；关闭前处理时不写这些 Key。API 26 符号通过运行时查询获取，旧系统会报告能力不可用，不会影响未启用前处理的普通单路录制。
+`VideoEncoder::ValidateVideoFeatureConfiguration()` 先校验目标帧率、裁剪矩形和输出尺寸，再用 `OH_AVCapability_IsFeatureSupported()` 查询 `VIDEO_ENCODER_PREPROC_DOWNSAMPLING` 或 `VIDEO_ENCODER_PREPROC_CROP`。通过后，`SetOptionalFormatFeatures()` 才把 `OH_MD_KEY_VIDEO_ENCODER_PREPROC_*` 写入 Configure 格式；关闭前处理时不写这些 Key。编码器直接使用 Native SDK 声明的前处理键。
 
 <a id="preprocess-preview"></a>
 
@@ -1762,7 +1766,9 @@ API 26、相机或编码器能力缺失时，初始化返回不支持当前录�
 
 Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主、副路分别调用`RecordingMetadataReader`。提取器使用独立只读fd，读取尺寸、音轨存在性、时长和文件大小；先释放提取器，再关闭fd。`RecordingOutputValidation`比较请求输出尺寸、声音开关、排除暂停后的录制时长及Native最终文件大小。时长允许max(1.5s, 预期时长的10%)偏差，文件大小与最终统计值逐字节比较。
 
-收尾状态与校验结果分别保存：正常收尾不代表参数一致；校验区分一致、有差异和无法校验。缺少必需字段、能力不可用、关闭失败或提取失败会保留错误详情和文件关联，不删除成品，不以请求值填补实际值。检查结果随各段历史保存，旧历史可继续读取但没有过去的对照结果。API 26提取有3s超时，较早API使用普通异步接口。容器元数据不证明HDR Vivid码流或整段音画正确。
+收尾状态与校验结果分别保存：正常收尾不代表参数一致；校验区分一致、有差异和无法校验。缺少必需字段、能力不可用、关闭失败或提取失败会保留错误详情和文件关联，不删除成品，不以请求值填补实际值。检查结果随各段历史保存。若正式历史保存失败，再次打开最近录制时会从待恢复会话中找回已写入的逐路校验结果。旧历史仍可读取。API 26提取有3s超时，较早API使用普通异步接口。容器元数据不证明HDR Vivid码流或整段音画正确。
+
+在录制结果页点击“验收成品”，可逐段抽样解码主路和副路文件。每个文件检查起点、中点和接近片尾的位置，对照目标 PTS 和实际解码的 PTS。点“检查完当前文件后停止”可跳过剩余文件。抽样结果在当前页显示，原有的尺寸、音轨、时长和文件大小校验仍在元数据区域。 [录制成品验收](entry/src/main/ets/controller/RecordingAcceptanceController.ets)
 
 <a id="recording-segments"></a>
 
@@ -2757,7 +2763,7 @@ Native 在提交最终结果前接受取消。清理期间接受取消时，最�
 
 队列可以一次选择多个文件或图库视频，最多加入剩余容量允许的 30 项。每个 URI 独立保存当前配置、质量参数和时间段快照。执行到该项时，再检查源尺寸、音轨和 codec 能力；同一套参数不保证适合所有文件。
 
-上移、下移只交换等待项，运行中与已结束的项保留位置。卡片展示编码格式、输入链路、尺寸限制、码率、调度、采样算法、几何方式和时间段。“任务失败后暂停队列”控制失败后的推进；关闭时保留失败项并继续后续任务。取消操作始终暂停队列。“当前任务完成后暂停”会等 Native 任务完成并正常结束 MP4，再停止推进。
+上移和下移只交换等待项，运行中和已结束的任务保留位置。排序、移除、重试、重新关联源文件和修改失败后暂停设置，均在队列文件保存成功后生效。保存失败时保留原队列并提示重试。卡片展示编码格式、输入链路、尺寸限制、码率、调度、采样算法、几何方式和时间段。“任务失败后暂停队列”控制失败后的推进；关闭时保留失败项并继续后续任务。取消操作始终暂停队列。“当前任务完成后暂停”会等 Native 任务完成并正常结束 MP4，再停止推进。
 
 `TranscodeQueueRunner` 负责推进、暂停和失败策略。模型等队列恢复完成后才应用编辑。原记录读取失败时，应用保留原记录，可点击“重试恢复队列”再次读取。`TranscodeQueueStore` 将任务列表和失败后停止策略写入同一份版本化的 `transcode_queue.json`。读取旧版数组时会再读 `transcode_queue_policy.json` 补齐策略。恢复后的队列保持暂停，等待用户启动。
 
@@ -2963,7 +2969,7 @@ GPU 后端的每帧回调只应通知送显线程“有新帧”，不应在 cod
 
 ### 环境配置
 
-运行本示例需要系统 API 版本为 `26.1.0` 或更高的标准系统设备。视频解码器资源回收回调从该版本开始提供。工程采用 Stage 模型，`runtimeOS` 为 `OpenHarmony`，编译、目标和兼容 SDK 均配置为 `26.0.0`。在 DevEco Studio 安装该版本的 SDK，并在本机为 `entry` 配置调试签名。[构建配置](build-profile.json5) · [系统能力配置](entry/src/main/syscap.json)
+运行本示例需要系统 API 版本为 `26.1.0` 或更高的标准系统设备。视频解码器资源回收回调从该版本开始提供。工程采用 Stage 模型，`runtimeOS` 为 `OpenHarmony`，编译、目标和兼容 SDK 均配置为 `26.0.0`。确认 DevEco Studio 使用的 SDK 目录内包含回收回调的 Native 接口声明和导出库，再为 `entry` 配置本机调试签名。[构建配置](build-profile.json5) · [系统能力配置](entry/src/main/syscap.json)
 
 [系统能力报错示例](screenshots/syscap-configuration-error.png)
 

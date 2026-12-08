@@ -15,7 +15,6 @@
 
 #include "video_encoder.h"
 #include "codec_capability.h"
-#include <dlfcn.h>
 
 #undef LOG_TAG
 #define LOG_TAG "VideoEncoder"
@@ -24,14 +23,6 @@ namespace {
 constexpr uint32_t OUTPUT_BUFFER_QUERY_RETRY_COUNT = 2;
 constexpr int32_t YUV_CHROMA_ALIGNMENT = 2;
 
-using CreatePrimaryWithPreprocFunc = OH_AVErrCode (*)(const char *, OH_AVCodec **);
-using CreateSecondaryFromPrimaryFunc = OH_AVErrCode (*)(OH_AVCodec *, OH_AVCodec **);
-
-const char *GetOptionalFormatKey(const char *symbolName)
-{
-    auto *symbol = static_cast<const char **>(dlsym(RTLD_DEFAULT, symbolName));
-    return symbol == nullptr ? nullptr : *symbol;
-}
 bool IsPreprocFeatureSupported(const SampleInfo &sampleInfo, int32_t feature, int32_t outputWidth,
     int32_t outputHeight)
 {
@@ -138,24 +129,17 @@ bool ValidateHdrVivid(const VideoSampleInfo &video)
 
 bool SetDownsamplingFormat(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    const char *widthKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH");
-    const char *heightKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT");
-    return widthKey != nullptr && heightKey != nullptr &&
-        OH_AVFormat_SetIntValue(format, widthKey, video.downsamplingWidth) &&
-        OH_AVFormat_SetIntValue(format, heightKey, video.downsamplingHeight);
+    return OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH,
+        video.downsamplingWidth) && OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT,
+        video.downsamplingHeight);
 }
 
 bool SetCropFormat(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    const char *leftKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_LEFT");
-    const char *topKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_TOP");
-    const char *rightKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_RIGHT");
-    const char *bottomKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_BOTTOM");
-    return leftKey != nullptr && topKey != nullptr && rightKey != nullptr && bottomKey != nullptr &&
-        OH_AVFormat_SetIntValue(format, leftKey, video.cropLeft) &&
-        OH_AVFormat_SetIntValue(format, topKey, video.cropTop) &&
-        OH_AVFormat_SetIntValue(format, rightKey, video.cropRight) &&
-        OH_AVFormat_SetIntValue(format, bottomKey, video.cropBottom);
+    return OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_LEFT, video.cropLeft) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_TOP, video.cropTop) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_RIGHT, video.cropRight) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_BOTTOM, video.cropBottom);
 }
 
 bool SetDropFrameRateFormat(OH_AVFormat *format, const VideoSampleInfo &video)
@@ -163,8 +147,7 @@ bool SetDropFrameRateFormat(OH_AVFormat *format, const VideoSampleInfo &video)
     if (video.dropToFrameRate <= 0.0) {
         return true;
     }
-    const char *key = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE");
-    return key != nullptr && OH_AVFormat_SetDoubleValue(format, key, video.dropToFrameRate);
+    return OH_AVFormat_SetDoubleValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE, video.dropToFrameRate);
 }
 
 bool SetSyncModeFormat(OH_AVFormat *format, const CodecOptions &codec)
@@ -318,11 +301,7 @@ int32_t VideoEncoder::CreatePrimaryWithPreproc(const std::string &videoCodecMime
     // 该接口仅创建主编码器实例。缩放、裁剪、丢帧等预处理能力仍需通过配置参数按设备能力单独启用。
     CHECK_AND_RETURN_RET_LOG(encoder_ == nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Encoder already exists, release it before creating another one");
-    auto createPrimary = reinterpret_cast<CreatePrimaryWithPreprocFunc>(
-        dlsym(RTLD_DEFAULT, "OH_VideoEncoder_CreatePrimaryWithPreproc"));
-    CHECK_AND_RETURN_RET_LOG(createPrimary != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-        "Primary encoder with preprocess requires API 26");
-    const int32_t ret = createPrimary(videoCodecMime.c_str(), &encoder_);
+    const int32_t ret = OH_VideoEncoder_CreatePrimaryWithPreproc(videoCodecMime.c_str(), &encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK && encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Create primary encoder with preprocessor failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;
@@ -337,11 +316,7 @@ int32_t VideoEncoder::CreateSecondaryFromPrimary(VideoEncoder &primaryEncoder)
         "Encoder already exists, release it before creating another one");
     CHECK_AND_RETURN_RET_LOG(primaryEncoder.encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Primary encoder is null");
-    auto createSecondary = reinterpret_cast<CreateSecondaryFromPrimaryFunc>(
-        dlsym(RTLD_DEFAULT, "OH_VideoEncoder_CreateSecondaryFromPrimary"));
-    CHECK_AND_RETURN_RET_LOG(createSecondary != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-        "Secondary encoder requires API 26");
-    const int32_t ret = createSecondary(primaryEncoder.encoder_, &encoder_);
+    const int32_t ret = OH_VideoEncoder_CreateSecondaryFromPrimary(primaryEncoder.encoder_, &encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK && encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Create secondary encoder from primary failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;

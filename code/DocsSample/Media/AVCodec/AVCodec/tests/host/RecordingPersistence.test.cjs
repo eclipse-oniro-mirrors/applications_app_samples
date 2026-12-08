@@ -263,13 +263,13 @@ async function testHistoryFailures() {
 }
 function sessionFixture(timers) {
   const f = { events: [], closeErrors: new Map(), frames: 0, failure: '', started: false, saved: true, released: true,
-    startResult: true, discardResult: true, history: [], closeCalls: [] };
+    startResult: true, discardResult: true, history: [], closeCalls: [], snapshots: [], checks: [] };
   const lease = { id: 'recording-test', kind: 'recording', startedAt: 1 };
   const api = {
     getDiagnostics: () => ({ sessionId: 'recording-test', endReason: 'user_stop', failure: { stage: f.failure },
       timeline: f.released ? [{ stage:'native.released' }] : [],
       primary: { frames:f.frames,fileBytes:f.frames ? 100 : 0,width:1920,height:1080 },
-      secondary: { frames:0,fileBytes:0,width:0,height:0 } }),
+      secondary: { frames:f.secondaryFrames ?? 0,fileBytes:f.secondaryFrames ? 50 : 0,width:640,height:480 } }),
     markStage: (id, stage) => f.events.push(stage), startNative: () => f.startResult,
     stopBeginNative: async () => f.events.push('native.stop.begin'),
     stopEndNative: async () => f.events.push('native.stop.end')
@@ -284,11 +284,15 @@ function sessionFixture(timers) {
       stageRecordingHistory: async (_context, pending, history) => {
         f.events.push('journal.stage');
         f.staged = { ...pending, recordingHistory: history };
+        f.snapshots.push(f.staged);
       },
       finish: async () => f.events.push('journal.finish')
     } },
     '../model/RecordingClock': { RecordingClock: class { start() { f.started = true; } seconds() { return f.started ? 1 : 0; } } },
-    './RecordingMetadataReader': { RecordingMetadataReader: { validate: async () => { f.events.push('metadata'); return {}; } } },
+    './RecordingMetadataReader': { RecordingMetadataReader: { validate: async (_uri, secondary) => {
+      f.events.push('metadata');
+      return f.checks[secondary ? 1 : 0] ?? {};
+    } } },
     './RecorderOutputController': { RecorderOutputController: { async discardUnstarted(_context, data) {
       assert.equal(data.outputfd, -1); assert.equal(data.secondaryOutputfd, -1);
       f.events.push('gallery.discard');
@@ -448,6 +452,45 @@ async function testRecordingJournalRecovery() {
   assert.equal(group.complete, false);
 }
 
+async function testRecordingJournalKeepsValidation() {
+  const recording = sessionFixture();
+  const data = recording.data();
+  data.enableDualOutput = true;
+  data.secondaryOutputUri = 'file://secondary';
+  data.recordingGroupId = 'group';
+  recording.frames = 5;
+  recording.secondaryFrames = 3;
+  recording.saved = false;
+  const primary = { width: 1920, height: 1080, hasAudio: true, durationMs: 1000, fileBytes: 100 };
+  const secondary = { width: 640, height: 480, hasAudio: true, durationMs: 1000, fileBytes: 50 };
+  recording.checks = [
+    { uri: data.outputUri, secondary: false, status: 'matched', expected: primary, actual: primary,
+      differences: [], error: '' },
+    { uri: data.secondaryOutputUri, secondary: true, status: 'different', expected: secondary,
+      actual: { ...secondary, hasAudio: false }, differences: ['audio'], error: '' }
+  ];
+  const session = new recording.Session();
+  session.ready();
+  assert.equal(session.start(), true);
+  const result = await recording.finish(session, data);
+  assert.equal(result.historySaved, false);
+  assert.equal(recording.snapshots.length, 2);
+  const [early, validated] = recording.snapshots;
+  assert.equal(early.id, validated.id);
+  assert.equal(early.recordingHistory.entry.validation, undefined);
+  assert.deepEqual(Array.from(validated.recordingHistory.entry.validation), recording.checks);
+  const restarted = historyFixture();
+  await restarted.Journal.begin(restarted.context, early);
+  await restarted.Journal.begin(restarted.context, validated);
+  const history = new restarted.Model();
+  await history.load(restarted.context);
+  await restarted.Journal.recoverRecordingHistory(restarted.context,
+    (entry, groupId) => history.restoreEntry(entry, groupId));
+  const [group] = JSON.parse(restarted.disk);
+  assert.deepEqual(group.segments[0].validation, recording.checks);
+  assert.equal((await restarted.Journal.pending(restarted.context)).length, 0);
+}
+
 async function testRecordingRecoveryKeepsNewestEntries() {
   const f = historyFixture();
   const entry = { sessionId: 'old-part', uri: 'file://old', title: 'old.mp4', secondaryUri: '',
@@ -514,6 +557,7 @@ async function testSegmentPrivateOutput() {
   await testCameraReleaseDelay(false, false);
   await testCameraReleaseDelay(true, true);
   await testRecordingJournalRecovery();
+  await testRecordingJournalKeepsValidation();
   await testRecordingRecoveryKeepsNewestEntries();
   console.info('Recording persistence: shared writes, bounded retry, cancellation and descriptor failures passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

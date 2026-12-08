@@ -21,6 +21,7 @@
 #include <cstring>
 #include <future>
 #include <algorithm>
+#include <array>
 #include <iterator>
 #include <utility>
 #include "AvcDecoderProfile.h"
@@ -112,6 +113,14 @@ CodecUserData *g_rendererContext = nullptr;
 
 enum class BufferReturn { PENDING, FREED, FLUSHED, DESTROYED };
 enum class VideoOutput { FRAME, FRAME_WITH_EOS, EMPTY_EOS };
+constexpr int32_t INITIAL_STRIDE = 8;
+constexpr int32_t CHANGED_WIDTH = 4;
+constexpr int32_t CHANGED_HEIGHT = 6;
+constexpr int32_t CHANGED_STRIDE = 16;
+constexpr int32_t CHANGED_SLICE_HEIGHT = 8;
+constexpr uint32_t FORMAT_CHANGE_INDEX = 1;
+constexpr uint32_t STRIDE_CHANGE_INDEX = 2;
+using RenderedLayout = std::array<int32_t, 5>;
 
 struct VideoBoundary {
     std::mutex mutex;
@@ -124,6 +133,8 @@ struct VideoBoundary {
     int32_t startResult = AVCODEC_SAMPLE_ERR_OK;
     std::vector<BufferReturn> returns;
     std::vector<uint32_t> rendered;
+    bool changeLayout = false;
+    std::vector<RenderedLayout> renderedLayouts;
 } g_video;
 
 }
@@ -131,6 +142,13 @@ struct VideoBoundary {
 struct OH_AudioStreamBuilderStruct { };
 struct OH_AudioRendererStruct { };
 struct NativeWindow { };
+struct OH_AVFormat {
+    int32_t width;
+    int32_t height;
+    int32_t stride;
+    int32_t sliceHeight;
+    OH_AVPixelFormat pixelFormat;
+};
 struct OH_AVBuffer {
     uint8_t data[BUFFER_CAPACITY] {};
     OH_AVCodecBufferAttr attr {};
@@ -226,13 +244,27 @@ OH_AudioStream_Result FakeGetAudioTimestampInfo(OH_AudioRenderer *, int64_t *pos
     return AUDIOSTREAM_SUCCESS;
 }
 bool FakeAvFormatGetIntValue(OH_AVFormat *, const char *, int32_t *) __asm__("OH_AVFormat_GetIntValue");
-bool FakeAvFormatGetIntValue(OH_AVFormat *, const char *, int32_t *)
+bool FakeAvFormatGetIntValue(OH_AVFormat *format, const char *key, int32_t *value)
 {
-    return false;
+    if (std::strcmp(key, OH_MD_KEY_VIDEO_PIC_WIDTH) == 0) {
+        *value = format->width;
+    } else if (std::strcmp(key, OH_MD_KEY_VIDEO_PIC_HEIGHT) == 0) {
+        *value = format->height;
+    } else if (std::strcmp(key, OH_MD_KEY_VIDEO_STRIDE) == 0 && format->stride > 0) {
+        *value = format->stride;
+    } else if (std::strcmp(key, OH_MD_KEY_VIDEO_SLICE_HEIGHT) == 0 && format->sliceHeight > 0) {
+        *value = format->sliceHeight;
+    } else if (std::strcmp(key, OH_MD_KEY_PIXEL_FORMAT) == 0) {
+        *value = format->pixelFormat;
+    } else {
+        return false;
+    }
+    return true;
 }
 void FakeAvFormatDestroy(OH_AVFormat *) __asm__("OH_AVFormat_Destroy");
-void FakeAvFormatDestroy(OH_AVFormat *)
+void FakeAvFormatDestroy(OH_AVFormat *format)
 {
+    delete format;
 }
 OH_AudioStream_Result OH_AudioStreamBuilder_SetLatencyMode(OH_AudioStreamBuilder *, OH_AudioStream_LatencyMode)
 {
@@ -347,6 +379,8 @@ void ResetVideoBoundary()
     g_video.startResult = AVCODEC_SAMPLE_ERR_OK;
     g_video.returns.clear();
     g_video.rendered.clear();
+    g_video.changeLayout = false;
+    g_video.renderedLayouts.clear();
 }
 
 uint32_t QueueVideoFrame(int64_t ptsUs, VideoOutput outputKind = VideoOutput::FRAME)
@@ -503,6 +537,34 @@ void TestVideoTailAfterAudioEos(bool synchronous, CodecRunMode runMode, bool pay
     Require(g_video.returns[videoEos] == eosReturn, "Only an empty video EOS is reclaimed by decoder destruction");
     const auto report = player.GetCompletedPlaybackInfo();
     Require(report.positionUs == LAST_TAIL_PTS_US, "Video advances the position after audio ends");
+}
+
+void TestSyncVideoOutputLayoutChange()
+{
+    ResetVideoBoundary();
+    g_video.changeLayout = true;
+    Completion done;
+    Player player;
+    StartVideoPlayback(player, done, true);
+    auto audioEos = std::make_shared<CodecBufferInfo>();
+    audioEos->attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+    g_boundary.audio->outputBufferQueue.Enqueue(audioEos);
+    const uint32_t first = QueueVideoFrame(0);
+    WaitForVideoReturn(first);
+    const uint32_t changed = QueueVideoFrame(LAST_TAIL_PTS_US - FIRST_TAIL_PTS_US);
+    WaitForVideoReturn(changed);
+    const uint32_t last = QueueVideoFrame(2 * (LAST_TAIL_PTS_US - FIRST_TAIL_PTS_US), VideoOutput::FRAME_WITH_EOS);
+    done.Wait();
+    const std::vector<RenderedLayout> expected = {
+        {FRAME_DIMENSION, FRAME_DIMENSION, INITIAL_STRIDE, FRAME_DIMENSION, AV_PIXEL_FORMAT_NV12},
+        {CHANGED_WIDTH, CHANGED_HEIGHT, CHANGED_STRIDE, CHANGED_SLICE_HEIGHT, AV_PIXEL_FORMAT_NV21},
+        {CHANGED_WIDTH, CHANGED_HEIGHT, 0, 0, AV_PIXEL_FORMAT_NV21}
+    };
+    Require(done.success && g_video.renderedLayouts == expected, "Each frame uses the latest output layout");
+    Require(g_video.rendered == std::vector<uint32_t> {first, changed, last}, "Render all frames and the EOS payload");
+    Require(std::all_of(g_video.returns.begin(), g_video.returns.end(), [](BufferReturn state) {
+        return state == BufferReturn::FREED;
+    }), "Return every rendered index once");
 }
 
 void TestVideoStartDiagnostic()
@@ -1287,18 +1349,29 @@ int32_t VideoDecoder::PushInputBuffer(CodecBufferInfo &)
 {
     return AVCODEC_SAMPLE_ERR_OK;
 }
-int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs)
+int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs,
+    const OutputFormatCallback &onFormatChanged)
 {
     const auto result = g_video.context->outputBufferQueue.Dequeue(static_cast<int32_t>(timeoutUs / MILLISECOND_US));
     if (result == nullptr) {
         return AVCODEC_SAMPLE_ERR_AGAIN;
+    }
+    if (g_video.changeLayout && onFormatChanged && result->bufferIndex == FORMAT_CHANGE_INDEX) {
+        OH_AVFormat format {CHANGED_WIDTH, CHANGED_HEIGHT, CHANGED_STRIDE, CHANGED_SLICE_HEIGHT, AV_PIXEL_FORMAT_NV21};
+        onFormatChanged(&format);
+    } else if (g_video.changeLayout && onFormatChanged && result->bufferIndex == STRIDE_CHANGE_INDEX) {
+        OH_AVFormat format {CHANGED_WIDTH, CHANGED_HEIGHT, 0, 0, AV_PIXEL_FORMAT_NV21};
+        onFormatChanged(&format);
     }
     output = *result;
     return AVCODEC_SAMPLE_ERR_OK;
 }
 OH_AVFormat *VideoDecoder::GetOutputDescription()
 {
-    return nullptr;
+    if (!g_video.changeLayout) {
+        return nullptr;
+    }
+    return new OH_AVFormat {FRAME_DIMENSION, FRAME_DIMENSION, INITIAL_STRIDE, FRAME_DIMENSION, AV_PIXEL_FORMAT_NV12};
 }
 int32_t VideoDecoder::OnUserSpeedChanged(double)
 {
@@ -1397,10 +1470,12 @@ VideoSinkDiagnostics VulkanVideoSink::GetDiagnostics() const
     return {};
 }
 void VulkanVideoSink::Reset() { }
-bool BufferRenderer::Render(CodecBufferInfo &bufferInfo, const SampleInfo &, const CodecUserData &, int64_t)
+bool BufferRenderer::Render(CodecBufferInfo &bufferInfo, const SampleInfo &, const CodecUserData &context, int64_t)
 {
     std::lock_guard<std::mutex> lock(g_video.mutex);
     g_video.rendered.push_back(bufferInfo.bufferIndex);
+    g_video.renderedLayouts.push_back(
+        {context.width, context.height, context.widthStride, context.heightStride, context.outputPixelFormat});
     return true;
 }
 void BufferRenderer::Reset() { }
@@ -1443,6 +1518,7 @@ int main()
     TestBackgroundDuringSeek(true, false);
     TestBackgroundDuringSeek(true, true);
     TestVideoStartDiagnostic();
+    TestSyncVideoOutputLayoutChange();
     for (bool synchronous : {false, true}) {
         for (const CodecRunMode runMode : {BUFFER, SURFACE}) {
             TestVideoTailAfterAudioEos(synchronous, runMode, false);

@@ -20,6 +20,7 @@
 #include <unistd.h>
 #include <napi/native_api.h>
 #include "../core/TranscodeJob.h"
+#include "MediaInspectionNative.h"
 
 namespace {
 constexpr int64_t MIN_BITRATE = 100000;
@@ -513,6 +514,9 @@ napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor methods[] = {
         {"start", nullptr, Start, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"inspect", nullptr, Inspect, nullptr, nullptr, nullptr, napi_default, state.get()},
+        {"inspectCompressedSamples", nullptr, InspectCompressedSamples, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"inspectRecordingFrames", nullptr, InspectRecordingFrames, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"preview", nullptr, Preview, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"getStatus", nullptr, Status, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"cancel", nullptr, Cancel, nullptr, nullptr, nullptr, napi_default, state.get()}};

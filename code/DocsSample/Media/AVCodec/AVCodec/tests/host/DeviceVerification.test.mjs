@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parseDeviceReport, verifyDeviceRun } from '../../scripts/DeviceVerification.mjs';
 import { DEFAULT_DEVICE_CASES } from '../../scripts/DefaultDeviceCases.mjs';
 import { runVerification } from '../../scripts/VerificationRunner.mjs';
-import { readMediaResult } from '../../scripts/DeviceMediaVerification.mjs';
+import { matchUnsupported, parseMediaPlan, readMediaResult } from '../../scripts/DeviceMediaVerification.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const output = path.join(root, '.validation/device-runner-tests');
@@ -30,6 +30,25 @@ const reportPath = path.join(directory, 'test_result.txt');
 const resultPath = path.join(directory, 'result.json');
 const passing = 'class=Suite\ntest=Case\nresult=Success\n' +
   'Tests run: 1, Failure: 0, Error: 0, Pass: 1, Ignore: 0\n';
+
+function testMediaPlan() {
+  const expected = { outcome: 'completed', frames: 30, tailUs: 1200000, layouts: ['1920x1080', '1280x720'] };
+  const runs = [{ scheduling: 'async', output: 'buffer', expected }];
+  const fixture = { file: 'layout-switch.ts', runs };
+  const plan = cases => JSON.stringify({ version: 1, cases });
+  assert.deepEqual(parseMediaPlan(plan([fixture])), [fixture]);
+  for (const item of [{ ...fixture, file: '../escape.ts' }, { ...fixture, file: 'file;exit.ts' },
+    { ...fixture, runs: [...runs, ...runs] }, { ...fixture, runs: [{ ...runs[0], expected: { ...expected, frames: 0 } }] }]) {
+    assert.throws(() => parseMediaPlan(plan([item])));
+  }
+  assert.throws(() => parseMediaPlan(plan([fixture, fixture])));
+  const unsupported = { outcome: 'unsupported', stage: 'decoder.configure', code: 4 };
+  const failure = stage => 'failure_stage=' + stage + ' failure_code=4\nMEDIA_FINISHED 1.000 exit=1\n';
+  assert.ok(matchUnsupported(failure('decoder.configure'), unsupported));
+  assert.ok(!matchUnsupported(failure('demuxer.create'), unsupported));
+  assert.ok(!matchUnsupported(failure('decoder.configure').replace('exit=1', 'exit=124'), unsupported));
+}
+testMediaPlan();
 
 function testReportValidation() {
   assert.equal(parseDeviceReport(passing, 1).pass, 1);

@@ -25,6 +25,7 @@ export struct TranscodeQueuePanel {
   @Prop canAdd: boolean = false;
   onAdd: () => void = (): void => {};
   onRun: () => void = (): void => {};
+  public onPause: () => void = (): void => {};
   @Prop queueReady: boolean = false;
   @Prop queueLoading: boolean = false;
   @Prop public additionNotice: string = '';
@@ -101,7 +102,7 @@ export struct TranscodeQueuePanel {
             this.queue.items.some((item: TranscodeQueueItem): boolean => item.state === 'waiting')))
           .onClick((): void => {
             if (this.running) {
-              this.onChange((queue: TranscodeQueueModel): void => { queue.paused = true; });
+              this.onPause();
             } else {
               this.onRun();
             }

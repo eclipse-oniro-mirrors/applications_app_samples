@@ -16,7 +16,7 @@ The application package is `com.samples.avcodecsample`, and `entry` is the build
 
 ### Quick Start
 
-1. Download the sample and open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio. Sync with SDK `26.0.0`, connect a standard-system device running `26.1.0` or later, configure local debug signing for `entry`, and run that module. [Download](#download) · [Environment configuration](#environment-configuration)
+1. Download the sample and open `code/DocsSample/Media/AVCodec/AVCodec` in DevEco Studio. Sync with the configured SDK `26.0.0` directory containing the updated Native SDK, connect a standard-system device running `26.1.0` or later, configure local debug signing for `entry`, and run that module. [Download](#download) · [Environment configuration](#environment-configuration)
 2. Put an H.264 + AAC MP4 in File Manager or Gallery on the device. In the app, tap **Play**, choose the source, and select the clip.
 3. Confirm that the video appears, audio is audible, and the progress indicator advances. Tap **Stop**, then select or play a clip again to check that the player is ready for the next operation.
 
@@ -151,7 +151,7 @@ Recording settings use a draft-then-apply flow. Pickers edit temporary values on
 
 Confirming a picker updates the draft label and preprocessing diagram immediately, without leaving and reopening the sheet. Applying the draft remains a separate action and does not reconfigure an already running recording.
 
-Encoder configuration is capability-driven. B-frames are optional and remain disabled by default; this sample neither queries nor writes `VIDEO_ENCODER_B_FRAME`, so devices that do not expose the optional feature do not emit an unnecessary warning or reject the default recording path. The API 26 preprocessing and one-input-dual-output options use the same two-stage gate: the settings page checks the system version, then Native checks runtime symbols and codec capability again. A visible option therefore does not imply that every device can run it.
+Encoder configuration is capability-driven. B-frames are optional and remain disabled by default; this sample neither queries nor writes `VIDEO_ENCODER_B_FRAME`, so devices that do not expose the optional feature do not emit an unnecessary warning or reject the default recording path. The settings page checks the system version for API 26 preprocessing and dual output. Native code checks preprocessing capability and uses the SDK's encoder creation and configuration results to determine whether dual output can start.
 
 Recording settings follow this path into Native:
 
@@ -465,7 +465,7 @@ A failed playback no longer collapses into a single “invalid file” message. 
 
 The recording page creates one CameraKit encoder input Surface. Native creates a Primary encoder and, when supported, a Secondary encoder derived from the Primary. Each output has its own Muxer and file descriptor. The secondary path defaults to a lower resolution and is useful for preview or upload; the primary path keeps the configured recording size.
 
-Both paths count successfully muxed video frames and bytes. Measured FPS and average video bitrate use the output PTS interval rather than the configured camera rate. After `stopEndNative()`, `RecordingSessionController` checks that the current session reports `native.released`. It then closes the output descriptors, reads the final diagnostics, and checks the metadata of the closed files. Recent recordings save the available primary and secondary file entries. Detailed recording diagnostics are shown during recording and are not persisted after finalization.
+Both paths count successfully muxed video frames and bytes. Measured FPS and average video bitrate use the output PTS interval rather than the configured camera rate. After `stopEndNative()`, `RecordingSessionController` checks that the current session reports `native.released`. It then closes the output descriptors, reads the final diagnostics, and checks the metadata of the closed files. Recent recordings save both available file entries and their validation results. If writing the history fails, the app restores the saved validation results from the pending session record when Recent recordings opens again. Detailed recording diagnostics are shown during recording and are not persisted after finalization.
 
 #### Combination checks for the active configuration
 
@@ -518,6 +518,8 @@ A decoded-frame Dump also writes a `.layout.txt` sidecar containing the format, 
 Clean this Dump group requires confirmation and rescans the app-private directory. A strict file-name allowlist selects the group's data, layout, status, and PTS sidecars. Cleanup does not follow symbolic links, accept arbitrary UI-provided paths, process `.pending` files, or remove MP4/FLV recordings and previously exported copies. It checks for idle media tasks before scanning and before each unlink. A shared startup guard prevents playback/recording from starting during cleanup and rejects cleanup while an asynchronous launch is still pending. Errors refresh the remaining-file list rather than claiming full success. No media-library deletion permission is requested.
 
 Playback and recording Dumps default to a per-file limit of 256 MiB or 30 seconds. On the diagnostics page, the size button cycles through 64 MiB, 256 MiB, and unlimited; the duration button cycles through 10 seconds, 30 seconds, and unlimited. The limits are independent, apply to the next session, and are restored on the next app launch. Elapsed time starts at the first write and includes pauses. Reaching either enabled limit stops further Dump writes without stopping playback or recording. Unlimited writing still has a storage guard: writers periodically query free space, recheck near the threshold, and try to retain 128 MiB. A failed space query or insufficient storage stops only Dump. Other processes can still consume storage concurrently, so write errors are handled separately. The current output thread writes before returning the codec Buffer, and no raw codec address is handed to an asynchronous writer. Playback settings have one decoded-frame Dump switch, enabled only in BufferMode and cleared when another output mode is selected. Direct Surface and NativeImage paths do not expose readable pixels. Vulkan requires the Surface chain and does not fall back to BufferMode.
+
+In Device Diagnostics → Dump Files, expand a recording session and select “Play bitstream” next to an `.h264` or `.h265` file. Playback uses the current decoder and output settings. If the SDK cannot create a media source, the sample reads the picture size from Annex B parameter sets and feeds access units to the decoder. It generates a 30 fps timeline for recording Dumps whose decode and presentation order agree. The stream must start at a random-access picture with complete parameter sets. [Annex B playback](entry/src/main/cpp/capabilities/AnnexBVideoStream.cpp)
 
 <a id="page-decomposition"></a>
 
@@ -1001,7 +1003,7 @@ The Native build enables these optional features by default.
 
 When building with an older Native SDK that does not provide these APIs, disable them with `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` or `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`.
 
-The player looks up `OH_VideoDecoder_RegisterReclaimCallback`, introduced in 26.1.0, at runtime. Older Native SDKs can build the player. On systems that lack the symbol, the player skips registration. To turn off registration for all devices, set `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`.
+The player calls `OH_VideoDecoder_RegisterReclaimCallback` directly. The default build requires the 26.1.0 declaration and library export in the Native SDK. To build with an older SDK that lacks this API, set `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`.
 
 Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance as reclaimed, sets the playback failure flag, and wakes workers waiting on codec buffers. The release worker checks the failure flag on wakeup or after its 100 ms wait. It waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
 
@@ -1220,7 +1222,7 @@ When a video track is labeled `image/jpeg` or `image/mjpeg`, the player uses the
 For uncompressed RAWVIDEO tracks, `Demuxer` reads the input pixel format from the track metadata and `VideoDecoder` passes it to the decoder. The output pixel format still follows the selected presentation path.
 
 - Async mode registers callbacks. Input/output buffer notifications are queued in `CodecUserData`, then consumed by worker threads.
-- Sync mode actively queries input/output buffers with bounded timeouts so Stop and Seek do not wait for a multi-second codec timeout.
+- Sync mode queries input and output buffers with a bounded wait. When the decoder reports a format change, the output thread updates the width, height, stride, slice height and pixel format before processing the next frame. Repeated notifications share the same wait budget.
 - SurfaceMode binds the XComponent NativeWindow before the decoder starts.
 - BufferMode leaves `sampleInfo.video.window` null and routes decoded pixels to `BufferRenderer`.
 - Output release is centralized so rendering, dropping, dump, HDR propagation, playback position, and error handling remain consistent.
@@ -1431,6 +1433,8 @@ The UI polls a small `PlaybackInfo` snapshot containing:
 
 Audio/video media uses the AudioRenderer-consumed PCM position. Video-only media uses the PTS of a successfully submitted video frame. Queries read atomic snapshots and do not lock codec callback contexts or participate in frame scheduling.
 
+In Media Information → Compressed samples, select a track and enter a time range in milliseconds. Select “Read samples” to show read order, PTS in microseconds, byte count, and the sync-frame, codec-data and EOS flags. PTS can move backward in demux read order when the stream contains B frames. If the scan reaches EOS, the result includes that marker. “Export CSV” saves the displayed result. Each scan uses an independent descriptor and the SDK demuxer, returns up to 100 rows, and has read-count and scan-time limits. [Sample inspector](entry/src/main/cpp/sample/transcoder/napi/MediaInspectionNative.cpp)
+
 The larger `MediaInfo` snapshot is frozen during initialization and contains source size, duration, track count, common audio/video fields, decoder and output configuration, Source Format dump, and every Track Format dump. Separating these snapshots keeps large strings out of the 250 ms polling path.
 
 `Index.ets` handles page orchestration, file selection, settings, and player callbacks. `PlaybackViewModel` handles the 250 ms playback snapshot polling, position normalization, seek-preview state, HDR Vivid marker, and smart-fluency status. `MediaInfoPanel` renders sectioned media details, while `PlaybackProgressPanel` renders the status row, slider, drag callbacks, and thumbnail container. New fields or layout changes can be added in the matching component.
@@ -1522,7 +1526,7 @@ OH_VideoEncoder_CreatePrimaryWithPreproc
        Encoded output
 ```
 
-`VideoEncoder::ValidateVideoFeatureConfiguration()` validates the target rate, crop rectangle, and output dimensions before querying `OH_AVCapability_IsFeatureSupported()` for `VIDEO_ENCODER_PREPROC_DOWNSAMPLING` or `VIDEO_ENCODER_PREPROC_CROP`. Only after the capability check succeeds does `SetOptionalFormatFeatures()` add the `OH_MD_KEY_VIDEO_ENCODER_PREPROC_*` keys to the configure format. Disabled preprocessing writes no such key. API 26 symbols are resolved at runtime, so an older system reports an unsupported option without affecting the ordinary single-output path.
+`VideoEncoder::ValidateVideoFeatureConfiguration()` validates the target rate, crop rectangle, and output dimensions before querying `OH_AVCapability_IsFeatureSupported()` for `VIDEO_ENCODER_PREPROC_DOWNSAMPLING` or `VIDEO_ENCODER_PREPROC_CROP`. Only after the capability check succeeds does `SetOptionalFormatFeatures()` add the `OH_MD_KEY_VIDEO_ENCODER_PREPROC_*` keys to the configure format. Disabled preprocessing writes no such key. The encoder uses the preprocessing keys declared in the Native SDK.
 
 <a id="preprocess-preview"></a>
 
@@ -1610,6 +1614,8 @@ The timeline and diagnostics are for the active recording view only. Recording c
 After Native releases its Muxers and the output descriptors close, `RecordingSessionController` calls `RecordingMetadataReader` separately for both outputs of every segment. Independent read-only descriptors supply dimensions, audio presence, duration and file size. The extractor is released before its descriptor closes. `RecordingOutputValidation` compares requested output dimensions, the audio setting, elapsed recording time excluding pauses, and Native final file size. Duration tolerance is max(1.5 seconds, 10% of expected duration); final file sizes are compared byte for byte.
 
 Finalization and validation have separate results: successful cleanup does not establish matching metadata. Validation reports matched, different or unavailable. Missing fields, unavailable capability, failed close or extraction preserve errors and file associations without deleting output or substituting requested values for actual values. Checks persist with every segment; old history remains readable without retrospective comparisons. API 26 extraction has a three-second timeout; earlier APIs use the regular asynchronous method. Container metadata does not establish HDR Vivid bitstream correctness or full-file A/V synchronization.
+
+On the recording result page, select “Check recorded files” to sample-decode the primary and secondary files by segment. The page shows the target and decoded PTS at the start, middle and near the end of each file. “Stop after current file” skips the remaining files. The metadata section still shows the independent checks for dimensions, audio, duration and file size. [Recording acceptance](entry/src/main/ets/controller/RecordingAcceptanceController.ets)
 
 <a id="recording-segments"></a>
 
@@ -2345,7 +2351,7 @@ Native accepts cancellation until it commits the final result. A cancellation ac
 
 The queue can select several Files or Gallery videos at once, up to its remaining capacity of 30 tasks. Every selected URI gets a separate settings/quality/range snapshot. Source dimensions, audio-track availability and codec compatibility are checked again when that task executes; an option suitable for one file is not assumed to work on all files.
 
-Move up/down swaps only waiting tasks. Running and finished tasks keep their positions. Each card shows codec, input path, output limit, bitrate, scheduling, filter, geometry and time range. **Pause on failure** stops before the next task; turning it off lets failed tasks remain visible while the queue continues. Cancel always pauses. “Pause after the current task” lets the active Native job finish and finalizes its MP4 before stopping queue progression.
+Move up/down swaps only waiting tasks. Running and finished tasks keep their positions. Reordering, removing, retrying, relinking and changing the pause-on-failure setting take effect after the queue file is saved. If the save fails, the queue keeps the previous state and shows a message. Each card shows codec, input path, output limit, bitrate, scheduling, filter, geometry and time range. **Pause on failure** stops before the next task; turning it off lets failed tasks remain visible while the queue continues. Cancel always pauses. “Pause after the current task” lets the active Native job finish and finalizes its MP4 before stopping queue progression.
 
 `TranscodeQueueRunner` owns dispatch, pause, and failure policy. The model waits for queue restore before applying edits. If the saved queue cannot be read, select **Retry queue restore** to try again. The app preserves the saved record while restore is incomplete. `TranscodeQueueStore` writes the tasks and stop-on-failure setting in one versioned `transcode_queue.json` snapshot. For a legacy array, it also reads `transcode_queue_policy.json` for the setting. A restored queue stays paused until the user starts it.
 
@@ -2551,7 +2557,7 @@ When collecting logs, include device and system versions, container and track in
 
 ### Environment Configuration
 
-Run the sample on a standard-system device with system API version `26.1.0` or later. This release introduced the video decoder resource reclaim callback. The Stage project uses `OpenHarmony` for `runtimeOS` and sets the compile, target, and compatible SDK versions to `26.0.0`. Install that SDK in DevEco Studio and configure local debug signing for `entry`. [Build profile](build-profile.json5) · [System capabilities](entry/src/main/syscap.json)
+Run the sample on a standard-system device with system API version `26.1.0` or later. This release introduced the video decoder resource reclaim callback. The Stage project uses `OpenHarmony` for `runtimeOS` and sets the compile, target, and compatible SDK versions to `26.0.0`. In DevEco Studio, make sure the Native SDK in the configured directory declares and exports the reclaim callback API. Configure local debug signing for `entry`. [Build profile](build-profile.json5) · [System capabilities](entry/src/main/syscap.json)
 
 [Example system-capability error](screenshots/syscap-configuration-error.png)
 
