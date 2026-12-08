@@ -251,8 +251,16 @@ static napi_value GetUkeyPinAuthState(napi_env env, napi_callback_info info)
     OH_Huks_ExternalPinAuthState authState = OH_HUKS_EXT_CRYPTO_PIN_NO_AUTH;
     OH_Huks_Result ohResult;
     do {
-        ohResult = InitParamSet(&pinStateParamSet, g_getPinStateParamsTest,
+        ohResult = OH_Huks_InitExternalCryptoParamSet(&pinStateParamSet);
+        if (ohResult.errorCode != OH_HUKS_SUCCESS) {
+            break;
+        }
+        ohResult = OH_Huks_AddExternalCryptoParams(pinStateParamSet, g_getPinStateParamsTest,
             sizeof(g_getPinStateParamsTest) / sizeof(OH_Huks_ExternalCryptoParam));
+        if (ohResult.errorCode != OH_HUKS_SUCCESS) {
+            break;
+        }
+        ohResult = OH_Huks_BuildExternalCryptoParamSet(&pinStateParamSet);
         if (ohResult.errorCode != OH_HUKS_SUCCESS) {
             break;
         }
@@ -527,7 +535,7 @@ static struct OH_Huks_Param g_signParamsTest[] = {
         .uint32Param = OH_HUKS_PADDING_PSS
     }, {
         .tag = OH_HUKS_TAG_DIGEST,
-        .uint32Param = OH_HUKS_DIGEST_SHA384
+        .uint32Param = OH_HUKS_DIGEST_SHA256
     }, {
         .tag = OH_HUKS_TAG_KEY_CLASS,
         .uint32Param = OH_HUKS_KEY_CLASS_EXTENSION

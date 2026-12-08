@@ -35,6 +35,7 @@ async function getUkeyPinAuthState(): Promise<huksExternalCrypto.HuksExternalPin
     /* 2.调用getUkeyPinAuthState */
     await huksExternalCrypto.getUkeyPinAuthState(testResourceId, extProperties)
       .then((data) => {
+        ret = data;
         console.info(`promise: getUkeyPinAuthState success , data : ${data}`);
       }).catch((error: BusinessError) => {
         console.error(`promise: getUkeyPinAuthState failed, errCode : ${error.code}, errMsg : ${error.message}`);
