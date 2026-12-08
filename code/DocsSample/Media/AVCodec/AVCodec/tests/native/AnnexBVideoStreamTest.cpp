@@ -14,7 +14,12 @@
  */
 
 #include <cstdio>
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
 #include <initializer_list>
+#include <iterator>
 #include <memory>
 #include <vector>
 #include <unistd.h>
@@ -32,6 +37,28 @@ constexpr int32_t HEVC_WIDTH = 320;
 constexpr int32_t HEVC_HEIGHT = 240;
 constexpr int64_t SECOND_FRAME_US = 33333;
 constexpr size_t SCAN_CHUNK_BYTES = 64 * 1024;
+constexpr size_t START_CODE_BYTES = 3;
+// 起始码的最后一个字节落在下一个读取块内。
+constexpr size_t START_CODE_PREFIX_BYTES = 2;
+constexpr char TEMPATE[] = "/tmp/avcodec-annexb-XXXXXX";
+
+using TempFile = std::unique_ptr<FILE, decltype(&fclose)>;
+
+TempFile CreateInputFile()
+{
+    std::array<char, sizeof(TEMPATE)> path {};
+    std::copy(std::begin(TEMPATE), std::end(TEMPATE), path.begin());
+    const int fd = mkstemp(path.data());
+    Require(fd >= 0, "Create a private temporary input");
+    // 路径立即删除，文件只通过本次打开的描述符访问。
+    (void)unlink(path.data());
+    TempFile file(fdopen(fd, "w+"), &fclose);
+    if (!file) {
+        close(fd);
+    }
+    Require(file != nullptr, "Open the temporary input");
+    return file;
+}
 
 void AppendNal(Bytes &stream, std::initializer_list<uint8_t> nal)
 {
@@ -62,15 +89,14 @@ Bytes MakeStream(Codec codec)
 void CheckStream(Codec codec, int32_t width, int32_t height)
 {
     Bytes bytes = MakeStream(codec);
-    bytes.resize(SCAN_CHUNK_BYTES - 2, 0xff);
+    bytes.resize(SCAN_CHUNK_BYTES - START_CODE_PREFIX_BYTES, 0xff);
     const auto secondOffset = bytes.size();
     if (codec == Codec::AVC) {
         AppendNal(bytes, {0x65, 0x80});
     } else {
         AppendNal(bytes, {0x28, 0x01, 0x80});
     }
-    const std::unique_ptr<FILE, decltype(&fclose)> file(tmpfile(), fclose);
-    Require(file != nullptr, "Create input for Annex B index");
+    const auto file = CreateInputFile();
     Require(fwrite(bytes.data(), 1, bytes.size(), file.get()) == bytes.size() && fflush(file.get()) == 0,
         "Write Annex B input");
     AnnexBVideoStream stream(codec);
@@ -88,7 +114,8 @@ void CheckStream(Codec codec, int32_t width, int32_t height)
     Require(stream.Seek(SECOND_FRAME_US, ElementaryVideoStream::SeekMode::PREVIOUS_SYNC), "Seek to second keyframe");
     Require(stream.Peek() && stream.Peek()->size > sampleSize, "Prepend the parameter sets on seek");
     Bytes output(static_cast<size_t>(stream.Peek()->size));
-    Require(stream.ReadSample(output.data(), output.size()) && output[3] == bytes[3], "Read parameter sets first");
+    Require(stream.ReadSample(output.data(), output.size()) && output[START_CODE_BYTES] == bytes[START_CODE_BYTES],
+        "Read parameter sets first");
     Require(!stream.Open(fd, 0, bytes.size() - 1) && stream.Peek() == nullptr, "Reject a truncated slice header");
 }
 }

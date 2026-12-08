@@ -147,7 +147,8 @@ bool SetDropFrameRateFormat(OH_AVFormat *format, const VideoSampleInfo &video)
     if (video.dropToFrameRate <= 0.0) {
         return true;
     }
-    return OH_AVFormat_SetDoubleValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE, video.dropToFrameRate);
+    return OH_AVFormat_SetDoubleValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE,
+        video.dropToFrameRate);
 }
 
 bool SetSyncModeFormat(OH_AVFormat *format, const CodecOptions &codec)

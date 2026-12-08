@@ -1155,6 +1155,8 @@ CONCURRENT-018至027对应后续10轮修复，均先通过Host断言复现，再
 
 改用 SDK 接口直接注册后，重新验证同步和异步解码器的注册顺序及注册失败处理。解码轨道、编码 Buffer、录制生命周期的 Native Debug 和 Release 用例通过，签名 HAP 构建通过。关闭回收开关后成功构建 arm64 播放器库，并确认产物没有引用回收注册接口。真机播放 H.264 MP4 和 H.263 AVI 的同步 Buffer、异步 Surface 及 H.263 同实例重播共 5 项通过。默认真机套件 49 项通过，报告见工程目录下的 `.validation/device-run-e2Klp2/test_result.txt`。真机未复测资源压力触发回收及相机录制。
 
+针对代码扫描的41条告警完成修复。Annex B解析中的位宽、起始码、NAL单元类型和序列参数集字段改为具名常量，`Scan()`和`Consume()`按职责拆分；样本检查任务改用`std::make_unique`构造；宿主测试改用`mkstemp`创建私有临时文件；另修正两处测试排版和一处行宽，并替换样本检查中两处同类字面量。修复后按报告逐条核对位置。Annex B解析、视频轨格式、播放器生命周期和编码Buffer的Native用例在Debug和Release下通过，Release包含`NDEBUG`定义。签名HAP构建通过，CodeLinter新增0条。平台的告警扫描尚未复扫。真机未连接，本次没有执行设备套件。
+
 <a id="storage-audio-subtitle-queue-regression"></a>
 
 ## 录制空间、播放尾音、字幕和转码队列回归

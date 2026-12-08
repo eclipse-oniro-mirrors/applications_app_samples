@@ -120,7 +120,8 @@ constexpr int32_t CHANGED_STRIDE = 16;
 constexpr int32_t CHANGED_SLICE_HEIGHT = 8;
 constexpr uint32_t FORMAT_CHANGE_INDEX = 1;
 constexpr uint32_t STRIDE_CHANGE_INDEX = 2;
-using RenderedLayout = std::array<int32_t, 5>;
+constexpr size_t RENDERED_LAYOUT_FIELDS = 5;
+using RenderedLayout = std::array<int32_t, RENDERED_LAYOUT_FIELDS>;
 
 struct VideoBoundary {
     std::mutex mutex;
@@ -562,9 +563,9 @@ void TestSyncVideoOutputLayoutChange()
     };
     Require(done.success && g_video.renderedLayouts == expected, "Each frame uses the latest output layout");
     Require(g_video.rendered == std::vector<uint32_t> {first, changed, last}, "Render all frames and the EOS payload");
-    Require(std::all_of(g_video.returns.begin(), g_video.returns.end(), [](BufferReturn state) {
-        return state == BufferReturn::FREED;
-    }), "Return every rendered index once");
+    const auto returnedOnce = [](BufferReturn state) { return state == BufferReturn::FREED; };
+    Require(std::all_of(g_video.returns.begin(), g_video.returns.end(), returnedOnce),
+        "Return every rendered index once");
 }
 
 void TestVideoStartDiagnostic()

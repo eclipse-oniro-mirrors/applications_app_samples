@@ -21,6 +21,7 @@
 #include <fcntl.h>
 #include <limits>
 #include <memory>
+#include <new>
 #include <sstream>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -37,6 +38,9 @@ constexpr int64_t END_LOOKAHEAD_US = 2'000'000;
 constexpr int64_t VALIDATION_TOLERANCE_US = 250'000;
 constexpr int32_t REPORT_ROWS = 100;
 constexpr int32_t SCAN_LIMIT = 2048;
+constexpr int32_t SCAN_SECONDS = 3;
+constexpr size_t SAMPLE_POSITION_COUNT = 3;
+constexpr int64_t SAMPLE_MIDDLE_DIVISOR = 2;
 constexpr int32_t SAMPLE_CAPACITY = 16 * 1024 * 1024;
 constexpr int32_t MAX_TRACKS = 128;
 constexpr int64_t MAX_END_SAMPLE_MARGIN_US = 1'000'000;
@@ -88,7 +92,7 @@ void WriteSample(std::ostringstream &report, int32_t index, const OH_AVCodecBuff
 
 void ReadCompressedSamples(Demuxer &demuxer, Buffer &buffer, InspectionWork &work)
 {
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(SCAN_SECONDS);
     std::ostringstream report;
     report << "read_index,pts_us,bytes,sync_frame,codec_data,eos\n";
     int32_t rows = 0;
@@ -160,7 +164,8 @@ void InspectRecording(const Source &source, int32_t tracks, int64_t duration, In
         return;
     }
     const int64_t tailMargin = std::clamp(duration / END_SAMPLE_MARGIN_DIVISOR, int64_t{1}, MAX_END_SAMPLE_MARGIN_US);
-    const std::array<int64_t, 3> targets {0, duration / 2, duration - tailMargin};
+    const std::array<int64_t, SAMPLE_POSITION_COUNT> targets {0, duration / SAMPLE_MIDDLE_DIVISOR,
+        duration - tailMargin};
     const std::atomic<bool> cancelled{false};
     std::ostringstream report;
     int64_t last = -1;
@@ -269,8 +274,10 @@ bool ReadInspection(napi_env env, napi_callback_info info, InspectionWork &work)
 
 napi_value QueueInspection(napi_env env, napi_callback_info info, bool recording)
 {
-    auto work = std::unique_ptr<InspectionWork>(new (std::nothrow) InspectionWork);
-    if (!work) {
+    std::unique_ptr<InspectionWork> work;
+    try {
+        work = std::make_unique<InspectionWork>();
+    } catch (const std::bad_alloc &) {
         napi_throw_error(env, nullptr, "Allocate media inspection");
         return nullptr;
     }
