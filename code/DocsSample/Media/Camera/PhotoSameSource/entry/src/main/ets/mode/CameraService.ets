@@ -387,19 +387,11 @@ class CameraService {
 
   // [Start camera_capture]
   capture(captureLocation?: camera.Location): void {
-    let captureLocationDefault: camera.Location = {
-      latitude: 0,
-      longitude: 0,
-      altitude: 0
-    };
-    if (captureLocation != undefined) {
-      captureLocationDefault = captureLocation;
-    }
     let settings: camera.PhotoCaptureSetting = {
       quality: camera.QualityLevel.QUALITY_LEVEL_HIGH,  // 设置图片质量高。
       // 设置图片旋转角度的camera.ImageRotation.ROTATION_0是通过说明中获取拍照角度的getPhotoRotation方法获取的值进行设置。
       rotation: camera.ImageRotation.ROTATION_0,
-      location: captureLocation,  // 设置图片地理位置。
+      location: captureLocation,  // 设置图片地理位置，未传入时不设置。
       mirror: false  // 设置镜像使能开关(默认关)。
     };
     try {
@@ -561,7 +553,7 @@ class CameraService {
         console.info(`cameraId : ${cameraArray[index].cameraId}`);  // 获取相机ID。
         console.info(`cameraPosition : ${cameraArray[index].cameraPosition}`);  // 获取相机位置。
         console.info(`cameraType : ${cameraArray[index].cameraType}`);  // 获取相机类型。
-        console.info(`isLogicalCamera : ${cameraArray[index].isLogicalCamera}`);  // 获取相机连接类型。
+        console.info(`isLogicalCamera : ${cameraArray[index].isLogicalCamera}`);  // 是否是逻辑相机。
       }
       // 过滤掉逻辑相机，只保留物理相机。
       cameraArray = cameraArray.filter((item: camera.CameraDevice) => !item.isLogicalCamera);
@@ -2100,7 +2092,7 @@ class CameraService {
   // [End camera_onTorchStatusChange]
 
   // [Start camera_isWhiteBalanceModeSupported]
-  isWhiteBalanceModeSupported(session: camera.PhotoSession | camera.VideoSession): boolean {
+  isWhiteBalanceModeSupported(session: camera.PhotoSession | camera.VideoSession | camera.SecureSession): boolean {
     let status: boolean = false;
     let whiteBalanceMode: camera.WhiteBalanceMode | undefined = undefined;
     try {
@@ -2119,7 +2111,7 @@ class CameraService {
   // [End camera_isWhiteBalanceModeSupported]
 
   // [Start camera_setWhiteBalance]
-  getWhiteBalanceRange(session: camera.PhotoSession | camera.VideoSession): number[] {
+  getWhiteBalanceRange(session: camera.PhotoSession | camera.VideoSession | camera.SecureSession): number[] {
     let range: number[] = [];
     try {
       range = session.getWhiteBalanceRange();
