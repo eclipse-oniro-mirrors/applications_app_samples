@@ -103,7 +103,7 @@ export default class EntryAbility extends UIAbility {
 
     // [Start errormanager_off_callback]
     errorManager.off('error', registerId, (err) => {
-      hilog.error(DOMAIN, 'testRecoveryTag', '[Demo] err:', err);
+      hilog.error(DOMAIN, 'testRecoveryTag', `[Demo] err.code: ${err.code}`);
     });
     // [End errormanager_off_callback]
   }
