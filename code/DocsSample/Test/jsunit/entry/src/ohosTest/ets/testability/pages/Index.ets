@@ -19,7 +19,7 @@ import Logger from '../../util/Logger';
 struct Index {
   @State message: string = 'Hello World';
 
-  aboutToAppear(): void {
+  aboutToAppear() {
     Logger.info('testTag', '%{public}s', 'TestAbility index aboutToAppear');
   }
 
