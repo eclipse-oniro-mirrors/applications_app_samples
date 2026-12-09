@@ -178,7 +178,7 @@ python3 .gitcode/scripts/validate.py file1.ets file2.ts
 | 层面 | 机制 |
 |------|------|
 | 声明变更保护 | `.gitcode/CODEOWNERS` 声明强制审批人，防止恶意修改声明绕过门禁 |
-| 命令执行限制 | dispatcher 白名单校验：解释器限 `python3`/`python`/`bash`/`sh`，脚本路径限定 `.gitcode/` 下，禁止绝对路径和 `..` 逃逸 |
+| 命令执行限制 | dispatcher 白名单校验：解释器限 `python3`/`python`/`bash`/`sh`，脚本路径限定 `.gitcode/` 下，禁止使用全路径和 `..` 逃逸 |
 | 敏感信息隔离 | `GITCODE_TOKEN` 及 `*_TOKEN/_SECRET/_PASSWORD/_KEY/_CREDENTIAL` 后缀环境变量不透传给检查脚本 |
 | 输出安全 | 脚本输出捕获后透出 CI 日志，违规明细提取前 2 条展示到 PR 评论 |
 
