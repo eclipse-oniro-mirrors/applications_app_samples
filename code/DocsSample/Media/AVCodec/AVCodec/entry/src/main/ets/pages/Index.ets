@@ -1523,7 +1523,11 @@ export struct Player {
 
   @Builder
   MediaInfoPanel() {
-    MediaInfoPanelComponent({ sections: this.mediaInfoSections })
+    MediaInfoPanelComponent({
+      sections: this.mediaInfoSections,
+      sourceUri: this.selectFilePath ?? '',
+      trackCount: this.currentMediaInfo?.trackCount ?? 0
+    })
   }
 
   private isQueueEntryPlaying(): boolean {
@@ -1617,6 +1621,7 @@ export struct Player {
       onSaveConfiguration: (): void => { void this.persistConfiguration(true); },
       onLoadConfiguration: (): void => { void this.selectConfiguration(-1); },
       onDumpPolicyChanged: (): void => { void this.persistConfiguration(); },
+      onPlayDump: (path: string): void => this.playbackSources.playRecording(path),
       model: this.playbackViewModel,
       cameraData: this.cameraData,
       selectedDecoder: this.selectedDecoderName,

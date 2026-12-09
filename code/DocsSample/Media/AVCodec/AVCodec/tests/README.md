@@ -10,7 +10,7 @@
 
 本次提交对应的回归用例结果为 Pass。以下记录列出已归档的构建、宿主和真机验证。
 
-`VideoDecoderTrackFormatTest` 以替身覆盖注册符号存在、缺失、注册失败，并检查查询错误沿用原有失败处理、回收通知由调用方接手销毁。`PlayerLifecycleIntegrationTest` 覆盖同步和异步播放暂停时收到回收通知、未消费的输出随实例销毁以及同一播放器重新开始播放。
+`VideoDecoderTrackFormatTest` 以 SDK 接口替身覆盖同步和异步解码器在 `Prepare` 前注册、注册失败时结束初始化，以及查询错误和回收通知的处理。回收通知由调用方接手销毁。`PlayerLifecycleIntegrationTest` 覆盖同步和异步播放暂停时收到回收通知、未消费的输出随实例销毁以及同一播放器重新开始播放。
 
 初次接入回收回调时，默认开关的签名 HAP 和关闭开关的 arm64 播放器库均通过构建。真机库导出了回收注册符号，默认 Hypium 套件 49 项通过。同步 Buffer、异步 Surface 和同实例重播的真机素材探针共 5 项通过。系统资源压力触发回收未在设备上测试。
 
@@ -278,6 +278,21 @@ node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电
 每份素材运行异步 Surface 直接送显和同步 Buffer 拷贝送显。用例要求探针正常退出、播放自然结束，解码输出、播放器送显及离屏窗口收帧的数量都与预期一致，丢帧计数为零。表中给出的结束位置也必须一致。选择 `3.h263.avi` 时，另跑一次异步 Surface 同实例重播，要求两轮顺序完成且每轮都有音频输出。
 
 每轮的 `result.json`、设备型号、API 版本及逐项日志保存在工程目录下的 `.validation/device-media/run-*/`。脚本复制播放器库用于编译和传输，并在报告中记录该副本的 SHA-256 和 ELF Build ID。库没有 Build ID 时，该字段为 `null`。失败项记录已取得的出错阶段和原始 SDK 错误码，并归档本用例运行时段的 AVCodec 服务日志。[素材套件](../scripts/DeviceMediaVerification.mjs)
+
+#### 使用 JSON 指定素材与预期结果
+
+从工程目录执行以下命令，素材目录须包含计划中列出的文件。可从 [示例计划](media-plan.example.json) 复制需要的模式。
+
+```powershell
+node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电脑端素材目录>" --media-plan tests/media-plan.example.json
+```
+
+- `version` 为 1。`cases` 每项用 `file` 指定素材文件名，用 `runs` 指定模式。同一文件的模式组合只写一次。
+- `scheduling` 选 `sync` 或 `async`，`output` 选 `surface` 或 `buffer`。
+- `expected.outcome` 为 `completed` 时填写 `frames`，可选 `tailUs` 和按发生顺序排列的 `layouts`，例如 `["1920x1080", "1280x720"]`。
+- `expected.outcome` 为 `unsupported` 时填写 `stage` 和非零 `code`。只有退出状态、解码器阶段和错误码均符合预期，该项才通过。
+
+通过的播放项在 `result.json` 中记录首帧耗时和观察到的解码配置，包括 MIME、解码器类别、送显模式、软件回退状态和视频尺寸。
 
 ### 后台策略与流程契约
 

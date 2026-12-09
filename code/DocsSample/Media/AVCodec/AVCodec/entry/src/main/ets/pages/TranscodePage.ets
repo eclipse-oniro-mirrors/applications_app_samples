@@ -467,6 +467,7 @@ export struct TranscodePage {
             !this.model.inspecting && this.model.analysis.state === 2 && this.model.isRangeValid(),
           onAdd: (): void => { void this.model.enqueue(this.getUIContext()); },
           onRun: (): void => { void this.model.runQueue(this.getUIContext()); },
+          onPause: (): void => { this.model.pauseQueue(); },
           onBatch: (gallery: boolean): void => { void this.model.enqueueMany(this.getUIContext(), gallery); },
           onExport: (gallery: boolean): void => { void this.model.exportCompleted(this.getUIContext(), gallery); },
           onRestore: (): void => { void this.model.restoreQueue(this.getUIContext()); },

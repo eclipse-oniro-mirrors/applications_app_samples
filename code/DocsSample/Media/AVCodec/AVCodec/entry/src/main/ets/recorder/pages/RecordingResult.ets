@@ -19,6 +19,7 @@ import { RecordingResultInfo } from '../../controller/RecordingSessionController
 import { LocalizedText } from '../../common/LocalizedText';
 import { RecordingMetadataReader } from '../../controller/RecordingMetadataReader';
 import { RecordingSegmentInfo } from '../../model/RecordingHistoryModel';
+import { RecordingAcceptanceController } from '../../controller/RecordingAcceptanceController';
 
 const CAMERA_RELEASE_REFRESH_MS: number = 1000;
 const SEGMENTS_PER_PAGE: number = 20;
@@ -30,11 +31,22 @@ struct RecordingResult {
   @State private fileMetadata: string = '';
   @State private segmentPage: number = 0;
   @State private cameraReleaseState: 'waiting' | 'released' | 'failed' = 'released';
+  @State private accepting: boolean = false;
+  @State private acceptance: string[] = [];
+  private cancelAcceptance: boolean = false;
   private alive: boolean = true;
   private releaseTimer: number = -1;
 
-  aboutToAppear(): void { void this.load(); }
-  aboutToDisappear(): void { this.alive = false; this.stopCameraReleaseRefresh(); }
+  aboutToAppear(): void {
+    this.alive = true;
+    void this.load();
+  }
+
+  aboutToDisappear(): void {
+    this.alive = false;
+    this.cancelAcceptance = true;
+    this.stopCameraReleaseRefresh();
+  }
 
   private async load(): Promise<void> {
     const params = this.getUIContext().getRouter().getParams() as RecordingResultInfo;
@@ -79,6 +91,24 @@ struct RecordingResult {
       this.cameraReleaseState = 'failed';
     }
     if (this.cameraReleaseState !== 'waiting') { this.stopCameraReleaseRefresh(); }
+  }
+
+  private async acceptFiles(): Promise<void> {
+    const context = this.getUIContext().getHostContext();
+    const result: RecordingResultInfo | undefined = this.result;
+    if (context === undefined || result === undefined || this.accepting || result.cleanupPending === true ||
+      this.cameraReleaseState !== 'released') {
+      return;
+    }
+    this.accepting = true;
+    this.cancelAcceptance = false;
+    this.acceptance = [];
+    try {
+      await RecordingAcceptanceController.run(context, result, (): boolean => this.cancelAcceptance,
+        (text: string): void => { this.acceptance.push(text); });
+    } finally {
+      this.accepting = false;
+    }
   }
 
   private play(uri: string): void {
@@ -171,6 +201,24 @@ struct RecordingResult {
             Text(this.fileMetadata || LocalizedText.get($r('app.string.rec_result_metadata_unavailable')))
               .fontSize(13).width('100%')
             Text($r('app.string.rec_result_metadata_note')).fontSize(12).fontColor('#667085').width('100%')
+            if (this.result.primaryUri.length > 0 || this.result.secondaryUri.length > 0 ||
+              (this.result.segments?.length ?? 0) > 0) {
+              Button(this.accepting ? $r('app.string.recording_acceptance_cancel') :
+                $r('app.string.recording_acceptance_run'))
+                .enabled(this.result.cleanupPending !== true && this.cameraReleaseState === 'released')
+                .onClick((): void => {
+                  if (this.accepting) {
+                    this.cancelAcceptance = true;
+                  } else {
+                    void this.acceptFiles();
+                  }
+                })
+              if (this.acceptance.length > 0) {
+                Text(this.acceptance.join('\n'))
+                  .fontSize(12)
+                  .width('100%')
+              }
+            }
             if ((this.result.segments?.length ?? 0) > 1) {
               this.segmentList()
             }

@@ -41,19 +41,10 @@ class RecorderFrameReceiver {
               int32_t &size) const;
 
   private:
-    bool LoadImageApis();
     bool CreateReceiver(int32_t width, int32_t height);
     void ReceiveImages();
     static void OnImageArrive(OH_ImageReceiverNative *receiver, void *userData);
     bool ReadImageData(OH_ImageNative *image, OH_ImageBufferData &data) const;
-    using GetBufferData = Image_ErrorCode (*)(OH_ImageNative *, OH_ImageBufferData *);
-    void *imageLibrary_ = nullptr;
-    void *receiverLibrary_ = nullptr;
-    GetBufferData getBufferData_ = nullptr;
-    using RegisterArrival = Image_ErrorCode (*)(OH_ImageReceiverNative *, OH_ImageReceiver_ImageArriveCallback, void *);
-    using UnregisterArrival = Image_ErrorCode (*)(OH_ImageReceiverNative *, OH_ImageReceiver_ImageArriveCallback);
-    RegisterArrival registerArrival_ = nullptr;
-    UnregisterArrival unregisterArrival_ = nullptr;
     bool callbackRegistered_ = false;
     OH_ImageReceiverNative *receiver_ = nullptr;
     uint64_t surfaceId_ = 0;

@@ -295,13 +295,12 @@ export class RecordingSessionController {
         diagnostics.failure.stage.length === 0 &&
         (diagnostics.endReason.length === 0 || diagnostics.endReason === 'user_stop')
     };
-    if (canReleaseLease || released.cameraReleaseTask !== undefined) {
-      await this.stageHistoryJournal(context, result, data.recordingGroupId);
+    try {
+      await this.validateAndSave(context, data, result, released, diagnostics, canReleaseLease);
+      return result;
+    } finally {
+      await this.finishRecordingJournal(context, released, canReleaseLease, result.historySaved === true);
     }
-    if (canReleaseLease && this.lease !== undefined) { MediaTaskCoordinator.release(this.lease); }
-    await this.validateAndSave(context, data, result, released, diagnostics);
-    await this.finishRecordingJournal(context, released, canReleaseLease, result.historySaved === true);
-    return result;
   }
 
   private async finishRecordingJournal(context: common.UIAbilityContext, released: RecordingReleaseStatus,
@@ -335,7 +334,8 @@ export class RecordingSessionController {
         title: result.title,
         recordedAt: result.recordedAt,
         durationSeconds: result.durationSeconds,
-        complete: result.complete
+        complete: result.complete,
+        validation: result.validation
       }
     };
     try {
@@ -352,6 +352,28 @@ export class RecordingSessionController {
   }
 
   private async validateAndSave(context: common.UIAbilityContext, data: CameraDataModel, result: RecordingResultInfo,
+    released: RecordingReleaseStatus, diagnostics: RecorderDiagnostics, canReleaseLease: boolean): Promise<void> {
+    const recoverable: boolean = canReleaseLease || released.cameraReleaseTask !== undefined;
+    if (recoverable) {
+      await this.stageHistoryJournal(context, result, data.recordingGroupId);
+    }
+    try {
+      await this.validateOutputs(data, result, released, diagnostics);
+      if (recoverable) {
+        // 补齐逐路校验。同一会话的早期记录可在校验尚未结束时找回文件。
+        await this.stageHistoryJournal(context, result, data.recordingGroupId);
+      }
+      this.phase = result.complete ? RecordingPhase.FINISHED : RecordingPhase.FAILED;
+      await this.saveHistory(context, data.recordingGroupId, result);
+    } finally {
+      if (canReleaseLease && this.lease !== undefined) {
+        // 恢复流程会跳过持有租约的会话，避免抢先读到未补齐校验的记录。
+        MediaTaskCoordinator.release(this.lease);
+      }
+    }
+  }
+
+  private async validateOutputs(data: CameraDataModel, result: RecordingResultInfo,
     released: RecordingReleaseStatus, diagnostics: RecorderDiagnostics): Promise<void> {
     result.validation = [await RecordingMetadataReader.validate(data.outputUri, false, {
       width: diagnostics.primary.width, height: diagnostics.primary.height, hasAudio: data.recordAudio,
@@ -365,8 +387,6 @@ export class RecordingSessionController {
         fileBytes: diagnostics.secondary.fileBytes
       }, released.secondaryClosed));
     }
-    this.phase = result.complete ? RecordingPhase.FINISHED : RecordingPhase.FAILED;
-    await this.saveHistory(context, data.recordingGroupId, result);
   }
 
   private async saveHistory(context: common.UIAbilityContext, groupId: string, result: RecordingResultInfo):

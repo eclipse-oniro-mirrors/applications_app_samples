@@ -45,7 +45,6 @@ set(BASE_LIBRARY
     libnative_media_avsource.so
     libnative_media_avmuxer.so
     libohaudio.so
-    libdl.so
     libnative_drm.so
     libnative_media_avcencinfo.so
 )
@@ -82,6 +81,7 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           capabilities/demuxer.cpp
                           capabilities/AviAudioTiming.cpp
                           capabilities/ElementaryVideoStream.cpp
+                          capabilities/AnnexBVideoStream.cpp
                           capabilities/Mpeg2ElementaryStream.cpp
                           capabilities/Mpeg4ElementaryStream.cpp
                           capabilities/codec_capability.cpp
@@ -148,5 +148,6 @@ add_library(transcoder SHARED sample/transcoder/napi/TranscoderNative.cpp
                               sample/transcoder/process/video/gpu/TranscodeGpuProcessor.cpp
                               sample/transcoder/output/TranscodeOutputValidation.cpp
                               sample/transcoder/output/TranscodeSampleValidator.cpp
+                              sample/transcoder/napi/MediaInspectionNative.cpp
                               common/graphics/EglWindowContext.cpp)
 target_link_libraries(transcoder PUBLIC ${BASE_LIBRARY})

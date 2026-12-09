@@ -119,3 +119,14 @@ export const inspect: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const preview: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const getStatus: () => TranscodeStatus;
 export const cancel: () => boolean;
+
+export interface MediaInspectionResult {
+  text: string;
+  code: number;
+  cleanupUnconfirmed: boolean;
+  limited: boolean;
+}
+
+export const inspectCompressedSamples: (fd: number, track: number, startUs: number,
+  endUs: number) => Promise<MediaInspectionResult>;
+export const inspectRecordingFrames: (fd: number) => Promise<MediaInspectionResult>;

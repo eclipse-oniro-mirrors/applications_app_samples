@@ -98,6 +98,7 @@ export class TranscodeModel {
   public queueReady: boolean = false;
   public queueLoading: boolean = false;
   private queueRestoreTask: Promise<boolean> | undefined = undefined;
+  private queueEditTask: Promise<void> = Promise.resolve();
   private pageRevision: number = 0;
 
   activate(): void {
@@ -169,8 +170,9 @@ export class TranscodeModel {
     try {
       const uri: string = await TranscodeSourcePicker.select(ui, false);
       if (uri.length > 0 && revision === this.pageRevision && id !== this.queue.activeId) {
-        this.queue.reassociate(id, uri, getPlaybackTitle(uri));
-        await this.persistQueue(ui);
+        await this.changeQueue(ui, (queue: TranscodeQueueModel): void => {
+          queue.reassociate(id, uri, getPlaybackTitle(uri));
+        });
       }
     } catch (error) {
       this.notice = LocalizedText.get($r('app.string.transcode_select_failed')) + ' ' + JSON.stringify(error);
@@ -612,7 +614,13 @@ export class TranscodeModel {
 
   async enqueue(ui: UIContext): Promise<void> {
     const revision: number = this.pageRevision;
-    if (!await this.restoreQueue(ui) || revision !== this.pageRevision) { return; }
+    if (!await this.restoreQueue(ui)) {
+      return;
+    }
+    await this.waitForQueueEdits();
+    if (revision !== this.pageRevision) {
+      return;
+    }
     if (this.busy || this.queueRunning || this.sourceUri.length === 0 || this.inspecting ||
       this.analysis.state !== 2) { return; }
     if (!this.validRange(this.analysis.durationUs)) {
@@ -637,7 +645,10 @@ export class TranscodeModel {
     this.picking = true;
     try {
       const uris: string[] = await TranscodeSourcePicker.selectMany(ui, gallery, capacity);
-      if (revision !== this.pageRevision || uris.length === 0) { return; }
+      await this.waitForQueueEdits();
+      if (revision !== this.pageRevision || uris.length === 0) {
+        return;
+      }
       const request: TranscodeRequest = this.request(0, 0);
       const settings: TranscodeQueueSettings = this.queueSettings();
       const quality: TranscodeQualitySnapshot = this.quality.snapshot();
@@ -670,12 +681,61 @@ export class TranscodeModel {
     }
   }
 
+  pauseQueue(): void {
+    this.queue.paused = true;
+  }
+
   async changeQueue(ui: UIContext, change: (queue: TranscodeQueueModel) => void): Promise<void> {
     const revision: number = this.pageRevision;
-    if (!await this.restoreQueue(ui) || revision !== this.pageRevision || this.exporting) { return; }
-    change(this.queue);
-    this.queueAdditionNotice = '';
-    await this.persistQueue(ui);
+    if (!await this.restoreQueue(ui) || revision !== this.pageRevision || this.exporting) {
+      return;
+    }
+    this.queueEditTask = this.queueEditTask.then(async (): Promise<void> => {
+      if (revision === this.pageRevision && !this.exporting) {
+        await this.saveQueueEdit(ui, change, revision);
+      }
+    });
+    await this.queueEditTask;
+  }
+
+  private async saveQueueEdit(ui: UIContext, change: (queue: TranscodeQueueModel) => void,
+    revision: number): Promise<void> {
+    try {
+      const context = ui.getHostContext();
+      if (context === undefined) {
+        return;
+      }
+      const draft = new TranscodeQueueModel();
+      draft.items = this.queue.items.slice();
+      draft.activeId = this.queue.activeId;
+      draft.stopOnFailure = this.queue.stopOnFailure;
+      change(draft);
+      await TranscodeQueueStore.save(context, draft);
+      // 写盘期间转码进度仍可更新，保留任务当前的进度和状态。
+      const active: TranscodeQueueItem | undefined = this.queue.items.find((item: TranscodeQueueItem): boolean =>
+        item.id === draft.activeId);
+      this.queue.items = draft.items.map((item: TranscodeQueueItem): TranscodeQueueItem =>
+        active !== undefined && item.id === active.id ? active : item);
+      this.queue.stopOnFailure = draft.stopOnFailure;
+      if (revision === this.pageRevision) {
+        this.queueAdditionNotice = '';
+      }
+    } catch (error) {
+      const code: number | undefined = (error as BusinessError)?.code;
+      Logger.warn('TranscodeQueue', `Save queue edit failed, code=${code ?? 'unknown'}`);
+      if (revision === this.pageRevision) {
+        this.queueAdditionNotice = LocalizedText.get($r('app.string.transcode_queue_edit_save_failed'));
+      }
+    }
+  }
+
+  private async waitForQueueEdits(): Promise<void> {
+    // 等尾部任务，等待期间若有新编辑则一并等待。
+    let pending: Promise<void>;
+    do {
+      pending = this.queueEditTask;
+      await pending;
+    } while (pending !== this.queueEditTask);
   }
 
   async persistQueue(ui: UIContext): Promise<boolean> {
@@ -813,8 +873,12 @@ export class TranscodeModel {
 
   async runQueue(ui: UIContext): Promise<void> {
     const pageRevision: number = this.pageRevision;
-    if (!await this.restoreQueue(ui) || pageRevision !== this.pageRevision) { return; }
-    if (this.queueRunning || this.busy || this.picking || this.exporting || this.inspecting || this.disposed) {
+    if (!await this.restoreQueue(ui)) {
+      return;
+    }
+    await this.waitForQueueEdits();
+    if (pageRevision !== this.pageRevision || this.queueRunning || this.busy || this.picking || this.exporting ||
+      this.inspecting || this.disposed) {
       return;
     }
     this.queueRunning = true;
@@ -823,9 +887,19 @@ export class TranscodeModel {
         available: (): boolean => !MediaTaskCoordinator.busy() &&
           player.getState() === player.PlayerState.IDLE && !recorder.getDiagnostics().active,
         disposed: (): boolean => this.disposed,
-        execute: (item: TranscodeQueueItem): Promise<TranscodeQueueResult | undefined> =>
-          this.executeQueueItem(ui, item),
-        persist: (): Promise<boolean> => this.persistQueue(ui),
+        execute: async (item: TranscodeQueueItem): Promise<TranscodeQueueResult | undefined> => {
+          try {
+            return await this.executeQueueItem(ui, item);
+          } finally {
+            await this.waitForQueueEdits();
+          }
+        },
+        persist: async (): Promise<boolean> => {
+          await this.waitForQueueEdits();
+          const saved: boolean = await this.persistQueue(ui);
+          await this.waitForQueueEdits();
+          return saved;
+        },
         onExecutionError: (error: Error): void => {
           const failure: BusinessError = error as BusinessError;
           Logger.error('TranscodeQueue', `Queue item execution rejected, code=${failure?.code ?? 'unknown'}`);
@@ -862,6 +936,7 @@ export class TranscodeModel {
     const result: TranscodeExecutionResult | undefined = await this.execute(ui, {
       itemId: item.id,
       reserve: async (path: string): Promise<boolean> => {
+        await this.waitForQueueEdits();
         this.queue.update(item.id, 'running', 0, path);
         const saved: boolean = await this.persistQueue(ui);
         if (!saved) { this.queue.paused = true; }
@@ -951,6 +1026,7 @@ export class TranscodeModel {
     const revision: number = this.pageRevision;
     try {
       await this.restoreQueue(ui);
+      await this.waitForQueueEdits();
       if (revision !== this.pageRevision) { return; }
       const path: string = `${directory}/${id}.mp4`;
       if (TranscodeFilesModel.publicationRequiresRestart(path)) {
@@ -1097,6 +1173,7 @@ export class TranscodeModel {
     }
     // 先恢复队列，再移除已删除视频的引用。
     if (!await this.restoreQueue(ui)) { return; }
+    await this.waitForQueueEdits();
     if (revision !== this.pageRevision || this.busy || this.queueRunning || this.exporting ||
       this.inspecting || this.picking ||
       player.getState() !== player.PlayerState.IDLE || recorder.getDiagnostics().active ||

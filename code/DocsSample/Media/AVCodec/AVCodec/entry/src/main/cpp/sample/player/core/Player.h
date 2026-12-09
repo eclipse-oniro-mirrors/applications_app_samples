@@ -232,6 +232,7 @@ private:
     bool ProcessVideoAfterSeek(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     bool ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     void InitVideoOutputContext();
+    void UpdateVideoOutputLayout(OH_AVFormat *format, bool formatChanged);
     void FinishVideoOutput(bool reachedEos);
     void CancelWorkerWaits();
     void WaitIfPaused(bool audioWorker = false);

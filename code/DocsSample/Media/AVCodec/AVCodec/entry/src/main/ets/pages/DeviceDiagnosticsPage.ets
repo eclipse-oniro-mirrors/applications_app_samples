@@ -39,6 +39,7 @@ export struct DeviceDiagnosticsPage {
   onSaveConfiguration: () => void = (): void => {};
   onLoadConfiguration: () => void = (): void => {};
   onDumpPolicyChanged: () => void = (): void => {};
+  public onPlayDump: (path: string) => void = (_path: string): void => {};
   @ObjectLink model: PlaybackViewModel;
   @ObjectLink cameraData: CameraDataModel;
   @Prop selectedDecoder: string = '';
@@ -598,7 +599,11 @@ export struct DeviceDiagnosticsPage {
             CodecCapabilityMatrixPanel({ codecs: this.capabilities })
             ConfigurationPanel({ ready: this.configurationReady, notice: this.configurationNotice,
               onPreset: this.onPreset, onSave: this.onSaveConfiguration, onLoad: this.onLoadConfiguration })
-            DumpFilesPanel({ onPolicyChanged: this.onDumpPolicyChanged, policyRevision: this.configurationRevision })
+            DumpFilesPanel({
+              onPolicyChanged: this.onDumpPolicyChanged,
+              policyRevision: this.configurationRevision,
+              onPlayDump: this.onPlayDump
+            })
             Column({ space: 8 }) {
               Row({ space: 8 }) {
                 Text(LocalizedText.get($r('app.string.diagnostics_timeline_title'))).fontSize(16).fontWeight(FontWeight.Medium).layoutWeight(1)

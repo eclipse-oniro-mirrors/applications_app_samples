@@ -17,7 +17,6 @@
 #include "RecorderFrameCopy.h"
 #include "av_codec_sample_log.h"
 #include <algorithm>
-#include <dlfcn.h>
 #include <chrono>
 #include <iterator>
 #include <memory>
@@ -89,7 +88,7 @@ RecorderFrameReceiver::~RecorderFrameReceiver()
         arrival_->condition.notify_all();
     }
     if (callbackRegistered_) {
-        const auto ret = unregisterArrival_(receiver_, OnImageArrive);
+        const Image_ErrorCode ret = OH_ImageReceiverNative_OffImageArrive(receiver_, OnImageArrive);
         if (ret != IMAGE_SUCCESS) {
             AVCODEC_SAMPLE_LOGW("Unregister image arrival failed: %{public}d", ret);
         }
@@ -108,36 +107,6 @@ RecorderFrameReceiver::~RecorderFrameReceiver()
     if (receiver_ != nullptr) {
         (void)OH_ImageReceiverNative_Release(receiver_);
     }
-    if (imageLibrary_ != nullptr) {
-        (void)dlclose(imageLibrary_);
-    }
-    if (receiverLibrary_ != nullptr) { (void)dlclose(receiverLibrary_); }
-}
-
-bool RecorderFrameReceiver::LoadImageApis()
-{
-    // NAPI模块可能以局部作用域加载，RTLD_DEFAULT无法可靠查到其依赖库中的符号。
-    // 从所属库句柄查询API 23接口，旧系统仍可使用Surface录制。
-    imageLibrary_ = dlopen("libohimage.so", RTLD_NOW | RTLD_LOCAL);
-    if (imageLibrary_ == nullptr) {
-        AVCODEC_SAMPLE_LOGE("Open image library failed: %{public}s", dlerror());
-        return false;
-    }
-    (void)dlerror();
-    getBufferData_ = reinterpret_cast<GetBufferData>(dlsym(imageLibrary_, "OH_ImageNative_GetBufferData"));
-    receiverLibrary_ = dlopen("libimage_receiver.so", RTLD_NOW | RTLD_LOCAL);
-    if (receiverLibrary_ == nullptr) {
-        return false;
-    }
-    registerArrival_ =
-        reinterpret_cast<RegisterArrival>(dlsym(receiverLibrary_, "OH_ImageReceiverNative_OnImageArrive"));
-    unregisterArrival_ =
-        reinterpret_cast<UnregisterArrival>(dlsym(receiverLibrary_, "OH_ImageReceiverNative_OffImageArrive"));
-    if (getBufferData_ == nullptr || registerArrival_ == nullptr || unregisterArrival_ == nullptr) {
-        AVCODEC_SAMPLE_LOGE("Resolve image buffer API failed (requires API 23): %{public}s", dlerror());
-        return false;
-    }
-    return true;
 }
 
 bool RecorderFrameReceiver::CreateReceiver(int32_t width, int32_t height)
@@ -175,10 +144,7 @@ bool RecorderFrameReceiver::CreateReceiver(int32_t width, int32_t height)
 
 bool RecorderFrameReceiver::Create(int32_t width, int32_t height)
 {
-    if (receiver_ != nullptr || imageLibrary_ != nullptr) {
-        return false;
-    }
-    if (!LoadImageApis() || !CreateReceiver(width, height)) {
+    if (receiver_ != nullptr || !CreateReceiver(width, height)) {
         return false;
     }
     width_ = width;
@@ -189,7 +155,7 @@ bool RecorderFrameReceiver::Create(int32_t width, int32_t height)
         g_arrivalRegistry.emplace(receiver_, arrival_);
     }
     // 回调只持有独立通知状态；注销失败或在途回调也不能访问已释放的Receiver业务对象。
-    const Image_ErrorCode ret = registerArrival_(receiver_, OnImageArrive, nullptr);
+    const Image_ErrorCode ret = OH_ImageReceiverNative_OnImageArrive(receiver_, OnImageArrive, nullptr);
     if (ret != IMAGE_SUCCESS) {
         return false;
     }
@@ -278,7 +244,7 @@ bool RecorderFrameReceiver::ReadImageData(OH_ImageNative *image, OH_ImageBufferD
                             sizeRet, imageSize.width, imageSize.height, width_, height_);
         return false;
     }
-    const Image_ErrorCode dataRet = getBufferData_(image, &data);
+    const Image_ErrorCode dataRet = OH_ImageNative_GetBufferData(image, &data);
     if (dataRet != IMAGE_SUCCESS || data.nativeBuffer == nullptr) {
         AVCODEC_SAMPLE_LOGE("Get camera image buffer data failed: ret=%{public}d, bytes=%{public}zu, "
                             "strides=%{public}d",

@@ -16,7 +16,6 @@
 #include <array>
 #include <chrono>
 #include <cstdio>
-#include <dlfcn.h>
 #include <memory>
 #include <optional>
 #include <string>
@@ -86,14 +85,14 @@ unsigned int g_pendingFormatChanges = 0;
 OH_AVBuffer g_outputBuffer;
 std::optional<OH_AVCodecBufferAttr> g_containerSample;
 struct ReclaimStub {
-    bool available = false;
+    bool checkRegistration = false;
     bool failOutputQuery = false;
     bool failRegistration = false;
     int32_t registrations = 0;
     int32_t prepares = 0;
     int32_t destroys = 0;
     OH_AVCodec *codec = nullptr;
-    decltype(&SampleCallback::OnReclaim) callback = nullptr;
+    OH_AVCodecOnReclaim callback = nullptr;
     void *data = nullptr;
 } g_reclaim;
 
@@ -327,9 +326,16 @@ void TestOutputQueryBudget()
     VideoDecoder decoder;
     Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK, "Create sync decoder");
     CodecBufferInfo output;
+    size_t formatCount = 0;
+    const auto onFormatChanged = [&formatCount](OH_AVFormat *format) {
+        int32_t width = 0;
+        Require(OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_WIDTH, &width) && width == VIDEO_WIDTH,
+            "Deliver the new description while its fields are available");
+        ++formatCount;
+    };
     g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
-    Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_OK,
+    Require(decoder.GetOutputBuffer(output, queryTimeoutUs, onFormatChanged) == AVCODEC_SAMPLE_ERR_OK,
         "A frame still arrives after format changes");
     Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == formatChangesBeforeOutput + 1,
         "Return the frame after handling both notices");
@@ -337,15 +343,17 @@ void TestOutputQueryBudget()
         g_outputTimeouts.back() < g_outputTimeouts[1], "Each query consumes the same deadline");
     g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
-    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
+    Require(formatCount == formatChangesBeforeOutput, "Forward both format notices in the same query budget");
+    Require(decoder.GetOutputBuffer(output, 0, onFormatChanged) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
         "An exhausted budget returns control to the output worker");
-    Require(g_outputTimeouts.size() == 1, "A zero budget only allows the initial nonblocking query");
+    Require(g_outputTimeouts.size() == 1 && formatCount == formatChangesBeforeOutput + 1,
+        "Forward a format notice even when the query budget expires before a frame");
 }
 
 void TestDecoderReclaim(bool synchronous)
 {
     g_reclaim = {};
-    g_reclaim.available = true;
+    g_reclaim.checkRegistration = true;
     CodecUserData context;
     std::atomic<bool> running {true};
     std::atomic<bool> failed {false};
@@ -375,7 +383,7 @@ void TestDecoderReclaim(bool synchronous)
 void TestReclaimRegistrationFailure()
 {
     g_reclaim = {};
-    g_reclaim.available = true;
+    g_reclaim.checkRegistration = true;
     g_reclaim.failRegistration = true;
     CodecUserData context;
     VideoDecoder decoder;
@@ -833,32 +841,24 @@ extern "C" OH_AVErrCode FakeVideoDecoderPrepare(OH_AVCodec *) __asm__("OH_VideoD
 static_assert(std::is_same_v<decltype(&FakeVideoDecoderPrepare), decltype(&OH_VideoDecoder_Prepare)>);
 OH_AVErrCode FakeVideoDecoderPrepare(OH_AVCodec *)
 {
-    if (g_reclaim.available) {
+    if (g_reclaim.checkRegistration) {
         Require(g_reclaim.registrations == 1, "Resource reclaim is registered exactly once before Prepare");
         ++g_reclaim.prepares;
     }
     return AV_ERR_OK;
 }
 
-extern "C" OH_AVErrCode FakeVideoDecoderRegisterReclaim(OH_AVCodec *codec,
-    decltype(&SampleCallback::OnReclaim) callback, void *data)
+extern "C" OH_AVErrCode FakeVideoDecoderRegisterReclaim(OH_AVCodec *, OH_AVCodecOnReclaim, void *)
+    __asm__("OH_VideoDecoder_RegisterReclaimCallback");
+static_assert(std::is_same_v<decltype(&FakeVideoDecoderRegisterReclaim),
+    decltype(&OH_VideoDecoder_RegisterReclaimCallback)>);
+OH_AVErrCode FakeVideoDecoderRegisterReclaim(OH_AVCodec *codec, OH_AVCodecOnReclaim callback, void *data)
 {
     ++g_reclaim.registrations;
     g_reclaim.codec = codec;
     g_reclaim.callback = callback;
     g_reclaim.data = data;
     return g_reclaim.failRegistration ? AV_ERR_INVALID_STATE : AV_ERR_OK;
-}
-
-extern "C" void *RealLookup(void *, const char *) noexcept __asm__("__real_dlsym");
-extern "C" void *FakeLookup(void *, const char *) noexcept __asm__("__wrap_dlsym");
-static_assert(std::is_same_v<decltype(&FakeLookup), decltype(&dlsym)>);
-void *FakeLookup(void *handle, const char *name) noexcept
-{
-    if (std::string_view(name) == "OH_VideoDecoder_RegisterReclaimCallback") {
-        return g_reclaim.available ? reinterpret_cast<void *>(&FakeVideoDecoderRegisterReclaim) : nullptr;
-    }
-    return RealLookup(handle, name);
 }
 
 extern "C" OH_AVErrCode FakeVideoDecoderStart(OH_AVCodec *) __asm__("OH_VideoDecoder_Start");

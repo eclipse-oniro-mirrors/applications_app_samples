@@ -2413,6 +2413,103 @@ async function testQueuePublicationReconciliation() {
   console.info('Queue publication: pending output ownership and interrupted queue persistence passed');
 }
 
+async function testQueueEditsCommitAfterSave() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-edit' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  assert.equal(await model.restoreQueue(testUi), true);
+  for (const name of ['first', 'second', 'third']) {
+    model.queue.add('file://' + name, name, model.queueSettings(), false);
+  }
+  const [first, second, third] = model.queue.items.map(item => item.id);
+  model.queue.update(third, 'failed', 40);
+  await model.persistQueue(testUi);
+  const rename = io.rename;
+  const renameEntered = deferred();
+  const renameRelease = deferred();
+  let fail = true;
+  io.rename = async (from, to) => {
+    if (to === context.filesDir + '/media_state/transcode_queue.json' && fail) {
+      renameEntered.resolve();
+      await renameRelease.promise;
+      throw Error('Injected edit save failure');
+    }
+    await rename(from, to);
+  };
+  try {
+    const removal = model.changeQueue(testUi, queue => queue.remove(first));
+    await renameEntered.promise;
+    assert.equal(model.queue.items[0].id, first);
+    renameRelease.resolve();
+    await removal;
+    const restored = await TranscodeQueueStore.restore(context);
+    assert.equal(restored.items[0].id, first);
+    assert.equal(model.queue.items[0].id, first);
+    assert.equal(model.queueAdditionNotice, 'app.string.transcode_queue_edit_save_failed');
+    fail = false;
+    await Promise.all([
+      model.changeQueue(testUi, queue => queue.remove(first)),
+      model.changeQueue(testUi, queue => queue.retry(third)),
+      model.changeQueue(testUi, queue => queue.move(third, -1)),
+      model.changeQueue(testUi, queue => { queue.stopOnFailure = true; })
+    ]);
+    const reopened = new TranscodeModel();
+    assert.equal(await reopened.restoreQueue(testUi), true);
+    assert.deepEqual(Array.from(reopened.queue.items, item => [item.id, item.state]), [
+      [third, 'waiting'], [second, 'waiting']
+    ]);
+    assert.equal(reopened.queue.stopOnFailure, true);
+    assert.equal(model.queueAdditionNotice, '');
+  } finally {
+    io.rename = rename;
+  }
+}
+
+async function testQueueEditDuringActiveTask() {
+  const { TranscodeQueueStore } = load('TranscodeQueueStore');
+  const context = { filesDir: '/queue-edit-running' };
+  const testUi = { ...ui, getHostContext: () => context };
+  const model = new TranscodeModel();
+  await model.restoreQueue(testUi);
+  model.queue.add('file://active', 'Active', model.queueSettings(), false);
+  model.queue.add('file://remove', 'Remove', model.queueSettings(), false);
+  const [first, second] = model.queue.items.map(item => item.id);
+  const executing = deferred();
+  const completed = deferred();
+  const saving = deferred();
+  const saved = deferred();
+  const attempted = [];
+  model.executeQueueItem = async (_ui, item) => {
+    attempted.push(item.id);
+    executing.resolve();
+    await completed.promise;
+    return { state: 2, progress: 100, path: '/queue-edit-completed.mp4' };
+  };
+  const run = model.runQueue(testUi);
+  await executing.promise;
+  const rename = io.rename;
+  io.rename = async (from, to) => {
+    if (to === context.filesDir + '/media_state/transcode_queue.json') {
+      saving.resolve();
+      await saved.promise;
+    }
+    await rename(from, to);
+  };
+  try {
+    const removal = model.changeQueue(testUi, queue => queue.remove(second));
+    await saving.promise;
+    completed.resolve();
+    saved.resolve();
+    await Promise.all([removal, run]);
+    assert.deepEqual(attempted, [first]);
+    const restored = await TranscodeQueueStore.restore(context);
+    assert.deepEqual(Array.from(restored.items, item => [item.id, item.state]), [[first, 'completed']]);
+  } finally {
+    io.rename = rename;
+  }
+}
+
 async function testQueueArtifactRecovery(saveBeforeStart) {
   const { TranscodeQueueStore } = load('TranscodeQueueStore');
   const context = { filesDir: '/queue-artifact-' + saveBeforeStart };
@@ -3157,6 +3254,8 @@ function runFocusedTest(mode) {
   .then(testProtectedExportTarget)
   .then(testTaskSnapshot)
   .then(testQueueSnapshotRaces)
+  .then(testQueueEditsCommitAfterSave)
+  .then(testQueueEditDuringActiveTask)
   .then(testQueueCapacity)
   .then(testExecutionDirect)
   .then(testExecutionDisplayOwnership)

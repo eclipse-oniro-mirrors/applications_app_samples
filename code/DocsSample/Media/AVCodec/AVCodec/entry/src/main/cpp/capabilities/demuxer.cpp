@@ -15,6 +15,7 @@
 
 #include "demuxer.h"
 #include "avi_audio_timing.h"
+#include "AnnexBVideoStream.h"
 #include "Mpeg2ElementaryStream.h"
 #include "Mpeg4ElementaryStream.h"
 #include <cstdint>
@@ -249,6 +250,12 @@ std::shared_ptr<ElementaryVideoStream> OpenElementaryVideo(const SampleInfo &inf
     if (mpeg2->Open(source.inputFd, source.inputFileOffset, source.inputFileSize)) {
         return mpeg2;
     }
+    for (const auto codec : {ElementaryVideoStream::Codec::AVC, ElementaryVideoStream::Codec::HEVC}) {
+        auto annexB = std::make_shared<AnnexBVideoStream>(codec);
+        if (annexB->Open(source.inputFd, source.inputFileOffset, source.inputFileSize)) {
+            return annexB;
+        }
+    }
     return nullptr;
 }
 } // 匿名命名空间
@@ -257,6 +264,12 @@ const char *GetElementaryVideoMime(ElementaryVideoStream::Codec codec)
 {
     if (codec == ElementaryVideoStream::Codec::MPEG2) {
         return OH_AVCODEC_MIMETYPE_VIDEO_MPEG2;
+    }
+    if (codec == ElementaryVideoStream::Codec::AVC) {
+        return OH_AVCODEC_MIMETYPE_VIDEO_AVC;
+    }
+    if (codec == ElementaryVideoStream::Codec::HEVC) {
+        return OH_AVCODEC_MIMETYPE_VIDEO_HEVC;
     }
     return OH_AVCODEC_MIMETYPE_VIDEO_MPEG4_PART2;
 }
