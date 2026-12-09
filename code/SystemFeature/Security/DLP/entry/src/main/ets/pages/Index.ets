@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,7 +20,9 @@ import common from '@ohos.app.ability.common';
 import { dlpPermission } from '@kit.DataProtectionKit';
 // [End dlp_include_dlpPermission]
 
-import { identifySensitiveContent } from './IdentifySensitiveContent';
+// [Start dlp_include_identifySensitiveContent]
+import { identifySensitiveContent } from '@kit.DataProtectionKit';
+// [End dlp_include_identifySensitiveContent]
 
 import { fileIo } from '@kit.CoreFileKit';
 import { FileInfoType } from '../feature/FileManager';
