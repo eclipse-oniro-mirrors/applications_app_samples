@@ -15,11 +15,6 @@
 // [Start agent_input_control_permission]
 {
   "module": {
-    "requestPermissions": [
-      {
-        "name": "ohos.permission.CONTROL_COMPONENT"
-      }
-    ],
     // [StartExclude agent_input_control_permission]
     "name": "entry",
     "type": "entry",
@@ -29,6 +24,13 @@
       "default"
     ],
     "deliveryWithInstall": true,
+    // [EndExclude agent_input_control_permission]
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.CONTROL_COMPONENT"
+      }
+    ],
+    // [StartExclude agent_input_control_permission]
     "installationFree": false,
     "pages": "$profile:main_pages",
     "abilities": [
