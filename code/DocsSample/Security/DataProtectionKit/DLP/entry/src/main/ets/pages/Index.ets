@@ -24,7 +24,6 @@ import { dlpPermission } from '@kit.DataProtectionKit';
 import { identifySensitiveContent } from '@kit.DataProtectionKit';
 // [End dlp_include_identifySensitiveContent]
 
-
 import { fileIo } from '@kit.CoreFileKit';
 import { FileInfoType } from '../feature/FileManager';
 import Want from '@ohos.app.ability.Want';
@@ -707,7 +706,7 @@ struct FilePicker {
 
   // 18. 加密文件
   // [Start dlp_generateDlpFileForEnterprise]
-  async generateDlpFileForEnterprise() {
+  async generateDlpFileForEnterpriseExample() {
     let fileName: string = 'test.txt';
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -753,8 +752,8 @@ struct FilePicker {
 
   // 19. 加密文件
   // [Start dlp_decryptDlpFile]
-  async decryptDlpFile() {
-    let fileName = 'test.pptx.dlp';
+  async decryptDlpFileExample() {
+    let fileName = 'test.txt.dlp';
 
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -959,8 +958,8 @@ struct FilePicker {
       try {
         let context = this.context as common.UIAbilityContext;
         let fileDir = context.getApplicationContext().filesDir;
-        let ciphertextFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
-        this.result = await dlpPermission.queryDlpPolicy(ciphertextFd);
+        let dlpFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
+        this.result = await dlpPermission.queryDlpPolicy(dlpFd);
         console.info('res', this.result);
         hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'queryDlpPolicy result: ' + this.result);
       } catch (err) {
