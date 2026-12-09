@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+// [Start sidebar_tabs_page]
 import { ComponentContent } from '@kit.ArkUI';
 
 /**
@@ -40,12 +40,15 @@ function sidebarBottomBarBuilder() {
   }.width('100%').height(64).justifyContent(FlexAlign.Center)
 }
 
+// [StartExclude sidebar_tabs_page]
 @Entry
 @Component
 struct SidebarTabsPage {
   build() {
     Column() {
+// [EndExclude sidebar_tabs_page]
       Tabs() {
+        // [StartExclude sidebar_tabs_page]
         TabContent() {
           Column() {
             Text('Page1')
@@ -72,6 +75,7 @@ struct SidebarTabsPage {
           }
           .width('100%').height('100%').backgroundColor('#EBF5FF')
         }.tabBar({ text: 'Page3' })
+        // [EndExclude sidebar_tabs_page]
       }
       .barStyle(TabBarStyle.SIDEBAR)
       .sidebarHeader(new ComponentContent(this.getUIContext(), wrapBuilder(sidebarHeaderBuilder)))
@@ -79,6 +83,7 @@ struct SidebarTabsPage {
       .sidebarBottomBar(new ComponentContent(this.getUIContext(), wrapBuilder(sidebarBottomBarBuilder)))
       .sidebarSearchable({ placeholder: $r('app.string.search_placeholder') })
       .showSidebarControlButton(true)
+// [End sidebar_tabs_page]
     }
   }
 }
