@@ -20,7 +20,9 @@ import common from '@ohos.app.ability.common';
 import { dlpPermission } from '@kit.DataProtectionKit';
 // [End dlp_include_dlpPermission]
 
-import { identifySensitiveContent } from './IdentifySensitiveContent';
+// [Start dlp_include_identifySensitiveContent]
+import { identifySensitiveContent } from '@kit.DataProtectionKit';
+// [End dlp_include_identifySensitiveContent]
 
 import { fileIo } from '@kit.CoreFileKit';
 import { FileInfoType } from '../feature/FileManager';
