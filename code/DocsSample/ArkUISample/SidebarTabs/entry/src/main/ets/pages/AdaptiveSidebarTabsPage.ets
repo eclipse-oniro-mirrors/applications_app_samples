@@ -50,7 +50,13 @@ function sidebarBottomBarBuilder() {
 struct AdaptiveSidebarTabsPage {
   build() {
     Column() {
+      // [Start sidebar_tabs_title_bar]
+      // [Start sidebar_tabs_display_mode_breakpoint]
+      // [Start sidebar_tabs_on_display_mode_change]
       Tabs() {
+        // [StartExclude sidebar_tabs_title_bar]
+        // [StartExclude sidebar_tabs_display_mode_breakpoint]
+        // [StartExclude sidebar_tabs_on_display_mode_change]
         TabContent() {
           Column() {
             Text('Page1')
@@ -77,14 +83,23 @@ struct AdaptiveSidebarTabsPage {
           }
           .width('100%').height('100%').backgroundColor('#EBF5FF')
         }.tabBar({ text: 'Page3' })
+        // [EndExclude sidebar_tabs_title_bar]
+        // [EndExclude sidebar_tabs_display_mode_breakpoint]
+        // [EndExclude sidebar_tabs_on_display_mode_change]
       }
       .barStyle(TabBarStyle.SIDEBAR_ADAPTABLE)
+      // [StartExclude sidebar_tabs_display_mode_breakpoint]
+      // [StartExclude sidebar_tabs_on_display_mode_change]
       .sidebarTitleBar({ icon: $r('sys.media.ohos_app_icon'), text: 'TitleBar' })
+      // [StartExclude sidebar_tabs_title_bar]
       .sidebarHeader(new ComponentContent(this.getUIContext(), wrapBuilder(sidebarHeaderBuilder)))
       .sidebarFooter(new ComponentContent(this.getUIContext(), wrapBuilder(sidebarFooterBuilder)))
       .sidebarBottomBar(new ComponentContent(this.getUIContext(), wrapBuilder(sidebarBottomBarBuilder)))
       .sidebarSearchable({ placeholder: $r('app.string.search_placeholder') })
+      // [EndExclude sidebar_tabs_title_bar]
       .showSidebarControlButton(true)
+      // [End sidebar_tabs_title_bar]
+      // [EndExclude sidebar_tabs_display_mode_breakpoint]
       .barDisplayModeBreakpoint(
         {
           sm: TabBarDisplayMode.BOTTOM_TABBAR,
@@ -92,9 +107,12 @@ struct AdaptiveSidebarTabsPage {
           lg: TabBarDisplayMode.SIDEBAR,
         }
       )
+      // [End sidebar_tabs_display_mode_breakpoint]
+      // [EndExclude sidebar_tabs_on_display_mode_change]
       .onBarDisplayModeChange((mode: TabBarDisplayMode) => {
         hilog.info(DOMAIN, TAG, 'TabBarDisplayMode change to %{public}s', `${mode}`)
       })
+      // [End sidebar_tabs_on_display_mode_change]
     }
   }
 }
