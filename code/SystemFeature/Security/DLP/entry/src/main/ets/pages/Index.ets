@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,10 +20,7 @@ import common from '@ohos.app.ability.common';
 import { dlpPermission } from '@kit.DataProtectionKit';
 // [End dlp_include_dlpPermission]
 
-// [Start dlp_include_identifySensitiveContent]
-import { identifySensitiveContent } from '@kit.DataProtectionKit';
-// [End dlp_include_identifySensitiveContent]
-
+import { identifySensitiveContent } from './IdentifySensitiveContent';
 
 import { fileIo } from '@kit.CoreFileKit';
 import { FileInfoType } from '../feature/FileManager';
@@ -707,7 +704,7 @@ struct FilePicker {
 
   // 18. 加密文件
   // [Start dlp_generateDlpFileForEnterprise]
-  async generateDlpFileForEnterprise() {
+  async generateDlpFileForEnterpriseExample() {
     let fileName: string = 'test.txt';
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -753,8 +750,8 @@ struct FilePicker {
 
   // 19. 加密文件
   // [Start dlp_decryptDlpFile]
-  async decryptDlpFile() {
-    let fileName = 'test.pptx.dlp';
+  async decryptDlpFileExample() {
+    let fileName = 'test.txt.dlp';
 
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -959,8 +956,8 @@ struct FilePicker {
       try {
         let context = this.context as common.UIAbilityContext;
         let fileDir = context.getApplicationContext().filesDir;
-        let ciphertextFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
-        this.result = await dlpPermission.queryDlpPolicy(ciphertextFd);
+        let dlpFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
+        this.result = await dlpPermission.queryDlpPolicy(dlpFd);
         console.info('res', this.result);
         hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'queryDlpPolicy result: ' + this.result);
       } catch (err) {
