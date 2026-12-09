@@ -12,8 +12,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// [Start agent_input_control_permission]
 {
   "module": {
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.CONTROL_COMPONENT"
+      }
+    ],
+    // [StartExclude agent_input_control_permission]
     "name": "entry",
     "type": "entry",
     "description": "$string:module_desc",
@@ -22,11 +29,6 @@
       "default"
     ],
     "deliveryWithInstall": true,
-    "requestPermissions": [
-      {
-        "name": "ohos.permission.CONTROL_COMPONENT"
-      }
-    ],
     "installationFree": false,
     "pages": "$profile:main_pages",
     "abilities": [
@@ -34,7 +36,7 @@
         "name": "EntryAbility",
         "srcEntry": "./ets/entryability/EntryAbility.ets",
         "description": "$string:EntryAbility_desc",
-        
+
         "label": "$string:EntryAbility_label",
         "startWindowIcon": "$media:app_icon",
         "startWindowBackground": "$color:start_window_background",
@@ -65,5 +67,7 @@
         ],
       }
     ]
+    // [EndExclude agent_input_control_permission]
   }
 }
+// [End agent_input_control_permission]

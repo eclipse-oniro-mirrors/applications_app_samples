@@ -12,11 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// [Start node_sensitive_input]
 import {
   NodeSensitiveInputCallback,
   NodeSensitiveInputEventType,
   NodeSensitiveInputInfo
-} from '@ohos.arkui.UIContext';
+} from '@kit.ArkUI';
 
 @Entry
 @Component
@@ -67,3 +68,4 @@ struct NodeSensitiveInputExample {
     .padding(20)
   }
 }
+// [End node_sensitive_input]

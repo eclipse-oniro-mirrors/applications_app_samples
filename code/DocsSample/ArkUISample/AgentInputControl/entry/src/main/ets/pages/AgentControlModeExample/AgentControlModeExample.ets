@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// [Start agent_control_mode]
 @Entry
 @Component
 struct AgentControlModeExample {
@@ -41,3 +42,4 @@ struct AgentControlModeExample {
     .padding(20)
   }
 }
+// [End agent_control_mode]
