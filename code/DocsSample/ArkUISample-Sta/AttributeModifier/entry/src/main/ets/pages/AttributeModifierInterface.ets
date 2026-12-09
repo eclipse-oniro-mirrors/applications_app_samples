@@ -27,6 +27,8 @@ declare interface AttributeModifier<T> {
 
   applySelectedAttribute(instance: T): void;
 
+  applyHoveredAttribute(instance: T): void;
+
   monitoredStates(): int;
 
 }
