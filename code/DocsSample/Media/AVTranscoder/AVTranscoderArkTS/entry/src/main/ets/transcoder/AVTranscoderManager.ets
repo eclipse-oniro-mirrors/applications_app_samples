@@ -37,6 +37,8 @@ export class AVTranscoderDemo {
     fileFormat: media.ContainerFormatType.CFT_MPEG_4, // 封装格式。
     videoBitrate: 200000, // 视频比特率。
     videoCodec: media.CodecMimeType.VIDEO_AVC, // 视频编码格式。
+    // 指定HDR输出模式，该字段从API 26.1.0版本开始支持。
+    // destHDRMode: media.DestHDRMode.AUTO_HDR_VIVID,
   };
   // [End createTranscoderConfig]
 
