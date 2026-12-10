@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (C) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,15 +13,8 @@
  * limitations under the License.
  */
 
-import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
-import SerialHardwareTest from './Integration/SerialHardware';
+import abilityTest from './Ability.test';
 
-/* Simulation suites are always registered; there are no UI suites. */
-/* Hardware cases require serialHardware=true and fail when no device is present. */
-export default function testsuite(): void {
-  const parameters = abilityDelegatorRegistry.getArguments().parameters;
-  const runHardware: boolean = parameters['serialHardware'] === 'true';
-  if (runHardware) {
-    SerialHardwareTest();
-  }
+export default function testsuite() {
+  abilityTest();
 }
