@@ -25,6 +25,22 @@
     "pages/observer/template2/Index",
     "pages/observer/template3/Index",
     "pages/navigation/animation/NavigationPage",
-    "pages/navigation/splitmode/SplitNavigation"
+    "pages/navigation/animation/NavigationCustomAnimation",
+    "pages/navigation/animation/NavDestinationCustomAnimation",
+    "pages/navigation/animation/NavigationInteractiveAnimation",
+    "pages/navigation/memory/NavigationLowMemory",
+    "pages/navigation/memory/NavigationOnSaveState",
+    "pages/navigation/memory/NavigationStackSizeLimit",
+    "pages/navigation/splitmode/SplitNavigation",
+    "pages/navigation/splitmode/NavigationSplitLayout",
+    "pages/navigation/splitmode/NavigationHomeDestination",
+    "pages/navigation/splitmode/NavigationPlaceholder",
+    "pages/navigation/splitmode/NavigationFullscreenPage",
+    "pages/navigation/splitmode/NavigationClearStack",
+    "pages/navigation/pagelevel/NavigationBarStyle",
+    "pages/navigation/pagelevel/NavigationOrientation",
+    "pages/navigation/pagelevel/NavigationStatusBar",
+    "pages/navigation/pagelevel/NavigationSystemBarStyle",
+    "pages/navigation/pagelevel/NavigationVideoDemo"
   ]
 }
