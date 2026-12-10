@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+#include <database/udmf/udmf_err_code.h>
 // [Start import_module]
 #include <database/udmf/utd.h>
 #include <database/udmf/uds.h>
 #include <database/udmf/udmf.h>
-#include <database/udmf/udmf_err_code.h>
 #include <hilog/log.h>
 
 #undef LOG_TAG
