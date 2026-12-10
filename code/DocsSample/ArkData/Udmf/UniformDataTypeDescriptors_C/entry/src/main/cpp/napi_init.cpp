@@ -14,12 +14,9 @@
  */
 
 // [Start import_module]
-#include <cstdio>
-#include <cstring>
 #include <database/udmf/utd.h>
 #include <database/udmf/uds.h>
 #include <database/udmf/udmf.h>
-#include <database/udmf/udmf_meta.h>
 #include <database/udmf/udmf_err_code.h>
 #include <hilog/log.h>
 
