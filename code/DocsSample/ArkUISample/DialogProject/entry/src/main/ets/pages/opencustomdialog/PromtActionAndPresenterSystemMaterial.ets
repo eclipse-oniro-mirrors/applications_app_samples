@@ -18,8 +18,8 @@ import { PromptAction, promptAction, uiMaterial, ComponentContent, DialogPresent
 import { BusinessError } from '@kit.BasicServicesKit';
 
 class TextParams {
-  text: string = '';
-  controller: promptAction.DialogController | null = null;
+  public text: string = '';
+  public controller: promptAction.DialogController | null = null;
 
   constructor(text: string, controller?: promptAction.DialogController) {
     this.text = text;
