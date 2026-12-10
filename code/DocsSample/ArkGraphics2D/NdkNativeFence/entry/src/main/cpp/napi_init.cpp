@@ -103,7 +103,7 @@ static napi_value SyncFenceWait(napi_env env, napi_callback_info info)
         }
         signaled.store(true);
     });
-    std::this_thread::sleep_for(std::chrono::seconds(3));
+    std::this_thread::sleep_for(std::chrono::seconds(3)); // 3 means main thread sleep 3 seconds.
     pid_t target_pid = getpid();
     int ret = kill(target_pid, SIGURG);
     if (ret < 0) {
@@ -125,8 +125,8 @@ static napi_value SyncFenceWaitForever(napi_env env, napi_callback_info info)
     std::atomic<bool> signaled(false);
     sigset_t mask;
     sigemptyset(&mask);
-    sigaddset(&mask, SIGINT); // 将 SIGINT 信号（Ctrl+C 产生的中断信号）加入监听集合
-    sigaddset(&mask, SIGURG); // 将 SIGURG 信号加入监听集合（当套接字收到紧急数据/带外数据时产生） 
+    sigaddset(&mask, SIGINT); //将SIGINT信号（Ctrl+C产生的中断信号）加入监听集合
+    sigaddset(&mask, SIGURG); //将SIGURG信号加入监听集合（当套接字收到紧急数据/带外数据时产生)
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, 0);
     if (sfd == -1) {
@@ -150,13 +150,13 @@ static napi_value SyncFenceWaitForever(napi_env env, napi_callback_info info)
         // [End wait_fence_forever]
         signaled.store(true);
     });
-    std::this_thread::sleep_for(std::chrono::seconds(2)); 
+    std::this_thread::sleep_for(std::chrono::seconds(2)); // 2 means main thread sleep 2 seconds.
     pid_t target_pid = getpid();
     int ret = kill(target_pid, SIGURG);
     if (ret < 0) {
         DRAWING_LOGI("SyncFenceWaitForever kill failed: %{public}d", strerror(errno));
     }
-    //  等待 waitThread 线程执行完成
+    // 等待 waitThread 线程执行完成
     waitThread.join();
     // [Start close_fence]
     OH_NativeFence_Close(sfd);
