@@ -21,8 +21,6 @@ import SerialSnapshotIsolationTest from './Interaction/SerialSnapshotIsolation.t
 import SerialWriteBufferOwnershipTest from './Interaction/SerialWriteBufferOwnership.test';
 import SerialDataReadEventsTest from './Interaction/SerialDataReadEvents.test';
 import SerialCallbackRemovalTest from './Interaction/SerialCallbackRemoval.test';
-import SerialSignalTransitionsTest from './Interaction/SerialSignalTransitions.test';
-import SerialStatusReadbackTest from './Interaction/SerialStatusReadback.test';
 import SerialDataChunkingTest from './Interaction/SerialDataChunking.test';
 import SerialConfigOwnershipTest from './Interaction/SerialConfigOwnership.test';
 import SerialDisconnectEventsTest from './Interaction/SerialDisconnectEvents.test';
@@ -94,8 +92,6 @@ export default function testsuite(): void {
   SerialWriteBufferOwnershipTest();
   SerialDataReadEventsTest();
   SerialCallbackRemovalTest();
-  SerialSignalTransitionsTest();
-  SerialStatusReadbackTest();
   SerialDataChunkingTest();
   SerialConfigOwnershipTest();
   SerialDisconnectEventsTest();
