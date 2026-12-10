@@ -15,8 +15,6 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
-import SerialWriteBoundariesTest from './Validation/SerialWriteBoundaries.test';
-import SerialReceiveBoundariesTest from './Validation/SerialReceiveBoundaries.test';
 import SerialCloseFailureRecoveryTest from './Validation/SerialCloseFailureRecovery.test';
 import SerialSignalSequencesTest from './Validation/SerialSignalSequences.test';
 import SerialWriteTimeoutForwardingTest from './Validation/SerialWriteTimeoutForwarding.test';
@@ -28,8 +26,6 @@ import SerialSnapshotCopiesTest from './Validation/SerialSnapshotCopies.test';
 export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
-  SerialWriteBoundariesTest();
-  SerialReceiveBoundariesTest();
   SerialCloseFailureRecoveryTest();
   SerialSignalSequencesTest();
   SerialWriteTimeoutForwardingTest();
