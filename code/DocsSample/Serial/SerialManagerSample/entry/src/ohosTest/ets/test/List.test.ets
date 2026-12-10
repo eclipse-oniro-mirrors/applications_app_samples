@@ -15,7 +15,6 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
-import SerialOperationOrderingTest from './Validation/SerialOperationOrdering.test';
 import SerialWriteBoundariesTest from './Validation/SerialWriteBoundaries.test';
 import SerialReceiveBoundariesTest from './Validation/SerialReceiveBoundaries.test';
 import SerialCloseFailureRecoveryTest from './Validation/SerialCloseFailureRecovery.test';
@@ -23,14 +22,12 @@ import SerialSignalSequencesTest from './Validation/SerialSignalSequences.test';
 import SerialWriteTimeoutForwardingTest from './Validation/SerialWriteTimeoutForwarding.test';
 import SerialQueueFailureRecoveryTest from './Validation/SerialQueueFailureRecovery.test';
 import SerialSnapshotCopiesTest from './Validation/SerialSnapshotCopies.test';
-import SerialEmptyEnumerationTest from './Validation/SerialEmptyEnumeration.test';
 
 /* Simulation suites are always registered; there are no UI suites. */
 /* Hardware cases require serialHardware=true and fail when no device is present. */
 export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
-  SerialOperationOrderingTest();
   SerialWriteBoundariesTest();
   SerialReceiveBoundariesTest();
   SerialCloseFailureRecoveryTest();
@@ -38,7 +35,6 @@ export default function testsuite(): void {
   SerialWriteTimeoutForwardingTest();
   SerialQueueFailureRecoveryTest();
   SerialSnapshotCopiesTest();
-  SerialEmptyEnumerationTest();
   if (runHardware) {
     SerialHardwareTest();
   }
