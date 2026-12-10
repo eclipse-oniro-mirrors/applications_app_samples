@@ -150,7 +150,7 @@ async function validateCertChainWithSystemCa(): Promise<void> {
   } catch (err) {
     let error = err as BusinessError;
     console.error('validate failed, errCode: ' + error.code + ', errMsg: ' + error.message);
-    throw new Error(error.message)
+    throw new Error(error.message);
   }
 }
 
