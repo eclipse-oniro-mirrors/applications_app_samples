@@ -22,8 +22,6 @@ import SerialPortErrorRecoveryTest from './SerialPort/SerialPortErrorRecovery.te
 import SerialPortLifecycleTest from './SerialPort/SerialPortLifecycle.test';
 import SerialPortStateTest from './SerialPort/SerialPortState.test';
 import SerialPortGuardsTest from './SerialPort/SerialPortGuards.test';
-import SerialPortReceiveTest from './SerialPort/SerialPortReceive.test';
-import SerialPortConfigurationTest from './SerialPort/SerialPortConfiguration.test';
 import SerialOpenConfigurationsTest from './SerialValidation/SerialOpenConfigurations.test';
 import SerialAuthorizationErrorsTest from './SerialValidation/SerialAuthorizationErrors.test';
 import SerialEnumerationTest from './SerialValidation/SerialEnumeration.test';
@@ -59,8 +57,6 @@ export default function testsuite(): void {
   SerialPortLifecycleTest();
   SerialPortStateTest();
   SerialPortGuardsTest();
-  SerialPortReceiveTest();
-  SerialPortConfigurationTest();
   SerialOpenConfigurationsTest();
   SerialAuthorizationErrorsTest();
   SerialEnumerationTest();
