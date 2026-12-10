@@ -25,6 +25,7 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
+    // [Start launch_app_in_the_background]
     "abilities": [
       {
         "name": "EntryAbility",
@@ -35,6 +36,11 @@
         "startWindowIcon": "$media:icon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        // 标识当前Ability组件的权限信息。其他应用访问该Ability时，需要申请相应的权限。
+        // "permissions": [
+        //  "ohos.permission.START_UI_ABILITY"
+        // ]
+        // [StartExclude launch_app_in_the_background]
         "skills": [
           {
             "entities": [
@@ -44,9 +50,11 @@
               "action.system.home"
             ]
           }
-        ]
+        ],
+        // [EndExclude launch_app_in_the_background]
       }
     ],
+    // [End launch_app_in_the_background]
     "extensionAbilities": [
       {
         "name": "EnterpriseAdminAbility",
