@@ -17,8 +17,7 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import resourceToStringManager from '../common/resource';
 // [Start cursor_avoid_part1]
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
-import { KeyboardAvoidMode } from '@kit.ArkUI';
+import { KeyboardAvoidMode, window } from '@kit.ArkUI';
 // [End cursor_avoid_part1]
 
 export default class EntryAbility extends UIAbility {
