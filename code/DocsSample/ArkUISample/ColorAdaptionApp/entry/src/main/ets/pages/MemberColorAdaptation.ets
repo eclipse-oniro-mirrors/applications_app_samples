@@ -21,13 +21,13 @@ import { ConfigurationConstant } from '@kit.AbilityKit';
 struct MainPage {
   mode: number = 0;
   @StorageLink('colorMode') @Watch('colorModeChange') colorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
-  @State textColor: Resource = $r("app.color.color_light");
+  @State textColor: Resource = $r('app.color.color_light');
 
   colorModeChange() {
     if (this.mode % 2 === 0) {
-      this.textColor = $r("app.color.color_light")
+      this.textColor = $r('app.color.color_light')
     } else {
-      this.textColor = $r("app.color.color_night")
+      this.textColor = $r('app.color.color_night')
     }
   }
 

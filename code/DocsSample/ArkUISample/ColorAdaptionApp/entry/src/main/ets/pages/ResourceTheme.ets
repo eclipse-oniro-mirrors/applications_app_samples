@@ -20,8 +20,8 @@ export enum ThemeMode {
 }
 
 export class ResourceTheme {
-  fontColor: ResourceColor = this.getColor();
-  themeMode: ThemeMode = ThemeMode.mode1;
+  public fontColor: ResourceColor = this.getColor();
+  public themeMode: ThemeMode = ThemeMode.mode1;
 
   setThemeMode(mode: ThemeMode) {
     this.themeMode = mode
@@ -31,9 +31,9 @@ export class ResourceTheme {
   }
   getColor(): ResourceColor {
     if (this.themeMode === ThemeMode.mode1) {
-      return $r("app.color.color_light")
+      return $r('app.color.color_light')
     } else {
-      return $r("app.color.color_night")
+      return $r('app.color.color_night')
     }
   }
 }
