@@ -57,10 +57,10 @@ const routes: Route[] = [
     title: resource.resourceToString($r('app.string.CustomDialogHoverModeExample_title')),
     description: $r('app.string.CustomDialogHoverModeExample_desc'),
   },
-  {                                                                                                                                                                                                                                                                                                            
-    name: `${CustomDialog_ROUTE_PREFIX}/PromptActionAndPresenterSystemMaterial`,                                                                                                                                                                                                                               
-    title: resource.resourceToString($r('app.string.PromptActionAndPresenterSystemMaterial_title')),                                                                                                                                                                                                           
-    description: $r('app.string.PromptActionAndPresenterSystemMaterial_desc'),                                                                                                                                                                                                                                 
+  {
+    name: `${CustomDialog_ROUTE_PREFIX}/PromptActionAndPresenterSystemMaterial`,
+    title: resource.resourceToString($r('app.string.PromptActionAndPresenterSystemMaterial_title')),
+    description: $r('app.string.PromptActionAndPresenterSystemMaterial_desc'),
   }
 ]
 
@@ -80,7 +80,7 @@ export function CustomDialogDestination(name: string) {
     OpenCustomDialogWithSystemMaterial();
   } else if (name === routes[5].name) {
     CustomDialogHoverModeExample();
-  } else if (name === routes[6].name) {                                                                                                                                                                                                                                                                  
+  } else if (name === routes[6].name) {
     PromptActionAndPresenterSystemMaterial();
   }
 }
