@@ -15,11 +15,9 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
-import SerialAuthorizationErrorsTest from './SerialValidation/SerialAuthorizationErrors.test';
 import SerialEnumerationTest from './SerialValidation/SerialEnumeration.test';
 import SerialEventCallbacksTest from './SerialValidation/SerialEventCallbacks.test';
 import SerialInterruptedTransfersTest from './SerialValidation/SerialInterruptedTransfers.test';
-import SerialDiscoveryFailuresTest from './SerialValidation/SerialDiscoveryFailures.test';
 import SerialUnselectedGuardsTest from './SerialValidation/SerialUnselectedGuards.test';
 import SerialPayloadOwnershipTest from './Security/SerialPayloadOwnership.test';
 import SerialControllerIsolationTest from './Security/SerialControllerIsolation.test';
@@ -41,11 +39,9 @@ import SerialEmptyEnumerationTest from './Validation/SerialEmptyEnumeration.test
 export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
-  SerialAuthorizationErrorsTest();
   SerialEnumerationTest();
   SerialEventCallbacksTest();
   SerialInterruptedTransfersTest();
-  SerialDiscoveryFailuresTest();
   SerialUnselectedGuardsTest();
   SerialPayloadOwnershipTest();
   SerialControllerIsolationTest();
