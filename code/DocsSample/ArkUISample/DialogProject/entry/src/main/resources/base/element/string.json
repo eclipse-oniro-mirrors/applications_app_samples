@@ -852,6 +852,14 @@
     {
       "name": "confirm_text",
       "value": "确定"
+    },
+    {
+      "name": "PromptActionAndPresenterSystemMaterial_title",
+      "value": "PromptAction和DialogPresenter相关接口设置沉浸光感"
+    },
+    {
+      "name": "PromptActionAndPresenterSystemMaterial_desc",
+      "value": "通过PromptAction的showToast、showDialog、showActionMenu、openCustomDialog、presentCustomDialog接口以及DialogPresenter的present接口，配合systemMaterial参数（ImmersiveMaterial）设置不同沉浸光感样式（THIN、REGULAR、THICK、ULTRA_THIN、ULTRA_THICK），实现弹出框的沉浸光感效果。"
     }
   ]
 }
