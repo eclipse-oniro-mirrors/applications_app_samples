@@ -39,7 +39,7 @@ struct VoipPlaybackTest {
     let result = voipAudio.playVoip(privacyShared && capabilitySupported);
     if (result.code === RESULT_SUCCESS) {
       if (privacyShared && (!capabilitySupported || !result.privacyApplied)) {
-        this.runningResult = 'AudioPrivacyType(PRIVACY_TYPE_SHARED)设置失败，已按默认隐私参数播放，重复播放蜂鸣声';
+        this.runningResult = 'AudioPrivacyType(PRIVACY_TYPE_SHARED)设置失败，已按默认隐私策略播放，重复播放蜂鸣声';
       } else if (privacyShared) {
         this.runningResult = 'share播放已启动，AudioPrivacyType=PRIVACY_TYPE_SHARED，重复播放蜂鸣声';
       } else {
@@ -62,7 +62,7 @@ struct VoipPlaybackTest {
 
   private checkCapability(): void {
     const syscapSupported: boolean = canIUse(PLAYBACK_CAPTURE_SYSCAP);
-    // 通过Native侧设置PRIVACY_TYPE_SHARED的结果判断是否支持该隐私类型。
+    // 根据Native侧设置PRIVACY_TYPE_SHARED的结果判断系统是否支持该隐私类型。
     const privacySupported: boolean = syscapSupported && voipAudio.checkSharedPrivacySupported();
     const message: string = `SystemCapability.Multimedia.Audio.PlaybackCapture：${syscapSupported ? '支持' : '不支持'}\n` +
       `AudioPrivacyType(PRIVACY_TYPE_SHARED) 设置：${privacySupported ? '支持' : '不支持'}`;

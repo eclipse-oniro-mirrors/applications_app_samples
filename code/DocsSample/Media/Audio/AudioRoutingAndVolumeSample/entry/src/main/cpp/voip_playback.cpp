@@ -48,7 +48,7 @@ std::mutex g_rendererMutex;
 OH_AudioRenderer *g_audioRenderer = nullptr;
 std::atomic<int64_t> g_frameIndex{0};
 
-// 模拟语音数据，实际VoIP数据为从网络获取的对端音频。
+// 当前示例使用模拟音频数据，实际VoIP业务的音频数据从网络获取。
 OH_AudioData_Callback_Result WriteMockAudioData(OH_AudioRenderer *renderer, void *userData, void *audioData,
                                                 int32_t audioDataSize)
 {
@@ -108,8 +108,8 @@ OH_AudioStream_Result ConfigureRendererBuilder(OH_AudioStreamBuilder *builder, b
             OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED);
         privacyApplied = privacyResult == AUDIOSTREAM_SUCCESS;
         if (!privacyApplied) {
-            // SHARED自API 21起支持，老系统仅接受PUBLIC/PRIVATE，此处忽略失败并按默认隐私策略播放。
-            OH_LOG_WARN(LOG_APP, "Set renderer privacy failed, result: %{public}d, use default privacy",
+            // API版本21之前不支持AUDIO_STREAM_PRIVACY_TYPE_SHARED，设置失败时按默认隐私策略播放。
+            OH_LOG_WARN(LOG_APP, "Set renderer privacy failed, result: %{public}d, use default privacy type",
                 static_cast<int32_t>(privacyResult));
         }
     }
@@ -152,7 +152,7 @@ int32_t CreateVoipRendererLocked(bool privacyShared, bool &privacyApplied)
     return static_cast<int32_t>(result);
 }
 
-// 通过Native侧设置PRIVACY_TYPE_SHARED，判断当前系统是否支持该隐私类型。
+// 在Native侧尝试设置PRIVACY_TYPE_SHARED，判断系统是否支持该隐私类型。
 bool IsSharedPrivacySupported()
 {
     OH_AudioStreamBuilder *builder = nullptr;
