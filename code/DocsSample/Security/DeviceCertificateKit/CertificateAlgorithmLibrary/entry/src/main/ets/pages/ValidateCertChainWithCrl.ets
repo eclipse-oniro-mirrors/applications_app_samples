@@ -217,7 +217,7 @@ async function validateCertChainWithCrl(): Promise<void> {
       console.error('certificate has been revoked');
     } else {
       console.error('validate failed, errCode: ' + error.code + ', errMsg: ' + error.message);
-      throw new Error(error.message)
+      throw new Error(error.message);
     }
   }
 }
