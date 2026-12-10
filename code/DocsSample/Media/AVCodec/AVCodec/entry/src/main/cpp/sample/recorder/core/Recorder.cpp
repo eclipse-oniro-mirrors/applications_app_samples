@@ -244,7 +244,7 @@ void Recorder::AudioEncOutputThread()
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
  
         audioEncContext_->outputFrameCount++;
-        AVCODEC_SAMPLE_LOGW(
+        AVCODEC_SAMPLE_LOGI(
             "Audio Out buffer count: %{public}u, size: %{public}d, flag: %{public}u, pts: %{public}" PRId64,
             audioEncContext_->outputFrameCount.load(), bufferInfo->attr.size, bufferInfo->attr.flags,
             bufferInfo->attr.pts);
