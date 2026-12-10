@@ -44,16 +44,16 @@ export struct PromptActionAndPresenterSystemMaterial {
   @Builder
   customDialogBuilder() {
     Column() {
-      Text('CustomDialogOptions 弹窗')
+      Text($r('app.string.PromptActionPresenter_custom_dialog_options'))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 20 })
       Row({ space: 10 }) {
-        Button('取消')
+        Button($r('app.string.cancel_text'))
           .onClick(() => {
             this.promptAction.closeCustomDialog(this.customDialogId);
           })
-        Button('确定')
+        Button($r('app.string.confirm_text'))
           .onClick(() => {
             this.promptAction.closeCustomDialog(this.customDialogId);
           })
@@ -67,16 +67,16 @@ export struct PromptActionAndPresenterSystemMaterial {
   @Builder
   presentDialogBuilder() {
     Column() {
-      Text('presentCustomDialog 弹窗')
+      Text($r('app.string.PromptActionPresenter_present_custom_dialog'))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 20 })
       Row({ space: 10 }) {
-        Button('DialogId关闭')
+        Button($r('app.string.PromptActionPresenter_dialog_id_close'))
           .onClick(() => {
             this.promptAction.closeCustomDialog(this.presentDialogId);
           })
-        Button('Controller关闭')
+        Button($r('app.string.PromptActionPresenter_controller_close'))
           .onClick(() => {
             this.presentDialogController.close();
           })
@@ -90,11 +90,11 @@ export struct PromptActionAndPresenterSystemMaterial {
   @Builder
   dialogPresenterContentBuilder() {
     Column() {
-      Text('DialogPresenter (自定义样式)\nULTRA_THIN 系统材质')
+      Text($r('app.string.PromptActionPresenter_dialog_presenter_custom_style'))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 20 })
-      Button('关闭弹窗')
+      Button($r('app.string.close_dialog'))
         .onClick(() => {
           this.dialogPresenter.dismiss(this.dialogPresenterDialogId)
             .then(() => {
@@ -117,7 +117,7 @@ export struct PromptActionAndPresenterSystemMaterial {
     NavDestination() {
       Scroll() {
         Column({ space: 12 }) {
-          Text('PromptAction & DialogPresenter systemMaterial 用例')
+          Text($r('app.string.PromptActionPresenter_use_case_title'))
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .margin({ top: 12 })
@@ -127,7 +127,7 @@ export struct PromptActionAndPresenterSystemMaterial {
             .onClick(() => {
               try {
                 this.promptAction.showToast({
-                  message: 'Toast 沉浸光感效果 (THIN)',
+                  message: $r('app.string.PromptActionPresenter_toast_message'),
                   duration: 3000,
                   showMode: promptAction.ToastShowMode.DEFAULT,
                   systemMaterial: new uiMaterial.ImmersiveMaterial({
@@ -147,7 +147,7 @@ export struct PromptActionAndPresenterSystemMaterial {
               try {
                 this.promptAction.showDialog({
                   title: 'showDialog (callback)',
-                  message: '通过callback回调的对话框，设置REGULAR系统材质',
+                  message: $r('app.string.PromptActionPresenter_show_dialog_callback_message'),
                   systemMaterial: new uiMaterial.ImmersiveMaterial({
                     style: uiMaterial.ImmersiveStyle.REGULAR
                   }),
@@ -174,7 +174,7 @@ export struct PromptActionAndPresenterSystemMaterial {
             .onClick(() => {
               this.promptAction.showDialog({
                 title: 'showDialog (promise)',
-                message: '通过Promise获取结果的对话框，设置THICK系统材质',
+                message: $r('app.string.PromptActionPresenter_show_dialog_promise_message'),
                 systemMaterial: new uiMaterial.ImmersiveMaterial({
                   style: uiMaterial.ImmersiveStyle.THICK
                 }),
@@ -276,26 +276,26 @@ export struct PromptActionAndPresenterSystemMaterial {
                 })
             })
 
-          Button('8. DialogPresenter.present 固定样式 (ULTRA_THICK)')
+          Button($r('app.string.PromptActionPresenter_present_fixed_button'))
             .width('90%')
             .onClick(() => {
               this.dialogPresenter.present({
-                title: 'DialogPresenter (固定样式)',
-                message: { content: '设置ULTRA_THICK系统材质的固定样式弹出框' },
+                title: $r('app.string.PromptActionPresenter_present_fixed_title'),
+                message: { content: $r('app.string.PromptActionPresenter_present_fixed_message') },
                 systemMaterial: new uiMaterial.ImmersiveMaterial({
                   style: uiMaterial.ImmersiveStyle.ULTRA_THICK
                 }),
                 buttons: [
                   {
-                    value: '取消',
+                    value: $r('app.string.cancel_text'),
                     action: () => {
-                      console.info('DialogPresenter present 取消 clicked');
+                      console.info('DialogPresenter present cancel clicked');
                     }
                   },
                   {
-                    value: '确定',
+                    value: $r('app.string.confirm_text'),
                     action: () => {
-                      console.info('DialogPresenter present 确定 clicked');
+                      console.info('DialogPresenter present confirm clicked');
                     }
                   }
                 ]
@@ -309,7 +309,7 @@ export struct PromptActionAndPresenterSystemMaterial {
                 })
             })
 
-          Button('9. DialogPresenter.present 自定义样式 (ULTRA_THIN)')
+          Button($r('app.string.PromptActionPresenter_present_custom_button'))
             .width('90%')
             .onClick(() => {
               this.dialogPresenter.present(() => {
