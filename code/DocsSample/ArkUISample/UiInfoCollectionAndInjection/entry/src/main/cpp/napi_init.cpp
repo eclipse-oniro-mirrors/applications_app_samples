@@ -182,6 +182,7 @@ napi_value Throw(napi_env env, const char* what, ArkUI_ErrorCode code)
     return nullptr;
 }
 
+// [Start ui_json_wrapper_read]
 napi_value JsonString(napi_env env, const OH_ArkUI_NativeModule_UIJsonWrapper* json)
 {
     const char* data = OH_ArkUI_NativeModule_UIJsonWrapperGetData(json);
@@ -195,6 +196,7 @@ napi_value JsonString(napi_env env, const OH_ArkUI_NativeModule_UIJsonWrapper* j
     }
     return result;
 }
+// [End ui_json_wrapper_read]
 
 bool NumberProperty(napi_env env, napi_value object, const char* name, int32_t value)
 {
