@@ -53,7 +53,7 @@ struct Index {
   // [End display_sync_create_text_component]
 
   // [Start display_sync_frame_rate_setting_and_subscription_function_registration]
-  CreateDisplaySyncSlow() {
+  createDisplaySyncSlow() {
     let range: ExpectedFrameRateRange = {
       expected: 30,
       min: 0,
@@ -80,7 +80,7 @@ struct Index {
   }
   // [End display_sync_frame_rate_setting_and_subscription_function_registration]
 
-  CreateDisplaySyncFast() {
+  createDisplaySyncFast() {
     let range: ExpectedFrameRateRange = {
       expected: 60,
       min: 0,
@@ -141,10 +141,10 @@ struct Index {
           .fontColor(Color.White)
           .onClick((): void => {
             if (this.backDisplaySyncSlow == undefined) {
-              this.CreateDisplaySyncSlow();
+              this.createDisplaySyncSlow();
             }
             if (this.backDisplaySyncFast == undefined) {
-              this.CreateDisplaySyncFast();
+              this.createDisplaySyncFast();
             }
             if (this.backDisplaySyncSlow) {
               this.backDisplaySyncSlow.start();
