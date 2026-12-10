@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+// [Start member_color]
 import { ConfigurationConstant } from '@kit.AbilityKit';
 
 @Entry
@@ -41,3 +42,4 @@ struct MainPage {
     }
   }
 }
+// [End member_color]

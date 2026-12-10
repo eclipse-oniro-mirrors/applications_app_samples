@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+// [Start resource_theme_adaption]
 import { ConfigurationConstant } from '@kit.AbilityKit';
 import { ResourceTheme, ThemeMode } from './ResourceTheme';
 
@@ -41,3 +42,4 @@ struct MainPage {
     }
   }
 }
+// [End resource_theme_adaption]

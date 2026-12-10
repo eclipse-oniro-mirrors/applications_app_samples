@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+// [Start text_color]
 import { ConfigurationConstant } from '@kit.AbilityKit';
 
 @Entry
@@ -29,7 +30,6 @@ struct MainPage {
     }
   }
 
-
   build() {
     Column() {
       Text('fontColor')
@@ -37,3 +37,4 @@ struct MainPage {
     }
   }
 }
+// [End text_color]

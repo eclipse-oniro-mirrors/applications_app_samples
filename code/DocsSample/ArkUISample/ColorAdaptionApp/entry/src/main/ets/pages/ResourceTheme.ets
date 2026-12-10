@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+// [Start resource_theme]
 export enum ThemeMode {
   mode1 = 0,
   mode2
@@ -36,3 +37,4 @@ export class ResourceTheme {
     }
   }
 }
+// [End resource_theme]
