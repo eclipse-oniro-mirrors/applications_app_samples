@@ -12,16 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-export declare class AttributeUpdater<T, C = Initializer<T>> implements AttributeModifier<T> {
 // [Start att_class]
+export declare class AttributeUpdater<T, C = Initializer<T>> implements AttributeModifier<T> {
+
   applyNormalAttribute?(instance: T): void;
 
   initializeModifier(instance: T): void;
 
   get attribute(): T | undefined;
-// [End att_class]
+
+// [StartExclude att_class]
   public updateConstructorParams: C;
+// [EndExclude att_class]
 
   onComponentChanged(component: T): void
 }
+// [End att_class]
