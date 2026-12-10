@@ -48,6 +48,20 @@
 |       |           |---UiExtensionAbilityAccess.test.ets  // 自动化测试代码
 ```
 
+### 具体实现
+
+- UIExtensionAbility 接入入口的功能封装在 EntryUIExtensionAbility，源码参考：[EntryUIExtensionAbility.ets](entry/src/main/ets/entryuiextensionability/EntryUIExtensionAbility.ets)
+    - 继承 UIExtensionAbility 并重写 onSessionCreate，在会话创建时通过 session.loadContent('pages/UECPage', storage) 加载接入页面；
+    - 将 UIExtensionContentSession 放入 LocalStorage，供接入页面获取。
+- 接入页面展示与返回的功能封装在 UECPage，源码参考：[UECPage.ets](entry/src/main/ets/pages/UECPage.ets)
+    - 通过 getSharedLocalStorage 获取 EntryUIExtensionAbility 传入的 UIExtensionContentSession；
+    - 点击返回按钮时调用 session.sendData({ 'action': 'exit' })，通知安全隐私中心退出接入页面。
+- 接入配置在 module.json5 中完成，源码参考：[module.json5](entry/src/main/module.json5)
+    - 注册 type 为 sys/commonUI 的 EntryUIExtensionAbility，并声明 action.access.privacy.center 的 skills；
+    - 配置 metadata.access.privacy.center 指向 security_privacy.json。
+- 菜单展示信息配置在 security_privacy.json 中，源码参考：[security_privacy.json](entry/src/main/resources/rawfile/security_privacy.json)
+    - 配置 dstAbilityMode 为 1（UIExtensionAbility 模式）、dstAbilityName、dstBundleName、mainTitleResource 和 displayedMode。
+
 ### 相关权限
 
 [ohos.permission.ACCESS_SECURITY_PRIVACY_CENTER](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionaccess_security_privacy_center)

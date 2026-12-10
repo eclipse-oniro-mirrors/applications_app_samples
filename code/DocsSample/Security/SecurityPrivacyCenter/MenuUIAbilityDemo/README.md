@@ -44,6 +44,18 @@
 |       |           |---UiAbilityAccess.test.ets  // 自动化测试代码
 ```
 
+### 具体实现
+
+- UIAbility 接入入口的功能封装在 EntryAbility，源码参考：[EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)
+    - 继承 UIAbility 并重写 onWindowStageCreate，在窗口创建时通过 windowStage.loadContent('pages/Index') 加载接入页面。
+- 接入页面展示与返回的功能封装在 Index，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+    - 点击返回按钮时通过 getHostContext 获取 UIAbilityContext，并调用 terminateSelf() 退出接入页面。
+- 接入配置在 module.json5 中完成，源码参考：[module.json5](entry/src/main/module.json5)
+    - 在 EntryAbility 的 skills 中声明 action.access.privacy.center；
+    - 配置 metadata.access.privacy.center 指向 uiability_menu_config.json。
+- 菜单展示信息配置在 uiability_menu_config.json 中，源码参考：[uiability_menu_config.json](entry/src/main/resources/rawfile/uiability_menu_config.json)
+    - 配置 dstAbilityMode 为 0（UIAbility 模式）、dstAbilityName、dstBundleName、mainTitleResource 和 displayedMode。
+
 ### 相关权限
 
 [ohos.permission.ACCESS_SECURITY_PRIVACY_CENTER](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionaccess_security_privacy_center)
