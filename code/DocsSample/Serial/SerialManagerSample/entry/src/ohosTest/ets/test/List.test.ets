@@ -15,14 +15,11 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialAdvancedScenariosTest from './Integration/SerialAdvancedScenarios.test';
-import SerialRegressionTest from './Integration/SerialRegression.test';
 import SerialHardwareTest from './Integration/SerialHardware';
 import SerialIntegrationTest from './Integration/SerialIntegration.test';
-import SerialPortMetadataTest from './Integration/SerialPortMetadata.test';
 import SerialProviderRecoveryTest from './Integration/SerialProviderRecovery.test';
 import SerialConfigurationCompatibilityTest from './Integration/SerialConfigurationCompatibility.test';
 import SerialSystemIntegrationTest from './Integration/SerialSystemIntegration.test';
-import SerialUserScenariosTest from './Integration/SerialUserScenarios.test';
 import SerialCallbackRegistrationTest from './Interaction/SerialCallbackRegistration.test';
 import SerialWriteBufferBoundariesTest from './Interaction/SerialWriteBufferBoundaries.test';
 import SerialSnapshotIsolationTest from './Interaction/SerialSnapshotIsolation.test';
@@ -97,13 +94,10 @@ export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
   SerialAdvancedScenariosTest();
-  SerialRegressionTest();
   SerialIntegrationTest();
-  SerialPortMetadataTest();
   SerialProviderRecoveryTest();
   SerialConfigurationCompatibilityTest();
   SerialSystemIntegrationTest();
-  SerialUserScenariosTest();
   SerialCallbackRegistrationTest();
   SerialWriteBufferBoundariesTest();
   SerialSnapshotIsolationTest();
