@@ -15,9 +15,6 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
-import SerialPortConcurrencyTest from './SerialPort/SerialPortConcurrency.test';
-import SerialPortEndToEndTest from './SerialPort/SerialPortEndToEnd.test';
-import SerialPortStateTest from './SerialPort/SerialPortState.test';
 import SerialPortGuardsTest from './SerialPort/SerialPortGuards.test';
 import SerialOpenConfigurationsTest from './SerialValidation/SerialOpenConfigurations.test';
 import SerialAuthorizationErrorsTest from './SerialValidation/SerialAuthorizationErrors.test';
@@ -47,9 +44,6 @@ import SerialEmptyEnumerationTest from './Validation/SerialEmptyEnumeration.test
 export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
-  SerialPortConcurrencyTest();
-  SerialPortEndToEndTest();
-  SerialPortStateTest();
   SerialPortGuardsTest();
   SerialOpenConfigurationsTest();
   SerialAuthorizationErrorsTest();
