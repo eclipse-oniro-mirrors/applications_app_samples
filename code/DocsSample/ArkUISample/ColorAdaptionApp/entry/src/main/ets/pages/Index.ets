@@ -33,6 +33,18 @@ struct Index {
       name:'SwitchColorMode',
       path:'pages/SwitchColorMode'
     },
+    {
+      name:'TextColorAdaptation',
+      path:'pages/TextColorAdaptation'
+    },
+    {
+      name:'ResourceThemeAdaptation',
+      path:'pages/ResourceThemeAdaptation'
+    },
+    {
+      name:'MemberColorAdaptation',
+      path:'pages/MemberColorAdaptation'
+    },
   ]
   build() {
     Scroll() {
