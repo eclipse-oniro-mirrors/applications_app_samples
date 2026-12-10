@@ -150,7 +150,7 @@ static napi_value SyncFenceWaitForever(napi_env env, napi_callback_info info)
         // [End wait_fence_forever]
         signaled.store(true);
     });
-    std::this_thread::sleep_for(std::chrono::seconds(2)); // 让主线程休眠 3 秒钟
+    std::this_thread::sleep_for(std::chrono::seconds(2)); 
     pid_t target_pid = getpid();
     int ret = kill(target_pid, SIGURG);
     if (ret < 0) {
