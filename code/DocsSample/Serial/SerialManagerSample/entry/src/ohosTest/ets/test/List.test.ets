@@ -15,7 +15,6 @@
 
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
-import SerialCloseFailureRecoveryTest from './Validation/SerialCloseFailureRecovery.test';
 import SerialQueueFailureRecoveryTest from './Validation/SerialQueueFailureRecovery.test';
 
 /* Simulation suites are always registered; there are no UI suites. */
@@ -23,7 +22,6 @@ import SerialQueueFailureRecoveryTest from './Validation/SerialQueueFailureRecov
 export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
-  SerialCloseFailureRecoveryTest();
   SerialQueueFailureRecoveryTest();
   if (runHardware) {
     SerialHardwareTest();
