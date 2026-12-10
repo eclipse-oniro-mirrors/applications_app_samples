@@ -48,6 +48,14 @@
 |       |           |---UiExtensionAbilityAccess.test.ets  // 自动化测试代码
 ```
 
+### 具体实现
+
+* 本示例通过UIExtensionAbility接入安全隐私中心，关键配置与实现如下：
+  * 接入配置：在[security_privacy.json](./entry/src/main/resources/rawfile/security_privacy.json)中配置入口标题和展示模式以及目标Ability信息，其中`dstAbilityMode`为1表示目标为UIExtensionAbility，`dstAbilityName`指定为EntryUIExtensionAbility；
+  * 注册接入能力：在[module.json5](./entry/src/main/module.json5)中声明`EntryUIExtensionAbility`，类型配置为`sys/commonUI`，通过`metadata.access.privacy.center`元数据关联`security_privacy.json`，并在skills中声明`action.access.privacy.center`动作；
+  * 实现接入入口：在[EntryUIExtensionAbility.ets](./entry/src/main/ets/entryuiextensionability/EntryUIExtensionAbility.ets)的`onSessionCreate`中创建LocalStorage保存会话对象，并加载接入页面[UECPage.ets](./entry/src/main/ets/pages/UECPage.ets)；
+  * 返回安全隐私中心：在[UECPage.ets](./entry/src/main/ets/pages/UECPage.ets)中点击返回按钮后，通过`UIExtensionContentSession.sendData`发送`{"action": "exit"}`，关闭当前接入页面并返回安全隐私中心。
+
 ### 相关权限
 
 [ohos.permission.ACCESS_SECURITY_PRIVACY_CENTER](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionaccess_security_privacy_center)
