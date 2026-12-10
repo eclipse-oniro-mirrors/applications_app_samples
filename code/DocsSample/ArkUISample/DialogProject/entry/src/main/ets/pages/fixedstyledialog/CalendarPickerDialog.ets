@@ -60,8 +60,8 @@ export struct CalendarDialog {
     // [StartExclude calender_picker_dialog]
     .backgroundColor('#f1f2f3')
     // [EndExclude calender_picker_dialog]
-    // 请将$r('app.string.CustomDialog_calender')替换为实际资源文件，在本示例中该资源文件的value值为"日历选择器弹窗"
-    .title($r('app.string.CustomDialog_calender'))
+    // 请将$r('app.string.CustomDialog_calendar')替换为实际资源文件，在本示例中该资源文件的value值为"日历选择器弹窗"
+    .title($r('app.string.CustomDialog_calendar'))
   }
 }
 
