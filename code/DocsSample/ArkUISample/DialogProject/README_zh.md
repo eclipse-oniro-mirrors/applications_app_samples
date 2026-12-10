@@ -101,6 +101,7 @@ entry/src/main/ets/
 |   |       |---OpenDialogAndUpdate.ets
 |   |       |---openCustomDialogWithSystemMaterial.ets
 |   |       |---CustomDialogHoverModeExample.ets          //悬停态设置dialog
+|   |       |---PromtActionAndPresenterSystemMaterial.ets //PromptAction和DialogPresenter相关接口设置沉浸光感
 |   |---OverlayManager                        //设置浮层
 |   |       |---Index.ets
 |   |       |---OverlayManagerAlertDialog.ets
@@ -144,6 +145,8 @@ entry/src/ohosTest/
     * 当isModal为true时，弹出框为模态弹窗，且弹窗周围的蒙层区不支持透传。isModal为false时，弹出框为非模态弹窗，且弹窗周围的蒙层区可以透传。因此如果需要同时允许弹出框的交互和弹出框外页面的交互行为，需要将弹出框设置为非模态。
 
     * 通过CustomDialogControllerOptions中的enableHoverMode属性控制弹出框是否启用悬停态，并通过hoverModeArea属性指定悬停区域。在折叠屏等设备悬停态下，弹出框会显示在指定的半屏区域。代码参考[CustomDialogHoverModeExample.ets](entry/src/main/ets/pages/opencustomdialog/CustomDialogHoverModeExample.ets)。
+
+    * 通过PromptAction提供的showToast、showDialog、showActionMenu、openCustomDialog、presentCustomDialog接口以及DialogPresenter提供的present接口，配合systemMaterial参数（ImmersiveMaterial）设置不同沉浸光感样式（THIN、REGULAR、THICK、ULTRA_THIN、ULTRA_THICK），实现弹出框的沉浸光感效果。代码参考[PromtActionAndPresenterSystemMaterial.ets](entry/src/main/ets/pages/opencustomdialog/PromtActionAndPresenterSystemMaterial.ets)。
 
 2. 基础自定义弹出框 (CustomDialog)
 
