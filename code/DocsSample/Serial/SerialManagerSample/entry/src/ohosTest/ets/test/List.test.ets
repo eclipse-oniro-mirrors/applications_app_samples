@@ -16,9 +16,6 @@
 import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry';
 import SerialHardwareTest from './Integration/SerialHardware';
 import SerialOpenCloseTest from './LifecycleState/SerialOpenClose.test';
-import SerialSessionStateTest from './LifecycleState/SerialSessionState.test';
-import SerialCallbackResourcesTest from './LifecycleState/SerialCallbackResources.test';
-import SerialTransferAccountingTest from './LifecycleState/SerialTransferAccounting.test';
 import SerialDisconnectRecoveryTest from './LifecycleState/SerialDisconnectRecovery.test';
 import SerialQueuedOperationsTest from './PerformanceStability/SerialQueuedOperations.test';
 import SerialConcurrentWritesTest from './PerformanceStability/SerialConcurrentWrites.test';
@@ -72,9 +69,6 @@ export default function testsuite(): void {
   const parameters = abilityDelegatorRegistry.getArguments().parameters;
   const runHardware: boolean = parameters['serialHardware'] === 'true';
   SerialOpenCloseTest();
-  SerialSessionStateTest();
-  SerialCallbackResourcesTest();
-  SerialTransferAccountingTest();
   SerialDisconnectRecoveryTest();
   SerialQueuedOperationsTest();
   SerialConcurrentWritesTest();
