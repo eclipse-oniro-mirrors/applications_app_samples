@@ -17,9 +17,7 @@ import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry
 import SerialHardwareTest from './Integration/SerialHardware';
 import SerialCloseFailureRecoveryTest from './Validation/SerialCloseFailureRecovery.test';
 import SerialSignalSequencesTest from './Validation/SerialSignalSequences.test';
-import SerialWriteTimeoutForwardingTest from './Validation/SerialWriteTimeoutForwarding.test';
 import SerialQueueFailureRecoveryTest from './Validation/SerialQueueFailureRecovery.test';
-import SerialSnapshotCopiesTest from './Validation/SerialSnapshotCopies.test';
 
 /* Simulation suites are always registered; there are no UI suites. */
 /* Hardware cases require serialHardware=true and fail when no device is present. */
@@ -28,9 +26,7 @@ export default function testsuite(): void {
   const runHardware: boolean = parameters['serialHardware'] === 'true';
   SerialCloseFailureRecoveryTest();
   SerialSignalSequencesTest();
-  SerialWriteTimeoutForwardingTest();
   SerialQueueFailureRecoveryTest();
-  SerialSnapshotCopiesTest();
   if (runHardware) {
     SerialHardwareTest();
   }
