@@ -103,6 +103,7 @@ export function countNodes(tree: TreeEnvelope): number {
 
 // Returns the integer node id of a component; the collected id is only valid for the current
 // result and is not a long-term reference to the component.
+// [Start ui_command_require_node_id]
 export function requireNodeId(tree: TreeEnvelope, componentId: string): number {
   const node: TreeNode | undefined = findNode(tree, componentId);
   if (node === undefined || node.$ID === undefined) {
@@ -110,6 +111,7 @@ export function requireNodeId(tree: TreeEnvelope, componentId: string): number {
   }
   return node.$ID;
 }
+// [End ui_command_require_node_id]
 
 export function failure(error: Object): string {
   if (error instanceof Error) {

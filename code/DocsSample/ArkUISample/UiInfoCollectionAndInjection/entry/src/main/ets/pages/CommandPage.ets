@@ -97,9 +97,11 @@ struct CommandPage {
             .fontSize(14)
         }
         if (this.targetType === 'input') {
+          // [Start ui_command_target_id]
           TextInput({ text: this.inputText, placeholder: $r('app.string.command_input_placeholder') })
             .id('commandTarget')
             .onChange((value: string) => { this.inputText = value; })
+          // [End ui_command_target_id]
           Text($r('app.string.command_input_state', this.inputText))
             .id('commandTargetState')
             .fontSize(14)
