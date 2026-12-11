@@ -29,7 +29,7 @@ code/DocsSample/Ability/ModularObjectExtensionDispatcherClient/ @liangchengguang
 code/DocsSample/Ability/ModularObjectExtensionService/ @liangchengguang @yzkp
 code/DocsSample/Ability/ModuleIsolationProcess/ @SKY2001 @jsjzju @liangchengguang
 code/DocsSample/Ability/NativeChildProcessExit/ @SKY2001 @jsjzju @liangchengguang
-code/DocsSample/Ability/NativeChildProcessIpc/ @Lyuxin @SKY2001 @jsjzju @liangchengguang @luodonghui0157 @xdx19211 @zhaopeng_gitee
+code/DocsSample/Ability/NativeChildProcessIpc/ @SKY2001 @jsjzju @liangchengguang
 code/DocsSample/Ability/NativeChildProcessParams/ @SKY2001 @jsjzju @liangchengguang
 code/DocsSample/Ability/ObtainingTargetAppUrlInfo/ @Luobniz21 @ccllee1 @hanchen45 @liangchengguang
 code/DocsSample/Ability/OrnamentIntent/ @li-weifeng2024 @liangchengguang @linjunjie6
@@ -459,11 +459,12 @@ code/DocsSample/FreeWindow/SetWindowLimitsByStartOptions/ @chengyiyi @hanxuebing
 code/DocsSample/FunctionFlowRuntime/ConcurrentQueue/ @chuchihtung @lotsof @zhanglu161
 code/DocsSample/FunctionFlowRuntime/SerialQueue/ @chuchihtung @lotsof @zhanglu161
 code/DocsSample/FunctionFlowRuntime/TaskGraph/ @chuchihtung @lotsof @zhanglu161
+code/DocsSample/GameControllerKit/ @weixin_42784160 @fei_0805
 code/DocsSample/GameControllerKit/NdkGameControllerDemo/ @fei_0805 @weixin_42784160 @wudejun2025
 code/DocsSample/IDLTool/ @alien0208 @c_bing_b
 code/DocsSample/IPC/IPC_sendMessage/IPC_Client/ @Lyuxin @luodonghui0157 @xdx19211 @zhaopeng_gitee
 code/DocsSample/IPC/IPC_sendMessage/IPC_Stub/ @Lyuxin @luodonghui0157 @xdx19211 @zhaopeng_gitee
-code/DocsSample/IPC/RPC_sendMessage/RPC_Client/ @Lyuxin @luodonghui0157 @xdx19211 @zhaopeng_gitee
+code/DocsSample/IPC/RPC_sendMessage/RPC_Client/ @Lyuxin @luodonghui0157 @xdx19211 @hwzhangchuang
 code/DocsSample/InputKit/ArkTSInputConsumer/ @Lyuxin @hanruofei @zhaoxueyuan
 code/DocsSample/InputKit/ArkTSInputDevice/ @Lyuxin @hanruofei @zhaoxueyuan
 code/DocsSample/InputKit/ArkTsPointer/ @Lyuxin @hanruofei @zhaoxueyuan
@@ -635,7 +636,7 @@ code/DocsSample/Security/CryptoArchitectureKit/SignatureVerification/SigningSign
 code/DocsSample/Security/CryptoArchitectureKit/SignatureVerification/SigningSignatureVerificationArkTs/ @PAFT @lanming @zxz--3
 code/DocsSample/Security/CryptoArchitectureKit/SpecifiedParametersGenerateAsymmetricKeyPair/ @PAFT @lanming @zxz--3
 code/DocsSample/Security/DataProtectionKit/DLP/ @QRF @Yuan_bys @nacyli @winnieHuYu @zhengdu_628
-code/DocsSample/Security/DataProtectionKit/DlpCApiTest/ @QRF @nacyli @winnieHuYu
+code/DocsSample/Security/DataProtectionKit/DlpCApiTest/ @QRF @nacyli @winnieHuYu @ooblack123
 code/DocsSample/Security/DataProtectionKit/PrivacyComputation/ @Pawn_loading @nacyli @xling_feng_qing
 code/DocsSample/Security/DeviceCertificateKit/CertificateAlgorithmLibrary/ @PAFT @lanming @zxz--3
 code/DocsSample/Security/DeviceCertificateKit/CertificateManagement/ @chaceli @chande @zhangzhi1995
