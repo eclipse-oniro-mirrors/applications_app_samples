@@ -129,7 +129,7 @@ let firstApiVersionInfo: number = deviceInfo.firstApiVersion;
 console.info('the value of the deviceInfo firstApiVersion is :' + firstApiVersionInfo);
 
 let versionIdInfo: string = deviceInfo.versionId;
-// 输出结果：the value of the versionId is :wearable/XXXX/XXXX/TAS/OpenHarmony-5.0.0.1/TAS-AL00/TAS-AL00/12/default/release:nolog
+// 输出结果：the value of the versionId is :wearable/XXXX/XXXX/TAS/OpenHarmony-5.0.0.1/XXXX/XXXX/12/default/release:nolog
 console.info('the value of the deviceInfo versionId is :' + versionIdInfo);
 
 let buildTypeInfo: string = deviceInfo.buildType;
