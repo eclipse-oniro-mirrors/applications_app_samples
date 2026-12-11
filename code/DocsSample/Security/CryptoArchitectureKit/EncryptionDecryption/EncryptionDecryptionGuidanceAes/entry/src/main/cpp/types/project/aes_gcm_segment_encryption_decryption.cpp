@@ -19,7 +19,6 @@
 #include "CryptoArchitectureKit/crypto_sym_cipher.h"
 #include "file.h"
 
-#define OH_CRYPTO_GCM_TAG_LEN 16
 #define OH_CRYPTO_MAX_TEST_DATA_LEN 128
 
 // 参数赋值函数

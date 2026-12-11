@@ -31,7 +31,7 @@ function genCcmAeadParamsSpec() {
   return aeadParamsSpec;
 }
 
-  let aeadParams = genCcmAeadParamsSpec();
+let aeadParams = genCcmAeadParamsSpec();
 
 // 加密消息
 function encryptMessage(symKey: cryptoFramework.SymKey, plainText: cryptoFramework.DataBlob) {

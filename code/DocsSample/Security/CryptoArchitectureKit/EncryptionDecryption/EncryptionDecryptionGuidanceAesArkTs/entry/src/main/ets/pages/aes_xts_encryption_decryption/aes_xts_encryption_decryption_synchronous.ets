@@ -53,8 +53,8 @@ function decryptMessage(symKey: cryptoFramework.SymKey, cipherText: cryptoFramew
 
 export function aesXTS() : string {
   try {
-    let symGenerator = cryptoFramework.createSymKeyGenerator('AES256')
-    let symKey = symGenerator.generateSymKeySync()
+    let symGenerator = cryptoFramework.createSymKeyGenerator('AES256');
+    let symKey = symGenerator.generateSymKeySync();
     let message = 'This is a xts encrypt decrypt test';
     let plainText: cryptoFramework.DataBlob = { data: new Uint8Array(buffer.from(message, 'utf-8').buffer) };
     let encryptText = encryptMessage(symKey, plainText);

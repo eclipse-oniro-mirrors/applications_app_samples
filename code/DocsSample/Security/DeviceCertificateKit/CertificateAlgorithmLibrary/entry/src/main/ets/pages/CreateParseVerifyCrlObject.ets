@@ -122,7 +122,7 @@ async function crlSample() {
     // 签名验证成功。
     console.info('verify result: success.');
 
-    // 使用certFramework的createX509Cert()方法创建一个X509Cert实例。
+    // 使用cert的createX509Cert()方法创建一个X509Cert实例。
     let certBlob: cert.EncodingBlob = {
       data: textEncoder.encodeInto(certData),
       encodingFormat: cert.EncodingFormat.FORMAT_PEM
