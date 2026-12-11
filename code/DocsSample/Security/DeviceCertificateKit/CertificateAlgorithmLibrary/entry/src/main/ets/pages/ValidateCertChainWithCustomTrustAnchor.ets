@@ -131,7 +131,7 @@ async function validateCertChainWithCustomTrustAnchor(): Promise<void> {
     // 校验失败
     let error = err as BusinessError;
     console.error('validate failed, errCode: ' + error.code + ', errMsg: ' + error.message);
-    throw new Error(error.message)
+    throw new Error(error.message);
   }
 }
 
