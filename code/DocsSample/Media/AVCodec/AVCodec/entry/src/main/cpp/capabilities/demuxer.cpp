@@ -201,14 +201,14 @@ int32_t Demuxer::CreateSource(SampleInfo &info)
     // 输入按优先级选择：uri（网络或本地路径） > 自定义数据源（沙箱文件路径） > fd。
     if (!info.source.inputUri.empty()) {
         // [Start Demuxer::CreateSourceWithURI]
-        // 为uri资源文件创建source资源实例（可选）。使用网络URI前需先在module.json5中申请Internet权限。
+        // 为URI资源文件创建source资源实例（可选）。使用网络URI前需先在module.json5中申请Internet权限。
         source_ = OH_AVSource_CreateWithURI(const_cast<char *>(info.source.inputUri.c_str()));
         CHECK_AND_RETURN_RET_LOG(source_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
             "Create demuxer source failed, uri: %{public}s", info.source.inputUri.c_str());
         // [End Demuxer::CreateSourceWithURI]
     } else if (!info.source.inputFilePath.empty()) {
         // [Start Demuxer::CreateSourceWithDataSource]
-        // 为自定义数据源创建source资源实例（可选）。使用该方式前，需要先实现AVSourceReadAt接口函数实现。
+        // 为自定义数据源创建source资源实例（可选）。使用该方式前，需要先实现AVSourceReadAt接口函数。
         g_filePath = info.source.inputFilePath;
         struct stat fileStatus {};
         CHECK_AND_RETURN_RET_LOG(stat(g_filePath.c_str(), &fileStatus) == 0, AVCODEC_SAMPLE_ERR_ERROR,
@@ -220,8 +220,8 @@ int32_t Demuxer::CreateSource(SampleInfo &info)
         // [End Demuxer::CreateSourceWithDataSource]
     } else {
         // [Start Demuxer::CreateSourceWithFD]
-        // fd由应用侧打开后传入。offset（文件起始偏移）、fileSize（文件大小）需与待解封装文件匹配：
-        // fd指向单个资源文件时，offset为0、fileSize为资源文件大小；
+        // fd由应用侧打开后传入。offset（文件起始偏移）、fileSize（文件大小）需与待解封装文件匹配。
+        // fd指向单个资源文件时，offset为0、fileSize为资源文件大小。
         // fd指向多个连续拼接的资源文件时（如多个mp3二进制拼接），offset、fileSize按实际偏移和大小设置。
         source_ = OH_AVSource_CreateWithFD(info.source.inputFd, info.source.inputFileOffset,
             info.source.inputFileSize);
