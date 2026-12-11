@@ -15,6 +15,7 @@
 import { audio } from '@kit.AudioKit';
 
 export const CreateAudioCapturer: () => string;
+export const CreateAiConversationCapturer: () => string;
 export const CreateAudioCapturerLegacy1: () => string;
 export const CreateAudioCapturerLegacy2: () => string;
 export const CreateAudioCapturerLoopback: () => string;

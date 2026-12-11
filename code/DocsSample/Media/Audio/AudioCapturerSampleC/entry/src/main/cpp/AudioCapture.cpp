@@ -312,6 +312,38 @@ napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
     return retVal;
 }
 
+// [Start create_AiConversationCapturer]
+// 创建AI对话录音流，复用已有的数据回调、中断回调和错误回调。
+napi_value CreateAiConversationCapturer(napi_env env, napi_callback_info info)
+{
+    OH_AudioStreamBuilder* builder;
+    OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_CAPTURER);
+
+    const int SAMPLING_RATE_48K = 48000;
+    OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLING_RATE_48K);
+    const int channelCount = 2;
+    OH_AudioStreamBuilder_SetChannelCount(builder, channelCount);
+    OH_AudioStreamBuilder_SetSampleFormat(builder, AUDIOSTREAM_SAMPLE_S16LE);
+    OH_AudioStreamBuilder_SetEncodingType(builder, AUDIOSTREAM_ENCODING_TYPE_RAW);
+    OH_AudioStreamBuilder_SetCapturerInfo(builder, AUDIOSTREAM_SOURCE_TYPE_AI_CONVERSATION);
+
+    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData_NewAPI;
+    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, readDataCb, nullptr);
+    OH_AudioCapturer_OnInterruptCallback interruptCb = MyOnInterruptEvent_NewAPI;
+    OH_AudioStreamBuilder_SetCapturerInterruptCallback(builder, interruptCb, nullptr);
+    OH_AudioCapturer_OnErrorCallback errorCb = MyOnError_NewAPI;
+    OH_AudioStreamBuilder_SetCapturerErrorCallback(builder, errorCb, nullptr);
+
+    OH_AudioCapturer* audioCapturer;
+    OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
+    OH_AudioStreamBuilder_Destroy(builder);
+
+    napi_value retVal;
+    napi_create_string_utf8(env, "创建AI对话录音流成功", NAPI_AUTO_LENGTH, &retVal);
+    return retVal;
+}
+// [End create_AiConversationCapturer]
+
 // 创建录制音频流（旧版回调 - 方式1）
 napi_value CreateAudioCapturerLegacy1(napi_env env, napi_callback_info info)
 {
@@ -1023,6 +1055,8 @@ static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
         {"CreateAudioCapturer", nullptr, CreateAudioCapturer, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"CreateAiConversationCapturer", nullptr, CreateAiConversationCapturer, nullptr, nullptr, nullptr,
+         napi_default, nullptr},
         {"CreateAudioCapturerLegacy1", nullptr, CreateAudioCapturerLegacy1, nullptr, nullptr, nullptr, napi_default,
          nullptr},
         {"CreateAudioCapturerLegacy2", nullptr, CreateAudioCapturerLegacy2, nullptr, nullptr, nullptr, napi_default,
