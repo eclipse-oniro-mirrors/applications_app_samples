@@ -59,7 +59,9 @@
     ],
     // [End extension_abilities]
     // [Start request_permissions]
+    // [Start launch_app_in_the_background]
     "requestPermissions": [
+      // [StartExclude launch_app_in_the_background]
       // [StartExclude request_permissions]
       {
         "name": "ohos.permission.MANAGE_ENTERPRISE_DEVICE_ADMIN"
@@ -71,9 +73,18 @@
       // [StartExclude request_permissions]
       {
         "name": "ohos.permission.ENTERPRISE_OPERATE_DEVICE"
-      }
+      },
+      // [EndExclude launch_app_in_the_background]
+      // 启动其他组件时，需申请该组件所标识的权限
+      // {
+      //  "name": "ohos.permission.START_UI_ABILITY"
+      // },
+      {
+        "name": "ohos.permission.ENTERPRISE_START_ABILITIES"
+      },
       // [EndExclude request_permissions]
     ],
+    // [End launch_app_in_the_background]
     // [End request_permissions]
   }
 }
