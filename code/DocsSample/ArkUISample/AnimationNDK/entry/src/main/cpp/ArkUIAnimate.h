@@ -90,7 +90,7 @@ std::shared_ptr<ArkUIBaseNode> CreateKeyFrameAnimeteto()
     textNode->SetTextContent("这是关键帧动画");
     // 设置宽度为120，NUM_120 = 120
     textNode->SetWidth(NUM_120);
-    // 设置高度为120，NUM_120 = 120
+    // 设置高度为50，NUM_50 = 50
     textNode->SetHeight(NUM_50);
     // 创建Button，后续创建的关键帧动画作用在Button组件上
     auto button = std::make_shared<ArkUIButtonNode>();
@@ -175,7 +175,7 @@ std::shared_ptr<ArkUIBaseNode> CreateKeyFrameAnimeteto()
             auto delay = OH_ArkUI_KeyframeAnimateOption_GetDelay(option);
             auto iter = OH_ArkUI_KeyframeAnimateOption_GetIterations(option);
             auto expected = OH_ArkUI_KeyframeAnimateOption_GetExpectedFrameRate(option); // 获取关键帧动画参数的期望帧率
-            auto dur0 = OH_ArkUI_KeyframeAnimateOption_GetDuration(option, NUM_1); // NUM_1 = 1
+            auto dur0 = OH_ArkUI_KeyframeAnimateOption_GetDuration(option, NUM_0);
             auto dur1 = OH_ArkUI_KeyframeAnimateOption_GetDuration(option, NUM_1);
             auto curves = OH_ArkUI_KeyframeAnimateOption_GetCurve(option, NUM_1); // 获取关键帧动画某段状态动画曲线
             g_keyframe_text->KeyframeAnimatetoToString(dur0, dur1, delay, iter, *expected);
