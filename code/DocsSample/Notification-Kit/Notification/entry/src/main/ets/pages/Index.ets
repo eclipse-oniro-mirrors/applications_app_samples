@@ -25,7 +25,7 @@ import { UpdateNotification } from '../filemanager/UpdateNotification';
 
 const MARGIN_TOP: number = 5;
 const MARGIN_BOTTOM: number = 5;
-const BUTTON_WIDTH: string = "75%";
+const BUTTON_WIDTH: string = '75%';
 @Entry
 @Component
 struct Index {
