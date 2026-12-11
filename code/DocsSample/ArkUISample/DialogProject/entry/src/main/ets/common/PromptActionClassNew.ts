@@ -74,7 +74,7 @@ export class PromptActionClassNew {
     // [Start prompt_action_class_close_custom_dialog]
     PromptActionClassNew.ctx.getPromptAction().closeCustomDialog(PromptActionClassNew.contentNode)
       .then(() => {
-        hilog.info(DOMAIN, 'testTag', 'CloseCustomDialog complete.g complete.');
+        hilog.info(DOMAIN, 'testTag', 'CloseCustomDialog complete.');
         if (this.contentNode !== null) {
           this.contentNode.dispose();   // 释放contentNode
         }
