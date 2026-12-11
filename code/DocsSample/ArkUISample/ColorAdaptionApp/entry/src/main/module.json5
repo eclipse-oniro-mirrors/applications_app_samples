@@ -25,12 +25,6 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
-    "metadata": [
-      {
-        "name": "configColorModeChangePerformanceInArkUI",
-        "value": "true"
-      }
-    ],
     "abilities": [
       {
         "name": "EntryAbility",

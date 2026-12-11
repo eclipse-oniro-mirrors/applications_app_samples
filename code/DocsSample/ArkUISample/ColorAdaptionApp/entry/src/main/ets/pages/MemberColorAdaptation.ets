@@ -20,7 +20,7 @@ import { ConfigurationConstant } from '@kit.AbilityKit';
 @Component
 struct MainPage {
   mode: number = 0;
-  @StorageLink('colorMode') @Watch('colorModeChange') colorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
+  @StorageLink('currentColorMode') @Watch('colorModeChange') currentColorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
   @State textColor: Resource = $r('app.color.color_light');
 
   colorModeChange() {

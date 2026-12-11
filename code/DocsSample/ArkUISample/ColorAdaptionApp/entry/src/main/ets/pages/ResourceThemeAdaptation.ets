@@ -20,13 +20,13 @@ import { ResourceTheme, ThemeMode } from './ResourceTheme';
 @Entry
 @Component
 struct MainPage {
-  @StorageLink('colorMode') @Watch('colorModeChange') colorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
+  @StorageLink('currentColorMode') @Watch('colorModeChange') currentColorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
   resourceTheme = new ResourceTheme();
   @State textColor: ResourceColor = this.resourceTheme.getColor();
   @State textContent: string = this.resourceTheme.getThemeMode().toString();
 
   colorModeChange() {
-    if (this.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT) {
+    if (this.currentColorMode === ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT) {
       this.resourceTheme.setThemeMode(ThemeMode.mode1)
     } else {
       this.resourceTheme.setThemeMode(ThemeMode.mode2)
