@@ -125,7 +125,7 @@ struct PriorityAndOverflow {
                 this.modifier.mainAxisLength(LengthMetrics.vp(this.currentWidth));
               })
           }
-          
+
         }
         .width('100%')
         .height('100%')
