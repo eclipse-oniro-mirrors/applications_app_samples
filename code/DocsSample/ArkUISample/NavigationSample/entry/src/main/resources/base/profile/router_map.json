@@ -111,6 +111,26 @@
       "data": {
         "description": "this is DetailPageA"
       }
+    },
+    {
+      "name": "animation-PageOne",
+      "pageSourceFile": "src/main/ets/pages/navigation/animation/PageOne.ets",
+      "buildFunction": "PageOneBuilder"
+    },
+    {
+      "name": "animation-PageTwo",
+      "pageSourceFile": "src/main/ets/pages/navigation/animation/PageTwo.ets",
+      "buildFunction": "PageTwoBuilder"
+    },
+    {
+      "name": "SheetPageOne",
+      "pageSourceFile": "src/main/ets/pages/navigation/animation/SheetPage.ets",
+      "buildFunction": "SheetPageBuilder"
+    },
+    {
+      "name": "SheetPageTwo",
+      "pageSourceFile": "src/main/ets/pages/navigation/animation/SheetPage.ets",
+      "buildFunction": "SheetPageBuilder"
     }
   ]
 }
