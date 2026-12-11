@@ -59,7 +59,7 @@ export class WantAgentDownload {
       return;
     }
 
-    let filesDir: string = context.cacheDir;
+    let cacheDir: string = context.cacheDir;
     // 创建下载任务配置，包含wantAgent参数
     let config: request.agent.Config = {
       action: request.agent.Action.DOWNLOAD,
@@ -81,14 +81,14 @@ export class WantAgentDownload {
     // 创建并启动下载任务
     try {
       let task: request.agent.Task = await request.agent.create(context, config);
-      
+
       // 注册回调
       task.onProgress((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download status ${progress.state}, downloaded ${progress.processed}`);
       });
       task.onCompleted((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download completed, ${JSON.stringify(progress)}`);
-        let filePath: string = filesDir + '/' + fileName;
+        let filePath: string = cacheDir + '/' + fileName;
         let fileStat = fileIo.statSync(filePath);
         let fileSize: Long = fileStat.size;
         logger.info(TAG, `download complete, file= ${url}, size=${fileSize}, progress = 100%`);
@@ -100,7 +100,7 @@ export class WantAgentDownload {
         callback(100, false);
         request.agent.remove(task.tid);
       });
-      
+
       // 启动任务
       await task.start();
     } catch (error) {
