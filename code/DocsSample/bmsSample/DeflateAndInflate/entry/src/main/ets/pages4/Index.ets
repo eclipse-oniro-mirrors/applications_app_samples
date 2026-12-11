@@ -15,7 +15,7 @@
 
 // [Start deflate_and_inflate_005]
 import { fileIo as fs} from '@kit.CoreFileKit';
-import { zlib } from '@kit.BasicServicesKit';
+import { BusinessError, zlib } from '@kit.BasicServicesKit';
 
 @Entry
 @Component
@@ -31,6 +31,8 @@ struct Index {
           console.info('deflateGzipFile success');
           fs.closeSync(inFile.fd);
           fs.closeSync(outFile.fd);
+        }).catch((error: BusinessError) => {
+          console.error(`deflateGzipFile failed, code: ${error.code}, message: ${error.message}`);
         })
       })
 
@@ -43,6 +45,8 @@ struct Index {
           console.info('inflateGzipFile success');
           fs.closeSync(inFile.fd);
           fs.closeSync(outFile.fd);
+        }).catch((error: BusinessError) => {
+          console.error(`inflateGzipFile failed, code: ${error.code}, message: ${error.message}`);
         })
       })
     }
@@ -112,7 +116,7 @@ async function deflateGzipFile(src: fs.File, dest: fs.File) {
   } while (flush != zlib.CompressFlushMode.FINISH); // 循环从文件中读取数据，直到数据全部读取
   try {
     // 释放资源
-    zip.deflateEnd(strm);
+    await zip.deflateEnd(strm);
   } catch (err) {
     console.error('deflateEnd err: ' + JSON.stringify(err));
   }
@@ -180,7 +184,7 @@ async function inflateGzipFile(src: fs.File, dest: fs.File) {
   } while (status != zlib.ReturnStatus.STREAM_END.valueOf())  // 循环从文件中读取数据，直到数据全部读取
   try {
     // 释放资源
-    zip.inflateEnd(strm);
+    await zip.inflateEnd(strm);
   } catch (err) {
     console.error('inflateEnd err: ' + JSON.stringify(err));
   }
