@@ -97,14 +97,16 @@ const char* FastStatusToText(OH_AudioStream_FastStatus status)
 } // namespace
 
 // [Start Set_AudioCallbackFunction]
+// [Start SetCapturerReadDataCallback]
 void MyOnReadData_NewAPI(
     OH_AudioCapturer* capturer,
     void* userData,
     void* audioData,
     int32_t audioDataSize)
 {
-    // 从buffer中取出length长度的录音数据。
+    // 从audioData中取出audioDataSize字节的录音数据。
 }
+// [StartExclude SetCapturerReadDataCallback]
 
 void MyOnInterruptEvent_NewAPI(
     OH_AudioCapturer* capturer,
@@ -169,7 +171,6 @@ void MyOnPlaybackCaptureStart(
 
 // [Start callback_Capture]
 // [Start callbackNullptr_Capture]
-// [Start SetCapturerReadDataCallback]
 // [Start public_Function]
 // [Start SetCapturerCallback]
 int32_t MyOnReadData_Legacy(
@@ -181,7 +182,6 @@ int32_t MyOnReadData_Legacy(
     // 从buffer中取出length长度的录音数据。
     return 0;
 }
-// [StartExclude SetCapturerReadDataCallback]
 // [StartExclude public_Function]
 int32_t MyOnInterruptEvent_Legacy(
     OH_AudioCapturer* capturer,
