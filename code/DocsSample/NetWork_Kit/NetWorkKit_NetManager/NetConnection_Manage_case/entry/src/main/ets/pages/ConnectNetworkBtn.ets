@@ -76,6 +76,11 @@ export default struct ConnectNetworkBtn {
 
   // 连接并接收指定网络的状态变化通知
   connectNetwork() {
+    if (!conn) {
+      hilog.error(0x0000, 'testTag', 'NetConnection is not created');
+      this.connectStatus = 'Connection failed';
+      return;
+    }
     // [Start notification_network_netAvailable_netUnavailable]
     // 订阅事件，如果当前指定网络可用，通过on_netAvailable通知用户
     conn.on('netAvailable', (data: connection.NetHandle) => {
@@ -135,6 +140,10 @@ export default struct ConnectNetworkBtn {
 
   // 当不使用该网络时，可以调用该对象的unregister()方法，取消订阅
   disconnectNetwork() {
+    if (!conn) {
+      hilog.error(0x0000, 'testTag', 'NetConnection is not created');
+      return;
+    }
     // [Start notification_network_unregister]
     // 当不使用该网络时，可以调用该对象的unregister()方法，取消订阅。
     conn.unregister((err: BusinessError, data: void) => {
