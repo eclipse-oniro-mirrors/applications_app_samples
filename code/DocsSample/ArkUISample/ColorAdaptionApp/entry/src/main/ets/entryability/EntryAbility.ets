@@ -33,7 +33,8 @@ export default class EntryAbility extends UIAbility {
   // [End create_app]
   // [Start update_app]
   onConfigurationUpdate(newConfig: Configuration): void {
-    AppStorage.setOrCreate('colorMode', newConfig.colorMode);
+    AppStorage.setOrCreate('currentColorMode', newConfig.colorMode);
+    hilog.info(0x0000, 'testTag', 'the newConfig.colorMode is %{public}s', JSON.stringify(AppStorage.get('currentColorMode')) ?? '');
   }
   // [End update_app]
   onDestroy(): void {
