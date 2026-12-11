@@ -34,7 +34,7 @@ struct WebComponent {
           try {
             webview.WebviewController.setRenderProcessMode(webview.RenderProcessMode.MULTIPLE);
           } catch (error) {
-            console.error(`ErrorCode: ${(error as BusinessError).code},  Message: ${(error as BusinessError).message}`);
+            console.error(`ErrorCode: ${(error as BusinessError).code}, Message: ${(error as BusinessError).message}`);
           }
         })
       Web({ src: 'www.example.com', controller: this.controller })
