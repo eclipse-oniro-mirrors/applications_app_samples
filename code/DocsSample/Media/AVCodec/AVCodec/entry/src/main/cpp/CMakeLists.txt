@@ -108,6 +108,17 @@ endif()
 target_link_libraries(player PUBLIC ${BASE_LIBRARY})
 target_link_libraries(recorder PUBLIC ${BASE_LIBRARY})
 
+# [Start Muxer::TargetLinkLibraries]
+target_link_libraries(recorder PUBLIC libnative_media_avmuxer.so)
+target_link_libraries(recorder PUBLIC libnative_media_core.so)
+# [End Muxer::TargetLinkLibraries]
+# [Start Demuxer::TargetLinkLibraries]
+target_link_libraries(player PUBLIC libnative_media_codecbase.so)
+target_link_libraries(player PUBLIC libnative_media_avdemuxer.so)
+target_link_libraries(player PUBLIC libnative_media_avsource.so)
+target_link_libraries(player PUBLIC libnative_media_core.so)
+# [End Demuxer::TargetLinkLibraries]
+
 add_library(transcoder SHARED sample/transcoder/TranscoderNative.cpp
                               sample/transcoder/TranscodeAudioPipeline.cpp
                               sample/transcoder/TranscodeJob.cpp
