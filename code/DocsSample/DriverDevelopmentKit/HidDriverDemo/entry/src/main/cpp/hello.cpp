@@ -630,12 +630,12 @@ static napi_value ReleaseResource(napi_env env, napi_callback_info info)
     DataParser::GetInstance().UpdateHid2(hid);
     
     if (ret1 != HID_DDK_SUCCESS || ret2 != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_Init() return failed: %{public}d, %{public}d", ret1, ret2);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_Close() return failed: %{public}d, %{public}d", ret1, ret2);
     } else {
         // [Start driver_hid_report_step8]
         ret1 = OH_Hid_Release();
         if (ret1 != HID_DDK_SUCCESS) {
-            OH_LOG_ERROR(LOG_APP, "OH_Hid_Init() return failed: %{public}d", ret1);
+            OH_LOG_ERROR(LOG_APP, "OH_Hid_Release() return failed: %{public}d", ret1);
         }
         // [End driver_hid_report_step8]
     }
