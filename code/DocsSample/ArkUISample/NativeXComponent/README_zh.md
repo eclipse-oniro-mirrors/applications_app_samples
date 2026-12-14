@@ -1,5 +1,5 @@
 # Native XComponent
-本示例包含六个小示例。
+本示例包含七个小示例。
 
 示例一：使用ArkTS声明式方法创建XComponent，并使用SurfaceHolder相关接口
 
@@ -12,6 +12,8 @@
 示例五：使用NDK接口创建XComponent，并使用NativeXComponent相关接口
 
 示例六：在Native侧创建XComponent作为第三方框架宿主节点，并注册/注销InspectorTreeGetter回调
+
+示例七：在Native侧创建XComponent作为第三方框架宿主节点，调用OH_ArkUI_XComponent_ReportNodePath上报节点路径
 
 ### 工程目录
 
@@ -50,6 +52,7 @@
 |  |     ├──SurfaceHolderNDK.ets
 |  |     ├──SurfaceHolderTypeNode.ets
 |  |     ├──InspectorTreeGetterNDK.ets
+|  |     ├──ReportNodePathNDK.ets
 |  │  ├──interface
 │  │     ├──XComponentContext.ts
 |  ├──resources         			// 资源文件目录
@@ -369,6 +372,43 @@ ArkTS侧通过UIContext的getFilteredInspectorTree接口获取组件树，通过
 | getFilteredInspectorTree(filters?: Array\<string\>) | 获取组件树及组件属性。注册回调后，回调上报的外部组件子树将合并到该接口返回的组件树中。 |
 
 
+# NativeXComponent（示例七）
+
+### 介绍
+
+本示例展示了第三方框架如何通过OH_ArkUI_XComponent_ReportNodePath接口向ArkUI上报XComponent宿主节点的路径信息。在Native侧创建XComponent节点模拟第三方框架的渲染宿主节点，获取其OH_NativeXComponent实例后，调用OH_ArkUI_XComponent_ReportNodePath将第三方框架内部的节点路径上报给ArkUI框架，用于点击优化等场景中识别第三方框架内部被点击的节点路径。
+
+功能主要包括：在输入框中输入节点路径字符串，点击"Report Node Path"按钮调用OH_ArkUI_XComponent_ReportNodePath接口上报路径，页面显示调用结果（成功或错误码）。
+
+使用说明
+
+1. 安装编译生成的HAP包，并启动应用。
+
+2. 点击"ReportNodePath"页签，进入示例页面，页面灰色区域为Native侧创建的XComponent宿主节点（模拟第三方框架渲染区域）。
+
+3. 在输入框中输入或修改节点路径字符串（默认为"root/external_view/external_button"）。
+
+4. 点击"Report Node Path"按钮，调用OH_ArkUI_XComponent_ReportNodePath接口上报节点路径。
+
+5. 页面显示调用结果：成功时显示"report success"及上报的路径；失败时显示错误码。
+
+
+### 具体实现
+
+通过在Native C++代码中定义对外接口reportNodePath，在ArkTS侧调用该接口完成节点路径的上报。
+
+在Native侧创建XComponent节点作为第三方框架的宿主节点，通过OH_NativeXComponent_GetNativeXComponent获取OH_NativeXComponent实例并保存。调用OH_ArkUI_XComponent_ReportNodePath接口时，传入OH_NativeXComponent实例和路径字符串，ArkUI框架会将该路径信息传递给XComponent Pattern，用于点击优化等场景识别第三方框架内部节点路径。该接口仅支持在UI线程调用，路径字符串不能为NULL或空字符串。
+
+源码参考：[manager目录](entry/src/main/cpp/manager)下的plugin_manager.cpp。
+
+涉及到的相关接口：
+
+| 接口名                                                       | 描述                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| OH_ArkUI_XComponent_ReportNodePath(OH_NativeXComponent* component, const char* path) | 上报XComponent组件节点的路径信息。component为OH_NativeXComponent实例指针，不能为NULL；path为组件节点路径字符串，不能为NULL或空。返回ARKUI_ERROR_CODE_NO_ERROR表示成功，ARKUI_ERROR_CODE_PARAM_INVALID表示参数无效，ARKUI_ERROR_CODE_XCOMPONENT_NOT_SUPPORTED表示XComponent不支持上报节点路径。 |
+| OH_NativeXComponent_GetNativeXComponent(ArkUI_NodeHandle node) | 基于Native接口创建的组件实例获取OH_NativeXComponent类型的指针。 |
+
+
 # 相关权限
 
 不涉及。
@@ -381,7 +421,7 @@ ArkTS侧通过UIContext的getFilteredInspectorTree接口获取组件树，通过
 
 1. 本示例仅支持标准系统上运行，支持设备：rk3568
 
-2. 本示例为Stage模型，支持API20版本SDK，SDK版本号(API Version 20 Release)，镜像版本号(6.0 Release)；其中示例六使用的OH_ArkUI_NativeModule_RegisterInspectorTreeGetter和OH_ArkUI_NativeModule_UnregisterInspectorTreeGetter接口从API版本26.1.0开始支持，需使用配套SDK编译运行
+2. 本示例为Stage模型，支持API20版本SDK，SDK版本号(API Version 20 Release)，镜像版本号(6.0 Release)；其中示例六使用的OH_ArkUI_NativeModule_RegisterInspectorTreeGetter和OH_ArkUI_NativeModule_UnregisterInspectorTreeGetter接口从API版本26.1.0开始支持，需使用配套SDK编译运行；示例七使用的OH_ArkUI_XComponent_ReportNodePath接口从API版本26.1.0开始支持，需使用配套SDK编译运行
 
 3. 本示例涉及使用系统接口：XComponent组件的enableTransparentLayer接口，需要手动替换Full SDK才能编译通过，具体操作可参考[替换指南](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/faqs/full-sdk-switch-guide.md)。
 

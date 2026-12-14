@@ -196,6 +196,31 @@ struct Index {
             heightAdaptivePolicy: TextHeightAdaptivePolicy.MIN_FONT_SIZE_FIRST,
             font: { size: 20 }
           }))
+
+        TabContent() {
+          Column() {
+            Button('点击此处进入', { stateEffect: true, type: ButtonType.Capsule })
+              .width('80%')
+              .height(40)
+              .margin(20)
+              .onClick(() => {
+                this.pageInfos.pushPath({ name: 'ReportNodePathNDK' });
+              })
+            Text('  在Native侧创建XComponent作为第三方框架宿主节点，调用OH_ArkUI_XComponent_ReportNodePath上报节点路径')
+          }
+          .width('100%')
+          .height('100%')
+          .justifyContent(FlexAlign.Start)
+        }
+        .tabBar(SubTabBarStyle.of('ReportNodePath')
+          .labelStyle({
+            overflow: TextOverflow.Clip,
+            maxLines: 2,
+            minFontSize: 10,
+            maxFontSize: 10,
+            heightAdaptivePolicy: TextHeightAdaptivePolicy.MIN_FONT_SIZE_FIRST,
+            font: { size: 20 }
+          }))
       }
     }.title('XComponent')
   }

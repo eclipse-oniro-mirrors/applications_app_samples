@@ -19,6 +19,7 @@ import abilityTest3 from './XComponentAbility3.test'
 import abilityTest4 from './XComponentAbility4.test'
 import abilityTest5 from './XComponentAbility5.test'
 import abilityTest6 from './XComponentAbility6.test'
+import abilityTest7 from './XComponentAbility7.test'
 
 export default function testsuite() {
   abilityTest1()
@@ -26,5 +27,6 @@ export default function testsuite() {
   abilityTest4()
   abilityTest5()
   abilityTest6()
+  abilityTest7()
   abilityTest3()
 }

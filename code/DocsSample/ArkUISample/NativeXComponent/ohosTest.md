@@ -16,3 +16,4 @@
 | 获取组件树（包含第三方框架子树） | 位于InspectorTreeGetter示例页面，且已注册回调 | 1、点击“Get Inspector Tree”按钮。 | 1、页面显示“tree contains external framework subtree”，组件树JSON中包含ExternalView等模拟第三方框架节点 | 是 | Pass |
 | 注销InspectorTreeGetter回调 | 位于InspectorTreeGetter示例页面，且已注册回调 | 1、点击“Unregister”按钮。 | 1、页面显示“unregister success” | 是 | Pass |
 | 获取组件树（不包含第三方框架子树） | 位于InspectorTreeGetter示例页面，且已注销回调 | 1、点击“Get Inspector Tree”按钮。 | 1、页面显示“tree does not contain external framework subtree”，组件树JSON中不包含FlutterView等模拟第三方框架节点 | 是 | Pass |
+| 上报节点路径 | 位于首页 | 1、点击“ReportNodePath”页签。2、点击“点击此处进入”。3、点击“Report Node Path”按钮。 | 1、进入ReportNodePath示例页面。2、页面显示“report success”或对应的错误码 | 是 | Pass |
