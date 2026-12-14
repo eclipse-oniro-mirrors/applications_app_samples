@@ -35,8 +35,16 @@ using OpenResult = std::function<bool(int32_t fd, int64_t size)>;
 constexpr uint32_t RANDOM_SEED = 0x6c656f31;
 constexpr uint32_t MUTATIONS_PER_STREAM = 400;
 // 变异种类按固定顺序编号，Mutate按编号选择一种改法。
-enum class MutationKind : uint32_t { FlipBit = 0, ReplaceByte = 1, Truncate = 2, InsertByte = 3,
-    DuplicateRange = 4, SwapBytes = 5, Count = 6 };
+enum class MutationKind : uint32_t
+{
+    FLIP_BIT = 0,
+    REPLACE_BYTE = 1,
+    TRUNCATE = 2,
+    INSERT_BYTE = 3,
+    DUPLICATE_RANGE = 4,
+    SWAP_BYTES = 5,
+    COUNT = 6
+};
 constexpr size_t BITS_PER_BYTE = 8;
 constexpr size_t MAX_DUPLICATED_BYTES = 32;
 constexpr uint32_t XORSHIFT_SHIFT_A = 13;
@@ -208,22 +216,22 @@ Bytes Mutate(const Bytes &seed, uint32_t &state)
 {
     Bytes bytes = seed;
     const auto kind = static_cast<MutationKind>(
-        NextRandom(state) % static_cast<uint32_t>(MutationKind::Count));
+        NextRandom(state) % static_cast<uint32_t>(MutationKind::COUNT));
     const size_t index = PickIndex(state, bytes.size());
     switch (kind) {
-        case MutationKind::FlipBit:
+        case MutationKind::FLIP_BIT:
             bytes[index] ^= static_cast<uint8_t>(1U << (NextRandom(state) % BITS_PER_BYTE));
             break;
-        case MutationKind::ReplaceByte:
+        case MutationKind::REPLACE_BYTE:
             bytes[index] = static_cast<uint8_t>(NextRandom(state));
             break;
-        case MutationKind::Truncate:
+        case MutationKind::TRUNCATE:
             bytes.resize(PickIndex(state, bytes.size() + 1));
             break;
-        case MutationKind::InsertByte:
+        case MutationKind::INSERT_BYTE:
             bytes.insert(bytes.begin() + static_cast<int64_t>(index), static_cast<uint8_t>(NextRandom(state)));
             break;
-        case MutationKind::DuplicateRange:
+        case MutationKind::DUPLICATE_RANGE:
             DuplicateRange(bytes, state);
             break;
         default:
