@@ -138,7 +138,7 @@ napi_value GetRawFileContent(napi_env env, napi_callback_info info)
 // [Start example_get_rawfile_descriptor]
 // 示例三：获取rawfile文件描述符 GetRawFileDescriptor
 // 定义一个函数，将RawFileDescriptor转为js对象
-napi_value createJsFileDescriptor(napi_env env, RawFileDescriptor& descriptor)
+napi_value CreateJsFileDescriptor(napi_env env, RawFileDescriptor& descriptor)
 {
     // 创建js对象
     napi_value result;
@@ -204,11 +204,13 @@ napi_value GetRawFileDescriptor(napi_env env, napi_callback_info info)
     // 获取rawfile的描述符RawFileDescriptor {fd, offset, length}
     RawFileDescriptor descriptor;
     OH_ResourceManager_GetRawFileDescriptorData(rawFile, &descriptor);
+    // 转为js对象
+    napi_value result = CreateJsFileDescriptor(env, descriptor);
     // 关闭打开的指针对象
+    OH_ResourceManager_ReleaseRawFileDescriptorData(&descriptor);
     OH_ResourceManager_CloseRawFile(rawFile);
     OH_ResourceManager_ReleaseNativeResourceManager(mNativeResMgr);
-    // 转为js对象
-    return createJsFileDescriptor(env, descriptor);
+    return result;
 }
 // [End example_get_rawfile_descriptor]
 
