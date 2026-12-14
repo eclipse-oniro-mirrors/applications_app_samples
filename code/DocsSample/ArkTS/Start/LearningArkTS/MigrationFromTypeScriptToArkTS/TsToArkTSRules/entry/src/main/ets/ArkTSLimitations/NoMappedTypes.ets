@@ -23,3 +23,5 @@ class CFlags {
   public s: boolean = false;
 }
 // [End no_mappedTypes]
+
+export {};

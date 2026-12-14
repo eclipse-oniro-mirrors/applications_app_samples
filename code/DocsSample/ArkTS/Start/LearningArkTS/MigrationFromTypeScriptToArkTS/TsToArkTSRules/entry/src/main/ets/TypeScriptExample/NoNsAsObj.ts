@@ -20,3 +20,5 @@ namespace MyNamespace {
 let m = MyNamespace;
 m.x = 2;
 // [End no_nsAsObj_ts]
+
+export {};

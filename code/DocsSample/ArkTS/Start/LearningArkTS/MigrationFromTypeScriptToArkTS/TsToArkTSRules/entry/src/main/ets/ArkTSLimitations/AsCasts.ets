@@ -27,3 +27,5 @@ let c1 = createShape() as TestCircle;
 // 创建Number对象，获得预期结果：
 let e1 = (new Number(5.0)) instanceof Number; // true
 // [End as_casts]
+
+export {};

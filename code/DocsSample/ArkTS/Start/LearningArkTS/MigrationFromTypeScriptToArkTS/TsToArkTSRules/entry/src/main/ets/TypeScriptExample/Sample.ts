@@ -50,3 +50,5 @@ function greeter(u: U) {
 let t: T = new T();
 greeter(t); // 是否允许？
 // [End struct_typing_caseThree]
+
+export {};

@@ -25,3 +25,5 @@ interface Contact {
 
 type Employee = Identity & Contact
 // [End no_intersectionTypes_ts]
+
+export {};

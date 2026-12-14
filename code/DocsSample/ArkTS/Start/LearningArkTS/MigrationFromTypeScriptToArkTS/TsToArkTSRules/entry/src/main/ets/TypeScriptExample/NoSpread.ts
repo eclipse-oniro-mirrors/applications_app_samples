@@ -25,3 +25,5 @@ foo(...args);
 let point2d = { x: 1, y: 2 };
 let point3d = { ...point2d, z: 3 };
 // [End no_spreadTwo_ts]
+
+export {};

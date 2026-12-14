@@ -25,3 +25,5 @@ logNumber.sub = (left: number, right: number) => {
   return left - right;
 };
 // [End no_func_props_ts]
+
+export {};

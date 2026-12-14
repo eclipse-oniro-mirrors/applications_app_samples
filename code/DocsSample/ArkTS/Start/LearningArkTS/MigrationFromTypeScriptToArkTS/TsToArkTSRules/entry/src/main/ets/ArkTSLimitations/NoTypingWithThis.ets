@@ -25,3 +25,5 @@ class C {
   }
 }
 // [End no_typingWithThis]
+
+export {};

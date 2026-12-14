@@ -24,3 +24,5 @@ function returnZeroPoint(): Point {
 
 let { x, y } = returnZeroPoint();
 // [End no_destructDecls_ts]
+
+export {};

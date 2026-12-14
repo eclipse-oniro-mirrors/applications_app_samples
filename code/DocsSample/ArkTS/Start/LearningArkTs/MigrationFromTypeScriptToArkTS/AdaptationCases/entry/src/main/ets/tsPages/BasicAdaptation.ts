@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-// [Start ts_import_module]
-import 'module'
-// [End ts_import_module]
 // [Start try_businessError]
 // [Start ts_limited_throw]
 import { BusinessError } from '@kit.BasicServicesKit'
@@ -240,24 +237,6 @@ function foo2(params: Object) {
 
   let t: Test = { value: 2 };
   // [End ts_no_structural_typing_one]
-}
-
-{
-  // [Start ts_no_structural_typing_two]
-  class C {
-    value: number = 1
-
-    constructor(n: number) {
-      if (n < 0) {
-        throw new Error('Negative');
-      }
-      this.value = n;
-    }
-  }
-
-  let s: C = new C(-2);   // 抛出异常
-  let t: C = { value: -2 }; // ArkTS不支持
-  // [End ts_no_structural_typing_two]
 }
 
 {
@@ -560,21 +539,6 @@ foo4.apply(obj);
   let a:A = foo(getNumber());
   a.bar();
   // [End ts_null_undefined_check_one]
-}
-
-{
-  // [Start ts_null_undefined_check_two]
-  class Test {
-    private value?: string;
-
-    public printValue () {
-      console.info(this.value.toLowerCase());
-    }
-  }
-
-  let t = new Test();
-  t.printValue();
-  // [End ts_null_undefined_check_two]
 }
 
 {

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start namespace_import]
 import * as MathUtil from '../common/Math';

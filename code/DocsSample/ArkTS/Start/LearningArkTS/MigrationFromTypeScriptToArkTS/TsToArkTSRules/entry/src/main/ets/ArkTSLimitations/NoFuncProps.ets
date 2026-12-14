@@ -27,3 +27,5 @@ class NumberUtils {
   }
 }
 // [End no_func_props]
+
+export {};

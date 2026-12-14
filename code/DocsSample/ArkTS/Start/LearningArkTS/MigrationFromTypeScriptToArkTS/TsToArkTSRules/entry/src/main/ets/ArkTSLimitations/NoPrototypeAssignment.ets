@@ -23,3 +23,5 @@ class C {
   }
 }
 // [End no_prototypeAssign]
+
+export {};

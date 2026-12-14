@@ -15,3 +15,5 @@
 // [Start no_unInferred_ts]
 let a = [{ n: 1, s: '1' }, { n: 2, s: '2' }];
 // [End no_unInferred_ts]
+
+export {};

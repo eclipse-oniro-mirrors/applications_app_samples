@@ -25,3 +25,5 @@ let holder = new ValueHolder();
 let boundPrintValue = () => { holder.printValue(); };
 boundPrintValue(); // 42
 // [End no_func_bind]
+
+export {};

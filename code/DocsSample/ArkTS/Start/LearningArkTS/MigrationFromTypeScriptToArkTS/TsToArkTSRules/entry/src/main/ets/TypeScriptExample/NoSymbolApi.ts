@@ -21,3 +21,5 @@ const user = {
 
 console.info(user[uniqueId]); // abc123
 // [End no_symbol_api_ts]
+
+export {};
