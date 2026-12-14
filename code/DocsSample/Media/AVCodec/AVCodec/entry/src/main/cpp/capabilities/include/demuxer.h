@@ -16,9 +16,11 @@
 #ifndef DEMUXER_H
 #define DEMUXER_H
 
-#include <bits/alltypes.h>
 #include <algorithm>
+#include <memory>
 #include <mutex>
+#include <optional>
+#include "ElementaryVideoStream.h"
 #include "napi/native_api.h"
 #include "multimedia/player_framework/native_avdemuxer.h"
 #include "multimedia/drm_framework/native_drm_common.h"
@@ -27,18 +29,23 @@
 #include "av_codec_sample_log.h"
 
 
+// 将裸码流解析器识别出的类型转换为系统编解码器MIME。
+const char *GetElementaryVideoMime(ElementaryVideoStream::Codec codec);
+
 class Demuxer {
 public:
     Demuxer() = default;
     ~Demuxer();
-    // 由文件描述符创建 Source 和 Demuxer，并解析可用的音视频轨道。
+    // 从输入源读取轨道信息，系统无法识别的本地MPEG-4 Part 2裸码流由分帧器处理。
     int32_t Create(SampleInfo &sampleInfo);
-    // 读取指定轨道的一帧到 codec 提供的输入 Buffer。buffer 只在本次调用期间写入，随后由调用方推回 codec。
+    // 读取指定轨道的一帧到codec提供的输入Buffer。buffer只在本次调用期间写入，随后由调用方推回codec。
     int32_t ReadSample(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr);
-    // 销毁 Demuxer 和 Source；调用后轨道 ID 与格式对象不再有效。
+    // 销毁Demuxer和Source；调用后轨道ID与格式对象不再有效。
     int32_t Release();
     int32_t GetVideoTrackId();
     int32_t GetAudioTrackId();
+    // 播放预览共享已建索引，读取时使用自己的fd。
+    std::shared_ptr<const ElementaryVideoStream> GetElementaryStream() const;
     int32_t GetAudioTrackInfo(int32_t trackIndex, AudioSampleInfo &audioInfo);
     // 切换音轨前先验证目标轨道，失败时保持当前选轨及元数据不变。
     int32_t SelectAudioTrack(int32_t trackIndex, SampleInfo &info);
@@ -50,6 +57,9 @@ public:
 private:
     // 由SampleInfo创建Source。按uri、自定义数据源（沙箱文件路径）、fd的优先级选择输入方式。
     int32_t CreateSource(SampleInfo &info);
+    int32_t OpenElementaryStream(SampleInfo &info);
+    int32_t ReadElementarySample(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr);
+    int32_t CorrectAudioTimestamp(int32_t trackId, OH_AVBuffer *buffer, OH_AVCodecBufferAttr &attr);
     int32_t GetTrackInfo(std::shared_ptr<OH_AVFormat> sourceFormat, SampleInfo &info);
     std::shared_ptr<OH_AVFormat> GetTrackFormat(int32_t index);
     int GetTrackType(std::shared_ptr<OH_AVFormat> trackFormat);
@@ -64,12 +74,17 @@ private:
     void LogAudioConfig(const SampleInfo &info, const char *audioCodecMime);
     void LogCodecConfigDetails(const SampleInfo &info);
 
-    // Source 必须晚于 Demuxer 销毁；两个句柄均由 Release() 管理。
+    // Source必须晚于Demuxer销毁；两个句柄均由Release() 管理。
     OH_AVSource *source_ = nullptr;
     OH_AVDemuxer *demuxer_ = nullptr;
+    // 分帧器借用调用方的fd，读样本和Seek共用demuxerMutex_。
+    std::shared_ptr<ElementaryVideoStream> elementaryStream_;
     int32_t videoTrackId_ = -1;
     int32_t audioTrackId_ = -1;
-    // 保护读样本、选轨和 Seek，防止多个工作线程同时改变 Demuxer 的游标。
+    int64_t audioTimestampDivisor_ = 1;
+    std::optional<int64_t> firstAudioTimestampUs_;
+    bool audioTimestampDivisorVerified_ = false;
+    // 保护读样本、选轨和Seek，防止多个工作线程同时改变Demuxer的游标。
     mutable std::mutex demuxerMutex_;
 };
 

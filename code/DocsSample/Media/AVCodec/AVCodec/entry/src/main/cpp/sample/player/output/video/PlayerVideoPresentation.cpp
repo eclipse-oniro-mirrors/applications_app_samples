@@ -17,8 +17,10 @@
 
 #include <chrono>
 #include <fstream>
+#include <utility>
 
 #include "gpu/OpenGLVideoSink.h"
+#include "gpu/VideoFrameConverter.h"
 #include "gpu/VulkanVideoSink.h"
 #include "renderer/HdrMetadataHelper.h"
 #include "av_codec_sample_log.h"
@@ -288,8 +290,49 @@ void Player::WriteDecodedDumpFrame(OH_AVPixelFormat pixelFormat, uint8_t *buffer
     }
 }
 
+void Player::RequestFrameCapture()
+{
+    frameCaptureRequested_.store(true);
+}
+
+void Player::CaptureRequestedFrame(CodecBufferInfo &bufferInfo)
+{
+    if (!frameCaptureRequested_.load() || bufferInfo.attr.size <= 0) {
+        return;
+    }
+    const bool surfaceDecoder = videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder();
+    std::vector<uint8_t> rgba;
+    const bool converted = IsBufferBasedRunMode(sampleInfo_.codec.codecRunMode) && !surfaceDecoder &&
+        videoDecContext_ != nullptr &&
+        VideoFrameConverter::ToRgba(bufferInfo, sampleInfo_, *videoDecContext_, rgba);
+    frameCaptureRequested_.store(false);
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    // 转换失败时保存宽高为零的结果，页面据此提示当前送显模式不支持截图。
+    capturedRgba_ = converted ? std::move(rgba) : std::vector<uint8_t> {};
+    capturedWidth_ = converted ? videoDecContext_->width : 0;
+    capturedHeight_ = converted ? videoDecContext_->height : 0;
+    frameCaptured_ = true;
+}
+
+bool Player::TakeFrameCapture(std::vector<uint8_t> &rgba, int32_t &width, int32_t &height)
+{
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    if (!frameCaptured_) {
+        return false;
+    }
+    rgba = std::move(capturedRgba_);
+    width = capturedWidth_;
+    height = capturedHeight_;
+    capturedRgba_.clear();
+    frameCaptured_ = false;
+    return true;
+}
+
 bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp)
 {
+    if (videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
     const uint64_t outputFrameCount = videoOutputFrames_.fetch_add(1) + 1;
     if (!render) {
         videoDroppedFrames_.fetch_add(1);
@@ -302,6 +345,7 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         ConfirmHdrVividFromBuffer(bufferInfo);
     }
     DumpOutput(bufferInfo);
+    CaptureRequestedFrame(bufferInfo);
     if (videoDecContext_ == nullptr) {
         AVCODEC_SAMPLE_LOGE("Video decode context is null");
         (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);
@@ -325,7 +369,9 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
     const int32_t result = PresentVideoBuffer(request, measureBufferPresent);
     const auto presentElapsed = PlaybackDiagnostics::Clock::now() - presentStartedAt;
     if (result != AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        if (!RecordVideoDecoderReclaim()) {
+            failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        }
         diagnostics_.RecordEvent("sink.present.failed", bufferInfo.attr.pts);
         AVCODEC_SAMPLE_LOGE("Present video output failed: %{public}d", result);
         playbackFailed_ = true;
@@ -333,16 +379,21 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         return false;
     }
     ProbeHdrVividFromSurface(render, outputFrameCount);
+    RecordVideoPresentation(bufferInfo.attr.pts, render,
+        std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+    return true;
+}
+
+void Player::RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs)
+{
     hasDecodedOutput_ = true;
     if (render) {
         videoRenderedFrames_.fetch_add(1);
-        diagnostics_.RecordVideoSubmission(bufferInfo.attr.pts,
-            std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+        diagnostics_.RecordVideoSubmission(pts, elapsedUs);
     }
-    if (render && !hasAudioTrack_.load()) {
-        playbackPositionUs_.store(bufferInfo.attr.pts);
+    if (render && (!hasAudioTrack_.load() || isAudioDone.load())) {
+        playbackPositionUs_.store(pts);
     }
-    return true;
 }
 
 void Player::ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo)

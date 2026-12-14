@@ -16,7 +16,9 @@
 #include "Player.h"
 
 #include <algorithm>
+#include <cmath>
 #include <queue>
+#include <sys/stat.h>
 
 #include "av_codec_sample_log.h"
 #include "dfx/error/av_codec_sample_error.h"
@@ -38,9 +40,14 @@ Player::~Player()
             isAudioDone = true;
             isVideoDone = true;
         }
-        StartRelease();
+        StartReleaseOrRun();
     }
     JoinReleaseThread();
+    if (audioRenderer_ != nullptr && audioDecContext_ != nullptr) {
+        // SDK仍可能调用旧回调。等待在途回调退出，将失效的上下文保留到进程结束。
+        std::unique_lock<std::shared_mutex> callbackLock(audioDecContext_->rendererCallbackMutex);
+        (void)audioDecContext_.release();
+    }
 }
 
 PlayerState Player::GetState() const
@@ -53,8 +60,10 @@ PlaybackInfo Player::GetPlaybackInfo() const
     PlaybackInfo info;
     info.state = stateMachine_.GetState();
     info.failure = failure_.Snapshot();
+    info.cleanupFailure = cleanupFailure_.Snapshot();
+    info.cleanupProgress = cleanupProgress_.Snapshot();
     info.diagnostics = diagnostics_.Snapshot();
-    if (info.state == PLAYER_STATE_IDLE) {
+    if (info.state == PLAYER_STATE_IDLE || info.state == PLAYER_STATE_CLEANUP_PENDING) {
         return info;
     }
     info.speed = speed.load();
@@ -81,9 +90,9 @@ PlaybackInfo Player::GetPlaybackInfo() const
         std::lock_guard<std::mutex> lock(videoSinkDiagnosticsMutex_);
         info.videoSinkDiagnostics = videoSinkDiagnostics_;
     }
-    info.diagnostics.audioInterrupted = audioInterrupted_.load();
-    info.diagnostics.audioInterruptions = audioInterruptCount_.load();
-    info.diagnostics.lastAudioInterruptHint = audioInterruptHint_.load();
+    info.diagnostics.audioInterrupted = audioCallbackContext_.interrupted.load();
+    info.diagnostics.audioInterruptions = audioCallbackContext_.interruptCount.load();
+    info.diagnostics.lastAudioInterruptHint = audioCallbackContext_.interruptHint.load();
     info.diagnostics.backgroundPaused = backgroundPausedPlayback_.load();
     if (info.durationUs > 0) {
         info.positionUs = std::clamp(info.positionUs, int64_t { 0 }, info.durationUs);
@@ -105,6 +114,23 @@ MediaInfo Player::GetMediaInfo() const
     return info;
 }
 
+std::shared_ptr<const ElementaryVideoStream> Player::GetElementaryPreviewSource(int32_t fd, int64_t offset,
+    int64_t length) const
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (demuxer_ == nullptr || !mediaInfo_.elementaryStream || offset != sampleInfo_.source.inputFileOffset ||
+        length != sampleInfo_.source.inputFileSize) {
+        return nullptr;
+    }
+    struct stat playbackFile {};
+    struct stat previewFile {};
+    if (fstat(sampleInfo_.source.inputFd, &playbackFile) != 0 || fstat(fd, &previewFile) != 0 ||
+        playbackFile.st_dev != previewFile.st_dev || playbackFile.st_ino != previewFile.st_ino) {
+        return nullptr;
+    }
+    return demuxer_->GetElementaryStream();
+}
+
 bool Player::IsSmartFluencyAvailable() const
 {
     return smartFluencyAvailable_.load();
@@ -112,14 +138,15 @@ bool Player::IsSmartFluencyAvailable() const
 
 int32_t Player::Stop()
 {
-    std::lock_guard<std::mutex> operationLock(audioTrackOperationMutex_);
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::unique_lock<std::mutex> operationLock(audioTrackOperationMutex_);
+    std::unique_lock<std::mutex> lock(mutex_);
     PlayerState currentState = stateMachine_.GetState();
     if (currentState == PLAYER_STATE_STOPPING) {
         return AVCODEC_SAMPLE_ERR_OK;
     }
-    CHECK_AND_RETURN_RET_LOG(currentState == PLAYER_STATE_PLAYING || currentState == PLAYER_STATE_PAUSED,
-        AVCODEC_SAMPLE_ERR_ERROR, "Stop is only allowed while playing or paused, state: %{public}d",
+    CHECK_AND_RETURN_RET_LOG(currentState == PLAYER_STATE_PLAYING || currentState == PLAYER_STATE_PAUSED ||
+        currentState == PLAYER_STATE_READY,
+        AVCODEC_SAMPLE_ERR_ERROR, "Stop requires ready, playing or paused state: %{public}d",
         static_cast<int32_t>(currentState));
     CHECK_AND_RETURN_RET_LOG(!playbackFailed_.load(), AVCODEC_SAMPLE_ERR_ERROR,
         "Playback is already failing");
@@ -132,10 +159,9 @@ int32_t Player::Stop()
     backgroundPausedPlayback_ = false;
     diagnostics_.SetBackgroundPaused(false);
     renderSingleFrameAfterSeek_ = false;
-    pauseCond_.notify_all();
-    audioStartPendingAfterVideoSeek_ = false;
+    NotifyPlaybackTimingChanged();
     audioTrackSwitching_ = false;
-    audioStartCond_.notify_all();
+    CancelAudioStartAfterVideoSeek();
     if (videoDecContext_ != nullptr) {
         videoDecContext_->inputBufferQueue.CancelWait();
         videoDecContext_->outputBufferQueue.CancelWait();
@@ -148,6 +174,15 @@ int32_t Player::Stop()
     doneCond_.notify_all();
     AVCODEC_SAMPLE_LOGI("Stop requested");
     diagnostics_.RecordEvent("playback.stop.request", playbackPositionUs_.load());
+    if (currentState == PLAYER_STATE_READY) {
+        isAudioDone = true;
+        isVideoDone = true;
+        if (!StartRelease()) {
+            lock.unlock();
+            operationLock.unlock();
+            ReleaseWorker();
+        }
+    }
     return AVCODEC_SAMPLE_ERR_OK;
 }
 
@@ -157,8 +192,8 @@ int32_t Player::Pause()
     CHECK_AND_RETURN_RET_LOG(stateMachine_.GetState() == PLAYER_STATE_PLAYING, AVCODEC_SAMPLE_ERR_ERROR,
         "Pause is only allowed while playing");
     CHECK_AND_RETURN_RET_LOG(!playbackFailed_.load(), AVCODEC_SAMPLE_ERR_ERROR, "Playback is already failing");
-    if (audioRenderer_ != nullptr) {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    if (audioRenderer_ != nullptr && !audioStartPendingAfterVideoSeek_.load()) {
         const int32_t ret = OH_AudioRenderer_Pause(audioRenderer_);
         CHECK_AND_RETURN_RET_LOG(ret == AUDIOSTREAM_SUCCESS, AVCODEC_SAMPLE_ERR_ERROR,
             "Pause audio renderer failed: %{public}d", ret);
@@ -166,6 +201,7 @@ int32_t Player::Pause()
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginPause(), AVCODEC_SAMPLE_ERR_ERROR,
         "Failed to enter paused state");
     paused_ = true;
+    NotifyPlaybackTimingChanged();
     AVCODEC_SAMPLE_LOGI("Playback paused");
     diagnostics_.RecordEvent("playback.pause", playbackPositionUs_.load());
     return AVCODEC_SAMPLE_ERR_OK;
@@ -176,19 +212,17 @@ int32_t Player::Resume()
     std::lock_guard<std::mutex> lock(mutex_);
     CHECK_AND_RETURN_RET_LOG(stateMachine_.GetState() == PLAYER_STATE_PAUSED, AVCODEC_SAMPLE_ERR_ERROR,
         "Resume is only allowed while paused");
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            const int32_t ret = OH_AudioRenderer_Start(audioRenderer_);
-            CHECK_AND_RETURN_RET_LOG(ret == AUDIOSTREAM_SUCCESS, AVCODEC_SAMPLE_ERR_ERROR,
-                "Resume audio renderer failed: %{public}d", ret);
-        }
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    if (audioRenderer_ != nullptr && !audioStartPendingAfterVideoSeek_.load()) {
+        const int32_t ret = OH_AudioRenderer_Start(audioRenderer_);
+        CHECK_AND_RETURN_RET_LOG(ret == AUDIOSTREAM_SUCCESS, AVCODEC_SAMPLE_ERR_ERROR,
+            "Resume audio renderer failed: %{public}d", ret);
     }
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginResume(), AVCODEC_SAMPLE_ERR_ERROR,
         "Failed to leave paused state");
     paused_ = false;
     renderSingleFrameAfterSeek_ = false;
-    pauseCond_.notify_all();
+    NotifyPlaybackTimingChanged();
     AVCODEC_SAMPLE_LOGI("Playback resumed");
     diagnostics_.RecordEvent("playback.resume", playbackPositionUs_.load());
     return AVCODEC_SAMPLE_ERR_OK;
@@ -196,27 +230,33 @@ int32_t Player::Resume()
 
 void Player::SetBackgroundPlaybackEnabled(bool enabled)
 {
-    backgroundPlaybackEnabled_ = enabled;
-    if (!enabled || !appBackgrounded_.load() || !backgroundPausedPlayback_.load()) {
-        return;
+    if (backgroundPlaybackEnabled_.exchange(enabled) != enabled) {
+        NotifyBackgroundPolicyChanged();
     }
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (stateMachine_.GetState() != PLAYER_STATE_PAUSED) {
-        return;
-    }
+}
+
+bool Player::ShouldPauseForBackground() const
+{
+    return appBackgrounded_.load() && !backgroundPlaybackEnabled_.load();
+}
+
+void Player::NotifyBackgroundPolicyChanged()
+{
     {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr && OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
-            AVCODEC_SAMPLE_LOGW("Resume audio renderer after enabling background playback failed");
-            return;
-        }
+        std::lock_guard<std::mutex> lock(doneMutex);
+        backgroundPolicyChanged_ = true;
     }
-    if (stateMachine_.BeginResume()) {
-        paused_ = false;
-        backgroundPausedPlayback_ = false;
-        diagnostics_.SetBackgroundPaused(false);
-        pauseCond_.notify_all();
+    doneCond_.notify_all();
+}
+
+void Player::ApplyBackgroundPolicy()
+{
+    if (ShouldPauseForBackground()) {
+        PauseForBackground();
+    } else if (backgroundPausedPlayback_.load()) {
+        ResumeFromBackground();
     }
+    NotifyPlaybackTimingChanged();
 }
 
 void Player::PauseForBackground()
@@ -224,21 +264,19 @@ void Player::PauseForBackground()
     if (backgroundPlaybackEnabled_.load()) {
         return;
     }
-    std::lock_guard<std::mutex> lock(mutex_);
     if (stateMachine_.GetState() != PLAYER_STATE_PLAYING) {
         return;
     }
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            const int32_t ret = OH_AudioRenderer_Pause(audioRenderer_);
-            if (ret != AUDIOSTREAM_SUCCESS) {
-                AVCODEC_SAMPLE_LOGW("Pause audio renderer for background failed: %{public}d", ret);
-            }
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    if (audioRenderer_ != nullptr && !audioStartPendingAfterVideoSeek_.load()) {
+        const int32_t ret = OH_AudioRenderer_Pause(audioRenderer_);
+        if (ret != AUDIOSTREAM_SUCCESS) {
+            AVCODEC_SAMPLE_LOGW("Pause audio renderer for background failed: %{public}d", ret);
         }
     }
     if (stateMachine_.BeginPause()) {
         paused_ = true;
+        NotifyPlaybackTimingChanged();
         backgroundPausedPlayback_ = true;
         diagnostics_.SetBackgroundPaused(true);
     }
@@ -246,16 +284,21 @@ void Player::PauseForBackground()
 
 void Player::ResumeFromBackground()
 {
-    std::lock_guard<std::mutex> lock(mutex_);
     if (stateMachine_.GetState() != PLAYER_STATE_PAUSED) {
         backgroundPausedPlayback_ = false;
         diagnostics_.SetBackgroundPaused(false);
         return;
     }
     std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-    if (audioRenderer_ != nullptr && OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
-        AVCODEC_SAMPLE_LOGW("Resume audio renderer after foreground failed");
-        return;
+    if (audioRenderer_ != nullptr && !audioStartPendingAfterVideoSeek_.load()) {
+        if (OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
+            AVCODEC_SAMPLE_LOGW("Resume audio renderer after foreground failed");
+            return;
+        }
+        const float multiplier = speed.load();
+        if (multiplier != 1.0f && OH_AudioRenderer_SetSpeed(audioRenderer_, multiplier) != AUDIOSTREAM_SUCCESS) {
+            AVCODEC_SAMPLE_LOGW("Restore audio speed after foreground failed");
+        }
     }
     if (stateMachine_.BeginResume()) {
         paused_ = false;
@@ -266,13 +309,10 @@ void Player::ResumeFromBackground()
 
 void Player::SetAppBackground(bool background)
 {
-    appBackgrounded_ = background;
-    if (background) {
-        PauseForBackground();
-    } else if (backgroundPausedPlayback_.load()) {
-        ResumeFromBackground();
+    // 生命周期回调只提交状态，避免等待正在执行的解封装定位或codec调用。
+    if (appBackgrounded_.exchange(background) != background) {
+        NotifyBackgroundPolicyChanged();
     }
-    pauseCond_.notify_all();
 }
 
 int32_t Player::SelectAudioTrack(int32_t trackIndex)
@@ -306,8 +346,11 @@ int32_t Player::SelectAudioTrack(int32_t trackIndex)
     lock.unlock();
     audioPipeline_.Join();
     lock.lock();
-    ReleaseAudioTrackResources();
-    int32_t ret = demuxer_->SelectAudioTrack(trackIndex, sampleInfo_);
+    int32_t ret = ReleaseAudioTrackResources();
+    if (ret != AUDIOSTREAM_SUCCESS) {
+        return FailAudioTrackSwitch();
+    }
+    ret = demuxer_->SelectAudioTrack(trackIndex, sampleInfo_);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
         sampleInfo_.codec.audioTrackIndex = trackIndex;
         ret = StartSelectedAudioTrack(resumeRenderer, speedSnapshot);
@@ -329,13 +372,17 @@ int32_t Player::RestorePreviousAudioTrackAfterFailedSwitch(std::unique_lock<std:
     lock.unlock();
     audioPipeline_.Join();
     lock.lock();
-    ReleaseAudioTrackResources();
+    const int32_t releaseRet = ReleaseAudioTrackResources(true);
+    if (releaseRet != AUDIOSTREAM_SUCCESS) {
+        return FailAudioTrackSwitch();
+    }
     sampleInfo_ = oldSampleInfo;
     const int32_t restoreRet = RestoreAudioTrack(oldTrackIndex, resumeRenderer, speedSnapshot);
     if (restoreRet != AVCODEC_SAMPLE_ERR_OK) {
-        CleanupAudioTrackFailure(lock);
-        isStarted_ = false;
         AVCODEC_SAMPLE_LOGE("Restore previous audio track failed, ret: %{public}d", restoreRet);
+        failure_.Record("audio.track.restore", restoreRet, "Restore previous audio track failed");
+        CleanupAudioTrackFailure(lock);
+        return FailAudioTrackSwitch();
     }
     UpdateMediaInfoSnapshot();
     return AVCODEC_SAMPLE_ERR_ERROR;
@@ -345,7 +392,7 @@ void Player::PrepareAudioTrackSwitch()
 {
     audioTrackSwitching_ = true;
     audioWorkerRunning_ = false;
-    pauseCond_.notify_all();
+    NotifyPlaybackTimingChanged();
     if (audioDecContext_ != nullptr) {
         audioDecContext_->isDestroyed = true;
         audioDecContext_->inputBufferQueue.CancelWait();
@@ -364,30 +411,47 @@ void Player::CleanupAudioTrackFailure(std::unique_lock<std::mutex>& lock)
     lock.unlock();
     audioPipeline_.Join();
     lock.lock();
-    ReleaseAudioTrackResources();
+    (void)ReleaseAudioTrackResources(true);
     audioTrackSwitching_ = false;
     audioWorkerRunning_ = false;
 }
 
-void Player::ReleaseAudioTrackResources()
+int32_t Player::FailAudioTrackSwitch()
 {
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            OH_AudioRenderer_Release(audioRenderer_);
-            audioRenderer_ = nullptr;
-        }
+    playbackFailed_ = true;
+    isStarted_ = false;
+    CancelWorkerWaits();
+    doneCond_.notify_all();
+    return AVCODEC_SAMPLE_ERR_ERROR;
+}
+
+int32_t Player::RecordTrackReleaseFailure(const char *stage, int32_t code, bool rollback)
+{
+    failure_.Record(stage, code, "Release audio track resources failed");
+    if (rollback) {
+        RecordCleanup(stage, code);
+    }
+    return code;
+}
+
+int32_t Player::ReleaseAudioTrackResources(bool rollback)
+{
+    const int32_t ret = ReleaseAudioRenderer();
+    if (ret != AUDIOSTREAM_SUCCESS) {
+        return RecordTrackReleaseFailure(rollback ? "audio.track.rollback.renderer.release" :
+            "audio.track.renderer.release", ret, rollback);
     }
     if (builder_ != nullptr) {
         OH_AudioStreamBuilder_Destroy(builder_);
         builder_ = nullptr;
     }
-    if (audioDecoder_ != nullptr) {
-        audioDecoder_->Release();
-        audioDecoder_.reset();
+    const int32_t decoderRet = ReleaseAudioDecoderHandle();
+    if (decoderRet != AVCODEC_SAMPLE_ERR_OK) {
+        return RecordTrackReleaseFailure(rollback ? "audio.track.rollback.decoder.release" :
+            "audio.track.decoder.release", decoderRet, rollback);
     }
     if (audioDecContext_ == nullptr) {
-        return;
+        return AVCODEC_SAMPLE_ERR_OK;
     }
     std::unique_lock<std::shared_mutex> codecLock(audioDecContext_->codecMutex);
     audioDecContext_->ClearQueue();
@@ -395,13 +459,13 @@ void Player::ReleaseAudioTrackResources()
     audioDecContext_->outputBufferQueue.Reset();
     {
         std::lock_guard<std::mutex> outputLock(audioDecContext_->outputMutex);
-        std::queue<unsigned char> emptyQueue;
-        audioDecContext_->renderQueue.swap(emptyQueue);
+        audioDecContext_->renderQueue.Clear();
     }
     audioDecContext_->isDestroyed = false;
     audioDecContext_->audioFramesWritten = 0;
     audioDecContext_->currentPosAudioBufferPts = playbackPositionUs_.load();
     audioDecContext_->endPosAudioBufferPts = playbackPositionUs_.load();
+    return AVCODEC_SAMPLE_ERR_OK;
 }
 
 int32_t Player::StartSelectedAudioTrack(bool resumeRenderer, float speedSnapshot)
@@ -454,10 +518,11 @@ int32_t Player::RestoreAudioTrack(int32_t oldTrackIndex, bool resumeRenderer, fl
 
 void Player::SetSpeed(float multiplier)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     const PlayerState currentState = stateMachine_.GetState();
     CHECK_AND_RETURN_LOG(currentState == PLAYER_STATE_PLAYING || currentState == PLAYER_STATE_PAUSED,
         "Set speed is only allowed while playing or paused");
-    CHECK_AND_RETURN_LOG(multiplier > 0.0f, "Playback speed must be positive");
+    CHECK_AND_RETURN_LOG(std::isfinite(multiplier) && multiplier > 0.0f, "Playback speed must be finite and positive");
     if (speed.load() == multiplier) {
         AVCODEC_SAMPLE_LOGW("Same speed value");
         return;
@@ -470,6 +535,7 @@ void Player::SetSpeed(float multiplier)
         }
     }
     speed.store(multiplier);
+    NotifyPlaybackTimingChanged();
     if (smartFluencyAvailable_.load() && videoDecoder_ != nullptr) {
         videoDecoder_->OnUserSpeedChanged(multiplier);
     }
@@ -477,12 +543,15 @@ void Player::SetSpeed(float multiplier)
 
 void Player::SetSmartFluencySupported(bool supported)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     isSmartFluencySupported_ = supported;
     AVCODEC_SAMPLE_LOGI("SetSmartFluencySupported: %{public}d", supported);
 }
 
 void Player::OnThermalWarningReceived(double ratio)
 {
+    CHECK_AND_RETURN_LOG(std::isfinite(ratio) && ratio > 0.0 && ratio <= 1.0, "Invalid thermal retention ratio");
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!smartFluencyAvailable_.load() || videoDecoder_ == nullptr) {
         AVCODEC_SAMPLE_LOGW("Smart frame retention is disabled for this playback, skip thermal warning");
         return;
@@ -495,6 +564,7 @@ void Player::OnThermalWarningReceived(double ratio)
 
 void Player::OnThermalLevelRecovered()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!thermalWarningActive_) {
         return;
     }
@@ -507,6 +577,7 @@ void Player::OnThermalLevelRecovered()
 
 void Player::SetTransform(int32_t hint)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     const PlayerState currentState = stateMachine_.GetState();
     CHECK_AND_RETURN_LOG(currentState == PLAYER_STATE_PLAYING || currentState == PLAYER_STATE_PAUSED,
         "Set transform is only allowed while playing or paused");
@@ -519,4 +590,13 @@ void Player::SetTransform(int32_t hint)
     OHNativeWindow *window = windowLease.GetWindow();
     CHECK_AND_RETURN_LOG(window != nullptr, "Native window is null");
     OH_NativeWindow_NativeWindowHandleOpt(window, SET_TRANSFORM, transformHint);
+}
+
+void Player::NotifyPlaybackTimingChanged()
+{
+    {
+        std::lock_guard<std::mutex> lock(pauseMutex_);
+        videoTimingRevision_.fetch_add(1);
+    }
+    pauseCond_.notify_all();
 }

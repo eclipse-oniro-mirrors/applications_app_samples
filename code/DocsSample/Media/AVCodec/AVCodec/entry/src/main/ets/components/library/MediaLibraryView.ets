@@ -20,6 +20,7 @@ export struct MediaLibraryView {
   @Prop recentEntries: PlaybackHistoryEntry[] = [];
   @Prop queueEntries: string[] = [];
   @Prop queueIndex: number = -1;
+  @Prop public queuePlaying: boolean = false;
   @Prop buttonEnabled: boolean = true;
   @Prop recentPositionPrefix: string = '';
   @Prop recentCompletedText: string = '';
@@ -103,7 +104,7 @@ export struct MediaLibraryView {
           } else {
             ForEach(this.queueEntries, (path: string, index: number) => {
               Row() {
-                if (index === this.queueIndex) {
+                if (this.queuePlaying && index === this.queueIndex) {
                   SymbolGlyph($r('sys.symbol.play_fill'))
                     .fontSize('14fp')
                     .fontColor(['#0A59F7'])
@@ -120,7 +121,7 @@ export struct MediaLibraryView {
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .layoutWeight(1)
-                if (index === this.queueIndex) {
+                if (this.queuePlaying && index === this.queueIndex) {
                   Text($r('app.string.playback_queue_playing'))
                     .fontSize('12fp')
                     .fontColor('#0A59F7')

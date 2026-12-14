@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { LocalizedText } from '../common/LocalizedText';
 import { formatMediaTime } from '../model/PlaybackInfoModel';
 import { PlaybackViewModel } from '../viewmodel/PlaybackViewModel';
 
@@ -29,7 +30,7 @@ export struct PlaybackProgressPanel {
   onProgressChange: (value: number, mode: SliderChangeMode) => void = () => {};
 
   private isPortraitPreview(): boolean {
-    // AVImageGenerator 已将容器旋转应用到返回帧；此处仅据此调整预览容器尺寸。
+    // AVImageGenerator已将容器旋转应用到返回帧；此处仅据此调整预览容器尺寸。
     return this.previewRotation === 90 || this.previewRotation === 270;
   }
 
@@ -55,8 +56,9 @@ export struct PlaybackProgressPanel {
               .width('100%')
               .height('100%')
               .objectFit(ImageFit.Contain)
-          } else if (this.model.seekPreviewFailed) {
-            Text($r('app.string.playback_seek_preview_unavailable'))
+          } else if (this.model.seekPreviewFailed || this.model.seekPreviewCleanupPending) {
+            Text(this.model.seekPreviewCleanupPending ? $r('app.string.playback_seek_preview_restart') :
+              $r('app.string.playback_seek_preview_unavailable'))
               .fontSize('12fp').fontColor(Color.White).textAlign(TextAlign.Center)
           } else {
             LoadingProgress().width('24vp').height('24vp').color(Color.White)
@@ -72,6 +74,13 @@ export struct PlaybackProgressPanel {
       .padding('6vp').backgroundColor('#CC101820').borderRadius('6vp')
       .margin({ bottom: '6vp' }).hitTestBehavior(HitTestMode.None)
     }
+  }
+
+  private progressPercent(): number {
+    const position: number = this.model.isSeeking ? this.model.seekPreviewUs : this.model.positionUs;
+    const duration: number = Math.max(this.model.durationUs, 1);
+    const percentScale: number = 100;
+    return Math.round(Math.min(Math.max(position / duration, 0), 1) * percentScale);
   }
 
   build() {
@@ -105,6 +114,8 @@ export struct PlaybackProgressPanel {
             style: SliderStyle.OutSet
           })
             .width('100%').height('28vp').blockColor(Color.White).trackColor('#667080')
+            .accessibilityText(LocalizedText.format($r('app.string.playback_progress_value'),
+              this.progressPercent().toString()))
             .selectedColor('#5DA9FF').showTips(false).enabled(this.seekEnabled).onChange(this.onProgressChange)
         }
         .layoutWeight(1).height('36vp').padding({ left: '6vp', right: '6vp' })

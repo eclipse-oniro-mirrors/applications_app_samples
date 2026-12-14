@@ -20,6 +20,7 @@ import { PlaybackMode } from '../../model/PlaybackModeModel';
 export struct PlayerQueueSheet {
   @Prop queueEntries: string[] = [];
   @Prop queueIndex: number = -1;
+  @Prop public queuePlaying: boolean = false;
   @Prop recentEntries: PlaybackHistoryEntry[] = [];
   @Prop playbackMode: PlaybackMode = PlaybackMode.SEQUENTIAL;
   @Prop autoRecoveryEnabled: boolean = true;
@@ -60,6 +61,7 @@ export struct PlayerQueueSheet {
             .fontSize('15fp')
             .layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.autoRecoveryEnabled })
+            .accessibilityText($r('app.string.playback_auto_recovery'))
             .onChange((enabled: boolean) => this.onRecoveryChanged(enabled))
         }
         .width('100%')
@@ -90,9 +92,11 @@ export struct PlayerQueueSheet {
                 .layoutWeight(1)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
-              Text(index === this.queueIndex ? $r('app.string.playback_queue_playing') : '')
-                .fontSize('12fp')
-                .fontColor('#0A59F7')
+              if (this.queuePlaying && index === this.queueIndex) {
+                Text($r('app.string.playback_queue_playing'))
+                  .fontSize('12fp')
+                  .fontColor('#0A59F7')
+              }
             }
             .width('100%')
             .height('44vp')
