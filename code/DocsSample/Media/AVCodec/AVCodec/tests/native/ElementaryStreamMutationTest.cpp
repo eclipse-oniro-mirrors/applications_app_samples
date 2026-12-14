@@ -35,8 +35,7 @@ using OpenResult = std::function<bool(int32_t fd, int64_t size)>;
 constexpr uint32_t RANDOM_SEED = 0x6c656f31;
 constexpr uint32_t MUTATIONS_PER_STREAM = 400;
 // 变异种类按固定顺序编号，Mutate按编号选择一种改法。
-enum class MutationKind : uint32_t
-{
+enum class MutationKind : uint32_t {
     FLIP_BIT = 0,
     REPLACE_BYTE = 1,
     TRUNCATE = 2,
