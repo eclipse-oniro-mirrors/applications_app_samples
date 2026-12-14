@@ -316,8 +316,13 @@ napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
 // 创建AI对话录音流，复用已有的数据回调、中断回调和错误回调。
 napi_value CreateAiConversationCapturer(napi_env env, napi_callback_info info)
 {
-    OH_AudioStreamBuilder* builder;
-    OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_CAPTURER);
+    std::stringstream ss;
+    OH_AudioStreamBuilder* builder = nullptr;
+    OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_CAPTURER);
+    if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
+        ss << "创建AI对话录音流构造器失败，错误码: " << result;
+        return CreateStringResult(env, ss.str());
+    }
 
     const int SAMPLING_RATE_48K = 48000;
     OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLING_RATE_48K);
@@ -334,13 +339,15 @@ napi_value CreateAiConversationCapturer(napi_env env, napi_callback_info info)
     OH_AudioCapturer_OnErrorCallback errorCb = MyOnError_NewAPI;
     OH_AudioStreamBuilder_SetCapturerErrorCallback(builder, errorCb, nullptr);
 
-    OH_AudioCapturer* audioCapturer;
-    OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
+    OH_AudioCapturer* audioCapturer = nullptr;
+    result = OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
     OH_AudioStreamBuilder_Destroy(builder);
+    if (result != AUDIOSTREAM_SUCCESS || audioCapturer == nullptr) {
+        ss << "构造AI对话录音流失败，错误码: " << result;
+        return CreateStringResult(env, ss.str());
+    }
 
-    napi_value retVal;
-    napi_create_string_utf8(env, "创建AI对话录音流成功", NAPI_AUTO_LENGTH, &retVal);
-    return retVal;
+    return CreateStringResult(env, "创建AI对话录音流成功");
 }
 // [End create_AiConversationCapturer]
 
