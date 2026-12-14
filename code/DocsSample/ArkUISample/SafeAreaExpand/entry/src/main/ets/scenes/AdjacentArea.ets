@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_adjacent_area]
 // 切换父容器的普通内边距，观察顶部延伸如何沿连续邻接的避让区域累计。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 const ORDINARY_GAP: number = 24;
 
 @Entry

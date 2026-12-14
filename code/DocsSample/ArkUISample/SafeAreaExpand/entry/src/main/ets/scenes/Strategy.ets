@@ -15,6 +15,7 @@
 
 // [Start safe_area_expand_strategy]
 // 让三列List使用应用默认裁剪策略，重启后对比它们在上下避让区域中的显示效果。
+// 示例中$r('app.string.*')资源位于resources/base/element/string.json，单独编译请复制或替换为展示文本。
 import { LengthMetrics } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
