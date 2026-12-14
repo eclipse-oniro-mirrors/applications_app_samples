@@ -609,8 +609,11 @@ struct Index {
           .onClick(async (): Promise<void> => {
             let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
             await createAiConversationCapturer(context,
-              (msg, isError) => this.updateLogInfo(msg, isError), (msg) => this.updateCallbackInfo(msg));
-            this.currentState = '已初始化';
+              (msg, isError) => {
+                this.updateLogInfo(msg, isError);
+                // 起流结果返回后再更新状态，权限未授权或创建失败时不显示已初始化。
+                this.currentState = isError ? '创建失败' : '已初始化';
+              }, (msg) => this.updateCallbackInfo(msg));
           });
         }
 

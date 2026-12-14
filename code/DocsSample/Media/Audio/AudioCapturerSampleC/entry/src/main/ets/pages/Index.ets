@@ -123,7 +123,7 @@ struct AudioCaptureDemo {
             .onClick(() => {
               try {
                 let result: string = testNapi.CreateAiConversationCapturer();
-                this.message = '创建AI对话录音流成功';
+                this.message = result;
                 this.updateNapiLog(result);
               } catch (err) {
                 this.message = '创建AI对话录音流失败';
