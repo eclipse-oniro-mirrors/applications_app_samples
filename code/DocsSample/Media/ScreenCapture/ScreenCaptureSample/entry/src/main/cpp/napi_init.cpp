@@ -1167,7 +1167,7 @@ static napi_value StopScreenCapture(napi_env env, napi_callback_info info)
         // [Start screenCapture_releaseScreenCapture]
         result = OH_AVScreenCapture_Release(g_avCapture);
         if (result != AV_SCREEN_CAPTURE_ERR_BASE) {
-            OH_LOG_ERROR(LOG_APP, "StopScreenCapture OH_AVScreenCapture_Release: %{public}d", result);
+            OH_LOG_ERROR(LOG_APP, "OH_AVScreenCapture_Release: %{public}d", result);
         }
         OH_LOG_INFO(LOG_APP, "OH_AVScreenCapture_Release success");
         g_avCapture = nullptr;
