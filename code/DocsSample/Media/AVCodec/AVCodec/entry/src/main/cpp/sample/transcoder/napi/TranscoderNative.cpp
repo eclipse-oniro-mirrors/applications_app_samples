@@ -294,10 +294,9 @@ bool ReadRemuxOption(napi_env env, napi_value object, TranscodeOptions &options)
         ReadOptionalBool(env, object, "remuxAllAudioTracks", options.remuxAllAudioTracks);
 }
 
-// 旋转只支持OpenGL路径。水印由页面绘制成位图，Native只校验尺寸并保存像素。
-bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &options)
+// 水印由页面绘制成位图，Native校验尺寸后保存像素。
+bool ReadWatermark(napi_env env, napi_value object, TranscodeOptions &options)
 {
-    bool present = false;
     bool isArrayBuffer = false;
     napi_value watermark = nullptr;
     napi_value rgba = nullptr;
@@ -305,14 +304,6 @@ bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &optio
     int64_t height = 0;
     void *data = nullptr;
     size_t length = 0;
-    if (!ReadOptionalNumber(env, object, "rotation", options.rotation) || options.rotation < 0 ||
-        options.rotation > MAX_ROTATION ||
-        napi_has_named_property(env, object, "watermark", &present) != napi_ok) {
-        return false;
-    }
-    if (!present) {
-        return true;
-    }
     if (napi_get_named_property(env, object, "watermark", &watermark) != napi_ok ||
         napi_get_named_property(env, watermark, "rgba", &rgba) != napi_ok ||
         napi_is_arraybuffer(env, rgba, &isArrayBuffer) != napi_ok ||
@@ -324,8 +315,10 @@ bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &optio
     if (width <= 0 || height <= 0 || width > MAX_WATERMARK_SIDE || height > MAX_WATERMARK_SIDE ||
         data == nullptr || !isArrayBuffer ||
         length != static_cast<size_t>(width) * static_cast<size_t>(height) * WATERMARK_BYTES_PER_PIXEL) {
-        AVCODEC_SAMPLE_LOGE("Invalid watermark, width=%{public}lld height=%{public}lld bytes=%{public}zu array=%{public}d",
-            static_cast<long long>(width), static_cast<long long>(height), length, isArrayBuffer ? 1 : 0);
+        AVCODEC_SAMPLE_LOGE("Invalid watermark, width=%{public}lld height=%{public}lld "
+            "bytes=%{public}zu array=%{public}d",
+            static_cast<long long>(width), static_cast<long long>(height), length,
+            isArrayBuffer ? 1 : 0);
         return false;
     }
     const auto *bytes = static_cast<const uint8_t *>(data);
@@ -333,6 +326,18 @@ bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &optio
     options.watermarkWidth = static_cast<int32_t>(width);
     options.watermarkHeight = static_cast<int32_t>(height);
     return true;
+}
+
+// 旋转只支持OpenGL路径。没有水印字段时只保留旋转设置。
+bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &options)
+{
+    bool present = false;
+    if (!ReadOptionalNumber(env, object, "rotation", options.rotation) || options.rotation < 0 ||
+        options.rotation > MAX_ROTATION ||
+        napi_has_named_property(env, object, "watermark", &present) != napi_ok) {
+        return false;
+    }
+    return !present || ReadWatermark(env, object, options);
 }
 
 bool ReadQualityOptions(napi_env env, napi_value object, TranscodeOptions &options)

@@ -31,6 +31,15 @@ AudioCapturer::~AudioCapturer()
 }
 
 constexpr double SILENT_CAPTURE_PEAK = 0.0;
+constexpr uint32_t BITS_PER_BYTE = 8;
+
+// S16LE低字节在前，逐字节还原采样，避免对未对齐地址做类型转换。
+static int16_t ReadLeSample(const uint8_t *bytes)
+{
+    const uint16_t value = static_cast<uint16_t>(bytes[0]) |
+        static_cast<uint16_t>(static_cast<uint16_t>(bytes[1]) << BITS_PER_BYTE);
+    return static_cast<int16_t>(value);
+}
 
 // 采集器固定输出S16LE，按单次回调的最大绝对采样值换算0到1的峰值。
 static double MeasureCapturePeak(const void *buffer, int32_t bufferLen)
@@ -41,10 +50,7 @@ static double MeasureCapturePeak(const void *buffer, int32_t bufferLen)
     int32_t peak = silentSample;
     for (int32_t offset = 0; offset + static_cast<int32_t>(sizeof(int16_t)) <= bufferLen;
         offset += static_cast<int32_t>(sizeof(int16_t))) {
-        int16_t sample = 0;
-        if (memcpy(&sample, bytes + offset, sizeof(sample)) == nullptr) {
-            return SILENT_CAPTURE_PEAK;
-        }
+        const int16_t sample = ReadLeSample(bytes + offset);
         peak = std::max(peak, std::abs(static_cast<int32_t>(sample)));
     }
     return static_cast<double>(peak) / fullScale;
@@ -70,8 +76,8 @@ static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userDat
     const bool accepted = codecUserData->WriteCache(buffer, bufferLen);
     if (codecUserData->recordingAudioStats != nullptr) {
         codecUserData->recordingAudioStats->CaptureCallback(accepted ? bufferLen : 0,
-            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(),
-            RecorderClockUs() - startedAtUs, !accepted, accepted ? MeasureCapturePeak(buffer, bufferLen) : SILENT_CAPTURE_PEAK);
+            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(), RecorderClockUs() - startedAtUs,
+            !accepted, accepted ? MeasureCapturePeak(buffer, bufferLen) : SILENT_CAPTURE_PEAK);
     }
     if (!accepted) {
         if (codecUserData->failureDetails != nullptr) {

@@ -565,7 +565,8 @@ napi_value PlayerNative::GetFrameCapture(napi_env env, napi_callback_info info)
     napi_value heightValue = nullptr;
     if (napi_create_object(env, &result) != napi_ok ||
         napi_create_arraybuffer(env, rgba.size(), &destination, &pixels) != napi_ok ||
-        napi_create_int32(env, width, &widthValue) != napi_ok || napi_create_int32(env, height, &heightValue) != napi_ok ||
+        napi_create_int32(env, width, &widthValue) != napi_ok ||
+        napi_create_int32(env, height, &heightValue) != napi_ok ||
         napi_set_named_property(env, result, "width", widthValue) != napi_ok ||
         napi_set_named_property(env, result, "height", heightValue) != napi_ok ||
         napi_set_named_property(env, result, "rgba", pixels) != napi_ok) {

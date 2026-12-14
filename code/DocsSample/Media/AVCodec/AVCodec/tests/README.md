@@ -311,7 +311,7 @@ node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电
 `ElementaryStreamMutationTest`用固定随机种子对H.264、H.265、MPEG-2和MPEG-4 Part 2四类裸流做截断、翻转、替换、插入和片段复制，每类400个输入。每个输入都要求解析器返回失败，或者索引可完整读取。固定种子让失败可以按轮次重现。
 
 ```powershell
-node scripts/verify.mjs --only native --sdk "<SDK版本目录>" --wsl-distro Ubuntu-22.04 --cxx "<clang++路径>" --native-build debug --sanitizer address --native-test ElementaryStreamMutationTest
+node scripts/verify.mjs --only native --sdk "<SDK版本目录>" --wsl-distro Ubuntu-22.04 --cxx "<C++编译器可执行文件的路径>" --native-build debug --sanitizer address --native-test ElementaryStreamMutationTest
 ```
 
 把`address`换成`undefined`可以在未定义行为检测下运行同一批输入。
