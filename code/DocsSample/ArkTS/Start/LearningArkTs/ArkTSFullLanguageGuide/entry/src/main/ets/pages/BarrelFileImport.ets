@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start barrel_file_import]
 import { User, UserService } from './ModuleSystem';

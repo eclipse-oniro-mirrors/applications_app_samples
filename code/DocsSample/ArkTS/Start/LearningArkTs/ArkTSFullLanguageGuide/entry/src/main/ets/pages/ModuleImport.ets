@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start module_import]
 import { User, UserService, createUser } from '../common/User';

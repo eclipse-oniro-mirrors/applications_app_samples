@@ -20,3 +20,5 @@ class C {
 
 import foo from './ExportMod'
 // [End no_misplaced_imports_ts]
+
+export {};

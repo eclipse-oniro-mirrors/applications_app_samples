@@ -40,3 +40,5 @@ let obj: Record<string, number> = {
   ['value']: 3   // 字符串字面量
 };
 // [End identifier_prop]
+
+export {};

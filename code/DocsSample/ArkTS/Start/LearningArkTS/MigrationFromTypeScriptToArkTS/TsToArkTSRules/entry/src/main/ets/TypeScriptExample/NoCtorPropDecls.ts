@@ -29,3 +29,5 @@ class Person {
   }
 }
 // [End no_ctorPropDecls_ts]
+
+export {};

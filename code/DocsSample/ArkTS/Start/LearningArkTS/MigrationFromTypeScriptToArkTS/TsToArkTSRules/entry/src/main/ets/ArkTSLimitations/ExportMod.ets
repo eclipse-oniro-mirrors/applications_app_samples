@@ -26,12 +26,12 @@ export class C {
 
 export class Normalize {}
 
-// [Start declare_namespace]
-// 声明
-export declare namespace N {
-  function foo(x: number): number
+// N 命名空间运行时实现（声明见 ExportMod.d.ets，供 NoModuleWildcards.ets 运行时解析；位于代码段标记之外，不影响文档同源）
+export namespace N {
+  export function foo(x: number): number {
+    return x;
+  }
 }
-// [End declare_namespace]
 
 // [Start no_exportAssignOne]
 // ExportMod.ets
@@ -47,3 +47,8 @@ export let abc: number = 100;
 // [End no_globalThisExport]
 
 export function foo() {}
+
+// 为NoAmbientDecls.ets的字面量示例提供normalize导出（位于代码段标记之外，不影响文档同源内容）
+export { Normalize as normalize };
+
+export {};

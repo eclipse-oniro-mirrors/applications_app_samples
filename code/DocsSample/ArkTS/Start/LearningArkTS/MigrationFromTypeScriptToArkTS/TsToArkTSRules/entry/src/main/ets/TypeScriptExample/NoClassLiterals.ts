@@ -25,3 +25,5 @@ const Rectangle = class {
 
 const rectangle = new Rectangle(0.0, 0.0);
 // [End no_classLiterals_ts]
+
+export {};

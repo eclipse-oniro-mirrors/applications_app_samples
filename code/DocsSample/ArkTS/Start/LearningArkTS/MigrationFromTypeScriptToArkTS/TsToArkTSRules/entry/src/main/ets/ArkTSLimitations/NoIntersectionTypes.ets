@@ -25,3 +25,5 @@ interface Contact {
 
 interface Employee extends Identity,  Contact {}
 // [End no_intersectionTypes]
+
+export {};

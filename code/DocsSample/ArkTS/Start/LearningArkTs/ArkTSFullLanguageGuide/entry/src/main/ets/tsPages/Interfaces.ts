@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -200,7 +201,7 @@ class TsImplC implements TsImplConfigA {
 }
 
 let tsImplC: TsImplC = new TsImplC();
-tsImplC.y = 10;  // 编译错误：Property 'y' does not exist on type 'TsImplC'
+tsImplC.y = 10; // 编译错误：Property 'y' does not exist on type 'TsImplC'
 // [End ts_implements_optional_error]
 
 // [Start type_vs_interface]

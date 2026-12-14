@@ -28,3 +28,5 @@ for (let i = 1; i < data.length; ++i) {
   tail.push(data[i]);
 }
 // [End no_destructAssignment]
+
+export {};

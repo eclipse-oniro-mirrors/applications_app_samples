@@ -26,3 +26,5 @@ function addNum(a: number, b: number): void {
   logToConsole('result is ' + result);
 }
 // [End no_nestedFuncs_ts]
+
+export {};

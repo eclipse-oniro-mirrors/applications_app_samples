@@ -22,3 +22,5 @@ class MyClass {
 // 将类作为对象传递给函数
 classDecorator(MyClass);
 // [End no_classes_as_obj_ts]
+
+export {};

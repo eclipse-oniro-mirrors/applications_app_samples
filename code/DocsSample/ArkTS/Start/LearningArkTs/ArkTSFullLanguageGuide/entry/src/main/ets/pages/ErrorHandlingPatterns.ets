@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-export {}
+
+import http from '@ohos.net.http';
 
 // ===== error_handling_patterns =====
 // [Start error_handling_patterns]

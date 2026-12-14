@@ -24,3 +24,5 @@ class C {
   }
 }
 // [End no_multipleStaticBlocks_ts]
+
+export {};

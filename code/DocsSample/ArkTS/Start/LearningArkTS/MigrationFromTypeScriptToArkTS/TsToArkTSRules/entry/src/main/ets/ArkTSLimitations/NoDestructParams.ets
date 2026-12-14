@@ -26,3 +26,5 @@ function main() {
   drawText('Hello, world!', [100, 50], true);
 }
 // [End no_destructParams]
+
+export {};

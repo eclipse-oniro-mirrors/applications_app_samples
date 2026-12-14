@@ -25,3 +25,5 @@ target.a = 1;
 target.b = 4;
 target.c = 5;
 // [End limited_stdlib]
+
+export {};

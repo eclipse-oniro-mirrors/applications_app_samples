@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -25,7 +26,7 @@ enum Status {
 }
 
 let status: Status = Status.Pending;
-console.info(`${status}`);  // 'pending'
+console.info(`${status}`); // 'pending'
 
 // 数值枚举（显式值）
 enum Priority {
@@ -36,12 +37,12 @@ enum Priority {
 }
 
 let priority: Priority = Priority.High;
-console.info(`${priority.toString()}`);  // 3
+console.info(`${priority.toString()}`); // 3
 
 // ArkTS不使用混合枚举：同一个枚举中的成员应保持同一原始值类型
 enum Mixed {
   No = 0,
-  Yes = 'YES'  // 编译错误：成员初始值类型不一致
+  Yes = 'YES' // 编译错误：成员初始值类型不一致
 }
 // [End ts_string_and_numeric_enum]
 
@@ -68,7 +69,7 @@ enum Theme {
 }
 
 setTheme(Theme.Dark);
-setTheme('dark');  // 编译错误：必须是Theme类型
+setTheme('dark'); // 编译错误：必须是Theme类型
 
 // 枚举作为返回值
 function getDefaultTheme(): Theme {
@@ -156,34 +157,18 @@ enum MixedResult {
   Yes = 'YES'
 }
 
-console.info(`${MixedResult.No}`);   // 0
-console.info(`${MixedResult.Yes}`);  // YES
+console.info(`${MixedResult.No}`); // 0
+console.info(`${MixedResult.Yes}`); // YES
 // [End ts_heterogeneous_enum]
 
 // ===== enum_mixed_type_error =====
-// [Start enum_mixed_type_error]
-enum Mixed {
-  No = 0,
-  Yes = 'YES'  // 编译错误：关联值类型不一致
-}
-// [End enum_mixed_type_error]
 
 // ===== ts_computed_enum_member =====
 // [Start ts_computed_enum_member]
 // TypeScript计算成员写法
 enum ComputedExample {
   Length = 'hello'.length, // 计算成员，值为5
-  Next,                    // 编译错误：计算成员后不能有无初始化值成员
+  Next, // 编译错误：计算成员后不能有无初始化值成员
 }
 // [End ts_computed_enum_member]
 
-// [Start ts_ambient_enum]
-declare enum AmbientExternalEnum {
-  A = 1,
-  B,
-  C
-}
-
-let ambValue: AmbientExternalEnum = AmbientExternalEnum.A; // 运行时错误：AmbientExternalEnum is not defined
-console.info(`${ambValue}`); // 1
-// [End ts_ambient_enum]
