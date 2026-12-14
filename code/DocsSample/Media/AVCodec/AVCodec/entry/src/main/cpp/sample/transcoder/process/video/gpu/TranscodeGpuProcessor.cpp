@@ -15,7 +15,6 @@
 
 #include "TranscodeGpuProcessor.h"
 
-#include "TranscodeGpuProcessor.h"
 
 #include <algorithm>
 #include <array>
