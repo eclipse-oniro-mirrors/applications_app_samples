@@ -592,17 +592,17 @@ struct Index {
         .borderRadius(12)
         .margin({ bottom: 16 })
 
-        // 功能按钮
+        // 功能按钮：2列×6行，页面支持上下滚动。
         Row() {
           Column() {
             Text('创建AI对话录音流').fontColor(Color.Black).fontSize(14);
           }
           .backgroundColor(Color.White)
           .borderRadius(20)
-          .width('100%')
+          .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
             await createAiConversationCapturer(context,
@@ -612,9 +612,7 @@ struct Index {
                 this.currentState = isError ? '创建失败' : '已初始化';
               }, (msg) => this.updateCallbackInfo(msg));
           });
-        }
 
-        Row() {
           Column() {
             Text('初始化').fontColor(Color.Black).fontSize(14);
           }
@@ -623,7 +621,7 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
             let hasPermission = await requestMicrophonePermission(context);
@@ -637,7 +635,9 @@ struct Index {
             init((msg, isError) => this.updateLogInfo(msg, isError), (msg) => this.updateCallbackInfo(msg));
             this.currentState = '已初始化';
           });
+        }
 
+        Row() {
           Column() {
             Text('开始录制').fontColor(Color.Black).fontSize(14);
           }
@@ -646,14 +646,12 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             start((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '录制中';
           });
-        }
 
-        Row() {
           Column() {
             Text('停止录制').fontColor(Color.Black).fontSize(14);
           }
@@ -662,12 +660,14 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             stop((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '已停止';
           });
+        }
 
+        Row() {
           Column() {
             Text('释放资源').fontColor(Color.Black).fontSize(14);
           }
@@ -676,14 +676,12 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             release((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '已释放';
           });
-        }
 
-        Row() {
           Column() {
             Text('查看状态').fontColor(Color.Black).fontSize(14);
           }
@@ -692,7 +690,7 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             viewAudioCapturerState((msg, isError) => this.updateLogInfo(msg, isError));
             if (audioCapturer !== undefined) {
@@ -723,7 +721,9 @@ struct Index {
               this.currentState = stateText;
             }
           });
+        }
 
+        Row() {
           Column() {
             Text('初始化录制内容').fontColor(Color.Black).fontSize(14);
           }
@@ -732,15 +732,13 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
             initRender(context);
             this.currentState = '已初始化';
           });
-        }
 
-        Row() {
           Column() {
             Text('设置静音提示').fontColor(Color.Black).fontSize(14);
           }
@@ -749,12 +747,14 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             const isSuccess = await setAudioCapturerMuteHint(true, (msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = isSuccess ? '静音提示已上报' : '静音提示上报失败';
           });
+        }
 
+        Row() {
           Column() {
             Text('解除静音提示').fontColor(Color.Black).fontSize(14);
           }
@@ -763,14 +763,12 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             const isSuccess = await setAudioCapturerMuteHint(false, (msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = isSuccess ? '静音提示已解除' : '静音提示解除失败';
           });
-        }
 
-        Row() {
           Column() {
             Text('开始播放').fontColor(Color.Black).fontSize(14);
           }
@@ -779,12 +777,14 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             startRender((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '播放开始';
           });
+        }
 
+        Row() {
           Column() {
             Text('停止播放').fontColor(Color.Black).fontSize(14);
           }
@@ -793,14 +793,12 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ bottom: 12 })
+          .margin({ right: 12, bottom: 12 })
           .onClick(async (): Promise<void> => {
             stopRender((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '播放停止';
           });
-        }
 
-        Row() {
           Column() {
             Text('释放播放资源').fontColor(Color.Black).fontSize(14);
           }
@@ -809,7 +807,7 @@ struct Index {
           .width('45%')
           .height(60)
           .justifyContent(FlexAlign.Center)
-          .margin({ right: 12, bottom: 12 })
+          .margin({ bottom: 12 })
           .onClick(async (): Promise<void> => {
             releaseRender((msg, isError) => this.updateLogInfo(msg, isError));
             this.currentState = '释放成功';
