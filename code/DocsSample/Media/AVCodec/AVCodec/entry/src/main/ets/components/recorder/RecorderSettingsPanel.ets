@@ -170,6 +170,7 @@ export struct RecorderSettingsPanel {
               .fontColor('#202124')
               .layoutWeight(1)
             Toggle({ type: ToggleType.Switch, isOn: this.videoDumpEnabled })
+              .accessibilityText($r('app.string.setting_recorder_dump'))
               .onChange((isOn: boolean): void => this.onVideoDumpChanged(isOn))
           }
           .width('100%')
@@ -189,11 +190,13 @@ export struct RecorderSettingsPanel {
             Row() {
               Text($r('app.string.recorder_buffer_grayscale')).layoutWeight(1)
               Toggle({ type: ToggleType.Switch, isOn: this.draft.bufferGrayscale })
+                .accessibilityText($r('app.string.recorder_buffer_grayscale'))
                 .onChange((isOn: boolean): void => { this.draft.bufferGrayscale = isOn; })
             }.width('100%').height(52)
             Row() {
               Text($r('app.string.recorder_buffer_watermark')).layoutWeight(1)
               Toggle({ type: ToggleType.Switch, isOn: this.draft.bufferWatermark })
+                .accessibilityText($r('app.string.recorder_buffer_watermark'))
                 .onChange((isOn: boolean): void => { this.draft.bufferWatermark = isOn; })
             }.width('100%').height(52)
             Text($r('app.string.recorder_buffer_effect_preview')).fontSize(12).fontColor('#667085')
@@ -233,6 +236,7 @@ export struct RecorderSettingsPanel {
           Row() {
             Text($r('app.string.recorder_record_audio')).layoutWeight(1)
             Toggle({ type: ToggleType.Switch, isOn: this.draft.recordAudio })
+              .accessibilityText($r('app.string.recorder_record_audio'))
               .onChange((isOn: boolean): void => { this.draft.recordAudio = isOn; })
           }.width('100%').height(52)
           this.OptionRow({ title: $r('app.string.setting_audio_sample_rate'), selectedText: this.audioSampleRateText,
@@ -255,6 +259,7 @@ export struct RecorderSettingsPanel {
           Row() {
             Text($r('app.string.rec_storage_protect')).fontSize(15).layoutWeight(1)
             Toggle({ type: ToggleType.Switch, isOn: this.stopOnLowSpace })
+              .accessibilityText($r('app.string.rec_storage_protect'))
               .onChange((enabled: boolean): void => this.onStorageProtectionChanged(enabled))
           }.width('100%').padding({ top: 8, bottom: 8 })
           Text($r('app.string.rec_storage_note')).fontSize(12).fontColor('#667085').width('100%')

@@ -161,6 +161,7 @@ export interface RecorderAudioStats {
   peakPendingPcmBytes: number;
   captureCapacityBytes: number;
   captureOverflows: number;
+  capturePeak: number;
   captureCallback: RecorderStageTiming;
   outputFrames: number;
   outputBytes: number;

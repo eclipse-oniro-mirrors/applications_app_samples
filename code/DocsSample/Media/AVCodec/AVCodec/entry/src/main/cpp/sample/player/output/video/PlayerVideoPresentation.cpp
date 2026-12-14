@@ -17,8 +17,10 @@
 
 #include <chrono>
 #include <fstream>
+#include <utility>
 
 #include "gpu/OpenGLVideoSink.h"
+#include "gpu/VideoFrameConverter.h"
 #include "gpu/VulkanVideoSink.h"
 #include "renderer/HdrMetadataHelper.h"
 #include "av_codec_sample_log.h"
@@ -288,6 +290,44 @@ void Player::WriteDecodedDumpFrame(OH_AVPixelFormat pixelFormat, uint8_t *buffer
     }
 }
 
+void Player::RequestFrameCapture()
+{
+    frameCaptureRequested_.store(true);
+}
+
+void Player::CaptureRequestedFrame(CodecBufferInfo &bufferInfo)
+{
+    if (!frameCaptureRequested_.load() || bufferInfo.attr.size <= 0) {
+        return;
+    }
+    const bool surfaceDecoder = videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder();
+    std::vector<uint8_t> rgba;
+    const bool converted = IsBufferBasedRunMode(sampleInfo_.codec.codecRunMode) && !surfaceDecoder &&
+        videoDecContext_ != nullptr &&
+        VideoFrameConverter::ToRgba(bufferInfo, sampleInfo_, *videoDecContext_, rgba);
+    frameCaptureRequested_.store(false);
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    // 转换失败时保存宽高为零的结果，页面据此提示当前送显模式不支持截图。
+    capturedRgba_ = converted ? std::move(rgba) : std::vector<uint8_t> {};
+    capturedWidth_ = converted ? videoDecContext_->width : 0;
+    capturedHeight_ = converted ? videoDecContext_->height : 0;
+    frameCaptured_ = true;
+}
+
+bool Player::TakeFrameCapture(std::vector<uint8_t> &rgba, int32_t &width, int32_t &height)
+{
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    if (!frameCaptured_) {
+        return false;
+    }
+    rgba = std::move(capturedRgba_);
+    width = capturedWidth_;
+    height = capturedHeight_;
+    capturedRgba_.clear();
+    frameCaptured_ = false;
+    return true;
+}
+
 bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp)
 {
     if (videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load()) {
@@ -305,6 +345,7 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         ConfirmHdrVividFromBuffer(bufferInfo);
     }
     DumpOutput(bufferInfo);
+    CaptureRequestedFrame(bufferInfo);
     if (videoDecContext_ == nullptr) {
         AVCODEC_SAMPLE_LOGE("Video decode context is null");
         (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);

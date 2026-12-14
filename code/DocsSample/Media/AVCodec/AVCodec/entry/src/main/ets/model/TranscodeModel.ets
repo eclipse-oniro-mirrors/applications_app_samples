@@ -20,7 +20,8 @@ import { fileIo, statfs } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import player from 'libplayer.so';
 import recorder from 'librecorder.so';
-import transcoder, { TranscodeRequest, TranscodeStatus } from 'libtranscoder.so';
+import transcoder, { TranscodeRequest, TranscodeStatus, TranscodeWatermark } from 'libtranscoder.so';
+import { WatermarkRenderer } from './WatermarkRenderer';
 import { LocalizedText } from '../common/LocalizedText';
 import Logger from '../common/utils/Logger';
 import { TranscodeExecutionController, TranscodeQueueOutput } from '../controller/TranscodeExecutionController';
@@ -62,6 +63,10 @@ export class TranscodeModel {
   public sizeIndex: number = 0;
   public bitrateIndex: number = 2;
   public grayscale: boolean = false;
+  public rotation: number = 0;
+  public watermarkText: string = '';
+  private watermarkCacheText: string = '';
+  private watermarkCache: TranscodeWatermark | undefined = undefined;
   public resizeMode: number = 0;
   public encoderCategory: number = 0;
   public audioMode: number = 0;
@@ -188,6 +193,8 @@ export class TranscodeModel {
       this.sizeIndex = 0;
       this.grayscale = false;
       this.resizeMode = 0;
+      this.rotation = 0;
+      this.watermarkText = '';
       this.quality.filter = 0;
     }
     this.clearPreview();
@@ -199,6 +206,7 @@ export class TranscodeModel {
     if (index !== 1) { this.quality.remuxAllAudioTracks = false; }
     if (index === 1) {
       this.modeIndex = 0; this.sizeIndex = 0; this.grayscale = false; this.resizeMode = 0;
+      this.rotation = 0; this.watermarkText = '';
       this.rangeEnabled = false; this.quality.filter = 0; this.quality.frameRate = 0;
       this.quality.deepValidation = false;
       if (this.audioMode === 1) { this.audioMode = 0; }
@@ -467,7 +475,7 @@ export class TranscodeModel {
   }
 
   private request(inputFd: number, outputFd: number): TranscodeRequest {
-    return {
+    const request: TranscodeRequest = {
       inputFd: inputFd,
       outputFd: outputFd,
       mime: this.codecIndex === 0 ? 'video/avc' : 'video/hevc',
@@ -476,6 +484,7 @@ export class TranscodeModel {
       useSurfaceInput: this.modeIndex !== 0,
       gpuProcessing: this.modeIndex === 2,
       grayscale: this.grayscale,
+      rotation: this.modeIndex === 2 ? this.rotation : 0,
       encoderCategory: this.encoderCategory,
       resizeMode: this.resizeMode,
       audioMode: this.audioMode,
@@ -497,6 +506,24 @@ export class TranscodeModel {
       endTimeMs: this.rangeEnabled && this.rangeEnd.trim().length > 0 ?
         Math.round(Number(this.rangeEnd) * 1000) : 0
     };
+    // 没有水印时不传该字段，Native只在字段存在时读取位图。
+    const watermark: TranscodeWatermark | undefined = this.watermark();
+    if (watermark !== undefined) {
+      request.watermark = watermark;
+    }
+    return request;
+  }
+
+  // 同一段文字只绘制一次，估算和进度轮询重复构造请求时复用位图。
+  private watermark(): TranscodeWatermark | undefined {
+    if (this.modeIndex !== 2 || this.watermarkText.trim().length === 0) {
+      return undefined;
+    }
+    if (this.watermarkCacheText !== this.watermarkText || this.watermarkCache === undefined) {
+      this.watermarkCacheText = this.watermarkText;
+      this.watermarkCache = WatermarkRenderer.render(this.watermarkText);
+    }
+    return this.watermarkCache;
   }
 
   private configuration(): string {
@@ -628,7 +655,7 @@ export class TranscodeModel {
     }
     const request: TranscodeRequest = this.request(0, 0);
     const added: boolean = this.queue.add(this.sourceUri, this.sourceTitle, this.queueSettings(), this.grayscale,
-      request.startTimeMs ?? 0, request.endTimeMs ?? 0, this.quality.snapshot());
+      request.startTimeMs ?? 0, request.endTimeMs ?? 0, this.quality.snapshot(), this.rotation, this.watermarkText);
     await this.reportQueueAddition(ui, revision, added ? 1 : 0, 1);
   }
 
@@ -655,7 +682,7 @@ export class TranscodeModel {
       let added: number = 0;
       for (const uri of uris) {
         if (!this.queue.add(uri, getPlaybackTitle(uri), settings, this.grayscale,
-          request.startTimeMs ?? 0, request.endTimeMs ?? 0, quality)) { break; }
+          request.startTimeMs ?? 0, request.endTimeMs ?? 0, quality, this.rotation, this.watermarkText)) { break; }
         added++;
       }
       await this.reportQueueAddition(ui, revision, added, uris.length);

@@ -18,6 +18,7 @@
   ],
   "PlayerLifecycleIntegrationTest": [
     "common/sample_callback.cpp",
+    "sample/player/output/video/gpu/VideoFrameConverter.cpp",
     "sample/player/napi/PlayerStartup.cpp",
     "sample/player/output/video/PlayerVideoOutput.cpp",
     "sample/player/output/video/PlayerVideoPresentation.cpp",
@@ -60,6 +61,12 @@
     "capabilities/Mpeg2ElementaryStream.cpp",
     "capabilities/Mpeg4ElementaryStream.cpp",
     "capabilities/video_decoder.cpp"
+  ],
+  "ElementaryStreamMutationTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp"
   ],
   "AnnexBVideoStreamTest": [
     "capabilities/ElementaryVideoStream.cpp",

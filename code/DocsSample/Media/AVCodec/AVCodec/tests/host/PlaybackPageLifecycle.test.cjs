@@ -66,10 +66,15 @@ async function testLateSubtitleFeedback() {
 async function testSubtitleBodyBelongsToCurrentPlayback() {
   const f = fixture(), p = f.page, wait = deferred();
   let selected = 'old.srt';
+  let opened = ''; let text = '';
   const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
     '@kit.CoreFileKit': { picker: {
       DocumentSelectOptions: class {}, DocumentViewPicker: class { async select() { return [selected]; } }
-    }, fileIo: { stat: async () => ({ size: 100 }), readText: uri => uri === 'old.srt' ? wait.promise : 'new cue' } },
+    }, fileIo: { OpenMode: { READ_ONLY: 0 }, open: async uri => { opened = uri; return { fd: 7 }; },
+      stat: async () => ({ size: 100 }),
+      read: async () => { text = opened === 'old.srt' ? await wait.promise : 'new cue'; return text.length; } } },
+    '@kit.ArkTS': { util: { TextDecoder: { create: () => ({ decodeWithStream: () => text }) } } },
+    './TranscodeFileCloser': { TranscodeFileCloser: { close: async () => true } },
     '../model/SubtitleModel': {
       SubtitleTimeline: class { setCues(cues) { this.cues = cues; } textAt() { return this.cues?.[0]?.text ?? ''; } },
       parseSubtitle: text => [{ startUs: 0, endUs: 60_000_000, text }]

@@ -211,6 +211,14 @@ function testLiveDiagnostics() {
   stream.targetBitrate = 0;
   assert.match(RecorderLiveDiagnosticsModel.details(stream, 'Primary'), /已接受目标: 未提供/);
   const diagnostics = { primary: stream, secondary: stream, failure: { stage: '', code: 0, message: '' } };
+  diagnostics.audio = { capturedFrames: 480, pendingPcmMs: 10, outputFrames: 1, recentBitrate: 128000,
+    outputIdleMs: 5, firstPtsUs: 0, lastPtsUs: 1000, primaryFirstPtsUs: 0, primaryLastPtsUs: 1000,
+    secondaryFirstPtsUs: 0, secondaryLastPtsUs: 1000, primaryWriteFailures: 0, secondaryWriteFailures: 0,
+    primaryMuxer: timing, secondaryMuxer: timing, capturePeak: 0.256 };
+  assert.match(RecorderLiveDiagnosticsModel.report(diagnostics, true), /采集电平: 26 %/);
+  assert.doesNotMatch(RecorderLiveDiagnosticsModel.report(diagnostics, true), /未检测到声音/);
+  diagnostics.audio.capturePeak = 0.004;
+  assert.match(RecorderLiveDiagnosticsModel.report(diagnostics, true), /采集电平: 0 % · 当前未检测到声音/);
   assert.match(RecorderLiveDiagnosticsModel.report(diagnostics, true), /副路/);
   stream.frames = 0;
   assert.doesNotMatch(RecorderLiveDiagnosticsModel.report(diagnostics, false), /副路/);

@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+/** 文字水印位图，宽高以像素计。 */
+export interface TranscodeWatermark {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
 export interface TranscodeRequest {
   inputFd: number;
   outputFd: number;
@@ -22,6 +29,10 @@ export interface TranscodeRequest {
   useSurfaceInput: boolean;
   gpuProcessing?: boolean;
   grayscale: boolean;
+  /** 顺时针旋转的四分之一圈数，0到3。仅OpenGL处理路径可用。 */
+  rotation?: number;
+  /** 页面绘制的文字位图，Native只使用透明度通道。 */
+  watermark?: TranscodeWatermark;
   resizeMode?: number;
   encoderCategory: number;
   audioMode: number;

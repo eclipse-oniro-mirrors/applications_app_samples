@@ -14,6 +14,10 @@
  */
 
 #include "TranscodeGpuProcessor.h"
+
+#include "TranscodeGpuProcessor.h"
+
+#include <algorithm>
 #include <array>
 #include <limits>
 #include <GLES2/gl2ext.h>
@@ -26,27 +30,52 @@ constexpr int32_t COMPONENTS = 2;
 constexpr int32_t VERTICES = 4;
 constexpr int32_t MATRIX_ELEMENTS = 16;
 constexpr int64_t NS_PER_US = 1000;
+constexpr int32_t ROTATION_90 = 1;
+constexpr int32_t ROTATION_270 = 3;
+constexpr size_t WATERMARK_BYTES_PER_PIXEL = 4;
+constexpr int32_t WATERMARK_MAX_SIDE = 4096;
+constexpr GLfloat WATERMARK_HEIGHT_RATIO = 0.06F;
+constexpr GLfloat WATERMARK_MARGIN_RATIO = 0.03F;
+constexpr GLfloat WATERMARK_OPACITY = 0.85F;
+constexpr GLfloat WATERMARK_FULL_SCALE = 1.0F;
+constexpr GLenum TEXTURE_UNIT_OVERLAY = GL_TEXTURE1;
 constexpr char VERTEX[] =
     "attribute vec2 position; attribute vec2 coordinate; uniform mat4 matrix; uniform vec4 crop;"
-    "varying vec2 uv; void main(){ gl_Position=vec4(position,0.0,1.0);"
-    "uv=(matrix*vec4(crop.xy+coordinate*crop.zw,0.0,1.0)).xy; }";
+    "uniform int rotation; varying vec2 uv; void main(){ gl_Position=vec4(position,0.0,1.0);"
+    "vec2 r=crop.xy+coordinate*crop.zw; vec2 t=r;"
+    "if(rotation==1){t=vec2(1.0-r.y,r.x);}"
+    "else if(rotation==2){t=vec2(1.0-r.x,1.0-r.y);}"
+    "else if(rotation==3){t=vec2(r.y,1.0-r.x);}"
+    "uv=(matrix*vec4(t,0.0,1.0)).xy; }";
 constexpr char FRAGMENT[] =
     "#extension GL_OES_EGL_image_external : require\n"
     "precision mediump float; uniform samplerExternalOES source; uniform float grayscale;"
     "varying vec2 uv; void main(){ vec4 c=texture2D(source,uv);"
     "float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722));"
     "gl_FragColor=vec4(mix(c.rgb,vec3(y),grayscale),1.0); }";
+constexpr char OVERLAY_VERTEX[] =
+    "attribute vec2 position; attribute vec2 coordinate; varying vec2 uv;"
+    "void main(){ gl_Position=vec4(position,0.0,1.0); uv=coordinate; }";
+constexpr char OVERLAY_FRAGMENT[] =
+    "precision mediump float; uniform sampler2D overlay; uniform float opacity; varying vec2 uv;"
+    "void main(){ gl_FragColor=vec4(1.0,1.0,1.0,texture2D(overlay,uv).a*opacity); }";
 constexpr GLfloat POSITIONS[] = { -1, -1, 1, -1, -1, 1, 1, 1 };
 constexpr GLfloat COORDINATES[] = { 0, 0, 1, 0, 0, 1, 1, 1 };
+// 位图首行是文字上方。帧缓冲的原点在左下角，纵向翻转后文字才正立。
+constexpr GLfloat OVERLAY_COORDINATES[] = { 0, 1, 1, 1, 0, 0, 1, 0 };
 }
 
 bool TranscodeGpuProcessor::Initialize(OHNativeWindow *encoder, int32_t width, int32_t height,
-    int32_t targetWidth, int32_t targetHeight, int32_t resizeMode, bool grayscale, int32_t filter)
+    int32_t targetWidth, int32_t targetHeight, int32_t resizeMode, bool grayscale, int32_t filter,
+    int32_t rotation, const std::vector<uint8_t> &watermarkRgba, int32_t watermarkWidth, int32_t watermarkHeight)
 {
-    TranscodeFrames::Layout input { width, height, width, height };
+    const bool swapped = rotation == ROTATION_90 || rotation == ROTATION_270;
+    frameWidth_ = swapped ? height : width;
+    frameHeight_ = swapped ? width : height;
+    TranscodeFrames::Layout input { frameWidth_, frameHeight_, frameWidth_, frameHeight_ };
     TranscodeFrames::Layout output { targetWidth, targetHeight, targetWidth, targetHeight };
     uint64_t usage = 0;
-    if (encoder == nullptr ||
+    if (encoder == nullptr || rotation < 0 || rotation > ROTATION_270 ||
         OH_NativeWindow_NativeWindowHandleOpt(encoder, GET_USAGE, &usage) != 0 ||
         OH_NativeWindow_NativeWindowHandleOpt(encoder, SET_USAGE, usage | NATIVEBUFFER_USAGE_HW_RENDER) != 0 ||
         filter < 0 || filter > static_cast<int32_t>(TranscodeFrames::Filter::BILINEAR) ||
@@ -56,22 +85,58 @@ bool TranscodeGpuProcessor::Initialize(OHNativeWindow *encoder, int32_t width, i
         OH_NativeWindow_NativeWindowHandleOpt(encoder, SET_FORMAT, NATIVEBUFFER_PIXEL_FMT_RGBA_8888) != 0 ||
         OH_NativeWindow_SetColorSpace(encoder, OH_COLORSPACE_BT709_FULL) != 0 ||
         !egl_.Initialize(encoder)) { return false; }
-    width_ = width;
-    height_ = height;
+    rotation_ = rotation;
+    grayscale_ = grayscale;
     targetWidth_ = targetWidth;
     targetHeight_ = targetHeight;
-    grayscale_ = grayscale;
+    return CreateSourceTexture(filter) && CreateWatermarkTexture(watermarkRgba, watermarkWidth, watermarkHeight) &&
+        CreateImage(width, height);
+}
+
+bool TranscodeGpuProcessor::CreateSourceTexture(int32_t filter)
+{
     program_ = AvCodecGraphics::CreateProgram(VERTEX, FRAGMENT);
-    if (program_ == 0) { return false; }
+    if (program_ == 0) {
+        return false;
+    }
     glGenTextures(1, &texture_);
-    if (texture_ == 0) { return false; }
+    if (texture_ == 0) {
+        return false;
+    }
     glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture_);
     const GLint sampling = filter == 0 ? GL_NEAREST : GL_LINEAR;
     glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, sampling);
     glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, sampling);
     glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    return CreateImage(width, height);
+    return glGetError() == GL_NO_ERROR;
+}
+
+bool TranscodeGpuProcessor::CreateWatermarkTexture(const std::vector<uint8_t> &rgba, int32_t width,
+    int32_t height)
+{
+    if (rgba.empty()) {
+        return true;
+    }
+    const size_t expected = static_cast<size_t>(width) * static_cast<size_t>(height) * WATERMARK_BYTES_PER_PIXEL;
+    if (width <= 0 || height <= 0 || width > WATERMARK_MAX_SIDE || height > WATERMARK_MAX_SIDE ||
+        rgba.size() != expected) {
+        return false;
+    }
+    overlayProgram_ = AvCodecGraphics::CreateProgram(OVERLAY_VERTEX, OVERLAY_FRAGMENT);
+    glGenTextures(1, &overlayTexture_);
+    if (overlayProgram_ == 0 || overlayTexture_ == 0) {
+        return false;
+    }
+    glBindTexture(GL_TEXTURE_2D, overlayTexture_);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    overlayWidth_ = width;
+    overlayHeight_ = height;
+    return glGetError() == GL_NO_ERROR;
 }
 
 bool TranscodeGpuProcessor::CreateImage(int32_t width, int32_t height)
@@ -111,10 +176,11 @@ bool TranscodeGpuProcessor::DrawTexture()
     glBindTexture(GL_TEXTURE_EXTERNAL_OES, texture_);
     glUniform1i(glGetUniformLocation(program_, "source"), 0);
     glUniform1f(glGetUniformLocation(program_, "grayscale"), grayscale_ ? 1 : 0);
+    glUniform1i(glGetUniformLocation(program_, "rotation"), rotation_);
     glUniformMatrix4fv(glGetUniformLocation(program_, "matrix"), 1, GL_FALSE, matrix.data());
-    glUniform4f(glGetUniformLocation(program_, "crop"), static_cast<float>(geometry_.cropLeft) / width_,
-        static_cast<float>(geometry_.cropTop) / height_, static_cast<float>(geometry_.cropWidth) / width_,
-        static_cast<float>(geometry_.cropHeight) / height_);
+    glUniform4f(glGetUniformLocation(program_, "crop"), static_cast<float>(geometry_.cropLeft) / frameWidth_,
+        static_cast<float>(geometry_.cropTop) / frameHeight_, static_cast<float>(geometry_.cropWidth) / frameWidth_,
+        static_cast<float>(geometry_.cropHeight) / frameHeight_);
     const GLint position = glGetAttribLocation(program_, "position");
     const GLint coordinate = glGetAttribLocation(program_, "coordinate");
     if (position < 0 || coordinate < 0) { return false; }
@@ -132,6 +198,42 @@ bool TranscodeGpuProcessor::DrawTexture()
     return error == GL_NO_ERROR;
 }
 
+bool TranscodeGpuProcessor::DrawWatermark()
+{
+    if (overlayTexture_ == 0) {
+        return true;
+    }
+    const auto wantedHeight = static_cast<GLfloat>(targetHeight_) * WATERMARK_HEIGHT_RATIO;
+    const auto scale = std::min(WATERMARK_FULL_SCALE, wantedHeight / static_cast<GLfloat>(overlayHeight_));
+    const int32_t height = std::max(1, static_cast<int32_t>(overlayHeight_ * scale));
+    const int32_t width = std::max(1, static_cast<int32_t>(overlayWidth_ * scale));
+    const int32_t margin = static_cast<int32_t>(static_cast<GLfloat>(targetHeight_) * WATERMARK_MARGIN_RATIO);
+    glViewport(targetWidth_ - width - margin, margin, width, height);
+    glUseProgram(overlayProgram_);
+    glActiveTexture(TEXTURE_UNIT_OVERLAY);
+    glBindTexture(GL_TEXTURE_2D, overlayTexture_);
+    glUniform1i(glGetUniformLocation(overlayProgram_, "overlay"), TEXTURE_UNIT_OVERLAY - GL_TEXTURE0);
+    glUniform1f(glGetUniformLocation(overlayProgram_, "opacity"), WATERMARK_OPACITY);
+    const GLint position = glGetAttribLocation(overlayProgram_, "position");
+    const GLint coordinate = glGetAttribLocation(overlayProgram_, "coordinate");
+    if (position < 0 || coordinate < 0) { return false; }
+    glEnableVertexAttribArray(position);
+    glEnableVertexAttribArray(coordinate);
+    glVertexAttribPointer(position, COMPONENTS, GL_FLOAT, GL_FALSE, 0, POSITIONS);
+    glVertexAttribPointer(coordinate, COMPONENTS, GL_FLOAT, GL_FALSE, 0, OVERLAY_COORDINATES);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, VERTICES);
+    glDisable(GL_BLEND);
+    glDisableVertexAttribArray(position);
+    glDisableVertexAttribArray(coordinate);
+    const GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        AVCODEC_SAMPLE_LOGE("OpenGL transcode watermark draw failed, error=%{public}u", error);
+    }
+    return error == GL_NO_ERROR;
+}
+
 bool TranscodeGpuProcessor::Draw(int64_t timestampUs)
 {
     if (!Available() || timestampUs < 0 || timestampUs > std::numeric_limits<int64_t>::max() / NS_PER_US) {
@@ -144,7 +246,7 @@ bool TranscodeGpuProcessor::Draw(int64_t timestampUs)
     }
     available_.fetch_sub(1);
     const int64_t timestampNs = timestampUs * NS_PER_US;
-    return egl_.PrepareFrame(timestampNs) && DrawTexture() && egl_.Present(timestampNs);
+    return egl_.PrepareFrame(timestampNs) && DrawTexture() && DrawWatermark() && egl_.Present(timestampNs);
 }
 
 TranscodeGpuProcessor::~TranscodeGpuProcessor()
@@ -157,5 +259,7 @@ TranscodeGpuProcessor::~TranscodeGpuProcessor()
         OH_NativeImage_Destroy(&image_);
     }
     if (texture_ != 0) { glDeleteTextures(1, &texture_); }
+    if (overlayTexture_ != 0) { glDeleteTextures(1, &overlayTexture_); }
     if (program_ != 0) { glDeleteProgram(program_); }
+    if (overlayProgram_ != 0) { glDeleteProgram(overlayProgram_); }
 }

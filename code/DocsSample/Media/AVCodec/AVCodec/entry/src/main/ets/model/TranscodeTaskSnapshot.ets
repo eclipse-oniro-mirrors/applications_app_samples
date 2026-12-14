@@ -13,22 +13,28 @@
  * limitations under the License.
  */
 
-import { TranscodeRequest } from 'libtranscoder.so';
+import { TranscodeRequest, TranscodeWatermark } from 'libtranscoder.so';
 
 // 保存值快照，预检、Native提交与报告不再读取界面草稿。
 export class TranscodeTaskSnapshot {
   public readonly configuration: string;
   private readonly encodedRequest: string;
+  // 水印位图是ArrayBuffer，JSON序列化会把它变成空对象，需要单独保存。
+  private readonly watermark: TranscodeWatermark | undefined;
 
   constructor(configuration: string, request: TranscodeRequest) {
     this.configuration = configuration;
-    this.encodedRequest = JSON.stringify(request);
+    this.watermark = request.watermark;
+    const serializable: TranscodeRequest = JSON.parse(JSON.stringify(request)) as TranscodeRequest;
+    serializable.watermark = undefined;
+    this.encodedRequest = JSON.stringify(serializable);
   }
 
   request(inputFd: number, outputFd: number): TranscodeRequest {
     const request: TranscodeRequest = JSON.parse(this.encodedRequest) as TranscodeRequest;
     request.inputFd = inputFd;
     request.outputFd = outputFd;
+    request.watermark = this.watermark;
     return request;
   }
 

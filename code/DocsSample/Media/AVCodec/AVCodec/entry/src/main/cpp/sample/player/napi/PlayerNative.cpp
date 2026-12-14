@@ -529,8 +529,52 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"setAppBackground", nullptr, PlayerNative::SetAppBackground,
             nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"requestFrameCapture", nullptr, PlayerNative::RequestFrameCapture, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"getFrameCapture", nullptr, PlayerNative::GetFrameCapture, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     return napi_define_properties(env, exports, sizeof(classProp) / sizeof(classProp[0]), classProp) == napi_ok;
+}
+
+napi_value PlayerNative::RequestFrameCapture(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    if (Player *player = GetPlayer(env); player != nullptr) {
+        player->RequestFrameCapture();
+    }
+    napi_value result = nullptr;
+    (void)napi_get_undefined(env, &result);
+    return result;
+}
+
+napi_value PlayerNative::GetFrameCapture(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    napi_value result = nullptr;
+    std::vector<uint8_t> rgba;
+    int32_t width = 0;
+    int32_t height = 0;
+    Player *player = GetPlayer(env);
+    if (player == nullptr || !player->TakeFrameCapture(rgba, width, height)) {
+        (void)napi_get_undefined(env, &result);
+        return result;
+    }
+    napi_value pixels = nullptr;
+    void *destination = nullptr;
+    napi_value widthValue = nullptr;
+    napi_value heightValue = nullptr;
+    if (napi_create_object(env, &result) != napi_ok ||
+        napi_create_arraybuffer(env, rgba.size(), &destination, &pixels) != napi_ok ||
+        napi_create_int32(env, width, &widthValue) != napi_ok || napi_create_int32(env, height, &heightValue) != napi_ok ||
+        napi_set_named_property(env, result, "width", widthValue) != napi_ok ||
+        napi_set_named_property(env, result, "height", heightValue) != napi_ok ||
+        napi_set_named_property(env, result, "rgba", pixels) != napi_ok) {
+        napi_value undefined = nullptr;
+        (void)napi_get_undefined(env, &undefined);
+        return undefined;
+    }
+    std::copy(rgba.begin(), rgba.end(), static_cast<uint8_t *>(destination));
+    return result;
 }
 
 static napi_value Init(napi_env env, napi_value exports)

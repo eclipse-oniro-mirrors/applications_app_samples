@@ -738,6 +738,17 @@ async function testQueue() {
     quality: { operation: 1, filter: 0, frameRate: 0, bitrateMode: 0, keyFrame: 1,
       audioRate: 0, audioChannels: 0, audioBitrate: 1, remuxAllAudioTracks: true } };
   assert.equal(TranscodeQueueModel.validated([invalidRange, surfaceRange, allAudioWithoutAudio]).length, 0);
+  const gpuOverlay = { ...legacyItem, id: 'queue_7_5', options: [0, 2, 0, 2, 0, 0, 0, 0],
+    rotation: 1, watermarkText: 'AVCodec' };
+  assert.equal(TranscodeQueueModel.validated([gpuOverlay]).length, 1, 'OpenGL entries keep rotation and watermark');
+  assert.equal(TranscodeQueueModel.validated([{ ...gpuOverlay, id: 'queue_7_6', rotation: 4 }]).length, 0);
+  assert.equal(TranscodeQueueModel.validated([{ ...gpuOverlay, id: 'queue_7_7', options: [0, 0, 0, 2, 0, 0, 0, 0] }]).length, 0,
+    'Rotation and watermark require the OpenGL path');
+  const kept = new TranscodeQueueModel();
+  kept.add('/private/source.mp4', 'overlay.mp4', { ...options, modeIndex: 2 }, false, 0, 0, undefined, 1, 'AVCodec');
+  kept.update(kept.items[0].id, 'failed', 10);
+  assert.equal(kept.items[0].rotation, 1);
+  assert.equal(kept.items[0].watermarkText, 'AVCodec');
   const done = deferred();
   const entered = deferred();
   let started = 0;
@@ -2123,6 +2134,12 @@ async function testExecutionDirect() {
   files.set('/direct.mp4', { kind: 'file' });
   inspect = async () => status(); start = async () => status();
   const input = new TranscodeTaskSnapshot('direct', new TranscodeModel().request(0, 0));
+  const watermarked = new TranscodeModel().request(0, 0);
+  watermarked.watermark = { width: 2, height: 1, rgba: new ArrayBuffer(8) };
+  const kept = new TranscodeTaskSnapshot('direct', watermarked).request(7, 9);
+  assert.equal(kept.watermark.rgba.byteLength, 8, 'Task snapshot keeps watermark pixels');
+  assert.equal(kept.watermark.width, 2);
+  assert.equal(new TranscodeTaskSnapshot('direct', input.request(0, 0)).request(0, 0).watermark, undefined);
   const result = await controller.run(ui.getHostContext(), '/direct.mp4', 'direct', input, () => {}, () => {});
   assert.equal(result.status.state, 2);
   assert.equal(result.entry.configuration, 'direct');

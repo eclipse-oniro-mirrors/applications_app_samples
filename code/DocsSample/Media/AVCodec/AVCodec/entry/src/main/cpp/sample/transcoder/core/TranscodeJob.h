@@ -44,6 +44,10 @@ struct TranscodeOptions {
     bool surface = false;
     bool gpu = false;
     bool grayscale = false;
+    int32_t rotation = 0;
+    std::vector<uint8_t> watermarkRgba;
+    int32_t watermarkWidth = 0;
+    int32_t watermarkHeight = 0;
     int32_t resizeMode = 0;
     int32_t encoderCategory = 0;
     int32_t audioMode = 0;

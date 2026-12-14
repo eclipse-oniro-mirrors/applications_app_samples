@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { LocalizedText } from '../../common/LocalizedText';
 import { TranscodeModel } from '../../model/TranscodeModel';
 import { TranscodeGeometryModel, TranscodeGeometryPlan } from '../../model/TranscodeGeometryModel';
 import { TranscodePreviewController } from '../../controller/TranscodePreviewController';
@@ -60,6 +61,8 @@ export struct TranscodePreprocessPanel {
       Text($r('app.string.transcode_preview_position')).fontSize(13)
       Text((this.model.previewTimeMs() / 1000).toFixed(3) + ' s').fontSize(12).fontColor('#667085')
       Slider({ value: this.preview.position, min: 0, max: 100, step: 1 })
+        .accessibilityText(LocalizedText.format($r('app.string.transcode_preview_position_value'),
+          Math.round(this.preview.position).toString()))
         .enabled(!this.model.busy && !this.model.queueRunning)
         .onChange((value: number): void => { this.preview.position = value; })
       Button(this.model.previewing ? $r('app.string.transcode_preview_running') :

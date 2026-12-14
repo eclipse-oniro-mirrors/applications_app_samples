@@ -360,7 +360,8 @@ void TestCleanupFailureAfterValidation()
 AvCodecGraphics::EglWindowContext::~EglWindowContext() = default;
 TranscodeGpuProcessor::~TranscodeGpuProcessor() = default;
 
-bool TranscodeGpuProcessor::Initialize(OHNativeWindow *, int32_t, int32_t, int32_t, int32_t, int32_t, bool, int32_t)
+bool TranscodeGpuProcessor::Initialize(OHNativeWindow *, int32_t, int32_t, int32_t, int32_t, int32_t, bool, int32_t,
+    int32_t, const std::vector<uint8_t> &, int32_t, int32_t)
 {
     return false;
 }

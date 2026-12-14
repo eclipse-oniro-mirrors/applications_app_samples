@@ -148,7 +148,8 @@ bool TranscodeJob::ConnectSurface()
             gpu_ = std::make_unique<TranscodeGpuProcessor>();
             gpu_->SetWakeSignal(&wakeSignal_);
             if (!gpu_->Initialize(encoderWindow_, sourceWidth_, sourceHeight_, targetWidth_, targetHeight_,
-                options_.resizeMode, options_.grayscale, options_.scalingFilter)) {
+                options_.resizeMode, options_.grayscale, options_.scalingFilter, options_.rotation,
+                options_.watermarkRgba, options_.watermarkWidth, options_.watermarkHeight)) {
                 return Fail("Initialize SDR OpenGL transcode processing");
             }
         }
@@ -191,8 +192,16 @@ bool TranscodeJob::ReadSourceMetadata()
 bool TranscodeJob::ReadVideoProperties()
 {
     if (videoFormat_ == nullptr || !OH_AVFormat_GetIntValue(videoFormat_.get(), OH_MD_KEY_WIDTH, &sourceWidth_) ||
-        !OH_AVFormat_GetIntValue(videoFormat_.get(), OH_MD_KEY_HEIGHT, &sourceHeight_) ||
-        !TranscodeFrames::OutputSize(sourceWidth_, sourceHeight_,
+        !OH_AVFormat_GetIntValue(videoFormat_.get(), OH_MD_KEY_HEIGHT, &sourceHeight_)) {
+        return Fail("No supported video track or invalid video dimensions");
+    }
+    // 旋转四分之一圈或四分之三圈后，按交换过的宽高选择输出尺寸。
+    constexpr int32_t QUARTER_TURN_OUTPUT = 1;
+    constexpr int32_t THREE_QUARTER_TURN_OUTPUT = 3;
+    const bool swapped = options_.rotation == QUARTER_TURN_OUTPUT || options_.rotation == THREE_QUARTER_TURN_OUTPUT;
+    const int32_t frameWidth = swapped ? sourceHeight_ : sourceWidth_;
+    const int32_t frameHeight = swapped ? sourceWidth_ : sourceHeight_;
+    if (!TranscodeFrames::OutputSize(frameWidth, frameHeight,
             options_.surface && !options_.gpu ? 0 : options_.longEdge,
             static_cast<TranscodeFrames::ResizeMode>(options_.resizeMode), targetWidth_, targetHeight_)) {
         return Fail("No supported video track or invalid video dimensions");

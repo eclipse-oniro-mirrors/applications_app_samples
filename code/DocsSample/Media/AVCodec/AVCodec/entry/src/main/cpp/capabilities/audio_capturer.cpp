@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <cstring>
 #include <new>
 #include "audio_capturer.h"
 #include "sample_callback.h"
@@ -26,6 +28,26 @@
 AudioCapturer::~AudioCapturer()
 {
     (void)AudioCapturerRelease();
+}
+
+constexpr double SILENT_CAPTURE_PEAK = 0.0;
+
+// 采集器固定输出S16LE，按单次回调的最大绝对采样值换算0到1的峰值。
+static double MeasureCapturePeak(const void *buffer, int32_t bufferLen)
+{
+    constexpr int32_t silentSample = 0;
+    constexpr double fullScale = 32768.0;
+    const auto *bytes = static_cast<const uint8_t *>(buffer);
+    int32_t peak = silentSample;
+    for (int32_t offset = 0; offset + static_cast<int32_t>(sizeof(int16_t)) <= bufferLen;
+        offset += static_cast<int32_t>(sizeof(int16_t))) {
+        int16_t sample = 0;
+        if (memcpy(&sample, bytes + offset, sizeof(sample)) == nullptr) {
+            return SILENT_CAPTURE_PEAK;
+        }
+        peak = std::max(peak, std::abs(static_cast<int32_t>(sample)));
+    }
+    return static_cast<double>(peak) / fullScale;
 }
 
 static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userData, void *buffer, int32_t bufferLen)
@@ -49,7 +71,7 @@ static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userDat
     if (codecUserData->recordingAudioStats != nullptr) {
         codecUserData->recordingAudioStats->CaptureCallback(accepted ? bufferLen : 0,
             codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(),
-            RecorderClockUs() - startedAtUs, !accepted);
+            RecorderClockUs() - startedAtUs, !accepted, accepted ? MeasureCapturePeak(buffer, bufferLen) : SILENT_CAPTURE_PEAK);
     }
     if (!accepted) {
         if (codecUserData->failureDetails != nullptr) {

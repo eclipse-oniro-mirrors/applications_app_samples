@@ -386,6 +386,10 @@ Each stage displays call count, total, average, maximum and P95 over its latest 
 
 The report distinguishes video payload bytes, audio output bytes, actual file size and visible destination-pixel bytes written by the processor. Pixel bytes exclude padding and are not measured memory bandwidth. Surface video has no application CPU pixel copy, so that counter stays zero.
 
+#### Frame rotation and text watermark
+
+The OpenGL path can rotate the picture clockwise by 0°, 90°, 180° or 270° and add one line of text. Rotation applies to decoded frames. The output keeps the source rotation metadata, and a 90° or 270° rotation swaps the output dimensions. The page draws the text into an offscreen canvas and passes the bitmap to Native, which shows it in white at the lower right with partial transparency. Chinese text is supported, with up to 32 characters. Both settings are stored with queue items and are available only in OpenGL mode. The before/after preview image does not include rotation or the watermark.
+
 <a id="transcode-audio"></a>
 
 #### Audio selection and AAC conversion
@@ -520,6 +524,10 @@ Clean this Dump group requires confirmation and rescans the app-private director
 Playback and recording Dumps default to a per-file limit of 256 MiB or 30 seconds. On the diagnostics page, the size button cycles through 64 MiB, 256 MiB, and unlimited; the duration button cycles through 10 seconds, 30 seconds, and unlimited. The limits are independent, apply to the next session, and are restored on the next app launch. Elapsed time starts at the first write and includes pauses. Reaching either enabled limit stops further Dump writes without stopping playback or recording. Unlimited writing still has a storage guard: writers periodically query free space, recheck near the threshold, and try to retain 128 MiB. A failed space query or insufficient storage stops only Dump. Other processes can still consume storage concurrently, so write errors are handled separately. The current output thread writes before returning the codec Buffer, and no raw codec address is handed to an asynchronous writer. Playback settings have one decoded-frame Dump switch, enabled only in BufferMode and cleared when another output mode is selected. Direct Surface and NativeImage paths do not expose readable pixels. Vulkan requires the Surface chain and does not fall back to BufferMode.
 
 In Device Diagnostics → Dump Files, expand a recording session and select “Play bitstream” next to an `.h264` or `.h265` file. Playback uses the current decoder and output settings. If the SDK cannot create a media source, the sample reads the picture size from Annex B parameter sets and feeds access units to the decoder. It generates a 30 fps timeline for recording Dumps whose decode and presentation order agree. The stream must start at a random-access picture with complete parameter sets. [Annex B playback](entry/src/main/cpp/capabilities/AnnexBVideoStream.cpp)
+
+#### Frame capture
+
+More → Capture frame saves the current picture as a JPEG. It reads decoded pixels in Buffer output mode while playback is running. Direct Surface output has no application-readable pixels, so the action stays disabled. The request waits for the next frame for up to 2 seconds and then saves through the system document picker.
 
 <a id="page-decomposition"></a>
 
@@ -999,11 +1007,10 @@ The Native build enables these optional features by default.
 
 - `AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY` for playback frame-retention, speed, and thermal parameters.
 - `AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID` for reading temporal-layer IDs from encoded video output.
-- `AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM` for receiving system video decoder reclaim notifications in the player.
 
 When building with an older Native SDK that does not provide these APIs, disable them with `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` or `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`.
 
-The player calls `OH_VideoDecoder_RegisterReclaimCallback` directly. The default build requires the 26.1.0 declaration and library export in the Native SDK. To build with an older SDK that lacks this API, set `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`.
+The player calls `OH_VideoDecoder_RegisterReclaimCallback` directly. Both synchronous and asynchronous decoders register before `Prepare`. The build requires the 26.1.0 declaration in the Native SDK, and the system decoder library must export the interface.
 
 Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance as reclaimed, sets the playback failure flag, and wakes workers waiting on codec buffers. The release worker checks the failure flag on wakeup or after its 100 ms wait. It waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
 
@@ -1650,6 +1657,8 @@ Completed segments are independent MP4 files. A process kill can still leave the
 <a id="recorder-audio-storage"></a>
 
 #### Audio diagnostics and storage protection
+
+Capture level in the audio diagnostics shows the recent peak of captured S16LE samples as a percentage from 0 to 100. A value below 1% adds a hint that no audio input was detected, which helps check microphone permission or the input source. The level decays over a short interval and is not encoded or written to any file.
 
 The capture callback counts S16LE bytes and pending PCM, converting them to sample frames and milliseconds with the configured channel count and sample rate. It never writes reports or updates UI. Encoder input PTS comes from successfully submitted sample frames in microseconds and resets each session. Synchronous and asynchronous AAC output share muxer writes, timing, buffer return, and error handling.
 

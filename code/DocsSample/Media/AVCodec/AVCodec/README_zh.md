@@ -376,6 +376,10 @@ PQ/HLG、HDR10、HDR Vivid、BT.2020 10/12-bit 传递特性和 HEVC Main 10 重�
 
 报告分别记录视频编码字节、音频输出字节、实际文件大小和目标有效像素写入字节。像素字节不含 padding，不代表内存总线带宽；Surface 视频路径不做 CPU 像素复制，该项为零。
 
+#### 画面旋转与文字水印
+
+OpenGL处理路径可以按顺时针选择0°、90°、180°或270°旋转，并添加一行文字水印。旋转作用于解码后的画面，输出文件沿用源的旋转元数据；旋转90°或270°时，输出宽高按旋转后的画面计算。水印文字由页面在离屏画布上绘制成位图后交给Native，以白色半透明文字显示在右下角，支持中文，最多32个字符。两项设置随队列任务保存，只在OpenGL模式下可用。同帧预览图不包含旋转和水印。
+
 <a id="transcode-audio"></a>
 
 #### 音轨选择与 AAC 转码
@@ -521,7 +525,9 @@ PQ/HLG、HDR10、HDR Vivid、BT.2020 10/12-bit 传递特性和 HEVC Main 10 重�
 
 在“设备诊断 → Dump 文件”展开录制会话，对 `.h264` 或 `.h265` 文件点击“播放码流”。播放器沿用当前的解码和送显设置。系统无法创建媒体源时，播放器从 Annex B 参数集读取尺寸，按访问单元送入解码器。裸流没有容器时间戳，示例按 30 fps 生成播放时间线，适用于解码顺序与显示顺序一致的录制 Dump。文件须从带完整参数集的随机访问帧开始。 [Annex B 播放实现](entry/src/main/cpp/capabilities/AnnexBVideoStream.cpp)
 
-<a id="page-decomposition"></a>
+#### 播放截图
+
+在
 
 #### 页面与控制器拆分
 
@@ -1040,11 +1046,10 @@ Native 构建默认开启以下可选能力。
 
 - `AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY`：仅作用于 `player`，编译智能流畅解码的帧保留模式、倍速参数和温控参数下发能力。支持该能力的视频在 X1 时使用 FULL；切换到 X2/X3 时，无论是否包含音频轨，都下发 ADAPTIVE 和目标倍速；恢复 X1 时切回 FULL。
 - `AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID`：仅作用于 `recorder`，从视频编码输出 Buffer 的参数中读取时域层级 ID。
-- `AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM` 用于播放器接收系统的视频解码器回收通知。
 
 如需使用不包含相应接口的旧版 Native SDK 构建，可在 CMake 参数中分别设置 `-DAVCODEC_SAMPLE_ENABLE_SMART_FLUENCY=OFF` 或 `-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID=OFF`。
 
-播放器直接调用 `OH_VideoDecoder_RegisterReclaimCallback`。默认构建要求 Native SDK 具备 26.1.0 引入的接口声明，且解码库导出该接口。使用缺少该接口的旧版 SDK 构建时，可在 CMake 参数中设置 `-DAVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM=OFF`。
+播放器直接调用`OH_VideoDecoder_RegisterReclaimCallback`，同步和异步解码器都在`Prepare`前注册。构建要求 Native SDK 具备26.1.0引入的接口声明，系统解码库也需要导出该接口。
 
 同步和异步解码器都在 `Prepare` 前注册。回调标记当前实例和播放失败状态，停止继续送流，并唤醒等待解码 Buffer 的线程。收尾线程在被唤醒或 100 毫秒等待到期后检查失败状态，等在途解码操作退出后直接调用 `OH_VideoDecoder_Destroy`。原实例的 Buffer 随实例回收。重试时创建新实例，重新配置和注册。SDK 返回的错误码按各接口原有的失败路径处理，包括 `AV_ERR_RECLAIM`（13）。回调触发收尾时，可在播放报告中查看 `video.decoder.reclaim`。
 
@@ -1788,7 +1793,7 @@ Native释放Muxer并关闭输出fd后，`RecordingSessionController`为每段主
 
 #### 音频诊断与存储保护
 
-录制诊断新增音频部分，和视频统计放在同一份快照里。采集回调只累计字节数和缓存长度，按 S16LE、实际配置的声道数换算样本帧及待编码时长；不会在回调里写报告或操作界面。编码输入 PTS 按已成功提交的样本帧生成，单位为微秒，每次初始化重新从零开始。同步和异步 AAC 输出共用同一段封装、计时、归还逻辑，避免一条路径漏记副容器写入或漏还 Buffer。
+音频诊断中的采集回调只累计字节数和缓存长度，按 S16LE、实际配置的声道数换算样本帧及待编码时长；不会在回调里写报告或操作界面。编码输入 PTS 按已成功提交的样本帧生成，单位为微秒，每次初始化重新从零开始。同步和异步 AAC 输出共用同一段封装、计时、归还逻辑，避免一条路径漏记副容器写入或漏还 Buffer。
 
 | 音频指标 | 使用边界 |
 |---|---|

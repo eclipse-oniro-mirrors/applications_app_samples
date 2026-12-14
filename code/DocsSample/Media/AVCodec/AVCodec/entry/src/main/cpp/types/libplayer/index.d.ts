@@ -284,6 +284,19 @@ export interface NativeSeekPreview {
 export const fetchSeekPreview: (fd: number, offset: number, length: number, timeUs: number,
   width: number, height: number) => Promise<NativeSeekPreview | undefined>
 
+/** 解码输出帧的RGBA数据，宽高为零表示当前送显模式没有可读像素。 */
+export interface NativeFrameCapture {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+/** 请求视频输出线程保存下一帧，随后通过getFrameCapture取走结果。 */
+export const requestFrameCapture: () => void
+
+/** 取走已保存的帧；尚未收到帧时返回undefined。 */
+export const getFrameCapture: () => NativeFrameCapture | undefined
+
 /** 返回系统公布的编解码能力；该查询不会创建编解码器实例。 */
 export interface DeviceCodecCapabilityRange {
   min: number;

@@ -71,7 +71,6 @@ foreach(INDEX RANGE ${LAST})
 endforeach()
 
 target_compile_definitions(VideoEncoderBufferTest PRIVATE AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
-target_compile_definitions(VideoDecoderTrackFormatTest PRIVATE AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM)
 
 add_test(NAME NativeCheckNegative COMMAND NativeCheckTest --fail-check)
 set_tests_properties(NativeCheckNegative PROPERTIES WILL_FAIL TRUE TIMEOUT 10)
