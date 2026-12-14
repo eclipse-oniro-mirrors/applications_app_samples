@@ -23,6 +23,10 @@ const RESULT_SUCCESS: number = 0;
 struct VoipPlaybackTest {
   @State runningResult: string = '暂无运行结果';
 
+  aboutToDisappear(): void {
+    voipAudio.releaseVoip();
+  }
+
   private showTip(title: string, message: string): void {
     this.getUIContext().showAlertDialog({
       title: title,
