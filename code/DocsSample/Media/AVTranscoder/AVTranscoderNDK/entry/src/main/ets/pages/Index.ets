@@ -14,7 +14,7 @@
  */
 
 import testNapi from 'libentry.so';
-import fs from '@ohos.file.fs';
+import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import resourceManager from '@ohos.resourceManager';
 
@@ -25,12 +25,12 @@ struct Index {
   @State progress: number = 0;
   private context: Context | undefined = this.getUIContext().getHostContext();
   private src: resourceManager.RawFileDescriptor | undefined = undefined;
-  private dst: fs.File | undefined = undefined;
+  private dst: fileIo.File | undefined = undefined;
 
   getFileFd(fileName: string) {
     let pathName = getContext().filesDir + '/' + fileName;
     console.log('pathName is ' + pathName)
-    let file: fs.File = fs.openSync(pathName, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+    let file: fileIo.File = fileIo.openSync(pathName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
     return file;
   }
 
@@ -54,10 +54,10 @@ struct Index {
   aboutToDisappear(): void {
     testNapi.AvTranscoderNdkRelease(); // 释放转码实例。
     if (this.src) {
-      fs.closeSync(this.src.fd);
+      fileIo.closeSync(this.src.fd);
     }
     if (this.dst) {
-      fs.closeSync(this.dst.fd);
+      fileIo.closeSync(this.dst.fd);
     }
   }
 
