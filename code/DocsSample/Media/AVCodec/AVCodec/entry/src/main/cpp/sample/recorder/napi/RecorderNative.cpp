@@ -403,6 +403,7 @@ bool SetAudioStats(napi_env env, napi_value object, const RecorderAudioInfo &sta
         SetStatNumber(env, audio, "peakPendingPcmBytes", stats.peakPendingPcmBytes) &&
         SetStatNumber(env, audio, "captureCapacityBytes", stats.captureCapacityBytes) &&
         SetStatNumber(env, audio, "captureOverflows", stats.captureOverflows) &&
+        SetStatNumber(env, audio, "capturePeak", stats.capturePeak) &&
         SetTiming(env, audio, "captureCallback", stats.captureCallback) &&
         SetStatNumber(env, audio, "outputFrames", stats.outputFrames) &&
         SetStatNumber(env, audio, "outputBytes", stats.outputBytes) &&

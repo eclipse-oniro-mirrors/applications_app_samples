@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { LocalizedText } from '../../common/LocalizedText';
+
 export enum PlayerSettingsOption {
   DECODER_TYPE,
   RUN_MODE,
@@ -139,6 +141,7 @@ export struct PlayerSettingsPanel {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
       Toggle({ type: ToggleType.Switch, isOn: this.dumpEnabled && this.dumpAvailable })
+        .accessibilityText($r('app.string.setting_dump'))
         .enabled(this.dumpAvailable)
         .onChange((isOn: boolean): void => this.onDumpChanged(isOn))
     }
@@ -165,6 +168,7 @@ export struct PlayerSettingsPanel {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
       Toggle({ type: ToggleType.Switch, isOn: $$.checked })
+        .accessibilityText($$.title)
         .enabled($$.available)
         .onChange($$.onChanged)
     }
@@ -201,6 +205,8 @@ export struct PlayerSettingsPanel {
             }
             .width('100%')
             Slider({ value: this.volumePercent, min: 0, max: 100, step: 1 })
+              .accessibilityText(LocalizedText.format($r('app.string.setting_audio_volume_value'),
+                Math.round(this.volumePercent).toString()))
               .width('100%')
               .blockColor('#0A59F7')
               .selectedColor('#5DA9FF')

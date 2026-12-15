@@ -61,6 +61,7 @@ export struct PlayerQueueSheet {
             .fontSize('15fp')
             .layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.autoRecoveryEnabled })
+            .accessibilityText($r('app.string.playback_auto_recovery'))
             .onChange((enabled: boolean) => this.onRecoveryChanged(enabled))
         }
         .width('100%')

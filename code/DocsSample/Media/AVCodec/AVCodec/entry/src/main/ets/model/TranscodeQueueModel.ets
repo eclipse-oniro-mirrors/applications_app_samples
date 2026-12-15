@@ -30,6 +30,7 @@ export interface TranscodeQueueItem {
   id: string; uri: string; title: string; options?: number[]; settings?: TranscodeQueueSettings; grayscale: boolean;
   state: string; progress: number; resultPath: string;
   startTimeMs?: number; endTimeMs?: number;
+  rotation?: number; watermarkText?: string;
   quality?: TranscodeQualitySnapshot;
 }
 
@@ -50,6 +51,9 @@ export class TranscodeQueueModel {
         !/^queue_[0-9]+_[0-9]+$/.test(item.id) || seen.has(item.id) ||
         typeof item.uri !== 'string' || item.uri.length === 0 || item.uri.length > 8192 ||
         typeof item.title !== 'string' || item.title.length > 1024 || typeof item.grayscale !== 'boolean' ||
+        (item.rotation !== undefined && (!Number.isInteger(item.rotation) || item.rotation < 0 || item.rotation > 3)) ||
+        (item.watermarkText !== undefined &&
+          (typeof item.watermarkText !== 'string' || item.watermarkText.length > 32)) ||
         typeof item.resultPath !== 'string' || item.resultPath.length > 8192 ||
         !Array.isArray(item.options) || (item.options.length !== 7 && item.options.length !== 8) ||
         !item.options.every((option: number): boolean => Number.isInteger(option) && option >= 0) ||
@@ -57,6 +61,8 @@ export class TranscodeQueueModel {
         item.options[4] > 2 || item.options[5] > 2 || item.options[6] > 2147483647 ||
         (item.options.length === 8 && item.options[7] > 2) ||
         (item.options[1] === 2 && (item.quality?.filter ?? 0) > 1) ||
+        ((item.rotation ?? 0) !== 0 && item.options[1] !== 2) ||
+        ((item.watermarkText ?? '').length > 0 && item.options[1] !== 2) ||
         (item.options[1] === 1 && (item.options[2] !== 0 || item.grayscale || (item.options[7] ?? 0) !== 0 ||
           (item.quality?.filter ?? 0) !== 0)) ||
         !['waiting', 'running', 'completed', 'failed', 'cancelled', 'interrupted', 'publication_pending']
@@ -81,7 +87,9 @@ export class TranscodeQueueModel {
       resultPath: item.resultPath,
       startTimeMs: item.startTimeMs,
       endTimeMs: item.endTimeMs,
-      quality: TranscodeQueueModel.copyQuality(item.quality)
+      quality: TranscodeQueueModel.copyQuality(item.quality),
+      rotation: item.rotation,
+      watermarkText: item.watermarkText
     }));
   }
 
@@ -157,7 +165,8 @@ export class TranscodeQueueModel {
   }
 
   add(uri: string, title: string, settings: TranscodeQueueSettings, grayscale: boolean, startTimeMs: number = 0,
-    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot): boolean {
+    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot, rotation: number = 0,
+    watermarkText: string = ''): boolean {
     if (this.remainingCapacity() === 0) { return false; }
     const timestamp: number = Date.now();
     let id: string = this.nextId(timestamp);
@@ -175,6 +184,8 @@ export class TranscodeQueueModel {
       resultPath: '',
       startTimeMs: startTimeMs,
       endTimeMs: endTimeMs,
+      rotation: rotation,
+      watermarkText: watermarkText,
       quality: TranscodeQueueModel.copyQuality(quality)
     }]);
     return true;
@@ -196,7 +207,10 @@ export class TranscodeQueueModel {
         progress: progress,
         resultPath: resultPath,
         startTimeMs: item.startTimeMs,
-        endTimeMs: item.endTimeMs, quality: item.quality
+        endTimeMs: item.endTimeMs,
+        quality: item.quality,
+        rotation: item.rotation,
+        watermarkText: item.watermarkText
       }));
   }
   reassociate(id: string, uri: string, title: string): void {
@@ -209,7 +223,9 @@ export class TranscodeQueueModel {
       settings: TranscodeQueueModel.settings(item),
       grayscale: item.grayscale,
       state: 'waiting', progress: 0, resultPath: '', startTimeMs: item.startTimeMs, endTimeMs: item.endTimeMs,
-      quality: item.quality
+      quality: item.quality,
+      rotation: item.rotation,
+      watermarkText: item.watermarkText
     }));
   }
   next(): TranscodeQueueItem | undefined {

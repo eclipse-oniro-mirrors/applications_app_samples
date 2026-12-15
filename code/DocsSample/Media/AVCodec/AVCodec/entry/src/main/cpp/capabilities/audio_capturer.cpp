@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <cstring>
 #include <new>
 #include "audio_capturer.h"
 #include "sample_callback.h"
@@ -26,6 +28,32 @@
 AudioCapturer::~AudioCapturer()
 {
     (void)AudioCapturerRelease();
+}
+
+constexpr double SILENT_CAPTURE_PEAK = 0.0;
+constexpr uint32_t BITS_PER_BYTE = 8;
+
+// S16LE低字节在前，逐字节还原采样，避免对未对齐地址做类型转换。
+static int16_t ReadLeSample(const uint8_t *bytes)
+{
+    const uint16_t value = static_cast<uint16_t>(bytes[0]) |
+        static_cast<uint16_t>(static_cast<uint16_t>(bytes[1]) << BITS_PER_BYTE);
+    return static_cast<int16_t>(value);
+}
+
+// 采集器固定输出S16LE，按单次回调的最大绝对采样值换算0到1的峰值。
+static double MeasureCapturePeak(const void *buffer, int32_t bufferLen)
+{
+    constexpr int32_t silentSample = 0;
+    constexpr double fullScale = 32768.0;
+    const auto *bytes = static_cast<const uint8_t *>(buffer);
+    int32_t peak = silentSample;
+    for (int32_t offset = 0; offset + static_cast<int32_t>(sizeof(int16_t)) <= bufferLen;
+        offset += static_cast<int32_t>(sizeof(int16_t))) {
+        const int16_t sample = ReadLeSample(bytes + offset);
+        peak = std::max(peak, std::abs(static_cast<int32_t>(sample)));
+    }
+    return static_cast<double>(peak) / fullScale;
 }
 
 static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userData, void *buffer, int32_t bufferLen)
@@ -48,8 +76,8 @@ static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userDat
     const bool accepted = codecUserData->WriteCache(buffer, bufferLen);
     if (codecUserData->recordingAudioStats != nullptr) {
         codecUserData->recordingAudioStats->CaptureCallback(accepted ? bufferLen : 0,
-            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(),
-            RecorderClockUs() - startedAtUs, !accepted);
+            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(), RecorderClockUs() - startedAtUs,
+            !accepted, accepted ? MeasureCapturePeak(buffer, bufferLen) : SILENT_CAPTURE_PEAK);
     }
     if (!accepted) {
         if (codecUserData->failureDetails != nullptr) {

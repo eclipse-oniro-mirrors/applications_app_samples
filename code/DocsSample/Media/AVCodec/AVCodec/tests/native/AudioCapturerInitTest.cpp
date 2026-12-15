@@ -141,6 +141,7 @@ void TestCaptureBackpressure()
     context.capturePaused = false;
     callback(&g_capturer, &context, input.data(), input.size());
     Require(context.CaptureSize() == capacity && !context.hasError, "Fixed capacity accepts its last byte");
+    Require(stats.Snapshot().capturePeak > 0, "Capture level reflects the received PCM samples");
     Require(context.ReadCache(output.data(), output.size()) && output == input, "Capture preserves PCM byte order");
     callback(&g_capturer, &context, input.data(), input.size());
     callback(&g_capturer, &context, input.data(), 1);

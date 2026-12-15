@@ -306,6 +306,16 @@ node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电
 
 每个Host或Native测试默认限时60秒，单项Native编译180秒，CodeLinter 300秒，HAP构建600秒。可用`--test-timeout-ms`、`--compile-timeout-ms`、`--lint-timeout-ms`和`--build-timeout-ms`传入正整数毫秒值。阶段和测试日志保存在`.validation/logs/`，失败信息包含名称、退出码或超时原因及日志路径。WSL内同时使用系统`timeout`终止超时命令，外层再清理启动进程；CTest每项默认限时60秒，可用`-DAVCODEC_TEST_TIMEOUT_SECONDS=120`调整。
 
+### 裸流解析器的变异输入回归
+
+`ElementaryStreamMutationTest`用固定随机种子对H.264、H.265、MPEG-2和MPEG-4 Part 2四类裸流做截断、翻转、替换、插入和片段复制，每类400个输入。每个输入都要求解析器返回失败，或者索引可完整读取。固定种子让失败可以按轮次重现。
+
+```powershell
+node scripts/verify.mjs --only native --sdk "<SDK版本目录>" --wsl-distro Ubuntu-22.04 --cxx "<C++编译器可执行文件的路径>" --native-build debug --sanitizer address --native-test ElementaryStreamMutationTest
+```
+
+把`address`换成`undefined`可以在未定义行为检测下运行同一批输入。
+
 ## 检查范围
 
 录制生命周期回归还覆盖保存面板的交互关闭：关闭按钮、手势或返回触发同一取消方法，在能力查询、会话登记和初始化等待期间关闭均不再跳转，完成清理后可重试。相机控制器在stop或release开始后拒绝新的prepare，既有准备仍等结束后释放；录制页结束或隐藏后，迟到的onLoad、准备成功和准备失败都不再改动页面。Host使用可控替身验证这些时序，面板交互与相机链路的设备回归结果为Pass。

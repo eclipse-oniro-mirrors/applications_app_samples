@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { LocalizedText } from '../common/LocalizedText';
 import { formatMediaTime } from '../model/PlaybackInfoModel';
 import { PlaybackViewModel } from '../viewmodel/PlaybackViewModel';
 
@@ -75,6 +76,13 @@ export struct PlaybackProgressPanel {
     }
   }
 
+  private progressPercent(): number {
+    const position: number = this.model.isSeeking ? this.model.seekPreviewUs : this.model.positionUs;
+    const duration: number = Math.max(this.model.durationUs, 1);
+    const percentScale: number = 100;
+    return Math.round(Math.min(Math.max(position / duration, 0), 1) * percentScale);
+  }
+
   build() {
     Column() {
       Row({ space: '8vp' }) {
@@ -106,6 +114,8 @@ export struct PlaybackProgressPanel {
             style: SliderStyle.OutSet
           })
             .width('100%').height('28vp').blockColor(Color.White).trackColor('#667080')
+            .accessibilityText(LocalizedText.format($r('app.string.playback_progress_value'),
+              this.progressPercent().toString()))
             .selectedColor('#5DA9FF').showTips(false).enabled(this.seekEnabled).onChange(this.onProgressChange)
         }
         .layoutWeight(1).height('36vp').padding({ left: '6vp', right: '6vp' })

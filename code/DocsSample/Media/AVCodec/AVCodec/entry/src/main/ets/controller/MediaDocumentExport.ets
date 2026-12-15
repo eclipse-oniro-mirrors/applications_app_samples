@@ -67,9 +67,9 @@ export class MediaDocumentExport {
     return closed;
   }
 
-  private static async writeEmptyTarget(fd: number, content: string): Promise<void> {
+  private static async writeTarget(fd: number, write: () => Promise<void>): Promise<void> {
     try {
-      await MediaFileWriter.writeAll(fd, content);
+      await write();
       await fileIo.fsync(fd);
     } catch (error) {
       try {
@@ -84,5 +84,46 @@ export class MediaDocumentExport {
       }
       throw error as Error;
     }
+  }
+
+  private static async writeEmptyTarget(fd: number, content: string): Promise<void> {
+    await MediaDocumentExport.writeTarget(fd, async (): Promise<void> => {
+      await MediaFileWriter.writeAll(fd, content);
+    });
+  }
+
+  private static async writeAllBytes(fd: number, content: ArrayBuffer): Promise<void> {
+    await MediaDocumentExport.writeTarget(fd, async (): Promise<void> => {
+      const bytes: Uint8Array = new Uint8Array(content);
+      let written: number = 0;
+      while (written < bytes.length) {
+        const count: number = await fileIo.write(fd, bytes.slice(written).buffer);
+        if (count <= 0) {
+          throw new Error('Short image write');
+        }
+        written += count;
+      }
+    });
+  }
+
+  static async writeBytes(destination: string, content: ArrayBuffer): Promise<boolean> {
+    if (MediaFileActivity.isCleanupUnconfirmed()) {
+      throw new Error(LocalizedText.get($r('app.string.transcode_close_unconfirmed')));
+    }
+    MediaDocumentExport.claimDestination(destination);
+    let target: fileIo.File | undefined;
+    let closed: boolean = false;
+    try {
+      target = await fileIo.open(destination, fileIo.OpenMode.WRITE_ONLY);
+      await MediaDocumentExport.checkDestination(target);
+      await MediaDocumentExport.writeAllBytes(target.fd, content);
+    } finally {
+      try {
+        closed = await TranscodeFileCloser.close(target, 'document.export.close');
+      } finally {
+        MediaDocumentExport.releaseDestination(destination);
+      }
+    }
+    return closed;
   }
 }

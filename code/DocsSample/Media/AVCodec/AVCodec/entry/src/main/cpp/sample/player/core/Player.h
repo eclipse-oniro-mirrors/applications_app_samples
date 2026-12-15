@@ -110,6 +110,9 @@ struct MediaInfo {
 
 class Player {
 public:
+    // 请求后由视频输出线程在下一帧可读时转换并保存一帧RGBA，页面通过TakeFrameCapture取走。
+    void RequestFrameCapture();
+    bool TakeFrameCapture(std::vector<uint8_t> &rgba, int32_t &width, int32_t &height);
     Player() = default;
     // 传入的工厂在控制线程上执行，返回负责本次收尾的线程。
     explicit Player(std::thread (*releaseThreadFactory)(std::function<void()>))
@@ -199,6 +202,7 @@ private:
     int32_t CreateVideoDecoderForType(int32_t decoderType);
     int64_t GetCurrentTime();
     void DumpOutput(CodecBufferInfo &bufferInfo);
+    void CaptureRequestedFrame(CodecBufferInfo &bufferInfo);
     bool CheckDumpLimit(uint64_t frameBytes);
     void WriteDumpLayout(OH_AVPixelFormat format);
     void WriteOutputFileWithStrideYUV420P(uint8_t *bufferAddr);
@@ -265,6 +269,12 @@ private:
     std::chrono::steady_clock::time_point dumpStarted_;
     DumpSession dumpSession_;
     uint64_t dumpLayoutKey_ = 0;
+    std::atomic<bool> frameCaptureRequested_ { false };
+    std::mutex frameCaptureMutex_;
+    std::vector<uint8_t> capturedRgba_;
+    int32_t capturedWidth_ = 0;
+    int32_t capturedHeight_ = 0;
+    bool frameCaptured_ = false;
     std::unique_ptr<VideoDecoder> videoDecoder_ = nullptr;
     std::shared_ptr<AudioDecoder> audioDecoder_ = nullptr;
     std::unique_ptr<Demuxer> demuxer_ = nullptr;

@@ -71,16 +71,32 @@ async function testAudioDialogOwnership() {
 }
 
 function subtitleFixture() {
-  const f = { stats: 0, reads: 0, parses: 0, stat: async () => ({ size: 10 }), read: async () => 'subtitle' };
+  const f = { stats: 0, reads: 0, parses: 0, opens: 0, closes: 0, encoding: '', stat: async () => ({ size: 10 }),
+    read: async () => 'subtitle' };
   class Timeline { setCues(cues) { this.cues = cues; } textAt() { return ''; } }
   const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
-    '@kit.CoreFileKit': { fileIo: { stat() { f.stats++; return f.stat(); },
-      readText() { f.reads++; return f.read(); } } },
+    '@kit.ArkTS': { util: { TextDecoder: { create(encoding) { f.encoding = encoding;
+      return { decodeWithStream: () => 'subtitle' }; } } } },
+    '@kit.BasicServicesKit': {},
+    '@kit.CoreFileKit': { fileIo: { OpenMode: { READ_ONLY: 0 }, open() { f.opens++; return { fd: 7 }; },
+      stat() { f.stats++; return f.stat(); }, read() { f.reads++; return f.read(); } } },
+    './TranscodeFileCloser': { TranscodeFileCloser: { close: async () => { f.closes++; return true; } } },
     '../model/SubtitleModel': { SubtitleTimeline: Timeline, parseSubtitle() {
       f.parses++; return [{ startUs: 0, endUs: 100, text: 'subtitle' }];
     } }
   });
   f.controller = new PlaybackSubtitleController(); return f;
+}
+async function testSubtitleReadArguments() {
+  const f = subtitleFixture();
+  check(await f.controller.load('a.srt'), 'a.srt', 'A readable subtitle loads');
+  check(f.encoding, 'utf-8', 'Subtitle bytes are decoded as UTF-8');
+  f.read = async () => { throw { code: 13900002, message: 'No such file or directory' }; };
+  let message = '';
+  try { await f.controller.load('b.srt'); } catch (error) { message = error.message; }
+  check(message, 'Unable to read subtitle: 13900002: No such file or directory',
+    'A failed read reports the stage, code and message');
+  check(f.closes, 2, 'The subtitle file is closed after a successful read and after a failed read');
 }
 async function testSubtitleCancellation() {
   for (const stage of ['stat', 'read']) {
@@ -362,7 +378,8 @@ async function testFailedElementarySeekPreview() {
   check(fixture.closedFiles, [SEEK_PREVIEW_FILE], 'The failed preview still closes its file');
 }
 
-const cases = { audioDialog: testAudioDialogOwnership, subtitleCancellation: testSubtitleCancellation,
+const cases = { audioDialog: testAudioDialogOwnership, subtitleReadArguments: testSubtitleReadArguments,
+  subtitleCancellation: testSubtitleCancellation,
   sessionCleanup: testSessionCleanup, historySnapshots: testHistorySnapshots,
   historyCompletion: testHistoryCompletionRetention, queueSnapshots: testQueueSnapshots,
   seekPreviewCancellation: testSeekPreviewCancellation, elementarySeekPreview: testElementarySeekPreview,

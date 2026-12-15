@@ -42,5 +42,7 @@ public:
     static napi_value OnThermalLevelRecovered(napi_env env, napi_callback_info info);
     static napi_value SetBackgroundPlaybackEnabled(napi_env env, napi_callback_info info);
     static napi_value SetAppBackground(napi_env env, napi_callback_info info);
+    static napi_value RequestFrameCapture(napi_env env, napi_callback_info info);
+    static napi_value GetFrameCapture(napi_env env, napi_callback_info info);
 };
 #endif

@@ -25,6 +25,7 @@ struct RecorderAudioInfo {
     uint64_t peakPendingPcmBytes = 0;
     uint64_t captureCapacityBytes = 0;
     uint64_t captureOverflows = 0;
+    double capturePeak = 0;
     StageTimingInfo captureCallback;
     uint64_t outputFrames = 0;
     uint64_t outputBytes = 0;
@@ -55,6 +56,7 @@ public:
         channels_ = channels;
         captureTiming_ = {};
         capturedBytes_ = 0;
+        info_.capturePeak = 0;
         stopped_ = false;
         metrics_.Start(RecorderClockUs());
     }
@@ -70,12 +72,15 @@ public:
             sampleRate_ / channels_ / sizeof(int16_t);
     }
 
-    void CaptureCallback(int32_t bytes, size_t pending, size_t capacity, int64_t elapsedUs, bool overflow)
+    // peak为本次回调的采样峰值，按回调次数衰减，页面读到的是最近一段时间的电平。
+    void CaptureCallback(int32_t bytes, size_t pending, size_t capacity, int64_t elapsedUs, bool overflow,
+        double peak)
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (stopped_ || sampleRate_ <= 0 || channels_ <= 0) {
             return;
         }
+        info_.capturePeak = std::max(peak, info_.capturePeak * capturePeakDecay);
         capturedBytes_ += std::max(0, bytes);
         info_.capturedFrames = capturedBytes_ / channels_ / sizeof(int16_t);
         info_.pendingPcmMs = static_cast<double>(pending) * millisecondsPerSecond /
@@ -136,6 +141,7 @@ public:
 
 private:
     static constexpr double millisecondsPerSecond = 1000.0;
+    static constexpr double capturePeakDecay = 0.85;
     mutable std::mutex mutex_;
     RecorderAudioInfo info_;
     RecorderStreamMetrics metrics_;

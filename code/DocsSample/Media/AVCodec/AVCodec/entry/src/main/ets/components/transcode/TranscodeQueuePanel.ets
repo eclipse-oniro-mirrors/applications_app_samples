@@ -86,6 +86,7 @@ export struct TranscodeQueuePanel {
       Row() {
         Text($r('app.string.transcode_queue_stop_failure')).layoutWeight(1).fontSize(13)
         Toggle({ type: ToggleType.Switch, isOn: this.queue.stopOnFailure })
+          .accessibilityText($r('app.string.transcode_queue_stop_failure'))
           .enabled(this.queueReady)
           .onChange((value: boolean): void => this.onChange((queue: TranscodeQueueModel): void => {
             queue.stopOnFailure = value;

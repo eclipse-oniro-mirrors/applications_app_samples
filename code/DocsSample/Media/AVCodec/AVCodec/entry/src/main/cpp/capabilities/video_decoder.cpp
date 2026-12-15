@@ -210,13 +210,9 @@ int32_t VideoDecoder::SetCallback(CodecUserData *codecUserData)
 
 int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
 {
-#ifdef AVCODEC_SAMPLE_ENABLE_DECODER_RECLAIM
     const int32_t ret = OH_VideoDecoder_RegisterReclaimCallback(decoder_, SampleCallback::OnReclaim, codecUserData);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret, "Register decoder reclaim callback failed, ret: %{public}d", ret);
     AVCODEC_SAMPLE_LOGI("Video decoder reclaim callback registered");
-#else
-    (void)codecUserData;
-#endif
     return AV_ERR_OK;
 }
 
