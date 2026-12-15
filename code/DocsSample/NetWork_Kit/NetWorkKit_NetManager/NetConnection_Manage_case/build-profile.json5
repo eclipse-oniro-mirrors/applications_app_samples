@@ -19,9 +19,9 @@
       {
         "name": "default",
         "signingConfig": "default",
-        "compileSdkVersion": 23,
-        "targetSdkVersion": 23,
-        "compatibleSdkVersion": 23,
+        "compileSdkVersion": "26.0.1",
+        "targetSdkVersion": "26.0.1",
+        "compatibleSdkVersion": "26.0.1",
         "runtimeOS": "OpenHarmony"
       }
     ],
