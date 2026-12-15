@@ -179,7 +179,7 @@
     { "name": "state_invalid_2", "value": "非法状态2" },
     { "name": "state_invalid_3", "value": "非法状态3" },
     { "name": "state_invalid_4", "value": "非法状态4" },
-    { "name": "input_file_path", "value": "请输入文件路径" },
+    { "name": "input_file_path", "value": "请输入包含同步根路径的完整文件路径" },
     { "name": "add_row", "value": "+ 添加行" },
     { "name": "submit", "value": "提交" },
 
