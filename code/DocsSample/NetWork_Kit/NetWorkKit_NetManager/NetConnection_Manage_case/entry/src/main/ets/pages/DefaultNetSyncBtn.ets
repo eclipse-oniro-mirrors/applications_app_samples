@@ -18,7 +18,7 @@
 import { connection } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 // [StartExclude NetConnection_manage_case_default_net_sync]
-import { BusinessError } from "@kit.BasicServicesKit";
+import { BusinessError } from '@kit.BasicServicesKit';
 
 const BUTTON_HEIGHT = 50; // 按钮的高度
 const BUTTON_FONT_SIZE = 20; // 按钮的字体大小
@@ -84,9 +84,8 @@ export default struct DefaultNetSyncBtn {
       }
     } catch (err) { 
       let error = err as BusinessError; 
-      hilog.error(0x0000, "testTag", getDefaultNetSync/getNetCapabilitiesSync error: code: ${error.code}, message: ${error.message}); 
+      hilog.error(0x0000, "testTag", getDefaultNetSync/getNetCapabilitiesSync error: code: ${error.code}, message: ${error.message});
     }
-
     // [End NetConnection_manage_case_default_net_sync]
   }
 }
