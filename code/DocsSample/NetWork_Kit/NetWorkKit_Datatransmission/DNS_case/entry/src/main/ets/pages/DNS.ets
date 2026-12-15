@@ -16,6 +16,7 @@
 // [Start Get_Ip_Address_Import]
 import { connection } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BusinessError } from "@kit.BasicServicesKit";
 // [End Get_Ip_Address_Import]
 import { ComponentId } from '../common/CommonConstant';
 
