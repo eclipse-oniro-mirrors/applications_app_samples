@@ -36,9 +36,9 @@ function convertEccAsyKeySync() {
     }
   } catch (err) {
     let e: BusinessError = err as BusinessError;
-    console.error(`get key pair failed: errCode: ${e.code}, message: ${e.message}`);
+    console.error(`convertKeySync failed: errCode: ${e.code}, message: ${e.message}`);
     // [StartExclude bin_convert_ecc_keypair_sync]
-    throw new Error(`get key pair failed: errCode: ${e.code}, message: ${e.message}`);
+    throw new Error(`convertKeySync failed: errCode: ${e.code}, message: ${e.message}`);
     // [EndExclude bin_convert_ecc_keypair_sync]
   }
 }
