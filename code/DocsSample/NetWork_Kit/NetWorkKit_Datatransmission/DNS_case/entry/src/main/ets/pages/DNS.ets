@@ -18,7 +18,7 @@ import { connection } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 // [End Get_Ip_Address_Import]
 import { ComponentId } from '../common/CommonConstant';
-import { BusinessError } from "@kit.BasicServicesKit";
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Entry
 @Component
