@@ -20,7 +20,7 @@ export enum ThemeMode {
 }
 
 export class ResourceTheme {
-  public themeMode: ThemeMode = ThemeMode.mode1;
+  themeMode: ThemeMode = ThemeMode.mode1;
   public fontColor: ResourceColor = this.getColor();
 
   setThemeMode(mode: ThemeMode) {
