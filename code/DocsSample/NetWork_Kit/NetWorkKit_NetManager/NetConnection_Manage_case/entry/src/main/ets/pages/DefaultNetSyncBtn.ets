@@ -18,6 +18,7 @@
 import { connection } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 // [StartExclude NetConnection_manage_case_default_net_sync]
+import { BusinessError } from "@kit.BasicServicesKit";
 
 const BUTTON_HEIGHT = 50; // 按钮的高度
 const BUTTON_FONT_SIZE = 20; // 按钮的字体大小
