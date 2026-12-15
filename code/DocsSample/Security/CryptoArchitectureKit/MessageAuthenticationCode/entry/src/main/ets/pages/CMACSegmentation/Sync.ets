@@ -34,7 +34,7 @@ function doLoopCmacBySync() {
       cipherName: 'AES128',
     };
     let mac = cryptoFramework.createMac(spec);
-    // 假设信息共43字节，utf-8解码后仍为43字节。
+    // 假设信息共43字节，utf-8编码后仍为43字节。
     let messageText = 'aaaaa.....bbbbb.....ccccc.....ddddd.....eee';
     let messageData = new Uint8Array(buffer.from(messageText, 'utf-8').buffer);
     let updateLength = 20; // 假设以20字节为单位进行分段update，实际没有具体要求。
