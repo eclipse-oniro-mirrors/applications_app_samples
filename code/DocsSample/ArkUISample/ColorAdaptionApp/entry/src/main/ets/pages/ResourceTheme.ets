@@ -25,6 +25,7 @@ export class ResourceTheme {
 
   setThemeMode(mode: ThemeMode) {
     this.themeMode = mode
+    this.fontColor = this.getColor()
   }
   getThemeMode(): ThemeMode {
     return this.themeMode
