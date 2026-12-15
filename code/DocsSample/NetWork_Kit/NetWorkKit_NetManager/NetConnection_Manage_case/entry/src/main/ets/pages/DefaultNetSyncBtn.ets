@@ -82,8 +82,9 @@ export default struct DefaultNetSyncBtn {
           }
         }
       }
-    } catch (error) {
-      hilog.error(0x0000, 'testTag', 'getDefaultNetSync/getNetCapabilitiesSync error: ' + error.code.toString(), error.msg());
+    } catch (err) { 
+      let error = err as BusinessError; 
+      hilog.error(0x0000, "testTag", getDefaultNetSync/getNetCapabilitiesSync error: code: ${error.code}, message: ${error.message}); 
     }
 
     // [End NetConnection_manage_case_default_net_sync]
