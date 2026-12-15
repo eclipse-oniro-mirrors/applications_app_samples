@@ -435,11 +435,11 @@ code/DocsSample/CoreFile/UserFile/SelectingUserFiles/ @Dyylll @fuwei @hwzhangchu
 code/DocsSample/CoreFile/UserFile/UserFileURI/ @fuwei @rainlost @yue-ye2 @zsyztt
 code/DocsSample/DistributedAppDev/DistributedAuthentication/ @hwzhangchuang @zhaodengqi
 code/DocsSample/DistributedCollab/ @gsxiaowen @hanjiawei @hobbycao
-code/DocsSample/DriverDevelopmentKit/DriverDemo/ @dong-dongzhen @w00373942 @zgene94
-code/DocsSample/DriverDevelopmentKit/HidDriverDemo/ @dong-dongzhen @w00373942 @zgene94
-code/DocsSample/DriverDevelopmentKit/ScsiPeripheralDemo/ @dong-dongzhen @w00373942 @zgene94
-code/DocsSample/DriverDevelopmentKit/UsbDriverDemo/ @dong-dongzhen @w00373942 @zgene94
-code/DocsSample/DriverDevelopmentKit/UsbSerialDriverDemo/ @dong-dongzhen @w00373942 @zgene94
+code/DocsSample/DriverDevelopmentKit/DriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/HidDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/ScsiPeripheralDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/UsbDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/UsbSerialDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
 code/DocsSample/EnterpriseAdminExtensionAbility/EnterpriseAdminExtensionAbility/ @hp_guo @huanleima @lpw_work @weizai16
 code/DocsSample/Form/ArkTSCardDocsSample/ @Qian-Win @cx983299475 @mahailong123456
 code/DocsSample/Form/CustomFontWidgetCards/ @Qian-Win @cx983299475 @mahailong123456
@@ -677,9 +677,9 @@ code/DocsSample/Telephony_Kit/SmsService/SmsService_Web/ @jiang_99 @shao-yikai @
 code/DocsSample/Test/jsunit/ @inter515 @laonie666
 code/DocsSample/Test/perftest/ @inter515 @laonie666
 code/DocsSample/Test/uitest/ @inter515 @laonie666
-code/DocsSample/USB/USBManagerCApiSample/ @dong-dongzhen @hwymlgitcode @w00373942
-code/DocsSample/USB/USBManagerSample/ @dong-dongzhen @hwymlgitcode @w00373942
-code/DocsSample/USB/USBManagerSerialSample/ @dong-dongzhen @hwymlgitcode @w00373942
+code/DocsSample/USB/USBManagerCApiSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/USB/USBManagerSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/USB/USBManagerSerialSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
 code/DocsSample/UserAuthentication/ @WALL_EYE @jane_lz @lichangting518
 code/DocsSample/Vibrator/VibratorCapiSamples/ @butterls @dilligencer @zhaofangyuan
 code/DocsSample/Vibrator/VibratorJsSamples/ @butterls @dilligencer @zhaofangyuan
