@@ -116,6 +116,21 @@ struct AudioCaptureDemo {
               }
             })
 
+          Button('创建AI对话录音流')
+            .width('90%')
+            .height(48)
+            .margin({ bottom: 12 })
+            .onClick(() => {
+              try {
+                let result: string = testNapi.CreateAiConversationCapturer();
+                this.message = result;
+                this.updateNapiLog(result);
+              } catch (err) {
+                this.message = '创建AI对话录音流失败';
+                this.updateNapiLog('错误: ' + JSON.stringify(err));
+              }
+            })
+
           Button('设置录音流静音提示')
             .width('90%')
             .height(48)
