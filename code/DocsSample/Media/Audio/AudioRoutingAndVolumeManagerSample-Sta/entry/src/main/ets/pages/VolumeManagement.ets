@@ -309,7 +309,7 @@ async function getAppVolumePercentageSetByUser(){
  
   try {
     // 获取系统为当前应用设置的音量。
-    let volumePercentage: number = audioVolumeManager.getAppVolumePercentageSetByUser();
+    let volumePercentage = audioVolumeManager.getAppVolumePercentageSetByUser();
     console.info(`Succeeded in getting app volume percentage set by user, volumePercentage: ${volumePercentage}.`);
     // [StartExclude getAppVolumePercentageSetByUser]
     if (globalLogUpdate) {
