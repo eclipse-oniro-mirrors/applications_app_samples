@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+camera_picker_full_example
 // [Start camera_picker_full_example]
 // [Start camera_picker_imports]
 import { camera, cameraPicker as picker } from '@kit.CameraKit';
@@ -29,7 +29,12 @@ struct Index {
     let pathDir = context.filesDir;
     let fileName = `${new Date().getTime()}`;
     let filePath = pathDir + `/${fileName}.tmp`;
-    fileIo.createRandomAccessFileSync(filePath, fileIo.OpenMode.CREATE);
+    try {
+      fileIo.createRandomAccessFileSync(filePath, fileIo.OpenMode.CREATE);
+    } catch (error) {
+      let err = error as BusinessError;
+      console.error(`createRandomAccessFileSync failed, err: ${err.code}`);
+    }
 
     let uri = fileUri.getUriFromPath(filePath);
     let pickerProfile: picker.PickerProfile = {

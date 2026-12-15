@@ -859,7 +859,7 @@ Camera_OutputCapability* NDKCamera::GetSupportedFullCameraOutputCapability(Camer
     Camera_ErrorCode ret = OH_CameraManager_GetSupportedFullCameraOutputCapabilityWithSceneMode(cameraManager, &camera,
         Camera_SceneMode::NORMAL_PHOTO, &cameraOutputCapability);
     if (cameraOutputCapability == nullptr || ret != CAMERA_OK) {
-        OH_LOG_ERROR(LOG_APP, "OH_CameraManager_GetSupportedCameraOutputCapability failed.");
+        OH_LOG_ERROR(LOG_APP, "OH_CameraManager_GetSupportedFullCameraOutputCapabilityWithSceneMode failed.");
         return cameraOutputCapability;
     }
     // [StartExclude get_full_outputCapability]
