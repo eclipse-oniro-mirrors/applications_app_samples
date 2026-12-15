@@ -56,7 +56,7 @@ let options: common.ConnectOptions = {
     hilog.info(DOMAIN_NUMBER, TAG, 'onDisconnect callback');
   },
   onFailed(code: number): void {
-    hilog.info(DOMAIN_NUMBER, TAG, 'onFailed callback', JSON.stringify(code));
+    hilog.error(DOMAIN_NUMBER, TAG, 'onFailed callback, code: %{public}s', JSON.stringify(code));
   }
 };
 
