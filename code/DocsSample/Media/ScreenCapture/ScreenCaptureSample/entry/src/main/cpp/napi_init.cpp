@@ -354,7 +354,6 @@ void SetConfig02(OH_AVScreenCaptureConfig &config, OH_RecorderInfo &recorderInfo
     };
     // 设置状态回调函数、错误回调函数和录屏屏幕ID回调函数等。
     SetCallbackFile(g_avCapture);
-    // 在StartScreenCapture_02()函数中调用OH_AVScreenCapture_Init()方法将配置项设置到OH_AVScreenCapture中。
 }
 // [End screenCapture_config]
 
@@ -740,14 +739,16 @@ static napi_value StartScreenCapture_02(napi_env env, napi_callback_info info)
     recorderInfo.url = const_cast<char *>(fileUrl.c_str());
     recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
+    // [Start screenCapture_startScreenRecording_for_file_init]
     SetConfig02(config_, recorderInfo);
-    bool isMicrophone = true;
-    OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
     OH_AVSCREEN_CAPTURE_ErrCode result = OH_AVScreenCapture_Init(g_avCapture, config_);
+    // [End screenCapture_startScreenRecording_for_file_init]
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_INFO(LOG_APP,
             "==ScreenCaptureSample== ScreenCapture OH_AVScreenCapture_Init failed %{public}d", result);
     }
+    bool isMicrophone = true;
+    OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OH_AVScreenCapture_Init %{public}d", result);
     // [Start screenCapture_startScreenRecording_for_file]
     result = OH_AVScreenCapture_StartScreenRecording(g_avCapture);
