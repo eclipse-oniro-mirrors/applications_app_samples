@@ -14,10 +14,13 @@
  */
 
 // [Start member_color]
+import { ConfigurationConstant } from '@kit.AbilityKit';
+
 @Entry
 @Component
 struct MainPage {
   mode: number = 0;
+  @StorageLink('currentColorMode') @Watch('colorModeChange') currentColorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
   @State textColor: Resource = $r('app.color.color_light');
 
   colorModeChange() {
@@ -33,7 +36,6 @@ struct MainPage {
       Button('change mode')
         .onClick((event: ClickEvent) => {
           this.mode++
-          this.colorModeChange()
         })
       Text('fontColor')
         .fontColor(this.textColor)
