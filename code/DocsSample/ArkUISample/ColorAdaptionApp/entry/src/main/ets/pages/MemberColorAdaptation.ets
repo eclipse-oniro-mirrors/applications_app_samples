@@ -36,7 +36,6 @@ struct MainPage {
       Button('change mode')
         .onClick((event: ClickEvent) => {
           this.mode++
-          this.colorModeChange()
         })
       Text('fontColor')
         .fontColor(this.textColor)
