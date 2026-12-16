@@ -15,14 +15,14 @@
 
 import { CompletedRoutableCard } from '../../common/Card';
 import { Route } from '../../common/Route';
-import { showActionSheetExample } from './ActionSheet';
+import { ShowActionSheetExample } from './ActionSheet';
 import { CalendarDialog } from './CalendarPickerDialog';
 import { DatePickerDialogExample } from './DatePickerDialog';
 import { DatePickerCustomDialogExample } from './DatePickerCustomDialog';
 import { TextPickerDialogExample } from './TextPickerDialog';
 import {TextPickerCNDialogExample} from './TextPickerCNDialog'
 import { TimePickerDialogExample } from './TimePickerDialog';
-import { showAlertDialogExample } from './AlertDialog';
+import { ShowAlertDialogExample } from './AlertDialog';
 import { ShowActionMenuExample } from './ShowActionMenu';
 import { ShowDialogExample } from './ShowDialog';
 import resource from '../../common/resource';
@@ -101,9 +101,9 @@ export function FixedDialogDestination(name: string) {
   } else if (name === routes[5].name) {
     TextPickerCNDialogExample();
   } else if (name === routes[6].name) {
-    showActionSheetExample();
+    ShowActionSheetExample();
   } else if (name === routes[7].name) {
-    showAlertDialogExample();
+    ShowAlertDialogExample();
   } else if (name === routes[8].name) {
     ShowActionMenuExample();
   } else if (name === routes[9].name) {

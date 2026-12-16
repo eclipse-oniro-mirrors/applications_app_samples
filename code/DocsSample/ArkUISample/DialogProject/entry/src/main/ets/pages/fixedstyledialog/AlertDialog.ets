@@ -17,7 +17,7 @@
 
 @Entry
 @Component
-export struct showAlertDialogExample {
+export struct ShowAlertDialogExample {
   build() {
     NavDestination() {
       Column({ space: 12 }) {
