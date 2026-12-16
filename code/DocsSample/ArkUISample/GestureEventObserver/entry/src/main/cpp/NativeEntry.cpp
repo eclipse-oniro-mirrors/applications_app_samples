@@ -39,7 +39,7 @@ static void OnInteractionEvent(const OH_ArkUI_NativeModule_UIJsonWrapper* json, 
     if (data == nullptr || OH_ArkUI_NativeModule_UIJsonWrapperGetSize(json) == 0) {
         return;
     }
-    // 需要留存数据时必须在本回调内拷贝，例如：std::string payload(data, size);
+    // 需要留存数据时必须在本回调内拷贝，例如：std::string payload(data, OH_ArkUI_NativeModule_UIJsonWrapperGetSize(json));
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_DOMAIN, LOG_TAG, "interaction event: %{public}s", data);
 }
 
