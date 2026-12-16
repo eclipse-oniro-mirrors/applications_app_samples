@@ -140,6 +140,7 @@ static napi_value BufferCompress(napi_env env, napi_callback_info info)
     // 计算压缩后数据所需的最大输出缓冲区大小
     uint64_t bound = OH_Archive_BufferWriteCompressBound(OH_ARCHIVE_COMPRESS_DEFLATE, sourceLen);
     if (bound > MALLOC_THRESHOLD) {
+        free(source);
         return nullptr;
     }
     dest = (uint8_t *)malloc(bound);
@@ -201,7 +202,7 @@ static napi_value StreamCompress(napi_env env, napi_callback_info info)
         return nullptr;
     }
     OH_Archive_ErrCode result = OH_ARCHIVE_OK;
-    result = OH_Archive_StreamWrite_SetCompressLevel(ctx, 6); // 设置压缩等级为6
+    result = OH_Archive_StreamWrite_SetCompressLevel(ctx, 6); // 设置压缩级别为6
     // 启动流式压缩，通过WriteCallBack回调将压缩数据写入文件
     result = OH_Archive_StreamWrite_Start(ctx, WriteCallBack, fout);
     uint64_t totalSize = 0;
@@ -225,6 +226,8 @@ static napi_value StreamCompress(napi_env env, napi_callback_info info)
     // 结束流式压缩并获取压缩结果信息
     OH_Archive_StreamInfo streamInfo;
     result = OH_Archive_StreamWrite_End(ctx, &streamInfo);
+    // 销毁流式压缩写入器，释放资源
+    OH_Archive_StreamWrite_Destroy(ctx);
     (void)fclose(fout);
 
     napi_value retVal = nullptr;
@@ -258,7 +261,7 @@ static napi_value StreamCompressCancel(napi_env env, napi_callback_info info)
         return nullptr;
     }
     OH_Archive_ErrCode result = OH_ARCHIVE_OK;
-    result = OH_Archive_StreamWrite_SetCompressLevel(ctx, 6); // 设置压缩等级为6
+    result = OH_Archive_StreamWrite_SetCompressLevel(ctx, 6); // 设置压缩级别为6
     // 启动流式压缩，通过WriteCallBack回调将压缩数据写入文件
     result = OH_Archive_StreamWrite_Start(ctx, WriteCallBack, fout);
     const int bufferSize = 32 * 1024 * 4 + 2; // 设置读取缓冲区大小
@@ -289,6 +292,8 @@ static napi_value StreamCompressCancel(napi_env env, napi_callback_info info)
     (void)fclose(fi);
     // 结束流式压缩，取消场景下不获取压缩结果信息
     result = OH_Archive_StreamWrite_End(ctx, nullptr);
+    // 销毁流式压缩写入器，释放资源
+    OH_Archive_StreamWrite_Destroy(ctx);
     (void)fclose(fout);
     napi_value retVal = nullptr;
     napi_create_int32(env, result, &retVal);
@@ -320,13 +325,16 @@ static napi_value BufferDecompress(napi_env env, napi_callback_info info)
     uint64_t compressedSize = bound;
     uint8_t *compressedBuffer = (uint8_t *)malloc(compressedSize);
     if (compressedBuffer == nullptr) {
+        free(srcBuffer);
         return nullptr;
     }
     ret = OH_Archive_BufferWrite(compressedBuffer, &compressedSize, srcBuffer, dataSize, OH_ARCHIVE_COMPRESS_DEFLATE,
-                                 int32_t(6)); // 压缩等级为6
+                                 int32_t(6)); // 压缩级别为6
     // 分配解压缩输出缓冲区并执行解压缩
     uint8_t *decompressedBuffer = (uint8_t *)malloc(dataSize);
     if (decompressedBuffer == nullptr) {
+        free(srcBuffer);
+        free(compressedBuffer);
         return nullptr;
     }
     uint64_t decompressedSize = dataSize;
@@ -350,7 +358,7 @@ static void CreateFileWithStreamWrite(OH_Archive_Stream_Config *config, uint64_t
     int ret;
     OH_Archive_StreamWrite_Ctx writeCtx = OH_Archive_StreamWrite_Create(*config);
 
-    ret = OH_Archive_StreamWrite_SetCompressLevel(writeCtx, int32_t(6)); // 压缩等级为6
+    ret = OH_Archive_StreamWrite_SetCompressLevel(writeCtx, int32_t(6)); // 压缩级别为6
     if (srcSize > MALLOC_THRESHOLD) {
         return;
     }
@@ -469,7 +477,6 @@ static napi_value StreamDecompressCancel(napi_env env, napi_callback_info info)
         if (unzLeft < 20 * 1024) { // 剩余数据小于 20 * 1024 bytes时取消
             // 取消流式解压缩
             ret = OH_Archive_StreamRead_Cancel(readCtx);
-            ret = OH_Archive_StreamRead_Update(readCtx, unzPtr, unzchunk);
             break;
         }
         ret = OH_Archive_StreamRead_Update(readCtx, unzPtr, unzchunk);
@@ -530,7 +537,7 @@ static napi_value ZipFileCompress(napi_env env, napi_callback_info info)
     // 打开归档文件并创建写入器，指定ZIP格式
     OH_Archive_Writer_Ctx arc = OH_Archive_Writer_OpenFile(zipPathBuf, OH_ARCHIVE_OPEN_MODE_CREATE, OH_ARCHIVE_FMT_ZIP);
     // 设置压缩算法为DEFLATE，压缩级别为6
-    ret = OH_Archive_Writer_SetCompressMethod(arc, OH_ARCHIVE_COMPRESS_DEFLATE, int32_t(6)); // 压缩等级为6
+    ret = OH_Archive_Writer_SetCompressMethod(arc, OH_ARCHIVE_COMPRESS_DEFLATE, int32_t(6)); // 压缩级别为6
 
     // 设置进度回调，用于获取压缩进度信息
     OH_Archive_ProgressHandlerWithData progressHandlerFunc = ProgressHandler;
@@ -565,7 +572,7 @@ static int ArchiveCompressFile(const char *srcFile, const char *destFile)
         return -1;
     }
 
-    ret = OH_Archive_Writer_SetCompressMethod(arc, OH_ARCHIVE_COMPRESS_DEFLATE, int32_t(6)); // 压缩等级为6
+    ret = OH_Archive_Writer_SetCompressMethod(arc, OH_ARCHIVE_COMPRESS_DEFLATE, int32_t(6)); // 压缩级别为6
     if (ret != OH_ARCHIVE_OK) {
         return ret;
     }
@@ -604,7 +611,7 @@ static napi_value ZipFileDecompress(napi_env env, napi_callback_info info)
     char outDirBuf[PATH_BUFFER_SIZE];
     napi_get_value_string_utf8(env, argv[0], inPathBuf, sizeof(inPathBuf), &inPathSize);
     napi_get_value_string_utf8(env, argv[1], zipPathBuf, sizeof(zipPathBuf), &zipPathSize);
-    napi_get_value_string_utf8(env, argv[2], outDirBuf, sizeof(outDirBuf), &outDirSize); // 第2个参数
+    napi_get_value_string_utf8(env, argv[2], outDirBuf, sizeof(outDirBuf), &outDirSize); // 第3个参数，对应argv下标2（下标从0开始计）
 
     // 先压缩文件生成归档文件，用于后续解压缩
     int ret = ArchiveCompressFile(inPathBuf, zipPathBuf);
