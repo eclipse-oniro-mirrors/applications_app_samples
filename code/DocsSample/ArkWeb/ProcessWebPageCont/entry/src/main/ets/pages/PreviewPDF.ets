@@ -36,3 +36,100 @@ struct WebComponent {
   }
 }
 // [End web_module_create_load_pdf]
+
+@Component
+struct PdfDomStorageComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_domstorage]
+    Web({ src: 'https://www.example.com/test.pdf', controller: this.controller })
+      .domStorageAccess(true)
+    // [End web_module_pdf_domstorage]
+  }
+}
+
+@Component
+struct PdfNetworkComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_network]
+    Web({ 
+      src: 'https://www.example.com/test.pdf',
+      controller: this.controller 
+    })
+      .domStorageAccess(true)
+    // [End web_module_pdf_network]
+  }
+}
+
+@Component
+struct PdfSandboxComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_sandbox]
+    Web({ 
+      src: this.getUIContext().getHostContext()!.filesDir + '/test.pdf',
+      controller: this.controller 
+    })
+      .domStorageAccess(true)
+      .fileAccess(true)
+    // [End web_module_pdf_sandbox]
+  }
+}
+
+@Component
+struct PdfResourceComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_resource]
+    Web({ 
+      src: 'resource://rawfile/test.pdf',            // 格式一 加载本地PDF文档
+      // src: $rawfile('test.pdf'),                  // 格式二 加载本地PDF文档
+      controller: this.controller 
+    })
+      .domStorageAccess(true)
+    // [End web_module_pdf_resource]
+  }
+}
+
+@Component
+struct PdfLoadEventComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_load_event]
+    Web({ 
+      src: 'https://www.example.com/test.pdf',
+      controller: this.controller 
+    })
+      .onPdfLoadEvent(
+        (eventInfo: OnPdfLoadEvent) => {
+          console.info(`Load event callback called. url: ${eventInfo.url}, result: ${eventInfo.result}.`)
+        }
+      )
+    // [End web_module_pdf_load_event]
+  }
+}
+
+@Component
+struct PdfScrollEventComponent {
+  controller: webview.WebviewController = new webview.WebviewController();
+
+  build() {
+    // [Start web_module_pdf_scroll_event]
+    Web({ 
+      src: 'https://www.example.com/test.pdf',
+      controller: this.controller 
+    })
+      .onPdfScrollAtBottom(
+        (eventInfo: OnPdfScrollEvent) => {
+          console.info(`Scroll at bottom callback called. url: ${eventInfo.url}.`)
+        }
+      ) 
+    // [End web_module_pdf_scroll_event]
+  }
+}
