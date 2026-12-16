@@ -28,6 +28,7 @@ struct Index {
   private connectionId: number = -1;
   private remote: rpc.IRemoteObject | null = null;
 
+  // [Start launch_service_start]
   private startDaemon(): void {
     const descriptor: launchServiceManager.LaunchServiceDescriptor = {
       bundleName: 'com.samples.launchserviceservice',
@@ -45,7 +46,9 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemon start failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_start]
 
+  // [Start launch_service_stop]
   private stopDaemon(): void {
     const descriptor: launchServiceManager.LaunchServiceDescriptor = {
       bundleName: 'com.samples.launchserviceservice',
@@ -63,7 +66,9 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemon stop failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_stop]
 
+  // [Start launch_service_connect]
   private connectDaemon(): void {
     const callback: launchServiceManager.LaunchServiceConnectCallback = {
       onConnect: (descriptor: launchServiceManager.LaunchServiceDescriptor, remote: rpc.IRemoteObject): void => {
@@ -91,7 +96,9 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemonIpc connect failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_connect]
 
+  // [Start launch_service_disconnect]
   private disconnectDaemon(): void {
     if (this.connectionId <= 0) {
       hilog.warn(0x0000, TAG, 'DemoDaemonIpc not connected');
@@ -110,7 +117,9 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemonIpc disconnect failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_disconnect]
 
+  // [Start launch_service_call_add]
   private async callAdd(): Promise<void> {
     if (this.remote === null) {
       hilog.warn(0x0000, TAG, 'DemoDaemonIpc not connected, connect first');
@@ -138,6 +147,7 @@ struct Index {
       reply.reclaim();
     }
   }
+  // [End launch_service_call_add]
 
   build() {
     Column({ space: 20 }) {
