@@ -20,6 +20,9 @@
       "runtimeOnly": {
         "packages": [
           "har2"
+        ],
+        "sources": [
+          "./src/main/ets/components/MainPage.ets"
         ]
       }
     },
