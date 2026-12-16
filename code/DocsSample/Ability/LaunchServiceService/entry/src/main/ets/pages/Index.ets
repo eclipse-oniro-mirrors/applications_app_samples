@@ -22,6 +22,7 @@ const TAG: string = 'LaunchServiceService';
 @Entry
 @Component
 struct Index {
+  // [Start launch_service_register]
   private registerDaemon(): void {
     const descriptor: launchServiceManager.LaunchServiceDescriptor = {
       bundleName: 'com.samples.launchserviceservice',
@@ -39,7 +40,9 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemon register failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_register]
 
+  // [Start launch_service_unregister]
   private unregisterDaemon(): void {
     const descriptor: launchServiceManager.LaunchServiceDescriptor = {
       bundleName: 'com.samples.launchserviceservice',
@@ -57,6 +60,7 @@ struct Index {
       hilog.error(0x0000, TAG, 'DemoDaemon unregister failed: %{public}s', `${err.code} ${err.message}`);
     }
   }
+  // [End launch_service_unregister]
 
   private registerDaemonIpc(): void {
     const descriptor: launchServiceManager.LaunchServiceDescriptor = {

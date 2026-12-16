@@ -21,9 +21,11 @@
 #undef LOG_TAG
 #define LOG_TAG "DemoDaemon"
 
+// [Start launch_service_demo_daemon]
 int main()
 {
     OH_LOG_INFO(LOG_APP, "DemoDaemon started");
     // 业务逻辑
     return 0;
 }
+// [End launch_service_demo_daemon]

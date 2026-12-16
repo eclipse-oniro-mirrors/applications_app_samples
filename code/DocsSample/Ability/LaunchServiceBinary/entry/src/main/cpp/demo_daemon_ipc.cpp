@@ -63,6 +63,7 @@ bool CheckInterfaceToken(const OHIPCParcel *data)
     return tokenCheckRes;
 }
 
+// [Start launch_service_ipc_stub]
 int OnRemoteRequest(uint32_t code, const OHIPCParcel *data, OHIPCParcel *reply, void *userData)
 {
     if (data == nullptr || reply == nullptr) {
@@ -85,7 +86,9 @@ int OnRemoteRequest(uint32_t code, const OHIPCParcel *data, OHIPCParcel *reply, 
     }
     return OH_IPC_SUCCESS;
 }
+// [End launch_service_ipc_stub]
 
+// [Start launch_service_ipc_on_connect]
 OHIPCRemoteStub *OnConnect(OH_AbilityRuntime_LaunchServiceHandle service)
 {
     OH_LOG_INFO(LOG_APP, "DemoDaemonIpc OnConnect");
@@ -96,8 +99,10 @@ void OnDisconnect(OH_AbilityRuntime_LaunchServiceHandle service)
 {
     OH_LOG_INFO(LOG_APP, "DemoDaemonIpc OnDisconnect");
 }
+// [End launch_service_ipc_on_connect]
 }
 
+// [Start launch_service_ipc_publish]
 int main()
 {
     OH_LOG_INFO(LOG_APP, "DemoDaemonIpc started");
@@ -126,10 +131,13 @@ int main()
         OH_LOG_ERROR(LOG_APP, "DemoDaemonIpc publish failed: %{public}d", err);
         return 1;
     }
+    // [StartExclude launch_service_ipc_publish]
     // 业务逻辑
     while (g_running) {
         sleep(1);
     }
     OH_IPCRemoteStub_Destroy(g_stub);
+    // [EndExclude launch_service_ipc_publish]
     return 0;
 }
+// [End launch_service_ipc_publish]
