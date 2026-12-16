@@ -20,13 +20,13 @@
 struct RatingStarsDemo {
   build() {
     Column({ space: 20 }) {
-      // Recommended: set stars to 10 or fewer
+      // 推荐做法：stars设置为10以内
       Text('Recommended (stars <= 10):')
       Rating()
         .stars(5)
         .stepSize(0.5)
 
-      // Not recommended: setting too many stars may cause lag or crash
+      // 应避免：stars设置过多，可能导致卡顿或崩溃
       Text('Not recommended (stars = 100):')
       Rating()
         .stars(100)
