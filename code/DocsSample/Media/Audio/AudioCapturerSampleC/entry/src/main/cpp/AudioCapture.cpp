@@ -98,7 +98,7 @@ const char* FastStatusToText(OH_AudioStream_FastStatus status)
 
 // [Start Set_AudioCallbackFunction]
 // [Start SetCapturerReadDataCallback]
-void MyOnReadData_NewAPI(
+void MyOnReadData(
     OH_AudioCapturer* capturer,
     void* userData,
     void* audioData,
@@ -288,7 +288,7 @@ napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetCapturerErrorCallback(builder, OnErrorCb, nullptr);
 
     // 配置音频输入流的回调。
-    OH_AudioCapturer_OnReadDataCallback OnReadDataCb = MyOnReadData_NewAPI;
+    OH_AudioCapturer_OnReadDataCallback OnReadDataCb = MyOnReadData;
     OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, OnReadDataCb, nullptr);
     // [End Set_AudioCallbackFunction]
 
@@ -332,7 +332,7 @@ napi_value CreateAiConversationCapturer(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetEncodingType(builder, AUDIOSTREAM_ENCODING_TYPE_RAW);
     OH_AudioStreamBuilder_SetCapturerInfo(builder, AUDIOSTREAM_SOURCE_TYPE_AI_CONVERSATION);
 
-    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData_NewAPI;
+    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData;
     OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, readDataCb, nullptr);
     OH_AudioCapturer_OnInterruptCallback interruptCb = MyOnInterruptEvent_NewAPI;
     OH_AudioStreamBuilder_SetCapturerInterruptCallback(builder, interruptCb, nullptr);
@@ -527,7 +527,7 @@ napi_value CreateLowLatencyModeCapturer(napi_env env, napi_callback_info info)
 
     // [EndExclude SetCapturerReadDataCallback]
     // 配置读入音频数据回调函数。
-    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData_NewAPI;
+    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData;
     OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, readDataCb, nullptr);
     // [End SetCapturerReadDataCallback]
 
@@ -838,7 +838,7 @@ napi_value SetAudioCapturerMuteHint(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetSampleFormat(builder, AUDIOSTREAM_SAMPLE_S16LE);
     OH_AudioStreamBuilder_SetEncodingType(builder, AUDIOSTREAM_ENCODING_TYPE_RAW);
     OH_AudioStreamBuilder_SetCapturerInfo(builder, AUDIOSTREAM_SOURCE_TYPE_MIC);
-    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, MyOnReadData_NewAPI, nullptr);
+    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, MyOnReadData, nullptr);
 
     result = OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
     OH_AudioStreamBuilder_Destroy(builder);
