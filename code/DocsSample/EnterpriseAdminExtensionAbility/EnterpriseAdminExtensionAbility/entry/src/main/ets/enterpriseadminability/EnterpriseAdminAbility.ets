@@ -18,29 +18,22 @@
 import { adminManager, restrictions } from '@kit.MDMKit';
 // [End import_mdm_kit]
 // [StartExclude set_disallowed_policy_wifi]
-// [Start launch_app_in_the_background]
-import { BusinessError } from '@kit.BasicServicesKit';
-// [StartExclude launch_app_in_the_background]
-import { commonEventManager } from '@kit.BasicServicesKit';
+import { BusinessError, commonEventManager } from '@kit.BasicServicesKit';
 import { CommonEventValue } from '../utils/CommonEventValue';
 import { CommonEventManagerHelper } from '../utils/CommonEventManagerHelper';
 import { common } from '@kit.AbilityKit';
 import { DataPreferencesHelper } from '../utils/DataPreferencesHelper';
 import { deviceControl } from '@kit.MDMKit';
 // [Start enterprise_admin_extension_ability]
-// [EndExclude launch_app_in_the_background]
 import { EnterpriseAdminExtensionAbility } from '@kit.MDMKit';
 // [StartExclude enterprise_admin_extension_ability]
 // [EndExclude set_disallowed_policy_wifi]
 import { Want } from '@kit.AbilityKit';
 // [StartExclude set_disallowed_policy_wifi]
-// [StartExclude launch_app_in_the_background]
 import Logger from '../common/Logger';
 // [EndExclude enterprise_admin_extension_ability]
-// [EndExclude launch_app_in_the_background]
 
 export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbility {
-  // [StartExclude launch_app_in_the_background]
   // [StartExclude enterprise_admin_extension_ability]
   private commonEventManagerHelper = new CommonEventManagerHelper();
   // [EndExclude set_disallowed_policy_wifi]
@@ -172,30 +165,17 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
     });
   }
   // [EndExclude enterprise_admin_extension_ability]
-  // [EndExclude launch_app_in_the_background]
 
   // 设备管理器应用激活回调方法，应用可在此回调函数中进行初始化策略设置。
   onAdminEnabled() {
     console.info('onAdminEnabled');
-    // [StartExclude launch_app_in_the_background]
     // [StartExclude enterprise_admin_extension_ability]
     this.sendResult(CommonEventValue.STATUS_ACTIVE, this.getStringByResource($r('app.string.activated').id));
     this.dataPreferenceHelper?.save(DataPreferencesHelper.EXTRA_ACTIVE_STATUS,
       this.getStringByResource($r('app.string.activated').id));
-    // [EndExclude launch_app_in_the_background]
-    this.startTargetAbility();
-    // 订阅应用安装事件
-    let events: adminManager.ManagedEvent[] = [adminManager.ManagedEvent.MANAGED_EVENT_BUNDLE_ADDED];
-    try {
-      adminManager.subscribeManagedEventSync(this.wantTemp, events);
-      console.info('EnterpriseAdminAbility succeeded in subscribing managed event');
-    } catch (err) {
-      console.error(`EnterpriseAdminAbility failed to subscribe managed event. Code: ${err.code}, message: ${err.message}`);
-    }
     // [EndExclude enterprise_admin_extension_ability]
   }
 
-  // [StartExclude launch_app_in_the_background]
   // 设备管理器应用去激活回调方法，应用可在此回调函数中通知企业管理员设备已脱管。
   onAdminDisabled() {
     console.info('onAdminDisabled');
@@ -205,17 +185,12 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
       this.getStringByResource($r('app.string.no_active').id));
     // [EndExclude enterprise_admin_extension_ability]
   }
-  // [EndExclude launch_app_in_the_background]
 
   // 应用安装回调方法，应用可在此回调函数中进行事件上报，通知企业管理员。
   onBundleAdded(bundleName: string) {
     console.info('EnterpriseAdminAbility onBundleAdded bundleName:' + bundleName);
-    // [StartExclude enterprise_admin_extension_ability]
-    this.startTargetAbility();
-    // [EndExclude enterprise_admin_extension_ability]
   }
 
-  // [StartExclude launch_app_in_the_background]
   // 应用卸载回调方法，应用可在此回调函数中进行事件上报，通知企业管理员。
   onBundleRemoved(bundleName: string) {
     console.info('EnterpriseAdminAbility onBundleRemoved bundleName:' + bundleName);
@@ -230,29 +205,5 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
   onDeviceAdminDisabled(bundleName: string) {
     console.info('EnterpriseAdminAbility onDeviceAdminDisabled bundleName:' + bundleName);
   }
-  // [EndExclude launch_app_in_the_background]
-
-  // [StartExclude enterprise_admin_extension_ability]
-  /**
-   * 后台拉起目标组件
-   */
-  private startTargetAbility(): void {
-
-    // 被拉起的组件，需替换为实际应用的 bundleName 和 abilityName
-    const want: Want = {
-      bundleName: 'com.example.usbkeyauth',
-      abilityName: 'EntryAbility'
-    };
-
-    this.context.startAbilityByAdmin(this.wantTemp, want)
-      .then(() => {
-        console.info('Succeeded in starting the ability.');
-      })
-      .catch((err: BusinessError) => {
-        console.error(`Failed to start an ability. Code: ${err.code}, message: ${err.message}`);
-      });
-  }
-  // [EndExclude enterprise_admin_extension_ability]
 };
-// [End launch_app_in_the_background]
 // [End enterprise_admin_extension_ability]
