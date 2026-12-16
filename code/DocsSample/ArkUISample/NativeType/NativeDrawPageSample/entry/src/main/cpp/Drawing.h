@@ -66,7 +66,7 @@ ArkUI_NodeHandle test_draw(ArkUI_NativeNodeAPI_1 *nodeAPI)
     nodeAPI->setAttribute(customNode, NODE_BACKGROUND_COLOR, NODE_BACKGROUND_COLOR_Item);
     // 进行事件注册
     // [EndExclude userdata_start]
-    nodeAPI->registerNodeCustomEvent(customNode, ARKUI_NODE_CUSTOM_EVENT_ON_FOREGROUND_DRAW, 1, a);
+    nodeAPI->registerNodeCustomEvent(customNode, ARKUI_NODE_CUSTOM_EVENT_ON_DRAW, 1, a);
     // 事件回调函数的编写
     nodeAPI->registerNodeCustomEventReceiver([](ArkUI_NodeCustomEvent *event) {
         // 事件回调函数逻辑
@@ -77,7 +77,7 @@ ArkUI_NodeHandle test_draw(ArkUI_NativeNodeAPI_1 *nodeAPI)
         auto targetId = OH_ArkUI_NodeCustomEvent_GetEventTargetId(event);
         auto userData = reinterpret_cast<A *>(OH_ArkUI_NodeCustomEvent_GetUserData(event));
         // [End nodeCustomEvent_start]
-        if (type == ARKUI_NODE_CUSTOM_EVENT_ON_FOREGROUND_DRAW && targetId == 1 && userData->flag) {
+        if (type == ARKUI_NODE_CUSTOM_EVENT_ON_DRAW && targetId == 1 && userData->flag) {
             // [Start nodeCustomEvent_start]
             // [Start drawCanvas_Start]
             // 获取自定义事件绘制的上下文。
