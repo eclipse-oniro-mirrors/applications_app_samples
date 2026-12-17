@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+declare type Initializer<T> = () => T;
 // [Start att_class]
 export declare class AttributeUpdater<T, C = Initializer<T>> implements AttributeModifier<T> {
 
@@ -21,9 +22,7 @@ export declare class AttributeUpdater<T, C = Initializer<T>> implements Attribut
 
   get attribute(): T | undefined;
 
-// [StartExclude att_class]
   public updateConstructorParams: C;
-// [EndExclude att_class]
 
   onComponentChanged(component: T): void
 }
