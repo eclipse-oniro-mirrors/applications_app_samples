@@ -17,7 +17,9 @@
 #define VIDEO_CODEC_SAMPLE_RECODER_H
 
 #include <mutex>
+#include <condition_variable>
 #include <functional>
+#include <vector>
 #include "CleanupProgress.h"
 #include <memory>
 #include <atomic>
@@ -59,6 +61,8 @@ public:
     int32_t StopStart();
     // 等待后台收尾完成并释放录制资源；完成前不能启动下一次录制。
     int32_t StopEnd();
+    // 请求抓拍后等待视频输入线程交付下一帧；仅Buffer输入可用，等待超时返回false。
+    bool RequestVideoSnapshot(std::vector<uint8_t> &frame, int32_t &width, int32_t &height, int32_t timeoutMs);
     bool BindCameraInput(const std::string &sessionId);
     CleanupProgressInfo GetCleanupProgress() const { return cleanupProgress_.Snapshot(); }
     OperationFailureInfo GetFailure() const { return failure_.Snapshot(); }
@@ -136,6 +140,7 @@ private:
         int64_t receivedAtUs);
     bool InitSyncVideoInputContext();
     int32_t SendBufferVideoEndOfStream();
+    void StoreVideoSnapshot(OH_AVBuffer *buffer);
     int32_t SendAudioEndOfStream();
     int32_t FinishAudioInput();
     int32_t GetDrainAudioInput(CodecBufferInfo &bufferInfo, std::chrono::steady_clock::time_point deadline);
@@ -158,6 +163,10 @@ private:
     std::unique_ptr<RecorderFrameReceiver> frameReceiver_ = nullptr;
     RecorderWorker videoInputWorker_;
     std::mutex videoInputMutex_;
+    std::mutex snapshotMutex_;
+    std::condition_variable snapshotCond_;
+    bool snapshotRequested_ = false;
+    std::vector<uint8_t> snapshotFrame_;
     // 暂停切换与音视频输入提交共用边界；需要mutex_时必须先取得此锁。
     std::mutex mediaInputMutex_;
     std::mutex stopMutex_;

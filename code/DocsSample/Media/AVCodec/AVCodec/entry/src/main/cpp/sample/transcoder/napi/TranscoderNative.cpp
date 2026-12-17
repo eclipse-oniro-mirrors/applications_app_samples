@@ -33,6 +33,7 @@ constexpr int64_t FULL_HD_LONG_EDGE = 1080;
 constexpr int64_t UHD_LONG_EDGE = 1920;
 constexpr int64_t MAX_ENCODER_CATEGORY = 2;
 constexpr int64_t MAX_AUDIO_MODE = 2;
+constexpr int32_t AUDIO_MODE_AAC = 1;
 constexpr int32_t AUDIO_MODE_NONE = 2;
 constexpr size_t MIME_BUFFER_CAPACITY = 32;
 constexpr int64_t MAX_RESIZE_MODE = static_cast<int64_t>(TranscodeFrames::ResizeMode::LETTERBOX);
@@ -52,6 +53,7 @@ constexpr int32_t MAX_AUDIO_CHANNEL_COUNT = 2;
 constexpr int32_t MAX_AUDIO_SOURCE_LAYOUT = TRANSCODE_SOURCE_AUDIO_LAYOUT_5POINT1_BACK;
 constexpr int32_t MIN_AUDIO_BITRATE = 32000;
 constexpr int32_t MAX_AUDIO_BITRATE = 320000;
+constexpr int32_t MAX_AUDIO_GAIN_DB = 24;
 struct TranscodeModuleState {
     std::shared_ptr<TranscodeJob> current;
 };
@@ -283,7 +285,9 @@ bool ReadAudioQualityOptions(napi_env env, napi_value object, TranscodeOptions &
         ReadOptionalNumber(env, object, "audioSourceLayout", options.audioSourceLayout) &&
         options.audioSourceLayout <= MAX_AUDIO_SOURCE_LAYOUT &&
         ReadOptionalNumber(env, object, "audioBitrate", audioBitrate) &&
-        audioBitrate >= MIN_AUDIO_BITRATE && audioBitrate <= MAX_AUDIO_BITRATE;
+        audioBitrate >= MIN_AUDIO_BITRATE && audioBitrate <= MAX_AUDIO_BITRATE &&
+        ReadOptionalNumber(env, object, "audioGainDb", options.audioGainDb) &&
+        options.audioGainDb >= -MAX_AUDIO_GAIN_DB && options.audioGainDb <= MAX_AUDIO_GAIN_DB;
 }
 
 bool ReadRemuxOption(napi_env env, napi_value object, TranscodeOptions &options)
@@ -337,7 +341,13 @@ bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &optio
         napi_has_named_property(env, object, "watermark", &present) != napi_ok) {
         return false;
     }
-    return !present || ReadWatermark(env, object, options);
+    napi_valuetype type = napi_undefined;
+    napi_value watermarkValue = nullptr;
+    // ArkTS可能把未赋值的可选字段保留为undefined，只有对象才按水印读取。
+    if (present && napi_get_named_property(env, object, "watermark", &watermarkValue) == napi_ok) {
+        (void)napi_typeof(env, watermarkValue, &type);
+    }
+    return !present || type == napi_undefined || type == napi_null || ReadWatermark(env, object, options);
 }
 
 bool ReadQualityOptions(napi_env env, napi_value object, TranscodeOptions &options)
@@ -348,7 +358,10 @@ bool ReadQualityOptions(napi_env env, napi_value object, TranscodeOptions &optio
         return false;
     }
     if (!ReadOptionalBool(env, object, "deepValidation", options.deepValidation) ||
-        (options.remuxAllAudioTracks && (!options.remuxOnly || options.audioMode == AUDIO_MODE_NONE))) { return false; }
+        (options.remuxAllAudioTracks && !options.remuxOnly) ||
+        !ReadOptionalBool(env, object, "encodeAllAudioTracks", options.encodeAllAudioTracks)) {
+        return false;
+    }
     options.audioBitrate = audioBitrate;
     if ((options.surface && !options.gpu && options.scalingFilter != 0) ||
         (options.gpu && (!options.surface || options.scalingFilter > 1))) { return false; }
@@ -409,6 +422,10 @@ bool ReadNumericOptions(napi_env env, napi_value object, TranscodeOptions &optio
     options.encoderCategory = static_cast<int32_t>(category);
     options.audioMode = static_cast<int32_t>(audioMode);
     options.audioTrack = static_cast<int32_t>(audioTrack);
+    // 音频模式在本函数内才写入options，依赖它的组合校验必须放在赋值之后。
+    const bool aacOnly = options.encodeAllAudioTracks || options.audioGainDb != 0;
+    if (aacOnly && options.audioMode != AUDIO_MODE_AAC) { return false; }
+    if (options.remuxAllAudioTracks && options.audioMode == AUDIO_MODE_NONE) { return false; }
     // 画面旋转和水印依赖OpenGL处理，Buffer输入和仅转封装路径不能启用。
     if ((options.rotation != 0 || !options.watermarkRgba.empty()) && !options.gpu) {
         return false;

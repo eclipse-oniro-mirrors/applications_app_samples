@@ -60,4 +60,46 @@ bool ApplyEffects(uint8_t *data, size_t capacity, int32_t width, int32_t height,
     }
     return true;
 }
+namespace {
+constexpr int32_t COLOR_SCALE = 1024;
+constexpr int32_t LUMA_SCALE = 1192;
+constexpr int32_t RED_CHROMA = 1636;
+constexpr int32_t GREEN_U_CHROMA = 400;
+constexpr int32_t GREEN_V_CHROMA = 832;
+constexpr int32_t BLUE_CHROMA = 2066;
+constexpr int32_t CHROMA_BIAS = 128;
+constexpr int32_t LUMA_BIAS = 16;
+
+int32_t ClampColor(int32_t value)
+{
+    return value < 0 ? 0 : (value > OPAQUE_ALPHA ? OPAQUE_ALPHA : value);
+}
+
+void ConvertRow(const uint8_t *luma, const uint8_t *chroma, int32_t width, uint8_t *rgba)
+{
+    for (int32_t column = 0; column < width; ++column) {
+        const int32_t scaled = (luma[column] - LUMA_BIAS) * LUMA_SCALE;
+        const int32_t u = chroma[column & ~1] - CHROMA_BIAS;
+        const int32_t v = chroma[(column & ~1) + 1] - CHROMA_BIAS;
+        rgba[0] = static_cast<uint8_t>(ClampColor((scaled + RED_CHROMA * v) >> 10));
+        rgba[1] = static_cast<uint8_t>(ClampColor((scaled - GREEN_U_CHROMA * u - GREEN_V_CHROMA * v) >> 10));
+        rgba[2] = static_cast<uint8_t>(ClampColor((scaled + BLUE_CHROMA * u) >> 10));
+        rgba += RGBA_BYTES;
+    }
+}
+} // namespace
+
+bool Nv12ToRgba(const uint8_t *nv12, size_t size, int32_t width, int32_t height, std::vector<uint8_t> &rgba)
+{
+    const size_t lumaBytes = static_cast<size_t>(width) * height;
+    if (nv12 == nullptr || width <= 0 || height <= 0 || size < lumaBytes + lumaBytes / CHROMA_SUBSAMPLING) { return false; }
+    rgba.assign(lumaBytes * RGBA_BYTES, OPAQUE_ALPHA);
+    const uint8_t *chromaPlane = nv12 + lumaBytes;
+    for (int32_t row = 0; row < height; ++row) {
+        ConvertRow(nv12 + static_cast<size_t>(row) * width, chromaPlane + static_cast<size_t>(row / 2) * width, width,
+            rgba.data() + static_cast<size_t>(row) * width * RGBA_BYTES);
+    }
+    return true;
+}
+
 } // namespace RecorderFrames

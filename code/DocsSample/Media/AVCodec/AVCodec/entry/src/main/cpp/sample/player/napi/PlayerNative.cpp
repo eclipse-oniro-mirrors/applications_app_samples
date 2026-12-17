@@ -497,6 +497,8 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
         {"seekTo", nullptr, PlayerNative::SeekTo, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"seekToAsync", nullptr, SeekToAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fetchSeekPreview", nullptr, FetchSeekPreview, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"extractEmbeddedSubtitle", nullptr, ExtractEmbeddedSubtitle, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"runDecoderReclaimDrill", nullptr, RunDecoderReclaimDrill, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrack", nullptr, PlayerNative::SelectAudioTrack,
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrackAsync", nullptr, SelectAudioTrackAsync,

@@ -118,6 +118,11 @@ bool g_inputCancelled = false;
 std::thread::id g_inputThread;
 std::thread::id g_eosThread;
 OH_AVBuffer g_inputBuffer;
+std::vector<uint8_t> g_inputPixels;
+bool g_snapshotPixels = false;
+bool g_snapshotResult = false;
+int32_t g_snapshotWidth = 0;
+int32_t g_snapshotHeight = 0;
 OH_AVBuffer g_tailBuffer;
 OH_AVFormat g_inputFormat;
 OH_ImageNative g_cameraImage;
@@ -208,6 +213,61 @@ void TestBufferInputStop(bool synchronous, bool paused, bool withFrame)
     Require(g_inputFrames == (withFrame ? 1 : 0) && g_videoWrites == g_inputFrames && g_videoFrees == g_inputFrames,
         "Ordinary video frames remain written and returned once");
     Require(!recorder.IsSessionActive(), "Buffer recording releases all workers");
+}
+
+// 抓拍取下一帧的紧凑NV12数据；没有新帧时在超时后返回，Surface输入直接拒绝。
+void TestVideoSnapshot(bool synchronous, bool withFrame)
+{
+    ResetBufferInput();
+    g_snapshotPixels = withFrame;
+    g_snapshotWidth = 0;
+    g_snapshotHeight = 0;
+    const size_t yBytes = static_cast<size_t>(INPUT_WIDTH) * INPUT_HEIGHT;
+    g_inputPixels.assign(yBytes + yBytes / 2, 0);
+    for (int32_t row = 0; row < INPUT_HEIGHT; ++row) {
+        std::fill_n(g_inputPixels.begin() + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH, row % 251);
+    }
+    for (int32_t row = 0; row < INPUT_HEIGHT / 2; ++row) {
+        std::fill_n(g_inputPixels.begin() + yBytes + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH,
+            static_cast<uint8_t>(200 + row % 50));
+    }
+    Recorder recorder;
+    SampleInfo info;
+    info.audio.enabled = false;
+    info.video.bufferInput = true;
+    info.video.videoWidth = INPUT_WIDTH;
+    info.video.videoHeight = INPUT_HEIGHT;
+    info.codec.codecSyncMode = synchronous;
+    Require(recorder.Init(info) == 0 && recorder.Start() == 0, "Start recording for snapshot");
+    std::vector<uint8_t> frame;
+    std::atomic<bool> requestDone {false};
+    std::thread request([&recorder, &frame, &requestDone]() {
+        g_snapshotResult = recorder.RequestVideoSnapshot(frame, g_snapshotWidth, g_snapshotHeight, 3000);
+        requestDone = true;
+    });
+    // 抓拍请求登记前到达的帧不会被取走；替身图像的时间戳不变，第二帧会被丢弃，因此先等请求线程登记。
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    for (int attempt = 0; attempt < 50 && !requestDone; ++attempt) {
+        {
+            std::lock_guard<std::mutex> lock(g_inputMutex);
+            g_frameReady = true;
+        }
+        g_inputCond.notify_all();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    request.join();
+
+    Require(g_snapshotResult == withFrame, "Snapshot needs a Buffer input frame");
+    Require(frame.size() == (withFrame ? yBytes + yBytes / 2 : 0), "Snapshot removes stride padding");
+    Require(g_snapshotWidth == (withFrame ? INPUT_WIDTH : 0) && g_snapshotHeight == (withFrame ? INPUT_HEIGHT : 0),
+        "Snapshot reports the configured size");
+    if (withFrame) {
+        Require(frame[0] == 0 && frame[INPUT_WIDTH] == 1 && frame[yBytes] == 200 && frame[yBytes + INPUT_WIDTH] == 201,
+            "Snapshot keeps Y and UV planes");
+    }
+    Require(recorder.StopStart() == 0 && recorder.StopEnd() == 0, "Stop after snapshot");
+    g_snapshotPixels = false;
+    g_inputPixels.clear();
 }
 
 // EOS取Buffer或提交失败时停止录制，不重发EOS，也不继续等待输出排空。
@@ -585,12 +645,14 @@ void FakeAvFormatDestroy(OH_AVFormat *)
 uint8_t *FakeAvBufferGetAddr(OH_AVBuffer *) __asm__("OH_AVBuffer_GetAddr");
 uint8_t *FakeAvBufferGetAddr(OH_AVBuffer *buffer)
 {
-    return buffer == &g_audioBuffer ? g_audioStorage.data() : nullptr;
+    if (buffer == &g_audioBuffer) { return g_audioStorage.data(); }
+    return g_snapshotPixels ? g_inputPixels.data() : nullptr;
 }
 int32_t FakeAvBufferGetCapacity(OH_AVBuffer *) __asm__("OH_AVBuffer_GetCapacity");
 int32_t FakeAvBufferGetCapacity(OH_AVBuffer *buffer)
 {
-    return buffer == &g_audioBuffer ? AUDIO_INPUT_BYTES : FRAME_BYTES;
+    return buffer == &g_audioBuffer ? AUDIO_INPUT_BYTES :
+        (g_snapshotPixels ? static_cast<int32_t>(g_inputPixels.size()) : FRAME_BYTES);
 }
 bool FakeAvFormatGetIntValue(OH_AVFormat *format, const char *key, int32_t *value)
     __asm__("OH_AVFormat_GetIntValue");
@@ -1070,6 +1132,8 @@ int main()
         TestBufferInputEosFailure(synchronous, false);
         TestBufferInputEosFailure(synchronous, true);
         TestBufferInputAbort(synchronous);
+        TestVideoSnapshot(synchronous, true);
+        TestVideoSnapshot(synchronous, false);
     }
     std::cout << "Recorder production lifecycle integration passed" << std::endl;
 }

@@ -77,5 +77,19 @@ int main()
     CheckEffects(RecorderFrames::ApplyEffects(tiny.data(), tiny.size(), TINY_DIMENSION, TINY_DIMENSION,
         TINY_DIMENSION, TINY_DIMENSION, false, true));
     CheckEffects(std::all_of(tiny.begin(), tiny.end(), [](uint8_t byte) { return byte == SENTINEL; }));
+    // 2x2色块共用色度：左上红、右上绿、左下蓝、右下白；输出为不透明RGBA。
+    std::vector<uint8_t> nv12 = {81, 81, 145, 145, 81, 81, 145, 145, 41, 41, 235, 235, 41, 41, 235, 235,
+        90, 240, 54, 34, 240, 110, 128, 128};
+    std::vector<uint8_t> rgba;
+    CheckEffects(!RecorderFrames::Nv12ToRgba(nv12.data(), nv12.size() - 1, 4, 4, rgba));
+    CheckEffects(rgba.empty());
+    CheckEffects(RecorderFrames::Nv12ToRgba(nv12.data(), nv12.size(), 4, 4, rgba));
+    CheckEffects(rgba.size() == 4 * 4 * RecorderFrames::RGBA_BYTES);
+    CheckEffects(rgba[0] >= 250 && rgba[1] <= 1 && rgba[2] <= 1 && rgba[3] == RecorderFrames::OPAQUE_ALPHA);
+    // 第2个像素是绿色块，第8个是蓝色块，第10个是白色块。
+    CheckEffects(rgba[2 * RecorderFrames::RGBA_BYTES] <= 1 && rgba[2 * RecorderFrames::RGBA_BYTES + 1] == 255);
+    CheckEffects(rgba[(2 * 4 + 0) * RecorderFrames::RGBA_BYTES + 2] == 255);
+    CheckEffects(rgba[(2 * 4 + 2) * RecorderFrames::RGBA_BYTES] >= 250 && rgba[(2 * 4 + 2) * RecorderFrames::RGBA_BYTES + 1] >= 250 &&
+        rgba[(2 * 4 + 2) * RecorderFrames::RGBA_BYTES + 2] >= 250);
     std::cout << "Recorder frame effects passed" << std::endl;
 }
