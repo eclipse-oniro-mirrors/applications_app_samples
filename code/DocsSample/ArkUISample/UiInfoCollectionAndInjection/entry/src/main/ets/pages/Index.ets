@@ -44,6 +44,12 @@ struct Index {
         .onClick(() => {
           router.pushUrl({ url: 'pages/ImagePage' });
         })
+      Button($r('app.string.nav_change'))
+        .width('80%')
+        .id('navChangeButton')
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/ChangeEventPage' });
+        })
     }
     .width('100%')
     .height('100%')

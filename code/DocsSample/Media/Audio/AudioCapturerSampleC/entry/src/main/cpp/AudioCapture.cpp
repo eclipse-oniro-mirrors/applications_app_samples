@@ -97,14 +97,16 @@ const char* FastStatusToText(OH_AudioStream_FastStatus status)
 } // namespace
 
 // [Start Set_AudioCallbackFunction]
-void MyOnReadData_NewAPI(
+// [Start SetCapturerReadDataCallback]
+void MyOnReadData(
     OH_AudioCapturer* capturer,
     void* userData,
     void* audioData,
     int32_t audioDataSize)
 {
-    // 从buffer中取出length长度的录音数据。
+    // 从audioData中取出audioDataSize字节的录音数据。
 }
+// [StartExclude SetCapturerReadDataCallback]
 
 void MyOnInterruptEvent_NewAPI(
     OH_AudioCapturer* capturer,
@@ -169,7 +171,6 @@ void MyOnPlaybackCaptureStart(
 
 // [Start callback_Capture]
 // [Start callbackNullptr_Capture]
-// [Start SetCapturerReadDataCallback]
 // [Start public_Function]
 // [Start SetCapturerCallback]
 int32_t MyOnReadData_Legacy(
@@ -181,7 +182,6 @@ int32_t MyOnReadData_Legacy(
     // 从buffer中取出length长度的录音数据。
     return 0;
 }
-// [StartExclude SetCapturerReadDataCallback]
 // [StartExclude public_Function]
 int32_t MyOnInterruptEvent_Legacy(
     OH_AudioCapturer* capturer,
@@ -288,7 +288,7 @@ napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetCapturerErrorCallback(builder, OnErrorCb, nullptr);
 
     // 配置音频输入流的回调。
-    OH_AudioCapturer_OnReadDataCallback OnReadDataCb = MyOnReadData_NewAPI;
+    OH_AudioCapturer_OnReadDataCallback OnReadDataCb = MyOnReadData;
     OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, OnReadDataCb, nullptr);
     // [End Set_AudioCallbackFunction]
 
@@ -311,6 +311,45 @@ napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
     napi_create_string_utf8(env, ss.str().c_str(), NAPI_AUTO_LENGTH, &retVal);
     return retVal;
 }
+
+// [Start create_AiConversationCapturer]
+// 创建AI对话录音流，复用已有的数据回调、中断回调和错误回调。
+napi_value CreateAiConversationCapturer(napi_env env, napi_callback_info info)
+{
+    std::stringstream ss;
+    OH_AudioStreamBuilder* builder = nullptr;
+    OH_AudioStream_Result result = OH_AudioStreamBuilder_Create(&builder, AUDIOSTREAM_TYPE_CAPTURER);
+    if (result != AUDIOSTREAM_SUCCESS || builder == nullptr) {
+        ss << "创建AI对话录音流构造器失败，错误码: " << result;
+        return CreateStringResult(env, ss.str());
+    }
+
+    const int SAMPLING_RATE_48K = 48000;
+    OH_AudioStreamBuilder_SetSamplingRate(builder, SAMPLING_RATE_48K);
+    const int channelCount = 2;
+    OH_AudioStreamBuilder_SetChannelCount(builder, channelCount);
+    OH_AudioStreamBuilder_SetSampleFormat(builder, AUDIOSTREAM_SAMPLE_S16LE);
+    OH_AudioStreamBuilder_SetEncodingType(builder, AUDIOSTREAM_ENCODING_TYPE_RAW);
+    OH_AudioStreamBuilder_SetCapturerInfo(builder, AUDIOSTREAM_SOURCE_TYPE_AI_CONVERSATION);
+
+    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData;
+    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, readDataCb, nullptr);
+    OH_AudioCapturer_OnInterruptCallback interruptCb = MyOnInterruptEvent_NewAPI;
+    OH_AudioStreamBuilder_SetCapturerInterruptCallback(builder, interruptCb, nullptr);
+    OH_AudioCapturer_OnErrorCallback errorCb = MyOnError_NewAPI;
+    OH_AudioStreamBuilder_SetCapturerErrorCallback(builder, errorCb, nullptr);
+
+    OH_AudioCapturer* audioCapturer = nullptr;
+    result = OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
+    OH_AudioStreamBuilder_Destroy(builder);
+    if (result != AUDIOSTREAM_SUCCESS || audioCapturer == nullptr) {
+        ss << "构造AI对话录音流失败，错误码: " << result;
+        return CreateStringResult(env, ss.str());
+    }
+
+    return CreateStringResult(env, "创建AI对话录音流成功");
+}
+// [End create_AiConversationCapturer]
 
 // 创建录制音频流（旧版回调 - 方式1）
 napi_value CreateAudioCapturerLegacy1(napi_env env, napi_callback_info info)
@@ -488,7 +527,7 @@ napi_value CreateLowLatencyModeCapturer(napi_env env, napi_callback_info info)
 
     // [EndExclude SetCapturerReadDataCallback]
     // 配置读入音频数据回调函数。
-    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData_NewAPI;
+    OH_AudioCapturer_OnReadDataCallback readDataCb = MyOnReadData;
     OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, readDataCb, nullptr);
     // [End SetCapturerReadDataCallback]
 
@@ -799,7 +838,7 @@ napi_value SetAudioCapturerMuteHint(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetSampleFormat(builder, AUDIOSTREAM_SAMPLE_S16LE);
     OH_AudioStreamBuilder_SetEncodingType(builder, AUDIOSTREAM_ENCODING_TYPE_RAW);
     OH_AudioStreamBuilder_SetCapturerInfo(builder, AUDIOSTREAM_SOURCE_TYPE_MIC);
-    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, MyOnReadData_NewAPI, nullptr);
+    OH_AudioStreamBuilder_SetCapturerReadDataCallback(builder, MyOnReadData, nullptr);
 
     result = OH_AudioStreamBuilder_GenerateCapturer(builder, &audioCapturer);
     OH_AudioStreamBuilder_Destroy(builder);
@@ -1023,6 +1062,8 @@ static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
         {"CreateAudioCapturer", nullptr, CreateAudioCapturer, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"CreateAiConversationCapturer", nullptr, CreateAiConversationCapturer, nullptr, nullptr, nullptr,
+         napi_default, nullptr},
         {"CreateAudioCapturerLegacy1", nullptr, CreateAudioCapturerLegacy1, nullptr, nullptr, nullptr, napi_default,
          nullptr},
         {"CreateAudioCapturerLegacy2", nullptr, CreateAudioCapturerLegacy2, nullptr, nullptr, nullptr, napi_default,

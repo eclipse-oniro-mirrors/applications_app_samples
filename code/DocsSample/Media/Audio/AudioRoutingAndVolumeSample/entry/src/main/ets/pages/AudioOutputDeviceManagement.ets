@@ -112,6 +112,7 @@ async function initArguments(context: common.UIAbilityContext) {
 // 初始化，创建实例，设置监听事件。
 async function init() {
   // [EndExclude createAudioRenderer]
+
   // 创建AudioRenderer实例。
   audio.createAudioRenderer(audioRendererOptions, (err: BusinessError, renderer: audio.AudioRenderer) => {
     if (!err) {
@@ -170,8 +171,7 @@ async function getRendererDevices(){
   // [EndExclude getRendererDevices]
 
   if (audioRenderer !== undefined) {
-    audioRenderer.getCurrentOutputDevices().then((audioDeviceDescriptors: audio.
-      AudioDeviceDescriptors) => {
+    audioRenderer.getCurrentOutputDevices().then((audioDeviceDescriptors: audio.AudioDeviceDescriptors) => {
         console.info(`Succeeded in getting renderer devices. AudioDeviceDescriptors: ${JSON.stringify(audioDeviceDescriptors)}`);
         // [StartExclude getRendererDevices]
         if (globalLogUpdate) {
@@ -192,10 +192,10 @@ async function getRendererDevices(){
         // [EndExclude getRendererDevices]
       });
   } else {
-    console.error('create audio renderer before get renderer devices');
+    console.error('Failed to get output devices. Create the AudioRenderer instance first.');
     // [StartExclude getRendererDevices]
     if (globalLogUpdate) {
-      globalLogUpdate(`create audio renderer before get renderer devices`, true);
+      globalLogUpdate('Failed to get output devices. Create the AudioRenderer instance first.', true);
     }
     // [EndExclude getRendererDevices]
   }
@@ -224,7 +224,14 @@ async function onOutputDeviceChangeWithInfo(){
         switch (deviceChangeInfo.changeReason) {
           case audio.AudioStreamDeviceChangeReason.REASON_OLD_DEVICE_UNAVAILABLE:
             // 响应设备不可用事件，暂停播放。
-            audioRenderer?.pause();
+            audioRenderer?.pause().catch((err: BusinessError) => {
+              console.error(`Failed to pause. Code: ${err.code}, message: ${err.message}`);
+              // [StartExclude onOutputDeviceChangeWithInfo]
+              if (globalLogUpdate) {
+                globalLogUpdate(`Failed to pause. Code: ${err.code}, message: ${err.message}`, true);
+              }
+              // [EndExclude onOutputDeviceChangeWithInfo]
+            });
             break;
           case audio.AudioStreamDeviceChangeReason.REASON_NEW_DEVICE_AVAILABLE:
             // 根据业务情况响应设备可用事件。
@@ -253,10 +260,10 @@ async function onOutputDeviceChangeWithInfo(){
       // [EndExclude onOutputDeviceChangeWithInfo]
     }
   } else {
-    console.error(`create audio renderer before use on function`);
+    console.error('Failed to use on function. Create the AudioRenderer instance first.');
     // [StartExclude onOutputDeviceChangeWithInfo]
     if (globalLogUpdate) {
-      globalLogUpdate(`create audio renderer before use on function`, true);
+      globalLogUpdate('Failed to use on function. Create the AudioRenderer instance first.', true);
     }
     // [EndExclude onOutputDeviceChangeWithInfo]
   }

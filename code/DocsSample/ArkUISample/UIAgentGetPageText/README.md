@@ -48,9 +48,9 @@ ohosTest.md                            测试用例归档
 
 1. [Index.ets](entry/src/main/ets/pages/Index.ets) 在按钮点击事件中调用 `Library` 导出的 `collectPageText(this.getUIContext())`，保证同步调用发生在 UI 线程。不要将其放入 Worker、TaskPool 或 Node-API 异步工作线程。
 2. Native 使用 `OH_ArkUI_GetContextFromNapiValue` 获取当前页面对应的 `ArkUI_ContextHandle`，检查转换结果。转换接口当前会分配句柄且未提供公开销毁函数，因此桥接为同一个 `UIContext` 复用句柄，避免每次采集重复分配。缓存使用弱引用，并在每次调用时校验对象身份；不同 UI 实例不会共用句柄。不要自行 `delete` SDK 的不透明类型。
-3. [napi_init.cpp](Library/src/main/cpp/napi_init.cpp) 将输出指针初始化为 `nullptr`，调用 `OH_ArkUI_NativeModule_UIAgentGetPageText(context, &pageText)` 并检查错误码。
-4. 通过 `OH_ArkUI_NativeModule_UIJsonWrapperGetData` 和 `OH_ArkUI_NativeModule_UIJsonWrapperGetSize` 获取只读 UTF-8 JSON 及字节长度。
-5. 使用 `napi_create_string_utf8` 将数据复制到 ArkTS 字符串。C++ `unique_ptr` 的自定义删除器调用 `OH_ArkUI_NativeModule_UIJsonWrapperDestroy`，在正常返回和错误返回时均释放包装对象。不能单独释放 `GetData` 返回的借用指针，也不能在销毁包装对象后访问它。
+3. [napi_init.cpp](Library/src/main/cpp/napi_init.cpp) 中的 `CollectPageText` 将输出指针初始化为 `nullptr`，调用 `OH_ArkUI_NativeModule_UIAgentGetPageText` 并检查错误码。
+4. 采集成功后，`ReadAndReleasePageText` 按 UTF-8 字节长度将 JSON 复制到 `std::string`。函数返回时，`std::unique_ptr` 自动调用 `OH_ArkUI_NativeModule_UIJsonWrapperDestroy` 释放封装对象。
+5. Native 回调使用 `napi_create_string_utf8` 将字符串副本传回 ArkTS。采集失败时，示例向 ArkTS 抛出带错误码的异常。
 6. 在 [PageText.ets](Library/src/main/ets/PageText.ets) 中校验 `schemaVersion`，然后将已复制的字符串和文本项数传给 [PageTextResultView.ets](entry/src/main/ets/components/PageTextResultView.ets)。入口页通过条件渲染切换示例内容和结果组件，返回后恢复示例状态。示例保留完整 JSON，不将字符数当成 UTF-8 字节数。
 
 当前结果结构如下，数字和文本仅用于说明格式：

@@ -53,10 +53,13 @@ const char *OH_MD_KEY_PIXEL_FORMAT = "pixelFormat";
 const char *OH_MD_KEY_AUD_SAMPLE_RATE = "sampleRate";
 const char *OH_MD_KEY_AUD_CHANNEL_COUNT = "channelCount";
 const char *OH_MD_KEY_AUDIO_SAMPLE_FORMAT = "sampleFormat";
+const char *OH_MD_KEY_VIDEO_ENCODER_TEMPORAL_LAYER_ID = "temporalLayer";
 
 namespace {
 constexpr int64_t QUERY_TIMEOUT_US = 100000;
 constexpr uint32_t BUFFER_INDEX = 7;
+constexpr uint32_t FIRST_OUTPUT_INDEX = 0;
+constexpr int32_t TEST_TEMPORAL_LAYER = 1;
 constexpr int32_t FRAME_BYTES = 32;
 constexpr int32_t FRAME_WIDTH = 1280;
 constexpr int32_t FRAME_HEIGHT = 720;
@@ -75,6 +78,8 @@ constexpr size_t AUDIO_CALLBACK_BYTES = AUDIO_TAIL_PCM.size() * 2;
 OH_AVCodec g_codec;
 OH_AVFormat g_outputFormat;
 OH_AVFormat g_inputFormat { true };
+CodecUserData *g_temporalContext = nullptr;
+int g_temporalReads = 0;
 int g_rendererStarts = 0;
 int g_rendererPauses = 0;
 float g_rendererVolume = 1.0F;
@@ -245,6 +250,21 @@ void TestAudioTailPosition()
         std::all_of(output.begin(), output.end(), [](uint8_t value) { return value == 0; }),
         "Silence after audio EOS must not rewind the position advanced by remaining video");
 }
+
+void TestOutputMetadataBeforeHandoff()
+{
+    CodecUserData context;
+    g_temporalContext = &context;
+    g_temporalReads = 0;
+    SampleCallback::OnNewOutputBuffer(&g_codec, FIRST_OUTPUT_INDEX, &g_codec.output, &context);
+    const auto output = context.outputBufferQueue.Dequeue(0);
+    Require(g_temporalReads == 1 && output != nullptr && output->buffer == &g_codec.output &&
+        output->bufferIndex == FIRST_OUTPUT_INDEX, "The callback publishes the Buffer after reading metadata");
+    SampleCallback::OnNewOutputBuffer(&g_codec, BUFFER_INDEX, &g_codec.output, &context);
+    Require(g_temporalReads == 1 && context.outputBufferQueue.Dequeue(0) != nullptr,
+        "The callback skips metadata sampling on non-logged indices");
+    g_temporalContext = nullptr;
+}
 void TestAudioInterruptions()
 {
     AudioFixture fixture;
@@ -341,6 +361,20 @@ extern "C" OH_AVFormat *FakeVideoEncoderGetOutputDescription(OH_AVCodec *)
 {
     return g_codec.formatAvailable ? &g_outputFormat : nullptr;
 }
+extern "C" OH_AVFormat *FakeVideoDecoderGetOutputDescription(OH_AVCodec *)
+    __asm__("OH_VideoDecoder_GetOutputDescription");
+extern "C" OH_AVFormat *FakeVideoDecoderGetOutputDescription(OH_AVCodec *)
+{
+    return nullptr;
+}
+extern "C" OH_AVFormat *FakeAvBufferGetParameter(OH_AVBuffer *) __asm__("OH_AVBuffer_GetParameter");
+extern "C" OH_AVFormat *FakeAvBufferGetParameter(OH_AVBuffer *buffer)
+{
+    Require(buffer == &g_codec.output && g_temporalContext != nullptr &&
+        g_temporalContext->outputBufferQueue.Dequeue(0) == nullptr, "The consumer cannot return the Buffer yet");
+    ++g_temporalReads;
+    return &g_outputFormat;
+}
 extern "C" OH_AVFormat *FakeVideoEncoderGetInputDescription(OH_AVCodec *)
     __asm__("OH_VideoEncoder_GetInputDescription");
 extern "C" OH_AVFormat *FakeVideoEncoderGetInputDescription(OH_AVCodec *)
@@ -363,6 +397,8 @@ extern "C" bool FakeAvFormatGetIntValue(OH_AVFormat *format, const char *key, in
         *value = format->input ? INPUT_HEIGHT_STRIDE : FRAME_HEIGHT;
     } else if (name == OH_MD_KEY_PIXEL_FORMAT) {
         *value = format->input ? AV_PIXEL_FORMAT_NV12 : AV_PIXEL_FORMAT_NV21;
+    } else if (name == OH_MD_KEY_VIDEO_ENCODER_TEMPORAL_LAYER_ID) {
+        *value = TEST_TEMPORAL_LAYER;
     } else {
         return false;
     }
@@ -422,6 +458,7 @@ int main()
     TestFormatChanges();
     TestStopWithoutFlush();
     TestInputLayoutCallback();
+    TestOutputMetadataBeforeHandoff();
     TestAudioTailPosition();
     TestAudioInterruptions();
     std::cout << "Encoder Buffers: retry, errors, EOS, independent Stop and isolated input/output layout passed\n";

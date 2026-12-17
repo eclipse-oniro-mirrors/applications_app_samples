@@ -30,11 +30,13 @@ export interface TranscodeQueueItem {
   id: string; uri: string; title: string; options?: number[]; settings?: TranscodeQueueSettings; grayscale: boolean;
   state: string; progress: number; resultPath: string;
   startTimeMs?: number; endTimeMs?: number;
+  rotation?: number; watermarkText?: string;
   quality?: TranscodeQualitySnapshot;
 }
 
 @Observed
 export class TranscodeQueueModel {
+  private static readonly MAX_ITEMS: number = 30;
   public items: TranscodeQueueItem[] = [];
   public paused: boolean = true;
   public stopOnFailure: boolean = false;
@@ -49,6 +51,9 @@ export class TranscodeQueueModel {
         !/^queue_[0-9]+_[0-9]+$/.test(item.id) || seen.has(item.id) ||
         typeof item.uri !== 'string' || item.uri.length === 0 || item.uri.length > 8192 ||
         typeof item.title !== 'string' || item.title.length > 1024 || typeof item.grayscale !== 'boolean' ||
+        (item.rotation !== undefined && (!Number.isInteger(item.rotation) || item.rotation < 0 || item.rotation > 3)) ||
+        (item.watermarkText !== undefined &&
+          (typeof item.watermarkText !== 'string' || item.watermarkText.length > 32)) ||
         typeof item.resultPath !== 'string' || item.resultPath.length > 8192 ||
         !Array.isArray(item.options) || (item.options.length !== 7 && item.options.length !== 8) ||
         !item.options.every((option: number): boolean => Number.isInteger(option) && option >= 0) ||
@@ -56,9 +61,12 @@ export class TranscodeQueueModel {
         item.options[4] > 2 || item.options[5] > 2 || item.options[6] > 2147483647 ||
         (item.options.length === 8 && item.options[7] > 2) ||
         (item.options[1] === 2 && (item.quality?.filter ?? 0) > 1) ||
+        ((item.rotation ?? 0) !== 0 && item.options[1] !== 2) ||
+        ((item.watermarkText ?? '').length > 0 && item.options[1] !== 2) ||
         (item.options[1] === 1 && (item.options[2] !== 0 || item.grayscale || (item.options[7] ?? 0) !== 0 ||
           (item.quality?.filter ?? 0) !== 0)) ||
-        !['waiting', 'running', 'completed', 'failed', 'cancelled', 'interrupted'].includes(item.state) ||
+        !['waiting', 'running', 'completed', 'failed', 'cancelled', 'interrupted', 'publication_pending']
+          .includes(item.state) ||
         !Number.isFinite(item.progress) || item.progress < 0 || item.progress > 100 ||
         !TranscodeQueueModel.validRange(item) || !TranscodeQualityModel.valid(item.quality) ||
         (item.quality?.remuxAllAudioTracks === true && item.quality?.operation !== 1) ||
@@ -68,7 +76,7 @@ export class TranscodeQueueModel {
           (item.endTimeMs ?? 0) !== 0 || item.quality.filter !== 0 || item.quality.frameRate !== 0))) { return false; }
       seen.add(item.id);
       return true;
-    }).slice(0, 30).map((item: TranscodeQueueItem): TranscodeQueueItem => ({
+    }).slice(0, TranscodeQueueModel.MAX_ITEMS).map((item: TranscodeQueueItem): TranscodeQueueItem => ({
       id: item.id,
       uri: item.uri,
       title: item.title,
@@ -79,7 +87,9 @@ export class TranscodeQueueModel {
       resultPath: item.resultPath,
       startTimeMs: item.startTimeMs,
       endTimeMs: item.endTimeMs,
-      quality: TranscodeQueueModel.copyQuality(item.quality)
+      quality: TranscodeQueueModel.copyQuality(item.quality),
+      rotation: item.rotation,
+      watermarkText: item.watermarkText
     }));
   }
 
@@ -150,11 +160,21 @@ export class TranscodeQueueModel {
       (TranscodeQueueModel.settings(item).modeIndex !== 1 || (start === 0 && end === 0));
   }
 
+  remainingCapacity(): number {
+    return Math.max(0, TranscodeQueueModel.MAX_ITEMS - this.items.length);
+  }
+
   add(uri: string, title: string, settings: TranscodeQueueSettings, grayscale: boolean, startTimeMs: number = 0,
-    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot): void {
-    if (this.items.length >= 30) { return; }
+    endTimeMs: number = 0, quality?: TranscodeQualitySnapshot, rotation: number = 0,
+    watermarkText: string = ''): boolean {
+    if (this.remainingCapacity() === 0) { return false; }
+    const timestamp: number = Date.now();
+    let id: string = this.nextId(timestamp);
+    while (this.items.some((item: TranscodeQueueItem): boolean => item.id === id)) {
+      id = this.nextId(timestamp);
+    }
     this.items = this.items.concat([{
-      id: 'queue_' + Date.now() + '_' + (++this.sequence),
+      id: id,
       uri: uri,
       title: title,
       settings: TranscodeQueueModel.fromLegacy(TranscodeQueueModel.legacy(settings)),
@@ -164,9 +184,17 @@ export class TranscodeQueueModel {
       resultPath: '',
       startTimeMs: startTimeMs,
       endTimeMs: endTimeMs,
+      rotation: rotation,
+      watermarkText: watermarkText,
       quality: TranscodeQueueModel.copyQuality(quality)
     }]);
+    return true;
   }
+  private nextId(timestamp: number): string {
+    this.sequence++;
+    return `queue_${timestamp}_${this.sequence}`;
+  }
+
   update(id: string, state: string, progress: number, resultPath: string = ''): void {
     this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem => item.id !== id ? item :
       ({
@@ -179,19 +207,25 @@ export class TranscodeQueueModel {
         progress: progress,
         resultPath: resultPath,
         startTimeMs: item.startTimeMs,
-        endTimeMs: item.endTimeMs, quality: item.quality
+        endTimeMs: item.endTimeMs,
+        quality: item.quality,
+        rotation: item.rotation,
+        watermarkText: item.watermarkText
       }));
   }
   reassociate(id: string, uri: string, title: string): void {
     if (this.activeId.length > 0 || uri.length === 0) { return; }
-    this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem => item.id !== id ? item : ({
+    this.items = this.items.map((item: TranscodeQueueItem): TranscodeQueueItem =>
+      item.id !== id || item.state === 'publication_pending' ? item : ({
       id: item.id,
       uri: uri,
       title: title,
       settings: TranscodeQueueModel.settings(item),
       grayscale: item.grayscale,
       state: 'waiting', progress: 0, resultPath: '', startTimeMs: item.startTimeMs, endTimeMs: item.endTimeMs,
-      quality: item.quality
+      quality: item.quality,
+      rotation: item.rotation,
+      watermarkText: item.watermarkText
     }));
   }
   next(): TranscodeQueueItem | undefined {

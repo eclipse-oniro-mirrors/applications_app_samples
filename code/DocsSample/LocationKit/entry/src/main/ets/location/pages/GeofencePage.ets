@@ -135,7 +135,7 @@ export struct GeofencePage {
           console.error('geofenceTransitionCallback: err=' + JSON.stringify(err));
         }
         if (transition) {
-          console.info('GeofenceTransition: %{public}s', JSON.stringify(transition));
+          console.info('GeofenceTransition: ' + JSON.stringify(transition));
         }
         // [StartExclude geofence_add_fence]
         if (err) {
@@ -155,11 +155,12 @@ export struct GeofencePage {
         geoLocationManager.addGnssGeofence(gnssGeofenceRequest).then((id) => {
           // 围栏添加成功后返回围栏ID
           console.info('addGnssGeofence success, fence id: ' + id);
-          let fenceId = id;
           // [StartExclude geofence_add_fence]
+          let fenceId = id;
           this.fenceId = fenceId;
           this.addLog(`addGnssGeofence success, fence id: ${fenceId}`);
           // [EndExclude geofence_add_fence]
+          fenceId = id;
         }).catch((err: BusinessError) => {
           console.error('addGnssGeofence failed, promise errCode:' + (err as BusinessError).code +
             ',errMessage:' + (err as BusinessError).message);

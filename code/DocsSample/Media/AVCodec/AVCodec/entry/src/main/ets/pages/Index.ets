@@ -15,6 +15,7 @@
 
 import { PlaybackFlowController, PlaybackFlowHost, PlaybackFlowOptions, PlaybackFlowProgress } from
   '../controller/PlaybackFlowController';
+import { FrameCaptureController } from '../controller/FrameCaptureController'
 import { PlaybackFlowView } from '../controller/PlaybackFlowState';
 import { PlaybackFlowEvent, PlaybackFlowNotice, PlaybackPreparingEvent, PlaybackLaunchingEvent,
   PlaybackNoticeEvent } from '../controller/PlaybackFlowEvent';
@@ -451,6 +452,8 @@ export struct Player {
     };
     void this.playbackSessionController.start(hostContext as common.UIAbilityContext, media,
       this.createPlaybackSessionCallbacks());
+    this.playbackSessionController.updateState(this.playbackViewModel.state,
+      this.playbackViewModel.speed, this.playbackViewModel.positionUs, this.playbackViewModel.durationUs);
   }
 
   private handleSessionPlay(): void {
@@ -617,26 +620,22 @@ export struct Player {
       this.showNoMediaSelectedPrompt();
       return;
     }
+    const isCurrent: () => boolean = (): boolean => this.pageActive && session === this.playbackFlowState.session &&
+      this.selectFilePath === sourcePath;
     try {
-      const subtitleName: string = await this.subtitles.selectAndLoad();
-      if (subtitleName.length === 0) { return; }
-      if (session !== this.playbackFlowState.session) { return; }
-      if (!this.pageActive || this.selectFilePath !== sourcePath) {
-        this.subtitles.clear();
-        return;
-      }
-      this.subtitleFileName = subtitleName;
-      this.subtitleSourcePath = sourcePath;
-      this.updateSubtitle(this.playbackViewModel.positionUs);
-      this.getUIContext().getPromptAction().showToast({
-        message: $r('app.string.playback_subtitle_loaded'),
-        duration: Const.DURATION,
-        bottom: Const.BOTTOM
+      await this.subtitles.selectAndLoad(isCurrent, (subtitleName: string): void => {
+        this.subtitleFileName = subtitleName;
+        this.subtitleSourcePath = sourcePath;
+        this.updateSubtitle(this.playbackViewModel.positionUs);
+        this.getUIContext().getPromptAction().showToast({
+          message: $r('app.string.playback_subtitle_loaded'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
+        });
       });
     } catch (error) {
-      if (!this.pageActive || session !== this.playbackFlowState.session ||
-        this.selectFilePath !== sourcePath) { return; }
-      Logger.error(TAG, 'Load SRT subtitle failed: ' + JSON.stringify(error));
+      if (!isCurrent()) { return; }
+      Logger.error(TAG, 'Load SRT subtitle failed: ' + (error as Error).message);
       this.getUIContext().getPromptAction().showToast({
         message: $r('app.string.playback_subtitle_failed'), duration: Const.DURATION, bottom: Const.BOTTOM
       });
@@ -847,6 +846,7 @@ export struct Player {
         },
         getPlaybackSession: (): number => this.pageActive && this.playbackFlowState.canControl ?
           this.playbackFlowState.session : -1,
+        getPauseRevision: (): number => this.playbackCommands.getPauseRevision(),
         setPaused: (paused: boolean): boolean => this.playbackCommands.setPaused(paused),
         onBackgroundChanged: (enabled: boolean): void => { this.isBackgroundPlaybackEnabled = enabled; }
       });
@@ -1116,8 +1116,9 @@ export struct Player {
       return;
     }
     const message: Resource = this.getPlaybackFlowMessage(notice);
+    const cleanupWarning: boolean = notice === 'close_unconfirmed' || notice === 'renderer_release_unconfirmed';
     this.getUIContext().getPromptAction().showToast({
-      message: message, duration: notice === 'close_unconfirmed' ? 5000 : Const.DURATION, bottom: Const.BOTTOM
+      message: message, duration: cleanupWarning ? 5000 : Const.DURATION, bottom: Const.BOTTOM
     });
   }
 
@@ -1127,6 +1128,8 @@ export struct Player {
         return $r('app.string.alert');
       case 'close_unconfirmed':
         return $r('app.string.playback_close_unconfirmed');
+      case 'renderer_release_unconfirmed':
+        return $r('app.string.playback_renderer_release_unconfirmed');
       case 'busy':
         return $r('app.string.playback_cleanup_busy');
       case 'empty':
@@ -1521,7 +1524,17 @@ export struct Player {
 
   @Builder
   MediaInfoPanel() {
-    MediaInfoPanelComponent({ sections: this.mediaInfoSections })
+    MediaInfoPanelComponent({
+      sections: this.mediaInfoSections,
+      sourceUri: this.selectFilePath ?? '',
+      trackCount: this.currentMediaInfo?.trackCount ?? 0
+    })
+  }
+
+  private isQueueEntryPlaying(): boolean {
+    return this.playbackFlowState.canControl &&
+      this.playbackViewModel.state === player.PlayerState.PLAYING &&
+      this.playbackFlowState.activePath === this.queueEntries[this.playbackQueue.index];
   }
 
   @Builder
@@ -1530,6 +1543,7 @@ export struct Player {
       recentEntries: this.recentEntries,
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
+      queuePlaying: this.isQueueEntryPlaying(),
       buttonEnabled: this.playbackFlowState.buttonEnabled,
       recentPositionPrefix: this.getSettingText($r('app.string.playback_recent_position')),
       recentCompletedText: this.getSettingText($r('app.string.playback_recent_completed')),
@@ -1608,6 +1622,7 @@ export struct Player {
       onSaveConfiguration: (): void => { void this.persistConfiguration(true); },
       onLoadConfiguration: (): void => { void this.selectConfiguration(-1); },
       onDumpPolicyChanged: (): void => { void this.persistConfiguration(); },
+      onPlayDump: (path: string): void => this.playbackSources.playRecording(path),
       model: this.playbackViewModel,
       cameraData: this.cameraData,
       selectedDecoder: this.selectedDecoderName,
@@ -1652,6 +1667,7 @@ export struct Player {
     PlayerQueueSheet({
       queueEntries: this.queueEntries,
       queueIndex: this.playbackQueue.index,
+      queuePlaying: this.isQueueEntryPlaying(),
       recentEntries: this.recentEntries,
       playbackMode: this.playbackMode,
       autoRecoveryEnabled: this.autoRecoveryEnabled,
@@ -1683,10 +1699,30 @@ export struct Player {
       isAbLoopEnabled: this.isAbLoopEnabled,
       isBackgroundPlaybackEnabled: this.isBackgroundPlaybackEnabled,
       isPipActive: this.isPipActive,
+      bufferOutput: this.playerDraft.runMode === Const.VIDEO_DECODER_RUN_MODE_BUFFER,
       subtitleFileName: this.subtitleFileName,
       onClearSubtitle: (): void => this.clearSubtitle(),
       onAction: (action: PlaybackMoreAction): Promise<void> => this.handlePlaybackMoreAction(action)
     })
+  }
+
+  private async capturePlaybackFrame(): Promise<void> {
+    if (this.playbackViewModel.state !== player.PlayerState.PLAYING) {
+      this.showControlToast($r('app.string.playback_capture_not_playing'))
+      return
+    }
+    const context = this.getUIContext().getHostContext()
+    if (context === undefined) {
+      return
+    }
+    try {
+      if (await FrameCaptureController.captureAndSave(context)) {
+        this.showControlToast($r('app.string.playback_capture_saved'))
+      }
+    } catch (error) {
+      Logger.warn('Playback', 'Frame capture failed: ' + JSON.stringify(error))
+      this.showControlToast($r('app.string.playback_capture_failed'))
+    }
   }
 
   private async handlePlaybackMoreAction(action: PlaybackMoreAction): Promise<void> {
@@ -1713,6 +1749,9 @@ export struct Player {
           }
         }
       })
+    } else if (action === PlaybackMoreAction.CAPTURE_FRAME) {
+      await this.capturePlaybackFrame()
+      this.closePlaybackTools()
     } else if (action === PlaybackMoreAction.SELECT_AUDIO_TRACK) {
       this.closePlaybackTools()
       this.selectAudioTrack()
@@ -1814,6 +1853,8 @@ export struct Player {
       diagnosticsVisible: this.isDiagnosticsVisible,
       audioOnlyText: this.getSettingText($r('app.string.playback_audio_only')),
       subtitleText: this.subtitleText,
+      controlsVisible: this.playbackFlowState.buttonEnabled || this.isPlaybackControlsVisible ||
+        !this.playerSettings.autoHideControls,
       textForResource: (resource: Resource): string => this.getSettingText(resource),
       onAreaChanged: (_oldArea: Area, newArea: Area): void => this.updatePlaybackWindowWidth(newArea)
     })
@@ -1944,16 +1985,20 @@ export struct Player {
         deviceContent: (): void => this.DeviceDiagnosticsHomePage(),
         navigationContent: (): void => this.MainNavigationContent()
       })
+      // 同一组件上的多个bindSheet在部分系统上只有最后一个生效，字幕设置单独挂载。
+      Blank()
+        .width(0)
+        .height(0)
+        .bindSheet($$this.isSubtitleSettingsVisible, this.SubtitleSettings(), {
+          height: '85%',
+          title: { title: $r('app.string.playback_subtitle_style') }
+        })
     }
     .width($r('app.string.full_width'))
     .height($r('app.string.full_height'))
     // 黑色背景延伸到导航区域，防止退出全屏时出现白边。
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
     .backgroundColor(Color.Black)
-    .bindSheet($$this.isSubtitleSettingsVisible, this.SubtitleSettings(), {
-      height: '85%',
-      title: { title: $r('app.string.playback_subtitle_style') }
-    })
     .bindSheet($$this.isQueueVisible, this.QueuePanel(), {
       height: '75%',
       title: { title: $r('app.string.playback_queue_sheet_title') }

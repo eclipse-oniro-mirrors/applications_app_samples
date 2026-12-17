@@ -18,6 +18,6 @@
 #include "CryptoArchitectureKit/crypto_common.h"
 #include "CryptoArchitectureKit/crypto_sym_cipher.h"
 
-OH_Crypto_ErrCode doTest3DesEcb();
+OH_Crypto_ErrCode DoTest3DesEcb();
 
 #endif // FILE_H

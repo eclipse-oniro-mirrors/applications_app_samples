@@ -18,7 +18,7 @@ const { load, deferred } = require('./helpers/PlaybackFlowFixture.cjs');
 
 function fixture() {
   const f = { calls: [], session: 1, active: false, playing: true, events: {}, savedEvents: [],
-    creates: [], windows: [], startGate: undefined, pauseTargets: [], rejectCreate: false };
+    creates: [], windows: [], startGate: undefined, pauseTargets: [], pauseRevision: 0, rejectCreate: false };
   const api = { PiPTemplateType: { VIDEO_PLAY: 1 }, PiPState: { ABOUT_TO_START: 1, STARTED: 2,
     ABOUT_TO_STOP: 3, STOPPED: 4, ABOUT_TO_RESTORE: 5, ERROR: 6 },
     PiPControlType: { VIDEO_PLAY_PAUSE: 1, FAST_FORWARD: 2, FAST_BACKWARD: 3 },
@@ -34,9 +34,10 @@ function fixture() {
   });
   f.controller = new PlayerPictureInPictureController({
     getPlaybackSession: () => f.session, onBackgroundChanged: enabled => { f.background = enabled; },
+    getPauseRevision: () => f.pauseRevision,
     onActiveChanged: active => { f.active = active; }, onPlaybackChanged() {},
     onSeekBySeconds: seconds => f.calls.push(['seek', seconds]),
-    setPaused: paused => { f.pauseTargets.push(paused); f.playing = !paused; return true; }
+    setPaused: paused => { ++f.pauseRevision; f.pauseTargets.push(paused); f.playing = !paused; return true; }
   });
   f.window = () => {
     const w = { active: false, events: {}, async startPiP() {
@@ -190,6 +191,25 @@ async function testPartialRegistrationFailure() {
   assert.equal(await starting, false); assert.equal(w.events.stateChange, undefined);
   assert.equal(f.controller.isCreated, false); assert.equal(f.active, false);
 }
+async function testPauseDuringStart() {
+  for (const explicitPause of [false, true]) {
+    const f = fixture();
+    f.startGate = deferred();
+    const starting = f.controller.start({}, {});
+    const window = f.resolveCreate();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.calls.includes('start'), true);
+    f.playing = false;
+    if (explicitPause) { ++f.pauseRevision; }
+    f.startGate.resolve();
+    assert.equal(await starting, true);
+    window.events.stateChange(f.api.PiPState.STARTED);
+    assert.deepEqual(f.pauseTargets, explicitPause ? [] : [false]);
+    assert.equal(f.playing, !explicitPause);
+    await f.controller.stop();
+  }
+}
+
 async function testAutomaticReentry() {
   const f = fixture(), starting = f.controller.start({}, {}), w = f.resolveCreate();
   assert.equal(await starting, true);
@@ -231,6 +251,7 @@ async function testFailedStartRetainsInvalidListeners() {
   await testLateStartAndStopped(); await testCleanupFailuresRemainOwned();
   await testPartialRegistrationFailure();
   await testAutomaticReentry();
+  await testPauseDuringStart();
   await testTransitionAndError();
   await testFailedStartRetainsInvalidListeners();
   console.info('PiP: cancelled creation/start, merged requests, late events, command routing and retry passed');

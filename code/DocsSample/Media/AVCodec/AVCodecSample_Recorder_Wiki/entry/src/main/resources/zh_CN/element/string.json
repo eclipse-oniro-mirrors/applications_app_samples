@@ -1,0 +1,84 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Native 视频录制示例"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "使用设备相机录制视频"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "AVCodecSample_Recorder_Wiki"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "使用相机录制视频。"
+    },
+    {
+      "name": "start_recording",
+      "value": "开始录制"
+    },
+    {
+      "name": "retry_save_recording",
+      "value": "重新保存"
+    },
+    {
+      "name": "camera_permission_needed",
+      "value": "请允许访问相机后再录制。"
+    },
+    {
+      "name": "record_saved",
+      "value": "录制已保存。"
+    },
+    {
+      "name": "record_save_cancelled",
+      "value": "已取消保存。"
+    },
+    {
+      "name": "record_save_failed",
+      "value": "视频保存失败。点击「重新保存」可再试一次。"
+    },
+    {
+      "name": "record_interrupted",
+      "value": "录制已中断。"
+    },
+    {
+      "name": "record_failed",
+      "value": "视频录制失败。"
+    },
+    {
+      "name": "async_buffer",
+      "value": "异步模式 · buffer模式"
+    },
+    {
+      "name": "async_encoder_window",
+      "value": "异步模式 · Surface模式"
+    },
+    {
+      "name": "choose_recording_mode",
+      "value": "选择录制模式"
+    },
+    {
+      "name": "preview_failed",
+      "value": "无法开启相机预览。"
+    },
+    {
+      "name": "recording_mode",
+      "value": "录制模式"
+    },
+    {
+      "name": "stop_recording",
+      "value": "结束录制"
+    },
+    {
+      "name": "sync_buffer",
+      "value": "同步模式 · buffer模式"
+    },
+    {
+      "name": "sync_encoder_window",
+      "value": "同步模式 · Surface模式"
+    }
+  ]
+}

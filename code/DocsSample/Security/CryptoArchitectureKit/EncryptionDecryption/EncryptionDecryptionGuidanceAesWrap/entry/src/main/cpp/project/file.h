@@ -17,6 +17,6 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestAesWrap();
+OH_Crypto_ErrCode DoTestAesWrap();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCEAES_FILE_H

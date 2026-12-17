@@ -16,6 +16,7 @@
 #ifndef AVCODEC_TRANSCODE_GPU_PROCESSOR_H
 #define AVCODEC_TRANSCODE_GPU_PROCESSOR_H
 #include <atomic>
+#include <vector>
 #include <GLES2/gl2.h>
 #include <native_image/native_image.h>
 #include "../../../../../common/graphics/EglWindowContext.h"
@@ -26,8 +27,11 @@
 class TranscodeGpuProcessor {
 public:
     ~TranscodeGpuProcessor();
+    // rotation为顺时针四分之一圈的个数，仅由OpenGL路径处理。watermarkRgba只使用每个像素的透明度通道。
     bool Initialize(OHNativeWindow *encoder, int32_t width, int32_t height,
-        int32_t targetWidth, int32_t targetHeight, int32_t resizeMode, bool grayscale, int32_t filter);
+        int32_t targetWidth, int32_t targetHeight, int32_t resizeMode, bool grayscale, int32_t filter,
+        int32_t rotation, const std::vector<uint8_t> &watermarkRgba, int32_t watermarkWidth,
+        int32_t watermarkHeight);
     OHNativeWindow *DecoderWindow() const { return window_; }
     bool Available() const { return available_.load() > 0; }
     void SetWakeSignal(TranscodeWakeSignal *signal) { wakeSignal_ = signal; }
@@ -35,15 +39,23 @@ public:
 private:
     static void OnFrame(void *context);
     bool CreateImage(int32_t width, int32_t height);
+    bool CreateSourceTexture(int32_t filter);
+    bool CreateWatermarkTexture(const std::vector<uint8_t> &rgba, int32_t width, int32_t height);
     bool DrawTexture();
+    bool DrawWatermark();
     AvCodecGraphics::EglWindowContext egl_;
     OH_NativeImage *image_ = nullptr;
     OHNativeWindow *window_ = nullptr; // Borrowed from NativeImage.
     GLuint texture_ = 0;
     GLuint program_ = 0;
+    GLuint overlayProgram_ = 0;
+    GLuint overlayTexture_ = 0;
+    int32_t rotation_ = 0;
+    int32_t frameWidth_ = 0;
+    int32_t frameHeight_ = 0;
+    int32_t overlayWidth_ = 0;
+    int32_t overlayHeight_ = 0;
     TranscodeFrames::Geometry geometry_;
-    int32_t width_ = 0;
-    int32_t height_ = 0;
     int32_t targetWidth_ = 0;
     int32_t targetHeight_ = 0;
     bool grayscale_ = false;

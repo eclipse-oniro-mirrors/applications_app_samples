@@ -55,11 +55,29 @@
         "startWindowBackground": "$color:start_window_background"
       },
       {
+        "name": "SetFavoriteObjectAbility",
+        "srcEntry": "./ets/setfavoriteobjectability/SetFavoriteObjectAbility.ets",
+        "description": "$string:SetFavoriteObjectAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:SetFavoriteObjectAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
         "name": "GetMediaFromFavoritesAbility",
         "srcEntry": "./ets/getmediafromfavoritesability/GetMediaFromFavoritesAbility.ets",
         "description": "$string:GetMediaFromFavoritesAbilitiy_desc",
         "icon": "$media:layered_image",
         "label": "$string:GetMediaFromFavoritesAbilitiy_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
+        "name": "CancelFavoriteObjectAbility",
+        "srcEntry": "./ets/cancelfavoriteobjectability/CancelFavoriteObjectAbility.ets",
+        "description": "$string:CancelFavoriteObjectAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:CancelFavoriteObjectAbility_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background"
       },
@@ -78,6 +96,24 @@
         "description": "$string:GetVideosFromVideoAlbumAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:GetVideosFromVideoAlbumAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
+        "name": "GetScreenShotAlbumObjects",
+        "srcEntry": "./ets/getscreenshotalbumobjects/GetScreenShotAlbumObjects.ets",
+        "description": "$string:GetScreenShotAlbumObjects_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:GetScreenShotAlbumObjects_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background"
+      },
+      {
+        "name": "GetScreenShotMediaAssets",
+        "srcEntry": "./ets/getscreenshotmediaassets/GetScreenShotMediaAssets.ets",
+        "description": "$string:GetScreenShotMediaAssets_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:GetScreenShotMediaAssets_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background"
       }

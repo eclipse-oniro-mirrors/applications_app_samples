@@ -31,12 +31,12 @@ struct Index {
 
   private collect(): void {
     try {
-      // 保持同步调用：getUIContext() 属于当前页面，且该调用要求在 UI 线程执行。
+      // 保持同步调用：getUIContext()属于当前页面，且该调用要求在UI线程执行。
       const snapshot: PageTextSnapshot = collectPageText(this.getUIContext());
       this.errorText = '';
       this.json = snapshot.json;
       this.textCount = snapshot.textCount;
-      // 仅在采集完成后替换示例视图，避免将结果 JSON 纳入快照。
+      // 仅在采集完成后替换示例视图，避免将结果JSON纳入快照。
       this.showingResult = true;
     } catch (error) {
       const businessError: BusinessError = error as BusinessError;

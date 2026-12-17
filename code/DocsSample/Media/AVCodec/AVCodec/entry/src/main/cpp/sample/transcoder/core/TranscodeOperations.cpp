@@ -34,6 +34,7 @@ constexpr long MAX_COLOR_COMPONENT = 255;
 constexpr int32_t PREVIEW_MAX_LONG_EDGE = 640;
 constexpr int64_t VIDEO_COPY_BUFFER_SIZE = 32LL * 1024 * 1024;
 constexpr int32_t PREVIEW_IDLE_WAIT_MS = 2;
+constexpr auto REMUX_IDLE_WAIT = std::chrono::milliseconds(2);
 constexpr int64_t MICROSECONDS_PER_MILLISECOND = 1000;
 constexpr int64_t MICROSECONDS_PER_SECOND = 1000000;
 constexpr int32_t DIAGNOSTICS_PUBLISH_INTERVAL_MS = 250;
@@ -194,7 +195,7 @@ bool TranscodeJob::RunPreview()
     return cancelled_.load() ? false : Fail("Preview timed out after 15 seconds");
 }
 
-bool TranscodeJob::CopyVideoSample()
+bool TranscodeJob::CopyVideoSample(bool &advanced)
 {
     OH_AVCodecBufferAttr attr {};
     if (!Check(OH_AVDemuxer_ReadSampleBuffer(demuxer_, videoTrack_, videoCopyBuffer_), "Read remux video") ||
@@ -206,6 +207,7 @@ bool TranscodeJob::CopyVideoSample()
     if (attr.size > 0 && !Check(OH_AVMuxer_WriteSampleBuffer(muxer_, muxVideoTrack_, videoCopyBuffer_),
         "Write original video sample")) { return false; }
     encoderOutputDone_ = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+    advanced = advanced || attr.size > 0 || encoderOutputDone_;
     UpdateVideoProgress(attr);
     return true;
 }
@@ -216,17 +218,16 @@ bool TranscodeJob::CopyRemuxAudio(bool &advanced)
         if (remuxAudioDone_[index] != 0) {
             continue;
         }
-        if (!CopyRemuxAudioSample(index)) {
+        if (!CopyRemuxAudioSample(index, advanced)) {
             return false;
         }
-        advanced = true;
     }
     audioDone_ = std::all_of(remuxAudioDone_.begin(), remuxAudioDone_.end(),
         [](uint8_t done) { return done != 0; });
     return true;
 }
 
-bool TranscodeJob::CopyRemuxAudioSample(size_t index)
+bool TranscodeJob::CopyRemuxAudioSample(size_t index, bool &advanced)
 {
     OH_AVCodecBufferAttr attr{};
     const int32_t track = remuxAudioSourceTracks_[index];
@@ -235,6 +236,7 @@ bool TranscodeJob::CopyRemuxAudioSample(size_t index)
         return false;
     }
     remuxAudioDone_[index] = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0 ? 1 : 0;
+    advanced = advanced || attr.size > 0 || remuxAudioDone_[index] != 0;
     if (attr.size <= 0) {
         return true;
     }
@@ -265,9 +267,11 @@ bool TranscodeJob::InitializeRemuxAudioTracks()
     return true;
 }
 
-bool TranscodeJob::RunRemux()
+bool TranscodeJob::InitializeRemuxOutput()
 {
-    if (!CheckStorage(true) || !InitializeDemuxer()) { return false; }
+    if (!CheckStorage(true) || !InitializeDemuxer()) {
+        return false;
+    }
     muxer_ = OH_AVMuxer_Create(options_.outputFd, AV_OUTPUT_FORMAT_MPEG_4);
     videoCopyBuffer_ = OH_AVBuffer_Create(VIDEO_COPY_BUFFER_SIZE);
     if (muxer_ == nullptr || videoCopyBuffer_ == nullptr ||
@@ -276,20 +280,35 @@ bool TranscodeJob::RunRemux()
             "Source video is not MP4-compatible") || !InitializeRemuxAudioTracks()) {
         return false;
     }
-    if (!Check(OH_AVMuxer_Start(muxer_), "Start remux container")) { return false; }
+    if (!Check(OH_AVMuxer_Start(muxer_), "Start remux container")) {
+        return false;
+    }
     if (!Snapshot().subtitleTracks.empty()) {
         AddValidationNote("Subtitle tracks were detected but are not copied: "
             "the native MP4 muxer API supports audio/video tracks only");
     }
     muxStarted_ = true;
+    return true;
+}
+
+bool TranscodeJob::RunRemux()
+{
+    if (!InitializeRemuxOutput()) {
+        return false;
+    }
+    auto lastProgress = TranscodeMetrics::Clock::now();
     while (!cancelled_.load() && !(encoderOutputDone_ && audioDone_)) {
         bool advanced = false;
-        if (!CheckStorage(false) || (!encoderOutputDone_ && !CopyVideoSample()) || !CopyAudio(advanced)) {
+        if (!CheckStorage(false) || (!encoderOutputDone_ && !CopyVideoSample(advanced)) || !CopyAudio(advanced) ||
+            !CheckPipelineProgress(advanced, lastProgress, "Remux pipeline made no progress for 30 seconds")) {
             return false;
         }
         if (TranscodeMetrics::Clock::now() - publishedAt_ >=
             std::chrono::milliseconds(DIAGNOSTICS_PUBLISH_INTERVAL_MS)) {
             PublishDiagnostics();
+        }
+        if (!advanced && !cancelled_.load()) {
+            std::this_thread::sleep_for(REMUX_IDLE_WAIT);
         }
     }
     return !cancelled_.load() && FinalizeOutput();

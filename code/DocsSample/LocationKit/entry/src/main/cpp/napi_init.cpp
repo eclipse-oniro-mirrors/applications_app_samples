@@ -120,6 +120,7 @@ void reportLocation(Location_Info* location, void* userData)
     Location_BasicInfo baseInfo = OH_LocationInfo_GetBasicInfo(location);
     char additionalInfo[1024] = "";
     Location_ResultCode result = OH_LocationInfo_GetAdditionalInfo(location, additionalInfo, sizeof(additionalInfo));
+    // 此处接收传回的userData与mydata做对比，判断是否为携带mydata字段的位置请求回调
     if (g_mydata == userData) {
         OH_LOG_INFO(LOG_APP, "userData is g_mydata");
     }

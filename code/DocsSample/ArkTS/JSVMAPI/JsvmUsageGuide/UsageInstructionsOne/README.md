@@ -106,6 +106,25 @@ pumpmessageloop/src/
  │   ├── ets
  │   │   ├── test
  │   │       ├── Ability.test.ets        // 自动化测试代码
+setmicrotaskpolicy/src/
+ ├── main
+ │   ├── cpp
+ │   │   ├── types
+ │   │   │   ├── libsetmicrotaskpolicy
+ │   │   │   │   ├── Index.d.ts          // 提供JS侧的接口方法
+ │   │   │   │   ├── oh-package.json5 	 // 将index.d.ts与cpp文件关
+ │   │   ├── CMakeLists.txt              // 配置CMake打包参数
+ │   │   ├── hello.cpp                   // 实现Native侧的runTest接
+ │   ├── ets
+ │   │   ├── setmicrotaskpolicyability
+ │   │   ├── pages
+ │   │       ├── Index.ets               // ArkTS侧调用C/C++方法实现
+ │   ├── module.json5
+ │   └── resources
+ ├── ohosTest
+ │   ├── ets
+ │   │   ├── test
+ │   │       ├── Ability.test.ets        // 自动化测试代码
  webassembly/src/
  ├── main
  │   ├── cpp

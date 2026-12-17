@@ -21,6 +21,10 @@ export declare class AttributeUpdater<T, C = Initializer<T>> implements Attribut
 
   get attribute(): T | undefined;
 
+// [StartExclude att_class]
   public updateConstructorParams: C;
+// [EndExclude att_class]
+
+  onComponentChanged(component: T): void
 }
 // [End att_class]

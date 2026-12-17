@@ -174,7 +174,8 @@ export class MediaReports {
       ' / validation=' + (status.outputValidation || 'not recorded') +
       ' / durationUs=' + (status.outputDurationUs ?? 0) +
       ' / expectedDurationUs=' + (status.expectedDurationUs ?? 0) +
-      ' / validationNotes=' + (status.validationNotes ?? []).join('; ');
+      ' / validationNotes=' + (status.validationNotes ?? []).join('; ') +
+      ' / samplePoints=' + (status.samplePoints ?? []).join('; ');
     report.error = MediaReports.error(status.state === 2 ? '' : status.stage, status.errorCode,
       status.state === 2 ? '' : status.detail, status.state === 3);
     report.metrics = [{ name: 'video.fps', amount: status.fps, unit: 'fps' },

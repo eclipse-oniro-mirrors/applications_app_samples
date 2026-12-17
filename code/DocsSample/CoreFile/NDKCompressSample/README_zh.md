@@ -2,7 +2,7 @@
 
 ## 介绍
 
-本实例主要实现了使用C++的方式对应用沙箱目录下的文件进行压缩与解压，使用接口`OH_Archive_BufferWrite`、`OH_Archive_BufferRead`、`OH_Archive_StreamWrite_*`、`OH_Archive_StreamRead_*`、`OH_Archive_Writer_*`和`OH_Archive_Reader_*`等API，接口的详细说明请参考：Archive。主要实现的功能包括：基于Buffer的内存压缩与解压、基于Stream的流式压缩与解压（含取消操作）、以及基于Zip文件的压缩与解压。该工程中展示的代码详细描述可查如下链接。
+本实例主要实现了使用C++的方式对应用沙箱目录下的文件进行压缩与解压，使用接口`OH_Archive_BufferWrite()`、`OH_Archive_BufferRead()`、`OH_Archive_StreamWrite_*`、`OH_Archive_StreamRead_*`、`OH_Archive_Writer_*`和`OH_Archive_Reader_*`等API，接口的详细说明请参考：Archive。主要实现的功能包括：基于Buffer的内存压缩与解压、基于Stream的流式压缩与解压（含取消操作）、以及基于Zip文件的压缩与解压。该工程中展示的代码详细描述可查如下链接。
 
 - [应用压缩与解压（C/C++）](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/file-management/native-compression-guidelines.md)
 

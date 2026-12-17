@@ -21,6 +21,7 @@ import { runVerification } from './VerificationRunner.mjs';
 import { nativeBuildOptions } from './NativeBuildOptions.mjs';
 import { verifyDeviceRun } from './DeviceVerification.mjs';
 import { DEFAULT_DEVICE_CASES } from './DefaultDeviceCases.mjs';
+import { verifyDeviceMedia } from './DeviceMediaVerification.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -80,7 +81,9 @@ function nativeFlags(sdkRoot, profile) {
 async function nativeTarget(name, sources, compiler, flags, binaryDirectory) {
   const source = path.join(root, 'entry/src/main/cpp');
   const binary = linuxPath(path.join(binaryDirectory, name));
-  const compile = [...flags, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
+  const definitions = name === 'VideoEncoderBufferTest' ? ['-DAVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID'] : [];
+
+  const compile = [...flags, ...definitions, linuxPath(path.join(root, 'tests/native', name + '.cpp')),
     ...sources.map(file => linuxPath(path.join(source, file))), '-o', binary];
   console.info('Native: ' + name);
   await nativeRun(compiler, compile, 'compile-' + name, compileTimeoutMs);
@@ -184,13 +187,22 @@ async function device() {
   const result = await verifyDeviceRun({ expectedCount, scope, expectedCases,
     reportPath: path.join(root, 'entry/.test/default/intermediates/ohosTest/coverage_data/test_result.txt'),
     resultPath: path.join(output, 'device-result.json'),
-    execute: () => run(process.execPath, values, 'device', buildTimeoutMs, { env }) });
+    execute: (logDirectory) => run(process.execPath, values, 'device', buildTimeoutMs, { env, logDirectory }) });
   console.info(`Device: ${result.pass}/${result.run} passed; report: ${result.reportPath}`);
 }
+
+async function media() {
+  await verifyDeviceMedia({ root, output, sdk: required(sdk, '--sdk or OHOS_SDK_HOME'),
+    mediaDir: required(option('--media-dir', ''), '--media-dir'),
+    filename: option('--media-case', ''), target: option('--media-target', ''),
+    planPath: option('--media-plan', '') });
+}
+
 try {
   const stage = option('--only', 'all');
   const stages = { host, native, lint, build };
   if (stage === 'device') { await device(); }
+  else if (stage === 'media') { await media(); }
   else if (stage === 'all') { for (const action of Object.values(stages)) { await action(); } }
   else if (stages[stage]) { await stages[stage](); }
   else { throw new Error('Unknown --only stage: ' + stage); }

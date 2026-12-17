@@ -56,9 +56,10 @@ void Recorder::SecondaryVideoEncOutputSyncThread()
 
 void Recorder::SecondaryVideoEncOutputAsyncThread()
 {
+    std::shared_ptr<CodecBufferInfo> pendingConfig;
     while (isStarted_) {
         const int64_t waitStart = RecorderClockUs();
-        const auto bufferInfo = secondaryEncContext_->outputBufferQueue.Dequeue();
+        auto bufferInfo = secondaryEncContext_->outputBufferQueue.Dequeue();
         const int64_t receivedAtUs = RecorderClockUs();
         if (!isStarted_ || secondaryEncContext_->hasError.load()) {
             // 停止或故障后不再消费输出，未归还的Buffer由副编码器Destroy统一回收。
@@ -69,6 +70,12 @@ void Recorder::SecondaryVideoEncOutputAsyncThread()
         }
         CHECK_AND_CONTINUE_LOG(bufferInfo != nullptr, "Buffer queue is empty, continue");
         secondaryStats_.RecordRetrieval(receivedAtUs - waitStart);
+        if (!PrepareSecondaryVideoOutput(bufferInfo, pendingConfig, receivedAtUs)) {
+            break;
+        }
+        if (bufferInfo == nullptr) {
+            continue;
+        }
         if (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
             RecordVideoOutputEos(*bufferInfo, false, receivedAtUs);
             AVCODEC_SAMPLE_LOGI("Catch EOS, secondary video output thread out");
@@ -79,4 +86,33 @@ void Recorder::SecondaryVideoEncOutputAsyncThread()
         }
     }
     FinishVideoOutputThread(secondaryEncContext_.get(), false);
+}
+
+bool Recorder::PrepareSecondaryVideoOutput(std::shared_ptr<CodecBufferInfo> &bufferInfo,
+    std::shared_ptr<CodecBufferInfo> &pendingConfig, int64_t receivedAtUs)
+{
+    if (!secondaryEncContext_->isFirstVideoSyncFrame.load()) {
+        return true;
+    }
+    const bool configOnly = bufferInfo->attr.flags == AVCODEC_BUFFER_FLAGS_CODEC_DATA;
+    const bool eos = (bufferInfo->attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+    if (bufferInfo->attr.size <= 0 && !eos) {
+        return true;
+    }
+    // 降采样开始时副路可能先返回源规格配置，再返回输出规格配置。首帧前只封装最近的配置包。
+    if (pendingConfig != nullptr) {
+        if (!configOnly && bufferInfo->attr.size > 0) {
+            if (!ProcessVideoOutputBuffer(*pendingConfig, false, receivedAtUs)) {
+                return false;
+            }
+        } else if (secondaryVideoEncoder_->FreeOutputBuffer(*pendingConfig) != AVCODEC_SAMPLE_ERR_OK) {
+            AbortRecording("Release superseded secondary encoder configuration failed");
+            return false;
+        }
+        pendingConfig.reset();
+    }
+    if (configOnly) {
+        pendingConfig = std::move(bufferInfo);
+    }
+    return true;
 }

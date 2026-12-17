@@ -55,7 +55,7 @@ AVCodecSample_VideoPlayer/
 
 1. **Select the video.** The page uses `PhotoViewPicker` from `@kit.MediaLibraryKit` for Gallery and `DocumentViewPicker` from `@kit.CoreFileKit` for File Manager. It opens the selected URI read-only and passes the file descriptor, file size, selected mode, and XComponent Surface ID to Native. [Index.ets](entry/src/main/ets/pages/Index.ets)
 2. **Start the decoder.** The Native API (N-API) bridge duplicates the file descriptor and schedules the playback task on a worker thread. The worker uses `OH_AVSource` and `OH_AVDemuxer` to select the video track and creates a decoder for its MIME type. In synchronous mode the worker queries buffer indexes. In asynchronous mode the decoder passes the indexes to the worker through callbacks. [player_napi.cpp](entry/src/main/cpp/player_napi.cpp) · [player.cpp](entry/src/main/cpp/player.cpp)
-3. **Display frames.** Surface mode uses `OH_VideoDecoder_RenderOutputBufferAtTime` to schedule display from the video timestamps. Buffer mode copies decoded NV12 or NV21 frames to the NativeWindow. Both modes use `OH_SCALING_MODE_SCALE_FIT_V2` to preserve the aspect ratio. [player.cpp](entry/src/main/cpp/player.cpp) · [video_output.cpp](entry/src/main/cpp/video_output.cpp)
+3. **Display frames.** Surface mode uses `OH_VideoDecoder_RenderOutputBufferAtTime` to schedule display from the video timestamps. Buffer mode copies decoded NV12, NV21, or 10-bit P010 frames to the NativeWindow and passes through the color space and available HDR metadata. Both modes use `OH_SCALING_MODE_SCALE_FIT_V2` to preserve the aspect ratio. [player.cpp](entry/src/main/cpp/player.cpp) · [video_output.cpp](entry/src/main/cpp/video_output.cpp)
 4. **Release resources.** Destroying the XComponent requests cancellation. After playback ends, fails, or is cancelled, Native releases its decoder, demuxer, media source, window reference, and duplicate file descriptor before returning the result. ArkTS closes the original descriptor and restores the buttons if the page is still open. [player_napi.cpp](entry/src/main/cpp/player_napi.cpp) · [Index.ets](entry/src/main/ets/pages/Index.ets)
 
 ## Permissions
@@ -65,7 +65,8 @@ Gallery and File Manager grant access to the file selected through their system 
 ## Constraints
 
 - The app uses the Stage model. It targets standard-system devices and tablets with the APIs provided by OpenHarmony SDK 26.0.0. Build with a DevEco Studio release that supports this SDK, such as 26.0.0.851. [Build profile](build-profile.json5) · [Module configuration](entry/src/main/module.json5)
-- The system demuxer must recognize the file container, and the device must support the video profile and selected mode. Use 8-bit SDR video for Buffer mode, which accepts decoded NV12 and NV21 frames.
+- The system demuxer must recognize the file container, and the device must support the video profile and selected mode. HDR Vivid playback in Buffer mode requires a decoder that outputs P010 with HDR Vivid metadata and a device that supports HDR Vivid display.
+- If the player would have to wait more than 10 seconds to submit a frame, it ends playback with an error. Tap **Play** to choose another file.
 - The sample plays one local video track from start to finish. The controls cover mode selection and starting playback. The Native module links to system media and window libraries. [Native build configuration](entry/src/main/cpp/CMakeLists.txt)
 
 ## Download

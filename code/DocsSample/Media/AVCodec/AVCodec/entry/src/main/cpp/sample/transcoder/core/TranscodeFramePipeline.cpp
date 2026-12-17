@@ -32,6 +32,7 @@ constexpr int64_t AUDIO_LEAD_US = 500000;
 constexpr double RUNNING_PROGRESS_LIMIT = 99;
 constexpr int32_t YUV420_COMPONENTS = 3;
 constexpr int32_t YUV420_SUBSAMPLING = 2;
+constexpr int64_t EMPTY_BUFFER_EOS_PTS_US = -1;
 using TranscodeMetrics::WaitChannel;
 } // namespace
 
@@ -115,7 +116,6 @@ bool TranscodeJob::DrainDecoder(bool &advanced)
             return false;
         }
         layoutsValid_ = false;
-        advanced = true;
         return true;
     }
     if (!Check(result, "Acquire decoder output")) {
@@ -309,6 +309,8 @@ bool TranscodeJob::SubmitBufferFrame(bool eos, bool sendEmptyEos, bool &advanced
     }
     // 带数据的最后一帧先正常送入，下一轮再单独送空EOS，避免编码器忽略尾帧。
     if (eos && !hasFrame) {
+        // 图像PTS已归一化为非负值，空EOS使用独立的时间戳。
+        attr.pts = EMPTY_BUFFER_EOS_PTS_US;
         attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
     }
     if (!Check(OH_AVBuffer_SetBufferAttr(input, &attr), "Set encoder input attributes")) {
@@ -345,7 +347,6 @@ bool TranscodeJob::DrainEncoder(bool &advanced)
         return true;
     }
     if (result == AV_ERR_STREAM_CHANGED) {
-        advanced = true;
         return StartMuxer();
     }
     if (!Check(result, "Acquire encoded output")) {
@@ -357,33 +358,42 @@ bool TranscodeJob::DrainEncoder(bool &advanced)
     if (buffer == nullptr || !Check(OH_AVBuffer_GetBufferAttr(buffer, &attr), "Read encoded output attributes")) {
         return Fail("Get encoded output Buffer");
     }
+    const bool eos = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
+    // 部分编码器会为零字节的Buffer输入EOS返回图像数据。只跳过与空EOS标记匹配的输出。
+    const bool emptyBufferEos = eos && encoderEosSent_ && !options_.surface && !options_.gpu &&
+        attr.pts == EMPTY_BUFFER_EOS_PTS_US;
+    const bool writeSample = attr.size > 0 && !emptyBufferEos;
     bool success = StartMuxer();
     if (success && options_.surface && !options_.gpu && attr.size > 0) {
         // Surface carries the decoder's original PTS; Buffer input was already rebased before encoding.
         attr.pts = std::max<int64_t>(0, attr.pts - rangeStartUs_);
         success = Check(OH_AVBuffer_SetBufferAttr(buffer, &attr), "Rebase Surface video timestamps");
     }
-    if (success && attr.size > 0) {
+    if (success && writeSample) {
         const int32_t writeResult = diagnostics_.Measure(TranscodeMetrics::Stage::MUX, [this, buffer] {
             return OH_AVMuxer_WriteSampleBuffer(muxer_, muxVideoTrack_, buffer);
         });
         success = Check(writeResult, "Write encoded video to MP4");
     }
     // 先写完EOS携带的有效数据，再由Destroy回收EOS输出。
-    const bool eos = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
     const bool returned = eos || Check(OH_VideoEncoder_FreeOutputBuffer(encoder_, index), "Return encoded output");
     if (!success || !returned) {
         return false;
     }
     encoderOutputDone_ = eos;
-    UpdateVideoProgress(attr);
+    if (writeSample) {
+        UpdateVideoProgress(attr);
+    }
     advanced = true;
     return true;
 }
 
 void TranscodeJob::UpdateVideoProgress(const OH_AVCodecBufferAttr &attr)
 {
-    if (attr.size > 0 && (attr.flags & AVCODEC_BUFFER_FLAGS_CODEC_DATA) == 0) {
+    // MP4解封装可能把参数集和关键帧放在同一个样本，两个标记可同时存在。
+    const bool hasFrame = (attr.flags & AVCODEC_BUFFER_FLAGS_CODEC_DATA) == 0 ||
+        (attr.flags & AVCODEC_BUFFER_FLAGS_SYNC_FRAME) != 0;
+    if (attr.size > 0 && hasFrame) {
         videoPositionUs_ = std::max(videoPositionUs_, attr.pts);
         std::lock_guard<std::mutex> lock(snapshotMutex_);
         ++snapshot_.frames;
@@ -437,8 +447,7 @@ bool TranscodeJob::CopyAudio(bool &advanced)
     if (!WriteCopiedAudioSample(attr)) {
         return false;
     }
-    audioDone_ = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
-    advanced = true;
+    advanced = advanced || !options_.remuxOnly || attr.size > 0 || audioDone_;
     return true;
 }
 

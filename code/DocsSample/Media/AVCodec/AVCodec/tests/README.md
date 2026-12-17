@@ -4,6 +4,79 @@
 
 ## 验证结果
 
+<a id="decoder-reclaim-validation"></a>
+
+### 视频解码器资源回收
+
+本次提交对应的回归用例结果为 Pass。以下记录列出已归档的构建、宿主和真机验证。
+
+`VideoDecoderTrackFormatTest` 以 SDK 接口替身覆盖同步和异步解码器在 `Prepare` 前注册、注册失败时结束初始化，以及查询错误和回收通知的处理。回收通知由调用方接手销毁。`PlayerLifecycleIntegrationTest` 覆盖同步和异步播放暂停时收到回收通知、未消费的输出随实例销毁以及同一播放器重新开始播放。
+
+初次接入回收回调时，默认开关的签名 HAP 和关闭开关的 arm64 播放器库均通过构建。真机库导出了回收注册符号，默认 Hypium 套件 49 项通过。同步 Buffer、异步 Surface 和同实例重播的真机素材探针共 5 项通过。系统资源压力触发回收未在设备上测试。
+
+初次接入的报告在工程目录的 `.validation/device-run-rQag1Z/test_result.txt` 和 `.validation/device-media/run-H3qGpK/result.json`。回归步骤见[测试指南](../ohosTest.md#decoder-reclaim-regression)。
+
+将回收处理集中到回调后，使用缺少 `AV_ERR_RECLAIM` 声明的 SDK 运行上述两项 Native 测试，Debug 和 Release 均通过。Release 失败检查负向用例按预期退出，签名 HAP 构建也通过。默认 Hypium 真机套件 49 项通过，报告在工程目录的 `.validation/device-run-mUtg8h/test_result.txt`。真机使用 `3.h263.avi` 复跑同步 Buffer、异步 Surface 和同实例重播，3 项通过，报告在 `.validation/device-media/run-ngKWz9/result.json`。
+
+<a id="storage-audio-subtitle-queue-validation"></a>
+
+### 录制空间、播放尾音、字幕和转码队列
+
+Host 全量回归通过。转码队列提示调整后复跑 `TranscodeModels.test.cjs`，结果通过。Native 的 `AudioCodecBufferTest` 和 `PlayerLifecycleIntegrationTest` 均通过 Debug 和 Release 验证，Release 使用 `NDEBUG`。测试步骤及覆盖范围见[测试指南](../ohosTest.md#storage-audio-subtitle-queue-regression)。
+
+最终签名 HAP 构建通过。CodeLinter 报告 240 条存量结果，新增 0 条。最后一次默认 Hypium 真机回归共 49 项，全部通过，0 失败、0 错误、0 忽略。逐项报告在工程目录的 `.validation/device-run-IjRQCr/test_result.txt`。构建和扫描日志在同目录的 `.validation/` 下，文件名分别为 `optimization-queue-build.log` 和 `optimization-queue-lint.log`。
+
+真机素材探针执行 3 项，覆盖同步 Buffer、异步 Surface 和异步 Surface 同实例重播。每次播放均自然结束，视频输出、送显和离屏接收各 63 帧，音频输出 203 次，丢帧数为 0。报告位于工程目录下的 `.validation/device-media/run-8Eta6p/result.json`。带 PCM 的 EOS 和录制时校时通过宿主注入验证。
+
+<a id="track-queue-and-subtitle-validation"></a>
+
+### 切轨、队列成品和字幕
+
+定向回归覆盖切轨前和回滚时的解码器释放、转码成品与队列终态写入、播放文件关闭失败和同一文件重播后的迟到字幕。用例见[测试指南](../ohosTest.md#track-queue-and-subtitle-regression)。
+
+全量 Host 复跑通过。第 1 次运行中，字幕页面替身缺少正文刷新方法，补齐后重新验证正文和文件名。`AudioCodecBufferTest` 和 `PlayerLifecycleIntegrationTest` 的 Debug、Release 均通过。播放器生命周期另通过 Release 的 AddressSanitizer（ASan，内存访问检查）。
+
+签名 HAP 构建通过，默认 Hypium 真机套件 49 项通过，0 失败、0 错误、0 忽略。CodeLinter 有 241 条存量结果，新增 0 条。四项故障场景在宿主注入。验证日志位于示例目录的 `.validation/`，文件名以 `followup3-` 开头。真机逐项报告位于该目录下的 `device-run-V7SHj3/test_result.txt`。
+
+<a id="capture-and-history-validation"></a>
+
+### 采集器释放、画中画和历史
+
+专项覆盖转码暂存视频删除失败、采集器释放结果不明、画中画启动期间暂停和录制历史容量限制。测试步骤见[测试指南](../ohosTest.md#capture-and-history-followup)。
+
+全量 Host 通过。`AudioCapturerInitTest` 和 `RecorderLifecycleIntegrationTest` 的 Debug、Release 均通过，录制生命周期用例另通过 Release 的 AddressSanitizer（ASan，内存访问检查）。四项异常场景使用宿主替身验证。
+
+签名 HAP 构建通过。默认 Hypium 真机套件 49 项通过，0 失败、0 错误、0 忽略。CodeLinter 有 241 条存量结果，新增 0 条。验证日志位于示例目录的 `.validation/`，文件名以 `followup2-` 开头。真机逐项报告位于该目录下的 `device-run-9Lei3V/test_result.txt`。
+
+<a id="media-failure-followup-validation"></a>
+
+### 切轨、转码报告、录制历史和媒体会话
+
+专项验证覆盖切轨释放及回滚失败、转码报告读取错误及损坏、录制历史补写与去重，以及 AVSession 延迟恢复和取消。操作与预期结果见[测试指南](../ohosTest.md#media-failure-followup)。
+
+全量 Host 通过。验证期间调整了旧用例的找回条件和录制日志替身，转码宿主套件在并行构建时超出 60 秒，扩大宿主用例等待时间后复跑通过。Native 的 `PlayerLifecycleIntegrationTest` 通过 Debug、Release 和 Release 的 AddressSanitizer。切轨回滚用例分别检查启动错误与释放错误。
+
+签名 HAP 构建通过。默认 Hypium 真机套件 49 项通过，0 失败、0 错误、0 忽略。CodeLinter 有 241 条存量结果，新增 0 条。验证日志位于示例目录的 `.validation/`，文件名以 `followup-` 开头。专项故障由宿主替身注入。
+
+<a id="release-and-publication-validation"></a>
+
+### 资源释放与转码发布
+
+| 验证项 | 本轮结果 |
+| --- | --- |
+| Host | 全量通过。覆盖转码关闭异常后的重启发布及旧报告兼容、录制重启提示的显示时机、AVSession 销毁重试上限和旧回调失效。 |
+| Native | `PlayerLifecycleIntegrationTest` 的 Debug、Release 和 Release 的 AddressSanitizer（ASan，内存访问检查）均通过。使用 SDK 替身模拟跳转时音频渲染器释放失败，核对后续收尾及播放器析构后的回调上下文状态。`VideoEncoderBufferTest` 的 Debug 通过，编入实际音频写入和中断回调。 |
+| CodeLinter | 244 条存量结果，新增 0 条。 |
+| 构建和默认真机套件 | 签名 HAP 构建通过。Hypium 49 项通过，0 失败、0 错误、0 忽略。 |
+
+第 1 次全量 Host 复验时，AVSession 替身未提供为重试判断所需的错误码，录制页面测试取方法体时也未正确处理模板字符串。修正两处测试后重跑通过。最终 CodeLinter 复扫前，已修正一行超过 120 字符的代码。
+
+ASan 初次启动缺少 SDK 参数，补齐后构建因编译器缺少 ASan 运行库而在链接阶段失败。改用配有运行库的 LLVM 编译器后，测试通过，日志为 `.validation/review-fix-native-address-retry.log`。
+
+验证日志位于示例目录的 `.validation/`，文件名以 `review-fix-` 开头。此次默认真机套件的逐项报告位于该目录下的 `device-run-MhXKdn/test_result.txt`。故障注入的操作和预期结果见[测试指南](../ohosTest.md#release-and-publication-regression)。
+
+### 历史验证汇总
+
 | 检查项 | 结果 |
 |---|---|
 | 324条功能、兼容性、稳定性及新增回归用例 | Pass |
@@ -18,6 +91,28 @@
 | 音频轮询设备采样：3轮、9项 | Pass |
 
 设备用例和逐项结果见[ohosTest.md](../ohosTest.md)。Host替身验证控制流程，设备测试覆盖实际系统接口和媒体链路；两者的验证范围分别保留。
+
+<a id="queue-restore-validation"></a>
+
+### 队列恢复与成品保留
+
+全量 Host 覆盖恢复期间编辑、恢复失败后重试、成品缺失与读取失败，以及 Native 清理失败后的发布。转码生命周期用例分别通过 Debug 和 Release。第 1 次运行新增 Native 用例时，释放顺序断言未计入新场景的校验事件。补齐预期事件后复跑通过，Release 的故意失败检查按预期退出。
+
+签名 HAP 构建通过。CodeLinter 有 244 条存量结果，新增 0 条。默认真机套件 49 项通过，报告为工程目录下的 `.validation/device-run-ddOeyN/test_result.txt`。真机素材套件 15 项通过，其中含同实例片尾重播。逐项结果和播放器库标识见 `.validation/device-media/run-1jxHM6/result.json`。验证日志见 `.validation/queue-safety-*.log`。故障注入和真机结果的范围见[测试指南](../ohosTest.md#queue-restore-and-media-replay)。
+
+<a id="queue-publication-and-preview-regression"></a>
+
+### 待发布队列、预览退出和片尾重播
+
+| 验证项 | 本轮结果 |
+| --- | --- |
+| 转码队列 | 全量 Host 通过。注入视频发布失败、发布成功后队列保存失败。核对队列重试使用原成品、保留待发布项，以及恢复队列时核对已发布成品并迁移旧版记录。 |
+| 录制预览 | Host 分别模拟系统接受和拒绝图库删除请求。检查相机和文件收尾顺序、删除范围以及录制历史。 |
+| 播放器片尾 | `PlayerLifecycleIntegrationTest` 的 Debug 和 Release 均通过。异步音频收尾调用 `OH_AudioRenderer_Stop()` 时，写入回调可获取 PCM 队列锁。Release 的故意失败检查按预期退出。 |
+| 构建和默认真机套件 | 签名 HAP 构建通过。CodeLinter 有 244 条存量结果，新增 0 条。默认真机套件 49/49 通过。 |
+| 真机离屏播放 | `3.h263.avi` 以异步 Surface 直接送显和同步 Buffer 拷贝送显各播放一次，每次送显 63 帧。异步 Surface 另用同一个 Native 播放器实例连续播放两轮，每轮送显 63 帧、输出 202 个音频 Buffer。 |
+
+工程目录下的 `.validation/queue-reconcile-*.log` 保存 Host、Native、构建、CodeLinter 和默认设备验证日志。离屏播放的日志分别位于 `.validation/device-media/run-*/` 和 `.validation/same-player-replay-*/`。真机操作及验证范围见[测试指南](../ohosTest.md#queue-publication-preview-replay)。
 
 ### 检视修复回归
 
@@ -119,7 +214,7 @@ Vulkan按帧资源、交换链和上传图像分组；资源组不可复制，�
 - Host使用可控文件操作测试队列和停止策略的一致性、旧格式恢复及过期恢复请求。状态文件写入和关闭同时失败时，保留原异常与上一份正式快照；关闭结果不明确时保留任务门控。
 - 转码测试确认Native完成且输入、输出均关闭后才将`.part`改名。输出关闭结果不明时保留临时文件、待处理会话和任务门控。若Native处理也失败，结果同时记录原处理错误和`cleanupStage`。
 - `PlayerLifecycleIntegrationTest`调用生产视频输入、输出、同步和送显调度，覆盖音频先结束后的尾帧、暂停、Seek、停止及阻塞的解码器销毁。`RecorderLifecycleIntegrationTest`检查收尾阶段在停止和重新启动之间的状态。
-- `TranscodeJobIntegrationTest`调用生产转码任务及其清理路径，覆盖成功、提交期间取消、部分初始化失败、封装启动失败，以及封装收尾和编解码器销毁同时失败。
+- `TranscodeJobIntegrationTest`调用生产转码任务及其清理路径，覆盖成功、封装写入期间取消、资源清理期间取消、终态提交后取消、部分初始化失败、封装启动失败，以及封装收尾和编解码器销毁同时失败。
 
 关闭`File`前保存描述符，关闭后用缓存值移除进行中的操作。同一个`File`重复收尾时复用关闭结果。Host替身在关闭后读取`File.fd`时抛出`13900020`，覆盖重复收尾、描述符复用和录制会话记录发布。修复前录制在Native初始化前失败，修复后专项和全量Host回归均通过。签名HAP构建通过，CodeLinter为245条存量结果、0条新增。真机步骤与结果见[文件关闭回归](../ohosTest.md#file-close-regression)。
 
@@ -156,7 +251,48 @@ c++ -std=c++17 -O2 -Ientry/src/main/cpp tests/native/CaptureQueueBenchmark.cpp -
 
 指定范围时同时提供条数，例如`--device-scope PlaybackPolicyTest --expected-device-tests 5`。使用Hypium的套件名或`套件#用例`，多个范围用逗号分隔；条数必须与选择范围一致。轮询基准需要额外素材，仍按下文的专门步骤执行。
 
-执行前删除旧`test_result.txt`并重置结构化结果。执行后检查报告修改时间、唯一汇总、实际条数、逐项结果、套件范围、失败数、错误数及忽略数。默认运行还逐项对照[设备用例清单](../scripts/DefaultDeviceCases.mjs)，列出缺失和多出的`套件#用例`。增删或重命名默认用例时同步更新清单。结构化结果在`.validation/device-result.json`，进程日志在`.validation/logs/device.log`。`DeviceVerification.test.mjs`覆盖报告缺失、过期、断言失败、同数量用例替换和超时收尾。
+同一工作区只允许一轮设备验证持有报告。脚本取得锁后删除旧 `test_result.txt`，再执行测试。结束后检查报告修改时间、唯一汇总、条数、逐项结果、范围及失败、错误和忽略数。每轮的报告、结构化结果和进程日志保存在 `.validation/device-run-*/`，最近一轮的结构化结果见 `.validation/device-result.json`。进程被强制中止后若留下 `.validation/device-result.json.lock`，确认该文件所记的进程和相关设备测试已退出，再移除锁文件。默认运行还按 [设备用例清单](../scripts/DefaultDeviceCases.mjs) 逐项核对套件和用例名。增删或重命名用例时同步更新清单。
+
+<a id="device-media-regression"></a>
+
+### 真机素材回归
+
+在本示例目录完成 `entry` 模块的 HAP 构建，确保探针对应本次构建的播放器库。连接 arm64 真机，把下列素材放入同一个电脑目录。使用 DevEco Studio 附带的 Node 执行命令。SDK 目录应包含 `ets`、`native` 和 `toolchains`。
+
+```powershell
+node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电脑端素材目录>"
+```
+
+按文件名运行一部分素材时，增加 `--media-case 4_h264_yuv420.mp4,30.rawvideo.avi`。连接多台设备时，用 `--media-target` 指定目标。素材沿用设备兼容性复验使用的原文件，测试按文件名取用。
+
+| 素材 | 送显帧数 | 结束位置（微秒） |
+| --- | --- | --- |
+| `4_h264_yuv420.mp4` | 60 | 2,360,000 |
+| `5.h264_yuv422.mp4` | 81 | 5,333,333 |
+| `37.dvvideo.avi` | 125 | 4,960,000 |
+| `3.h263.avi` | 63 | 以帧数和自然结束判定 |
+| `30.rawvideo.avi` | 30 | 966,666 |
+| `14_mpeg2video.m2v` | 604 | 10,050,000 |
+| `36_mpeg4_part2.m4v` | 604 | 10,050,000 |
+
+每份素材运行异步 Surface 直接送显和同步 Buffer 拷贝送显。用例要求探针正常退出、播放自然结束，解码输出、播放器送显及离屏窗口收帧的数量都与预期一致，丢帧计数为零。表中给出的结束位置也必须一致。选择 `3.h263.avi` 时，另跑一次异步 Surface 同实例重播，要求两轮顺序完成且每轮都有音频输出。
+
+每轮的 `result.json`、设备型号、API 版本及逐项日志保存在工程目录下的 `.validation/device-media/run-*/`。脚本复制播放器库用于编译和传输，并在报告中记录该副本的 SHA-256 和 ELF Build ID。库没有 Build ID 时，该字段为 `null`。失败项记录已取得的出错阶段和原始 SDK 错误码，并归档本用例运行时段的 AVCodec 服务日志。[素材套件](../scripts/DeviceMediaVerification.mjs)
+
+#### 使用 JSON 指定素材与预期结果
+
+从工程目录执行以下命令，素材目录须包含计划中列出的文件。可从 [示例计划](media-plan.example.json) 复制需要的模式。
+
+```powershell
+node scripts/verify.mjs --only media --sdk "<SDK版本目录>" --media-dir "<电脑端素材目录>" --media-plan tests/media-plan.example.json
+```
+
+- `version` 为 1。`cases` 每项用 `file` 指定素材文件名，用 `runs` 指定模式。同一文件的模式组合只写一次。
+- `scheduling` 选 `sync` 或 `async`，`output` 选 `surface` 或 `buffer`。
+- `expected.outcome` 为 `completed` 时填写 `frames`，可选 `tailUs` 和按发生顺序排列的 `layouts`，例如 `["1920x1080", "1280x720"]`。
+- `expected.outcome` 为 `unsupported` 时填写 `stage` 和非零 `code`。只有退出状态、解码器阶段和错误码均符合预期，该项才通过。
+
+通过的播放项在 `result.json` 中记录首帧耗时和观察到的解码配置，包括 MIME、解码器类别、送显模式、软件回退状态和视频尺寸。
 
 ### 后台策略与流程契约
 
@@ -169,6 +305,16 @@ c++ -std=c++17 -O2 -Ientry/src/main/cpp tests/native/CaptureQueueBenchmark.cpp -
 各阶段的最新结果见本文开头的验证表。Host替身、默认Hypium和新增设备回归分别记录；故障注入、实际送显、播放流程迁移及EOS退出用例的设备结果均为Pass。
 
 每个Host或Native测试默认限时60秒，单项Native编译180秒，CodeLinter 300秒，HAP构建600秒。可用`--test-timeout-ms`、`--compile-timeout-ms`、`--lint-timeout-ms`和`--build-timeout-ms`传入正整数毫秒值。阶段和测试日志保存在`.validation/logs/`，失败信息包含名称、退出码或超时原因及日志路径。WSL内同时使用系统`timeout`终止超时命令，外层再清理启动进程；CTest每项默认限时60秒，可用`-DAVCODEC_TEST_TIMEOUT_SECONDS=120`调整。
+
+### 裸流解析器的变异输入回归
+
+`ElementaryStreamMutationTest`用固定随机种子对H.264、H.265、MPEG-2和MPEG-4 Part 2四类裸流做截断、翻转、替换、插入和片段复制，每类400个输入。每个输入都要求解析器返回失败，或者索引可完整读取。固定种子让失败可以按轮次重现。
+
+```powershell
+node scripts/verify.mjs --only native --sdk "<SDK版本目录>" --wsl-distro Ubuntu-22.04 --cxx "<C++编译器可执行文件的路径>" --native-build debug --sanitizer address --native-test ElementaryStreamMutationTest
+```
+
+把`address`换成`undefined`可以在未定义行为检测下运行同一批输入。
 
 ## 检查范围
 
@@ -348,3 +494,73 @@ CodeLinter使用正式配置[code-linter.json5](../code-linter.json5)，检查�
 ### Muxer本地行为复验
 
 Muxer按本地版本保留直接调用Destroy、清空句柄并返回成功的行为；相关测试检查系统Destroy成功或失败时都不重复销毁，不要求改变生产返回约定。该调整后，MuxerLifecycleTest的Debug、Release、ASan、UBSan及HAP构建签名重新通过，日志为`.validation/muxer-local-*`。本次未重新执行完整Host、全部Native或设备套件，前表结果保留原验证范围。
+
+<a id="session-finalization-regression"></a>
+
+## 会话报告与转码收尾回归
+
+| 验证项 | 场景与结果 |
+| --- | --- |
+| Host转码队列 | 模拟单项执行抛出异常。检查失败状态落盘、暂停策略、手动重试，以及文件关闭结果不明时暂停并在恢复时将运行中任务标记为中断。Pass |
+| Host会话面板 | 模拟待恢复记录损坏、报告和基线损坏、残留文件目录不可读。检查其余区块仍可加载，恢复后清除提示。覆盖JSON和TXT保存、取消选择、仅关闭失败、写入与关闭同时失败，以及选择器打开期间进入关闭结果不明状态。Pass |
+| Native转码 | 分别在封装写入、资源清理和终态提交后取消。核对状态、阶段和资源释放顺序。Debug和Release均通过。Release启用`NDEBUG`，检查负向控制按预期退出1。 |
+| CodeLinter和HAP | 245条存量告警，0条新增。HAP构建和签名通过。 |
+
+默认真机套件结果见[队列恢复与收尾回归](../ohosTest.md#队列恢复与收尾回归)。宿主场景通过替身注入异常。
+
+## 录制启动、播放切换与转码收尾回归
+
+| 验证项 | 场景与结果 |
+| --- | --- |
+| Host录制启动 | 模拟副路图库资产创建失败、Native初始化失败、路由失败和系统拒绝删除。检查关闭描述符后只提交本次创建的资产，关闭结果不明时保留条目。Pass |
+| Host播放切换 | 阻塞前一条素材的AVSession状态更新，切到3秒素材。检查初始状态使用当前素材，并保留激活前收到的当前进度。Pass |
+| Host转码取消 | 分别在Native拒绝迟到取消、ArkTS等待关闭文件时调用取消。检查队列和租约状态，确认成品仍可用。Pass |
+| Native | `VideoDecoderTrackFormatTest`覆盖连续格式变化后出帧及等待预算耗尽。`TranscodeJobIntegrationTest`检查Native的取消受理结果。`PlayerLifecycleIntegrationTest`复验播放生命周期。Debug及Release均通过，检查负向控制按预期退出1。 |
+| 构建和设备 | CodeLinter有244条存量告警，0条新增。签名HAP构建通过，最终工作区的默认Hypium套件49条全部通过。 |
+
+图库删除确认、连续格式变化和转码终态取消的故障场景使用宿主替身验证。默认真机套件复验应用安装和已有设备用例。
+
+<a id="publication-audio-eos-retry"></a>
+
+## 转码发布、录制尾音与会话状态回归
+
+| 验证项 | 场景与结果 |
+| --- | --- |
+| 转码发布 | 注入文件改名失败，检查视频、帧数、校验结果和失败码。再次失败后保留文件，重启恢复后可发布同一份视频并更新队列。覆盖只有暂存报告和暂存视频未通过元数据检查的情况。Host Pass |
+| 录制尾音 | 同步和异步输出分别覆盖空EOS、有音频的EOS和双路封装。对每路检查写入次数、PTS和字节数，并确认编码器只归还一次EOS Buffer。Native Debug及Release Pass |
+| AVSession | 注入第 1 次状态发送失败、连续两次失败，以及重试期间更新状态、切换素材或停止。检查单次重试和旧状态失效。Host Pass |
+| 残留文件 | 注入三项中的第二项删除失败。检查成功和失败计数、重试及待发布视频与配套报告保留。Host Pass |
+
+签名HAP构建通过，CodeLinter新增告警为0。默认真机套件49条全部通过。表中的异常使用宿主替身注入。
+
+<a id="artifact-ownership-validation"></a>
+
+## 成品归属、录制校验与转码超时回归
+
+- Host全量通过。队列测试覆盖相同时间戳、创建文件前中断、发布后保存队列失败和旧记录重复引用。录制校验测试在独立进程中分别注入释放失败、关闭失败和读取与释放同时失败。
+- 转码任务与音频管线的Native Debug、Release和Release UBSan均通过。转码任务使用生产环境的30秒无进展阈值。Debug和Release的失败检查负向控制均按预期退出1。
+- 签名HAP构建通过。CodeLinter报告241条存量告警、0条新增。默认真机套件49项全部通过，报告位于工程根目录的 `.validation/device-run-mBRyMI/test_result.txt`。上述异常由宿主替身注入。
+
+<a id="preview-and-output-sampling-validation"></a>
+
+## 缩略图与转码抽样校验回归
+
+- Host全量通过。缩略图覆盖读取失败叠加释放失败、生成器释放失败及文件关闭失败。成品找回覆盖提取器释放失败和读取错误保留，确认暂存视频未发布。
+- Native转码集成测试通过Debug、Release与Release UBSan。覆盖同一尾帧出现在三个检查点、容差内低帧率及可变帧间隔、解码器停止失败、解码与销毁同时失败。Debug和Release的失败检查负向控制均按预期退出1。
+- 签名HAP构建成功，CodeLinter报告241条存量告警、0条新增。默认真机套件49项通过，报告位于工程根目录的 `.validation/device-run-a1iaYu/test_result.txt`。以上异常由宿主替身注入。
+
+<a id="export-and-remux-validation"></a>
+
+## 导出保护与转封装回归
+
+- Host全量通过。导出覆盖已有目标的保护、空目标成功写入、复制或写入失败、关闭失败以及关闭异常引发的门控。队列复现Stop错误先于Destroy失败，确认下一项仍等待，已通过校验的视频仍在暂存目录。
+- Native转码集成测试通过Debug、Release和Release UBSan。转封装回归覆盖连续空样本超时、偶发空样本后继续写入以及双音轨先后到达EOS。生产超时为30秒，空样本宿主用例使用150毫秒等待预算。音频管线Release通过，Debug和Release的失败检查负向控制均按预期退出1。
+- 签名HAP构建成功，CodeLinter报告241条存量告警、0条新增。默认真机套件49项通过，报告位于工程根目录的 `.validation/device-run-He3247/test_result.txt`。写入、关闭和Native清理异常由宿主替身注入。
+- 真机手工补验同名导出。使用 59 帧 H.264 素材执行仅转封装，第 1 次导出的 MP4 和 TXT 均有内容。准备不同内容的同名目标，再次导出时系统提示“已有同名文件，是否替换？”。选择“替换”后，应用提示“目标文件已有内容，请使用新文件名另存”，两个原目标的 SHA-256 均保持一致。改用新文件名重试，导出的 MP4 与第 1 次成功导出的 MP4 校验值一致。
+
+
+## HDR 元数据、报告导出与分段历史回归
+
+- Native 专项在 Debug、Release 和 AddressSanitizer 下通过。连续复制 60 帧时，每帧返回后待释放的元数据数组为 0。另覆盖动态元数据缺失、读取失败及窗口或 Buffer 写入失败。
+- Host 全量通过。报告导出覆盖部分写入失败、同步失败、回滚被拒绝、同一目标重试和并发写入。录制历史重载 1,001 段后再次保存，核对所有段的文件关联和汇总时长。
+- 签名 HAP 构建通过。CodeLinter 有 240 条存量告警、0 条新增。默认真机套件 49 项全部通过。专项故障注入和超长历史使用宿主替身验证。

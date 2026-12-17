@@ -262,6 +262,7 @@ bool SetTrackFormats(napi_env env, napi_value target, const std::vector<MediaTra
 bool PopulateMediaInfo(napi_env env, napi_value object, const MediaInfo &info)
 {
     return SetBoolProperty(env, object, "available", info.available) &&
+        SetBoolProperty(env, object, "elementaryStream", info.elementaryStream) &&
         SetInt64Property(env, object, "fileSize", info.fileSize) &&
         SetInt64Property(env, object, "durationUs", info.durationUs) &&
         SetInt32Property(env, object, "trackCount", info.trackCount) &&
@@ -280,19 +281,21 @@ bool SetStateValue(napi_env env, napi_value stateObject, const char *name, Playe
 }
 } // 匿名命名空间
 
-bool PlayerNapiSerializer::CreatePlaybackResult(napi_env env, bool success,
-    PlaybackCompletionReason reason, bool structuredResult, napi_value &result)
+bool PlayerNapiSerializer::CreatePlaybackResult(napi_env env, const PlaybackCompletion &completion,
+    bool structuredResult, napi_value &result)
 {
     if (!structuredResult) {
-        return napi_get_boolean(env, success, &result) == napi_ok;
+        return napi_get_boolean(env, completion.success, &result) == napi_ok;
     }
     napi_value successValue = nullptr;
     napi_value reasonValue = nullptr;
     return napi_create_object(env, &result) == napi_ok &&
-        napi_get_boolean(env, success, &successValue) == napi_ok &&
-        napi_create_string_utf8(env, GetCompletionReasonName(reason), NAPI_AUTO_LENGTH, &reasonValue) == napi_ok &&
+        napi_get_boolean(env, completion.success, &successValue) == napi_ok &&
+        napi_create_string_utf8(env, GetCompletionReasonName(completion.reason), NAPI_AUTO_LENGTH,
+            &reasonValue) == napi_ok &&
         napi_set_named_property(env, result, "success", successValue) == napi_ok &&
-        napi_set_named_property(env, result, "reason", reasonValue) == napi_ok;
+        napi_set_named_property(env, result, "reason", reasonValue) == napi_ok &&
+        SetBoolProperty(env, result, "rendererReleasePending", completion.rendererReleasePending);
 }
 
 bool PlayerNapiSerializer::CreatePlaybackInfo(napi_env env, const PlaybackInfo &info, napi_value &result)
@@ -315,7 +318,8 @@ bool PlayerNapiSerializer::ExportPlayerState(napi_env env, napi_value exports)
         !SetStateValue(env, stateObject, "PLAYING", PLAYER_STATE_PLAYING) ||
         !SetStateValue(env, stateObject, "STOPPING", PLAYER_STATE_STOPPING) ||
         !SetStateValue(env, stateObject, "SEEKING", PLAYER_STATE_SEEKING) ||
-        !SetStateValue(env, stateObject, "PAUSED", PLAYER_STATE_PAUSED)) {
+        !SetStateValue(env, stateObject, "PAUSED", PLAYER_STATE_PAUSED) ||
+        !SetStateValue(env, stateObject, "CLEANUP_PENDING", PLAYER_STATE_CLEANUP_PENDING)) {
         return false;
     }
     return napi_set_named_property(env, exports, "PlayerState", stateObject) == napi_ok;

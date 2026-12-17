@@ -37,6 +37,7 @@ function getTestText(resource: Resource): string {
 function createMediaInfo(): MediaInfo {
   return {
     available: true,
+    elementaryStream: false,
     fileSize: 2097152,
     durationUs: 65000000,
     trackCount: 2,

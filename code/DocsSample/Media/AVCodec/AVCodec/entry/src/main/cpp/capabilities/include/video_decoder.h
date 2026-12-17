@@ -16,6 +16,7 @@
 #ifndef VIDEODECODER_H
 #define VIDEODECODER_H
 
+#include <functional>
 #include <multimedia/player_framework/native_avcodec_videodecoder.h>
 #include <multimedia/player_framework/native_avcapability.h>
 #include <multimedia/player_framework/native_avbuffer_info.h>
@@ -50,7 +51,10 @@ public:
     // 同步模式下先查询输出索引，再获取对应Buffer；输出Buffer必须及时送显或释放。
     int32_t QueryOutputBuffer(uint32_t &bufferIndex, int64_t timeoutUs);
     OH_AVBuffer *GetOutputBuffer(uint32_t bufferIndex);
-    int32_t GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs);
+    using OutputFormatCallback = std::function<void(OH_AVFormat *)>;
+    // 格式通知在取帧线程内同步处理。格式对象仅在调用期间有效。
+    int32_t GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs,
+        const OutputFormatCallback &onFormatChanged = {});
 
     // 直接送显、定时送显和仅归还输出Buffer的接口。三者均以同一个输出索引作为归还凭据。
     int32_t RenderOutputBuffer(uint32_t bufferIndex);
@@ -78,6 +82,7 @@ public:
 
 private:
     int32_t SetCallback(CodecUserData *codecUserData);
+    int32_t SetReclaimCallback(CodecUserData *codecUserData);
     // SampleInfo配置入口保留为私有实现，统一执行能力校验和播放设置映射，避免绕过示例的配置约束。
     int32_t Configure(const SampleInfo &sampleInfo);
     OH_AVCodec *GetCodecByMime(const char *mime);

@@ -128,6 +128,7 @@ entry/src/main/ets/
 |   |---MicPermissionUtil.ets                   // 麦克风权限工具
 entry/src/main/cpp/
 |---CMakeLists.txt                              // CMake构建配置，链接libohaudio.so
+|---NoiseReductionSimpleExample.cpp             // C API文档同源示例代码（7个marker块，不参与编译，供docs snippet抽取）
 |---noise_reduction_capi.cpp                    // C API NAPI桥接实现（多流管理，streamId参数）
 |---noise_reduction_stub.cpp                    // 回调函数stub实现（SDK stub库缺符号补丁）
 |---types/libentry/

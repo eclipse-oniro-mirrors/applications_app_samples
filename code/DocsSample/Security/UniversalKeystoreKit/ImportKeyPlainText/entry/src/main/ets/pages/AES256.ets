@@ -15,7 +15,7 @@
 
 // [Start import_keys_in_plaintext_AES256]
 
-/* 以下以导入AES256密钥的Callback操作使用为例。 */
+/* 以下以导入AES256密钥的Promise操作使用为例。 */
 import { huks } from '@kit.UniversalKeystoreKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 

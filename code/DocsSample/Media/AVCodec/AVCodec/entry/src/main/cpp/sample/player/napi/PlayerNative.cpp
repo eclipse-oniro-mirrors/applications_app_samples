@@ -49,9 +49,8 @@ Player *GetPlayer(napi_env env, bool allowSeeking = false)
 struct CallbackContext {
     napi_env env = nullptr;
     napi_ref callbackRef = nullptr;
-    bool success = false;
     bool structuredResult = false;
-    PlaybackCompletionReason reason = PlaybackCompletionReason::ERROR;
+    PlaybackCompletion completion;
 };
 
 struct AsyncStartWork {
@@ -87,8 +86,8 @@ void InvokeJsCallback(CallbackContext &context)
                                    callback != nullptr;
     if (callbackAvailable) {
         napi_value callbackArgs[1] = {nullptr};
-        const bool resultCreated = PlayerNapiSerializer::CreatePlaybackResult(context.env, context.success,
-            context.reason, context.structuredResult, callbackArgs[0]);
+        const bool resultCreated = PlayerNapiSerializer::CreatePlaybackResult(context.env, context.completion,
+            context.structuredResult, callbackArgs[0]);
         if (resultCreated) {
             napi_call_function(context.env, nullptr, callback, 1, callbackArgs, nullptr);
         }
@@ -110,15 +109,14 @@ void CompleteCallbackWork(uv_work_t *work, int status)
     delete work;
 }
 
-void Callback(void *asyncContext, bool success, PlaybackCompletionReason reason)
+void Callback(void *asyncContext, const PlaybackCompletion &completion)
 {
     auto *context = static_cast<CallbackContext *>(asyncContext);
     if (context == nullptr || context->env == nullptr) {
         DestroyCallbackContext(context);
         return;
     }
-    context->success = success;
-    context->reason = reason;
+    context->completion = completion;
 
     uv_loop_s *loop = nullptr;
     napi_status status = napi_get_uv_event_loop(context->env, &loop);
@@ -152,7 +150,7 @@ napi_value StartPlaybackSync(napi_env env, SampleInfo &sampleInfo, napi_value ca
     const auto session = GetNativePlayerSession(env);
     if (session == nullptr || session->seeking.load() || session->player.GetState() != PLAYER_STATE_IDLE) {
         AVCODEC_SAMPLE_LOGE("Player is not idle or is busy");
-        Callback(asyncContext.release(), false, PlaybackCompletionReason::ERROR);
+        Callback(asyncContext.release(), {});
         napi_get_boolean(env, false, &result);
         return result;
     }
@@ -168,7 +166,7 @@ napi_value StartPlaybackSync(napi_env env, SampleInfo &sampleInfo, napi_value ca
     } else if (completionOwned) {
         asyncContext.release();
     } else {
-        Callback(asyncContext.release(), false, PlaybackCompletionReason::ERROR);
+        Callback(asyncContext.release(), {});
     }
 
     napi_get_boolean(env, startRet == AVCODEC_SAMPLE_ERR_OK, &result);
@@ -204,7 +202,7 @@ void CompleteStart(napi_env env, napi_status status, void *data)
     std::unique_ptr<AsyncStartWork> work(static_cast<AsyncStartWork *>(data));
     if (work->callback != nullptr) {
         work->session->Finish();
-        Callback(work->callback, false, PlaybackCompletionReason::ERROR);
+        Callback(work->callback, {});
         work->callback = nullptr;
     }
     ResolveStart(env, work->deferred, status == napi_ok && work->started, true);
@@ -498,6 +496,7 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
         {"resume", nullptr, PlayerNative::Resume, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"seekTo", nullptr, PlayerNative::SeekTo, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"seekToAsync", nullptr, SeekToAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"fetchSeekPreview", nullptr, FetchSeekPreview, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrack", nullptr, PlayerNative::SelectAudioTrack,
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"selectAudioTrackAsync", nullptr, SelectAudioTrackAsync,
@@ -530,8 +529,53 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
             nullptr, nullptr, nullptr, napi_default, nullptr},
         {"setAppBackground", nullptr, PlayerNative::SetAppBackground,
             nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"requestFrameCapture", nullptr, PlayerNative::RequestFrameCapture, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"getFrameCapture", nullptr, PlayerNative::GetFrameCapture, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     return napi_define_properties(env, exports, sizeof(classProp) / sizeof(classProp[0]), classProp) == napi_ok;
+}
+
+napi_value PlayerNative::RequestFrameCapture(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    if (Player *player = GetPlayer(env); player != nullptr) {
+        player->RequestFrameCapture();
+    }
+    napi_value result = nullptr;
+    (void)napi_get_undefined(env, &result);
+    return result;
+}
+
+napi_value PlayerNative::GetFrameCapture(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    napi_value result = nullptr;
+    std::vector<uint8_t> rgba;
+    int32_t width = 0;
+    int32_t height = 0;
+    Player *player = GetPlayer(env);
+    if (player == nullptr || !player->TakeFrameCapture(rgba, width, height)) {
+        (void)napi_get_undefined(env, &result);
+        return result;
+    }
+    napi_value pixels = nullptr;
+    void *destination = nullptr;
+    napi_value widthValue = nullptr;
+    napi_value heightValue = nullptr;
+    if (napi_create_object(env, &result) != napi_ok ||
+        napi_create_arraybuffer(env, rgba.size(), &destination, &pixels) != napi_ok ||
+        napi_create_int32(env, width, &widthValue) != napi_ok ||
+        napi_create_int32(env, height, &heightValue) != napi_ok ||
+        napi_set_named_property(env, result, "width", widthValue) != napi_ok ||
+        napi_set_named_property(env, result, "height", heightValue) != napi_ok ||
+        napi_set_named_property(env, result, "rgba", pixels) != napi_ok) {
+        napi_value undefined = nullptr;
+        (void)napi_get_undefined(env, &undefined);
+        return undefined;
+    }
+    std::copy(rgba.begin(), rgba.end(), static_cast<uint8_t *>(destination));
+    return result;
 }
 
 static napi_value Init(napi_env env, napi_value exports)

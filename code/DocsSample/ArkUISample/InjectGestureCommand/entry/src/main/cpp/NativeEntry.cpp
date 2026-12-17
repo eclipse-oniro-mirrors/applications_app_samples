@@ -37,6 +37,7 @@ constexpr uint32_t INJECT_ARG_INDEX_Y = 2;
 constexpr size_t INJECT_ARG_COUNT = 3;
 } // namespace
 
+// [Start inject_click]
 // 定义完成回调，命令执行完成后回调一次，result为执行结果。
 static void OnInjectionResult(OH_ArkUI_NativeModule_UIEventInjection_ResultCode result, void* userData)
 {
@@ -68,6 +69,7 @@ void InjectClickCommand(ArkUI_ContextHandle uiContext, double x, double y)
         return; // 请求被拒绝，不会触发回调。
     }
 }
+// [End inject_click]
 
 // ArkTS侧调用入口：入参为UIContext、目标坐标x、目标坐标y（相对窗口的物理像素）。
 napi_value InjectClick(napi_env env, napi_callback_info info)

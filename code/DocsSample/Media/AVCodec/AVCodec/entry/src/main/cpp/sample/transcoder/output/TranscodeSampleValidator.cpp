@@ -14,11 +14,13 @@
  */
 
 #include "TranscodeSampleValidator.h"
+#include "NativeHandle.h"
 #include <chrono>
 #include <memory>
 #include <sys/stat.h>
 #include <thread>
 #include <utility>
+#include <limits>
 #include <multimedia/player_framework/native_avsource.h>
 #include <multimedia/player_framework/native_avdemuxer.h>
 #include <multimedia/player_framework/native_avcodec_videodecoder.h>
@@ -32,11 +34,13 @@ constexpr auto SAMPLE_IDLE_WAIT = std::chrono::milliseconds(1);
 
 class OutputSampleDecoder {
 public:
-    OutputSampleDecoder(int64_t targetUs, int64_t durationUs, const std::atomic<bool> &cancelled, std::string &failure)
-        : targetUs_(targetUs), durationUs_(durationUs), cancelled_(cancelled), failure_(failure)
+    OutputSampleDecoder(int64_t targetUs, int64_t durationUs, int64_t toleranceUs,
+        const std::atomic<bool> &cancelled, TranscodeSampleResult &result)
+        : targetUs_(targetUs), durationUs_(durationUs), toleranceUs_(toleranceUs),
+          cancelled_(cancelled), result_(result)
     {
     }
-    ~OutputSampleDecoder();
+    void Close();
     bool Initialize(int32_t outputFd, int32_t videoTrack);
     bool Decode();
 
@@ -51,30 +55,33 @@ private:
     std::unique_ptr<OH_AVSource, decltype(&OH_AVSource_Destroy)> source_{nullptr, OH_AVSource_Destroy};
     std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)> format_{nullptr, OH_AVFormat_Destroy};
     std::unique_ptr<OH_AVDemuxer, decltype(&OH_AVDemuxer_Destroy)> demuxer_{nullptr, OH_AVDemuxer_Destroy};
-    std::unique_ptr<OH_AVCodec, decltype(&OH_VideoDecoder_Destroy)> decoder_{nullptr, OH_VideoDecoder_Destroy};
+    NativeHandle<OH_AVCodec, OH_VideoDecoder_Destroy> decoder_;
     int32_t videoTrack_ = -1;
     int64_t targetUs_ = 0;
     int64_t durationUs_ = 0;
+    int64_t toleranceUs_ = 0;
     const std::atomic<bool> &cancelled_;
-    std::string &failure_;
+    TranscodeSampleResult &result_;
     bool started_ = false;
     bool inputEos_ = false;
     bool outputEos_ = false;
     bool reachedTarget_ = false;
+    int64_t closestDistanceUs_ = std::numeric_limits<int64_t>::max();
     int64_t lastPts_ = -1;
 };
 
-OutputSampleDecoder::~OutputSampleDecoder()
+void OutputSampleDecoder::Close()
 {
-    // 先停止，再按decoder、demuxer、format、source的顺序销毁，覆盖失败和取消出口。
+    // 初始化、解码或取消出错时也销毁Decoder，并保留各自的返回码。
     if (started_) {
-        (void)OH_VideoDecoder_Stop(decoder_.get());
+        result_.stopCode = OH_VideoDecoder_Stop(decoder_.Get());
     }
+    result_.destroyCode = decoder_.Close();
 }
 
 bool OutputSampleDecoder::Fail(std::string reason)
 {
-    failure_ = std::move(reason);
+    result_.failure = std::move(reason);
     return false;
 }
 
@@ -109,14 +116,14 @@ bool OutputSampleDecoder::Initialize(int32_t outputFd, int32_t videoTrack)
 
 bool OutputSampleDecoder::Configure(const char *mime)
 {
-    decoder_.reset(OH_VideoDecoder_CreateByMime(mime));
+    decoder_ = OH_VideoDecoder_CreateByMime(mime);
     if (demuxer_ == nullptr || decoder_ == nullptr ||
         OH_AVDemuxer_SelectTrackByID(demuxer_.get(), videoTrack_) != AV_ERR_OK ||
         !OH_AVFormat_SetIntValue(format_.get(), OH_MD_KEY_ENABLE_SYNC_MODE, 1) ||
         !OH_AVFormat_SetIntValue(format_.get(), OH_MD_KEY_PIXEL_FORMAT, AV_PIXEL_FORMAT_NV12) ||
         !OH_AVFormat_SetIntValue(format_.get(), OH_MD_KEY_ROTATION, 0) ||
-        OH_VideoDecoder_Configure(decoder_.get(), format_.get()) != AV_ERR_OK ||
-        OH_VideoDecoder_Prepare(decoder_.get()) != AV_ERR_OK || OH_VideoDecoder_Start(decoder_.get()) != AV_ERR_OK) {
+        OH_VideoDecoder_Configure(decoder_.Get(), format_.get()) != AV_ERR_OK ||
+        OH_VideoDecoder_Prepare(decoder_.Get()) != AV_ERR_OK || OH_VideoDecoder_Start(decoder_.Get()) != AV_ERR_OK) {
         return Fail("initialize synchronous decoder");
     }
     started_ = true;
@@ -129,18 +136,18 @@ bool OutputSampleDecoder::FeedInput(bool &progressed)
         return true;
     }
     uint32_t index = 0;
-    const int32_t query = OH_VideoDecoder_QueryInputBuffer(decoder_.get(), &index, 0);
+    const int32_t query = OH_VideoDecoder_QueryInputBuffer(decoder_.Get(), &index, 0);
     if (query == AV_ERR_TRY_AGAIN_LATER) {
         return true;
     }
     if (query != AV_ERR_OK) {
         return Fail("query decoder input");
     }
-    OH_AVBuffer *buffer = OH_VideoDecoder_GetInputBuffer(decoder_.get(), index);
+    OH_AVBuffer *buffer = OH_VideoDecoder_GetInputBuffer(decoder_.Get(), index);
     OH_AVCodecBufferAttr attr{};
     if (buffer == nullptr || OH_AVDemuxer_ReadSampleBuffer(demuxer_.get(), videoTrack_, buffer) != AV_ERR_OK ||
         OH_AVBuffer_GetBufferAttr(buffer, &attr) != AV_ERR_OK ||
-        OH_VideoDecoder_PushInputBuffer(decoder_.get(), index) != AV_ERR_OK) {
+        OH_VideoDecoder_PushInputBuffer(decoder_.Get(), index) != AV_ERR_OK) {
         return Fail("feed compressed sample");
     }
     inputEos_ = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
@@ -150,29 +157,36 @@ bool OutputSampleDecoder::FeedInput(bool &progressed)
 
 bool OutputSampleDecoder::ValidatePts(const OH_AVCodecBufferAttr &attr)
 {
-    if (attr.size <= 0) {
+    if (attr.size <= 0 || (attr.flags & AVCODEC_BUFFER_FLAGS_CODEC_DATA) != 0) {
         return true;
     }
-    if (attr.pts < 0 || attr.pts > durationUs_ + SAMPLE_PTS_TOLERANCE_US || (lastPts_ >= 0 && attr.pts < lastPts_)) {
+    if (attr.pts < 0 || (attr.pts > durationUs_ && attr.pts - durationUs_ > SAMPLE_PTS_TOLERANCE_US) ||
+        (lastPts_ >= 0 && attr.pts < lastPts_)) {
+        result_.actualPtsUs = attr.pts;
         return Fail("decoded PTS is out of range or regresses: currentUs=" + std::to_string(attr.pts) +
                     " previousUs=" + std::to_string(lastPts_) + " durationUs=" + std::to_string(durationUs_));
     }
     lastPts_ = attr.pts;
-    reachedTarget_ = reachedTarget_ || attr.pts >= targetUs_;
+    const int64_t distanceUs = attr.pts >= targetUs_ ? attr.pts - targetUs_ : targetUs_ - attr.pts;
+    if (distanceUs <= closestDistanceUs_) {
+        closestDistanceUs_ = distanceUs;
+        result_.actualPtsUs = attr.pts;
+    }
+    reachedTarget_ = attr.pts >= targetUs_;
     return true;
 }
 
 bool OutputSampleDecoder::DrainOutput(bool &progressed)
 {
     uint32_t index = 0;
-    const int32_t query = OH_VideoDecoder_QueryOutputBuffer(decoder_.get(), &index, 0);
+    const int32_t query = OH_VideoDecoder_QueryOutputBuffer(decoder_.Get(), &index, 0);
     if (query == AV_ERR_TRY_AGAIN_LATER || query == AV_ERR_STREAM_CHANGED) {
         return true;
     }
     if (query != AV_ERR_OK) {
         return Fail("query decoder output");
     }
-    OH_AVBuffer *buffer = OH_VideoDecoder_GetOutputBuffer(decoder_.get(), index);
+    OH_AVBuffer *buffer = OH_VideoDecoder_GetOutputBuffer(decoder_.Get(), index);
     OH_AVCodecBufferAttr attr{};
     if (buffer == nullptr || OH_AVBuffer_GetBufferAttr(buffer, &attr) != AV_ERR_OK) {
         return Fail("read decoded sample");
@@ -180,7 +194,7 @@ bool OutputSampleDecoder::DrainOutput(bool &progressed)
     const bool valid = ValidatePts(attr);
     outputEos_ = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;
     // 抽样解码读到EOS即结束，EOS Buffer由局部解码器销毁时回收。
-    const int32_t freeRet = outputEos_ ? AV_ERR_OK : OH_VideoDecoder_FreeOutputBuffer(decoder_.get(), index);
+    const int32_t freeRet = outputEos_ ? AV_ERR_OK : OH_VideoDecoder_FreeOutputBuffer(decoder_.Get(), index);
     if (!valid) {
         return false;
     }
@@ -199,9 +213,8 @@ bool OutputSampleDecoder::CheckResult(std::chrono::steady_clock::time_point dead
     if (!reachedTarget_ && !outputEos_ && std::chrono::steady_clock::now() >= deadline) {
         return Fail("decode timeout");
     }
-    if (!reachedTarget_) {
-        return Fail("no decoded frame reached target PTS; targetUs=" + std::to_string(targetUs_) +
-                    " lastDecodedPtsUs=" + std::to_string(lastPts_));
+    if (result_.actualPtsUs < 0 || closestDistanceUs_ > toleranceUs_) {
+        return Fail("no decoded frame within PTS tolerance");
     }
     return true;
 }
@@ -222,9 +235,14 @@ bool OutputSampleDecoder::Decode()
 }
 } // namespace
 
-bool ValidateTranscodeOutputSample(int32_t outputFd, int32_t videoTrack, int64_t targetUs, int64_t durationUs,
-                                   const std::atomic<bool> &cancelled, std::string &failure)
+TranscodeSampleResult ValidateTranscodeOutputSample(int32_t outputFd, int32_t videoTrack, int64_t targetUs,
+    int64_t durationUs, int64_t toleranceUs, const std::atomic<bool> &cancelled)
 {
-    OutputSampleDecoder decoder(targetUs, durationUs, cancelled, failure);
-    return decoder.Initialize(outputFd, videoTrack) && decoder.Decode();
+    TranscodeSampleResult result;
+    OutputSampleDecoder decoder(targetUs, durationUs, toleranceUs, cancelled, result);
+    if (decoder.Initialize(outputFd, videoTrack)) {
+        decoder.Decode();
+    }
+    decoder.Close();
+    return result;
 }

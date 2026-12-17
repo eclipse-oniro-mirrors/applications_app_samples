@@ -120,7 +120,11 @@ let noiseReductionCallback = (changeInfo: audio.NoiseReductionModeChangeInfo) =>
   }
 };
 
-audioCapturer.onNoiseReductionModeChanged(noiseReductionCallback);
+if (audioCapturer !== undefined) {
+  audioCapturer.onNoiseReductionModeChanged(noiseReductionCallback);
+} else {
+  console.error('audioCapturer is not initialized.');
+}
 // [End onNoiseReductionModeChanged]
 // [EndExclude all_noiseReductionRecording]
 // 销毁实例时取消订阅。
@@ -136,7 +140,11 @@ function release(): void {
 }
 // [End all_noiseReductionRecording]
 // [Start offNoiseReductionModeChanged]
-audioCapturer.offNoiseReductionModeChanged(noiseReductionCallback);
+// audioCapturer与noiseReductionCallback需使用onNoiseReductionModeChanged示例中创建并保存的实例和回调引用，
+// 且audioCapturer需已通过createAudioCapturer初始化。
+if (audioCapturer !== undefined) {
+  audioCapturer.offNoiseReductionModeChanged(noiseReductionCallback);
+}
 // [End offNoiseReductionModeChanged]
 */
 
@@ -171,7 +179,7 @@ static void OnNoiseReductionModeChange(OH_AudioCapturer *capturer, void *userDat
 // [End OnNoiseReductionModeChange]
 
 // [Start OH_AudioCapturer_RegisterNoiseReductionModeChangeCallback]
-OH_AudioStream_Result ret = OH_AudioCapturer_RegisterNoiseReductionModeChangeCallback(
+(void)OH_AudioCapturer_RegisterNoiseReductionModeChangeCallback(
     audioCapturer, OnNoiseReductionModeChange, nullptr);
 // [End OH_AudioCapturer_RegisterNoiseReductionModeChangeCallback]
 

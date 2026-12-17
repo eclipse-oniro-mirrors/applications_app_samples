@@ -19,7 +19,7 @@
 #include "CryptoArchitectureKit/crypto_digest.h"
 #include <cstring>
 
-OH_Crypto_ErrCode doTestMd5Md()
+OH_Crypto_ErrCode DoTestMd5Md()
 {
     OH_Crypto_ErrCode ret;
     OH_CryptoDigest *ctx = nullptr;

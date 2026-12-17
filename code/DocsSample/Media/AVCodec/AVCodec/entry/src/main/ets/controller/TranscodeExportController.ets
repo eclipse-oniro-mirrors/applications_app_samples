@@ -18,6 +18,7 @@ import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { LocalizedText } from '../common/LocalizedText';
 import { MediaFileActivity } from '../model/MediaFileActivity';
+import { MediaDocumentExport } from './MediaDocumentExport';
 import { TranscodeFileCloser } from './TranscodeFileCloser';
 
 export interface TranscodeExportResult { path: string; state: string; detail: string; }
@@ -58,7 +59,7 @@ export class TranscodeExportController {
         } else if (destinations[index] === undefined) {
           this.results = this.results.concat([{ path: paths[index], state: 'cancelled', detail: '' }]);
         } else {
-          const result: TranscodeExportResult = await this.copy(paths[index], destinations[index]);
+          const result: TranscodeExportResult = await this.copy(paths[index], destinations[index], gallery);
           this.results = this.results.concat([result]);
         }
       }
@@ -67,19 +68,53 @@ export class TranscodeExportController {
     }
   }
 
-  private async copy(path: string, destination: string): Promise<TranscodeExportResult> {
+  private async copy(path: string, destination: string, gallery: boolean): Promise<TranscodeExportResult> {
+    let source: fileIo.File | undefined = undefined;
     let target: fileIo.File | undefined = undefined;
     let failure: string | undefined = undefined;
-    let closed: boolean = true;
+    let targetClosed: boolean = true;
+    let writing: boolean = false;
+    let sourceClosed: boolean = true;
+    let destinationClaimed: boolean = false;
     try {
-      target = await fileIo.open(destination, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      await fileIo.copyFile(path, target.fd);
+      source = await fileIo.open(path, fileIo.OpenMode.READ_ONLY | fileIo.OpenMode.NOFOLLOW);
+      const stat: fileIo.Stat = await fileIo.stat(source.fd);
+      if (!stat.isFile() || stat.size <= 0) {
+        throw new Error(LocalizedText.get($r('app.string.transcode_export_source_unavailable')));
+      }
+      if (MediaFileActivity.isCleanupUnconfirmed()) {
+        throw new Error(LocalizedText.get($r('app.string.transcode_close_unconfirmed')));
+      }
+      if (!gallery) {
+        MediaDocumentExport.claimDestination(destination);
+        destinationClaimed = true;
+      }
+      target = await fileIo.open(destination, fileIo.OpenMode.WRITE_ONLY);
+      if (!gallery) {
+        await MediaDocumentExport.checkDestination(target);
+      }
+      if (MediaFileActivity.isCleanupUnconfirmed()) {
+        throw new Error(LocalizedText.get($r('app.string.transcode_close_unconfirmed')));
+      }
+      writing = true;
+      await fileIo.copyFile(source.fd, target.fd);
+      await fileIo.fsync(target.fd);
     } catch (error) {
       failure = (error as Error).message || JSON.stringify(error);
+      if (writing) {
+        failure = `${failure} · ${LocalizedText.get($r('app.string.media_export_incomplete'))}`;
+      }
     } finally {
-      closed = await TranscodeFileCloser.close(target);
+      try {
+        targetClosed = await TranscodeFileCloser.close(target);
+        sourceClosed = await TranscodeFileCloser.close(source);
+      } finally {
+        if (destinationClaimed) {
+          MediaDocumentExport.releaseDestination(destination);
+        }
+      }
     }
-    if (!closed) {
+    if (!targetClosed || !sourceClosed) {
       const cleanup: string = LocalizedText.get($r('app.string.transcode_close_unconfirmed'));
       const detail: string = failure === undefined ? cleanup : failure + ' · ' + cleanup;
       return { path: path, state: 'close_unconfirmed', detail: detail };

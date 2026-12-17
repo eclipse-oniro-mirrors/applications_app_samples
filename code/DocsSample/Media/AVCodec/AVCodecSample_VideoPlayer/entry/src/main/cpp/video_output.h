@@ -17,17 +17,23 @@
 #define AVCODEC_SAMPLE_VIDEO_OUTPUT_H
 
 #include <multimedia/player_framework/native_avbuffer.h>
+#include <native_buffer/native_buffer.h>
 #include <native_window/external_window.h>
 
 class BufferOutput {
 public:
     explicit BufferOutput(OHNativeWindow *window, int32_t rotation) : window_(window), rotation_(rotation) {}
 
+    // 读取解码器报告的可见尺寸和源Buffer行布局。
     bool Configure(OH_AVFormat *format);
-    bool Present(OH_AVBuffer *buffer, const OH_AVCodecBufferAttr &attr) const;
+    // 按当前帧的实际像素格式拷贝并提交窗口Buffer。
+    bool Present(OH_AVBuffer *buffer, const OH_AVCodecBufferAttr &attr);
 
 private:
-    bool CopyFrame(OHNativeWindowBuffer *target, const uint8_t *source) const;
+    bool SetWindowFormat(int32_t format);
+    bool CopyFrame(OHNativeWindowBuffer *target, OH_NativeBuffer *sourceBuffer, const uint8_t *source,
+        size_t rowBytes);
+    bool CopyPixels(OH_NativeBuffer *target, size_t targetSize, const uint8_t *source, size_t rowBytes) const;
 
     OHNativeWindow *window_;
     int32_t rotation_;
@@ -35,7 +41,9 @@ private:
     int32_t height_ = 0;
     int32_t stride_ = 0;
     int32_t sliceHeight_ = 0;
+    int32_t fallbackFormat_ = 0;
     int32_t windowFormat_ = 0;
+    bool metadataFailureLogged_ = false;
 };
 
 #endif

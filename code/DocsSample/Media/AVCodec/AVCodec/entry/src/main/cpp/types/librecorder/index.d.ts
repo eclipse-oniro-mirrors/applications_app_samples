@@ -86,6 +86,7 @@ export const setPaused: (sessionId: string, paused: boolean) => Promise<Response
 export const stopBeginNative: () => Promise<Response>;
 
 export const stopEndNative: () => Promise<Response>;
+export const bindCameraInput: (sessionId: string) => boolean;
 
 export interface RecorderStageTiming {
   count: number;
@@ -160,6 +161,7 @@ export interface RecorderAudioStats {
   peakPendingPcmBytes: number;
   captureCapacityBytes: number;
   captureOverflows: number;
+  capturePeak: number;
   captureCallback: RecorderStageTiming;
   outputFrames: number;
   outputBytes: number;

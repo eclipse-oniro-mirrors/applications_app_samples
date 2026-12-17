@@ -17,7 +17,7 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode testGenerateSymKey();
-OH_Crypto_ErrCode testGenerateSM4Key();
+OH_Crypto_ErrCode TestGenerateSymKey();
+OH_Crypto_ErrCode TestGenerateSM4Key();
 
 #endif // FILE_H

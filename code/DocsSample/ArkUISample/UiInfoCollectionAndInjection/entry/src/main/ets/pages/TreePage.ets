@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
-import nativeUi from 'libentry.so';
+import { UIContext } from '@kit.ArkUI';
+import { collectTree, collectTreeAsync } from 'libentry.so';
 import {
-  parseTree, findNode, countNodes, failure, TreeOptions, OUTPUT_LIMIT, OCCLUSION_THRESHOLD_DEFAULT
+  parseTree, findNode, countNodes, failure, TreeOptions, TreeEnvelope, TreeNode,
+  OUTPUT_LIMIT, OCCLUSION_THRESHOLD_DEFAULT
 } from '../common/Collection';
 
 @Entry
@@ -54,15 +56,14 @@ struct TreePage {
       visual: this.visual, functional: this.functional
     };
     try {
-      const context = this.getUIContext();
-      const value = asynchronous ? await nativeUi.collectTreeAsync(context, options) :
-        nativeUi.collectTree(context, options);
+      const context: UIContext = this.getUIContext();
+      const value: string = asynchronous ? await collectTreeAsync(context, options) : collectTree(context, options);
       if (!this.active) { return; }
-      const tree = parseTree(value);
-      const target = findNode(tree, 'treeTarget');
-      const hidden = findNode(tree, 'hiddenTarget');
-      const occluded = findNode(tree, 'occludedTarget');
-      const faint = findNode(tree, 'occludedFaintTarget');
+      const tree: TreeEnvelope = parseTree(value);
+      const target: TreeNode | undefined = findNode(tree, 'treeTarget');
+      const hidden: TreeNode | undefined = findNode(tree, 'hiddenTarget');
+      const occluded: TreeNode | undefined = findNode(tree, 'occludedTarget');
+      const faint: TreeNode | undefined = findNode(tree, 'occludedFaintTarget');
       this.status = `schema=${tree.schemaVersion}; target=${target !== undefined}; ` +
         `hidden=${hidden !== undefined}; occluded=${occluded !== undefined}; ` +
         `faint=${faint !== undefined}; nodes=${countNodes(tree)}`;

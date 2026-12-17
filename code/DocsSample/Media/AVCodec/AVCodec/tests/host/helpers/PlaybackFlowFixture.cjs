@@ -159,9 +159,9 @@ function fixture(hostFactory, seekFactory) {
   f.state = f.flow.view;
   return Object.assign(f, { states, async start() {
     const starting = f.flow.play(); f.prepares.at(-1).resolve(); await starting;
-  }, complete(reason = 'stopped', cleanupPending = false) {
+  }, complete(reason = 'stopped', cleanupPending = false, rendererReleasePending = false) {
     f.nativeState = states.IDLE; f.record('complete:' + reason);
-    f.launches.at(-1).complete({ reason, success: reason === 'completed' }, cleanupPending);
+    f.launches.at(-1).complete({ reason, success: reason === 'completed', rendererReleasePending }, cleanupPending);
   } });
 }
 function settle() { return new Promise(resolve => setImmediate(resolve)); }

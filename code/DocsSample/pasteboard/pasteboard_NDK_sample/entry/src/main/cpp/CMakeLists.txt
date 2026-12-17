@@ -12,8 +12,16 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include)
 
 add_library(entry SHARED napi_init.cpp)
+# [Start pasteboard_timelapse_Record]
+# CMakeLists.txt中添加以下lib
 target_link_libraries(entry PUBLIC libace_napi.z.so
     PUBLIC libudmf.so
     PUBLIC libpasteboard.so
     PUBLIC libhilog_ndk.z.so
     PUBLIC ability_access_control.so)
+# [End pasteboard_timelapse_Record]
+# [Start pasteboard_native1]
+# CMakeLists.txt中添加以下lib
+target_link_libraries(entry PUBLIC libudmf.so
+    PUBLIC libpasteboard.so)
+# [End pasteboard_native1]

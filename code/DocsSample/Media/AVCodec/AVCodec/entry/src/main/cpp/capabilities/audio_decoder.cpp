@@ -119,6 +119,10 @@ int32_t AudioDecoder::Configure(const SampleInfo &sampleInfo)
     OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_CHANNEL_COUNT, sampleInfo.audio.audioChannelCount);
     OH_AVFormat_SetLongValue(format.get(), OH_MD_KEY_CHANNEL_LAYOUT, sampleInfo.audio.audioChannelLayout);
     OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_AUD_SAMPLE_RATE, sampleInfo.audio.audioSampleRate);
+    if (sampleInfo.audio.audioBlockAlign > 0) {
+        CHECK_AND_RETURN_RET_LOG(OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_BLOCK_ALIGN,
+            sampleInfo.audio.audioBlockAlign), AVCODEC_SAMPLE_ERR_ERROR, "Set audio block alignment failed");
+    }
     // 可选：同步模式，按需设置。
     if (sampleInfo.codec.codecSyncMode) {
         OH_AVFormat_SetIntValue(format.get(), OH_MD_KEY_ENABLE_SYNC_MODE, sampleInfo.codec.codecSyncMode);
@@ -191,7 +195,7 @@ int32_t AudioDecoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 // [End AudioDecoder::GetInputBuffer]
 
 // [Start AudioDecoder::GetOutputBuffer]
-int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs, const EosOutputCallback &onEosOutput)
 {
     info.buffer = nullptr;
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null");
@@ -214,6 +218,9 @@ int32_t AudioDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
         "Get output buffer attr failed, ret: %{public}d", ret);
     info.buffer = outputBuf;
 
+    if ((info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) && info.attr.size > 0 && onEosOutput) {
+        onEosOutput(info);
+    }
     if (info.attr.flags & AVCODEC_BUFFER_FLAGS_EOS) {
         // EOS输出也必须归还，之后不再访问outputBuf或该索引。
         OH_AudioCodec_FreeOutputBuffer(decoder_, info.bufferIndex);
@@ -362,7 +369,7 @@ int32_t AudioDecoder::Release()
         Stop();
         const int32_t ret = OH_AudioCodec_Destroy(decoder_);
         decoder_ = nullptr;
-        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, ret,
             "Destroy failed, ret: %{public}d", ret);
     }
     return AVCODEC_SAMPLE_ERR_OK;

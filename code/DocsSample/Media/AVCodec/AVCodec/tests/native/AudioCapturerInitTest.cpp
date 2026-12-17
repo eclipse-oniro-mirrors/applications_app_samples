@@ -40,6 +40,7 @@ Failure g_failure = Failure::NONE;
 int32_t g_generates = 0;
 int32_t g_builderDestroys = 0;
 int32_t g_capturerReleases = 0;
+bool g_releaseFails = false;
 OH_AudioCapturer_Callbacks g_registeredCallbacks {};
 void *g_registeredContext = nullptr;
 
@@ -94,6 +95,28 @@ void TestCaptureAndReuse()
     Require(g_builderDestroys == CAPTURE_SESSION_COUNT && g_capturerReleases == CAPTURE_SESSION_COUNT,
         "Each generated capture session is released once");
 }
+void TestReleaseFailurePreventsReuse()
+{
+    AudioCapturer wrapper;
+    SampleInfo sample;
+    sample.audio.audioMaxInputSize = CAPTURE_INPUT_BYTES;
+    sample.audio.audioSampleRate = CAPTURE_SAMPLE_RATE;
+    sample.audio.audioChannelCount = CAPTURE_CHANNEL_COUNT;
+    CodecUserData first;
+    CodecUserData second;
+    Require(wrapper.AudioCapturerInit(sample, &first) == AVCODEC_SAMPLE_ERR_OK, "Initialize the original capture");
+    const int32_t before = g_builderDestroys;
+    g_releaseFails = true;
+    Require(wrapper.AudioCapturerRelease() == AUDIOSTREAM_ERROR_ILLEGAL_STATE, "Keep the SDK release error");
+    Require(wrapper.AudioCapturerInit(sample, &second) == AUDIOSTREAM_ERROR_ILLEGAL_STATE,
+        "An unresolved release blocks initialization");
+    Require(g_registeredContext == &first && g_builderDestroys == before,
+        "Failure retains the original callback and its builder");
+    g_releaseFails = false;
+    Require(wrapper.AudioCapturerRelease() == AUDIOSTREAM_SUCCESS && g_builderDestroys == before + 1,
+        "Successful release retires the original capture");
+}
+
 void TestCaptureBackpressure()
 {
     g_failure = Failure::NONE;
@@ -118,6 +141,7 @@ void TestCaptureBackpressure()
     context.capturePaused = false;
     callback(&g_capturer, &context, input.data(), input.size());
     Require(context.CaptureSize() == capacity && !context.hasError, "Fixed capacity accepts its last byte");
+    Require(stats.Snapshot().capturePeak > 0, "Capture level reflects the received PCM samples");
     Require(context.ReadCache(output.data(), output.size()) && output == input, "Capture preserves PCM byte order");
     callback(&g_capturer, &context, input.data(), input.size());
     callback(&g_capturer, &context, input.data(), 1);
@@ -222,7 +246,7 @@ extern "C" OH_AudioStream_Result FakeAudioCapturerRelease(OH_AudioCapturer *)
 extern "C" OH_AudioStream_Result FakeAudioCapturerRelease(OH_AudioCapturer *)
 {
     ++g_capturerReleases;
-    return AUDIOSTREAM_SUCCESS;
+    return g_releaseFails ? AUDIOSTREAM_ERROR_ILLEGAL_STATE : AUDIOSTREAM_SUCCESS;
 }
 extern "C" int FakeLogPrint(LogType, LogLevel, unsigned int, const char *, const char *, ...)
     __asm__("OH_LOG_Print");
@@ -237,6 +261,7 @@ int main()
     TestInitializationFailure(Failure::CONFIGURE);
     TestInitializationFailure(Failure::GENERATE);
     TestCaptureAndReuse();
+    TestReleaseFailurePreventsReuse();
     TestCaptureBackpressure();
     std::cout << "Audio capture: initialization failures, partial cleanup and reuse passed\n";
 }

@@ -59,6 +59,7 @@ public:
     int32_t StopStart();
     // 等待后台收尾完成并释放录制资源；完成前不能启动下一次录制。
     int32_t StopEnd();
+    bool BindCameraInput(const std::string &sessionId);
     CleanupProgressInfo GetCleanupProgress() const { return cleanupProgress_.Snapshot(); }
     OperationFailureInfo GetFailure() const { return failure_.Snapshot(); }
     bool IsSessionActive() const { return sessionActive_.load(); }
@@ -90,6 +91,8 @@ private:
     void SecondaryVideoEncOutputAsyncThread();
     void SecondaryVideoEncOutputSyncThread();
     bool ProcessVideoOutputBuffer(CodecBufferInfo &bufferInfo, bool isPrimary, int64_t receivedAtUs);
+    bool PrepareSecondaryVideoOutput(std::shared_ptr<CodecBufferInfo> &bufferInfo,
+        std::shared_ptr<CodecBufferInfo> &pendingConfig, int64_t receivedAtUs);
     void RecordVideoOutputEos(CodecBufferInfo &bufferInfo, bool isPrimary, int64_t receivedAtUs);
     void RefreshStreamStorage(bool primary, bool force = false);
     void CaptureEncoderDescription(bool primary);
@@ -101,11 +104,12 @@ private:
     bool ProcessAudioOutputBuffer(CodecBufferInfo &bufferInfo);
     void ReleaseThread();
     void Release();
+    void ReleaseMediaPipeline();
     void ReleaseVideoEncoder();
     void ReleaseAudioEncoder();
     bool PrepareReleaseThread();
     void WaitForReleaseRequest();
-    void StartRelease();
+    bool StartRelease(bool cameraStopped = false);
     void AbortRecording(const char *reason);
     // 将编码器输出的原始视频码流写入诊断文件；失败只记录日志，不影响正常封装。
     void DumpVideoOutput(const CodecBufferInfo &bufferInfo, bool isPrimary);
@@ -133,8 +137,9 @@ private:
     bool InitSyncVideoInputContext();
     int32_t SendBufferVideoEndOfStream();
     int32_t SendAudioEndOfStream();
-    int32_t SendAudioEndOfStreamSync();
-    int32_t SendAudioEndOfStreamAsync();
+    int32_t FinishAudioInput();
+    int32_t GetDrainAudioInput(CodecBufferInfo &bufferInfo, std::chrono::steady_clock::time_point deadline);
+    int32_t GetDrainAudioInputAsync(CodecBufferInfo &bufferInfo, int32_t remainingMs);
     int32_t WaitForEncoderEndOfStream();
     int32_t WaitForVideoEndOfStream(std::chrono::steady_clock::time_point deadline);
     int32_t WaitForAudioEndOfStream(std::chrono::steady_clock::time_point deadline);
@@ -142,7 +147,7 @@ private:
     void FinishAudioOutputThread();
     int32_t AbortAndWait(int32_t errorCode, const char *reason);
     bool WaitForAudioInputFrame(std::chrono::milliseconds timeout);
-    bool SubmitAudioInputFrame(CodecBufferInfo &bufferInfo);
+    bool SubmitAudioInputFrame(CodecBufferInfo &bufferInfo, int32_t capturedBytes, int32_t paddingBytes = 0);
     int32_t WaitForDone();
 
     int32_t CreateAudioEncoder();
@@ -155,6 +160,8 @@ private:
     std::mutex videoInputMutex_;
     // 暂停切换与音视频输入提交共用边界；需要mutex_时必须先取得此锁。
     std::mutex mediaInputMutex_;
+    std::mutex stopMutex_;
+    std::mutex audioInputMutex_;
     std::atomic<bool> isPaused_{false};
     std::atomic<uint64_t> pauseRevision_{0};
     int64_t pauseStartedUs_ = 0;
@@ -194,6 +201,7 @@ private:
     RecorderWorker audioOutputWorker_;
     // 需要同时取得两把锁时，先取得mutex_。等待和日志只使用releaseMutex_。
     std::mutex releaseMutex_;
+    bool cameraInputBound_ = false;
     std::condition_variable doneCond_;
     std::thread (*releaseThreadFactory_)(std::function<void()>) = nullptr;
     std::unique_ptr<std::thread> releaseThread_ = nullptr;

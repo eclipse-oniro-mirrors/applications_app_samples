@@ -12,16 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { common } from '@kit.AbilityKit';
-import { AppStorageV2, router, window } from '@kit.ArkUI';
+// [Start import_module]
 import { assessment } from '@kit.AutomaticSceneConfigurationKit';
-import { BusinessError } from '@kit.BasicServicesKit';
+// [StartExclude import_module]
+import { common } from '@kit.AbilityKit';
+import { AppStorageV2, router } from '@kit.ArkUI';
 import { AssessmentConstants } from '../common/constants/AssessmentConstants';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { ContextUtil } from '../common/utils/ContextUtil';
 import Logger from '../common/utils/Logger';
 import AssessmentViewModel from '../viewmodel/AssessmentViewModel';
 import SettingModel from '../model/SettingModel';
-import TitleView from '../view/TitleView';
 import ConfigView from '../view/ConfigView';
 import SettingView from '../view/SettingView';
 import OperationView from '../view/OperationView';
@@ -48,7 +49,6 @@ struct IndexPage {
     AssessmentConstants.FORM_RENDER_SERVICE_ALLOWED_APP
   ];
   @Local inputBundle: string = '';
-  @Local statusBarHeight: number = 0;
   private examPagePushed: boolean = false;
 
   private durationCandidates: number[] = [
@@ -60,7 +60,6 @@ struct IndexPage {
 
   onPageShow(): void {
     this.examPagePushed = false;
-    this.loadStatusBarHeight();
   }
 
   @Monitor('viewModel.eventSeq')
@@ -78,87 +77,92 @@ struct IndexPage {
   }
 
   build() {
-    List({ space: 12 }) {
-      ListItem() {
-        TitleView()
-      }
+    Navigation() {
+      List({ space: 12 }) {
+        ListItem() {
+          Text($r('app.string.index_intro'))
+            .fontSize($r('app.float.font_size_caption'))
+            .fontColor($r('app.color.secondary_font'))
+            .id('assessment_index_intro')
+        }
 
-      ListItem() {
-        ConfigView({
-          durationIndex: this.durationIndex,
-          allowedApps: this.allowedApps,
-          inputBundle: this.inputBundle,
-          onDurationChange: (index: number) => {
-            this.durationIndex = index;
-          },
-          onInputChange: (value: string) => {
-            this.inputBundle = value;
-          },
-          onAddApp: () => {
-            this.addAllowedApp();
-          },
-          onRemoveApp: (bundle: string) => {
-            this.removeAllowedApp(bundle);
-          }
-        })
-      }
+        ListItem() {
+          ConfigView({
+            durationIndex: this.durationIndex,
+            allowedApps: this.allowedApps,
+            inputBundle: this.inputBundle,
+            onDurationChange: (index: number) => {
+              this.durationIndex = index;
+            },
+            onInputChange: (value: string) => {
+              this.inputBundle = value;
+            },
+            onAddApp: () => {
+              this.addAllowedApp();
+            },
+            onRemoveApp: (bundle: string) => {
+              this.removeAllowedApp(bundle);
+            }
+          })
+        }
 
-      ListItem() {
-        SettingView({
-          setting: this.setting
-        })
-      }
+        ListItem() {
+          SettingView({
+            setting: this.setting
+          })
+        }
 
-      ListItem() {
-        OperationView({
-          isActive: this.viewModel.isActive,
-          onBegin: () => {
-            this.onBeginClick();
-          },
-          onEnd: () => {
-            this.onEndClick();
-          },
-          onQueryState: () => {
-            this.onQueryStateClick();
-          },
-          onQueryConfig: () => {
-            this.onQueryConfigClick();
-          }
-        })
-      }
+        ListItem() {
+          OperationView({
+            isActive: this.viewModel.isActive,
+            onBegin: () => {
+              this.onBeginClick();
+            },
+            onEnd: () => {
+              this.onEndClick();
+            },
+            onQueryState: () => {
+              this.onQueryStateClick();
+            },
+            onQueryConfig: () => {
+              this.onQueryConfigClick();
+            }
+          })
+        }
 
-      ListItem() {
-        StatusView({ viewModel: this.viewModel })
+        ListItem() {
+          StatusView({ viewModel: this.viewModel })
+        }
       }
+      .width('100%')
+      .height('100%')
+      .padding({
+        bottom: $r('app.float.page_bottom_padding'),
+        left: $r('app.float.page_padding'),
+        right: $r('app.float.page_padding')
+      })
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+      .clipContent(ContentClipMode.SAFE_AREA)
     }
+    .title(this.indexTitle)
+    .titleMode(NavigationTitleMode.Mini)
+    .mode(NavigationMode.Stack)
+    .hideBackButton(true)
     .width('100%')
     .height('100%')
-    .padding({
-      top: this.statusBarHeight + 16,
-      bottom: $r('app.float.page_padding'),
-      left: $r('app.float.page_padding'),
-      right: $r('app.float.page_padding')
-    })
     .backgroundColor($r('app.color.page_background'))
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.BOTTOM])
   }
 
-  private async loadStatusBarHeight(): Promise<void> {
-    try {
-      const context: common.UIAbilityContext | undefined = this.getAbilityContext();
-      if (context === undefined) {
-        return;
-      }
-      const mainWindow: window.Window = await window.getLastWindow(context);
-      const avoidArea = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
-      this.statusBarHeight = px2vp(avoidArea.topRect.height);
-      Logger.info(`loadStatusBarHeight: ${this.statusBarHeight}vp`);
-    } catch (error) {
-      const err: BusinessError = error as BusinessError;
-      Logger.error(`loadStatusBarHeight failed, code: ${err.code}, message: ${err.message}`);
-    }
+  @Builder
+  indexTitle() {
+    Text($r('app.string.index_title'))
+      .fontSize($r('app.float.font_size_title'))
+      .fontWeight(FontWeight.Bold)
+      .fontColor($r('app.color.title_font'))
+      .id('assessment_index_title')
   }
 
   private addAllowedApp(): void {
@@ -256,3 +260,5 @@ struct IndexPage {
     return ContextUtil.getAbilityContext(this.getUIContext());
   }
 }
+// [EndExclude import_module]
+// [End import_module]

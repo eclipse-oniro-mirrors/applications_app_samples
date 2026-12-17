@@ -14,7 +14,7 @@
  */
 
 export type PlaybackFlowNotice = 'transcoding' | 'no_source' | 'open' | 'empty' | 'busy' |
-  'close_unconfirmed' | 'invalid' | 'recovering' | 'recovered' | 'resumed';
+  'close_unconfirmed' | 'renderer_release_unconfirmed' | 'invalid' | 'recovering' | 'recovered' | 'resumed';
 export type PlaybackFlowSignal = 'started' | 'finished' | 'stopping' | 'stop_rejected' | 'failure' |
   'recovery_pending' | 'recovery_failed' | 'recovery_succeeded' | 'queue_changed' | 'start_failed';
 export type PlaybackFlowEventType = PlaybackFlowSignal | 'preparing' | 'launching' | 'notice';

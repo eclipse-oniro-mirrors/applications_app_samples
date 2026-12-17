@@ -41,7 +41,11 @@ export default class EmbeddedUIExtAbility extends EmbeddedUIExtensionAbility {
       'session': session
     };
     let storage: LocalStorage = new LocalStorage(param);
-    session.loadContent('pages/extension', storage);
+    try {
+      session.loadContent('pages/extension', storage);
+    } catch (error) {
+      console.error(TAG, `loadContent err: ${JSON.stringify(error)}`);
+    }
   }
 
   onSessionDestroy(session: UIExtensionContentSession) {

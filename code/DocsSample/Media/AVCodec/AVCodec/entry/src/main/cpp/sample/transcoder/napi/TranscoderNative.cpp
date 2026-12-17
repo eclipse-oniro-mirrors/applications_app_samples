@@ -20,6 +20,11 @@
 #include <unistd.h>
 #include <napi/native_api.h>
 #include "../core/TranscodeJob.h"
+#include "MediaInspectionNative.h"
+#include "av_codec_sample_log.h"
+
+#undef LOG_TAG
+#define LOG_TAG "transcoder"
 
 namespace {
 constexpr int64_t MIN_BITRATE = 100000;
@@ -32,6 +37,9 @@ constexpr int32_t AUDIO_MODE_NONE = 2;
 constexpr size_t MIME_BUFFER_CAPACITY = 32;
 constexpr int64_t MAX_RESIZE_MODE = static_cast<int64_t>(TranscodeFrames::ResizeMode::LETTERBOX);
 constexpr int32_t MAX_SCALING_FILTER = 2;
+constexpr int64_t MAX_ROTATION = 3;
+constexpr int64_t MAX_WATERMARK_SIDE = 4096;
+constexpr size_t WATERMARK_BYTES_PER_PIXEL = 4;
 constexpr int32_t MAX_AUDIO_RESAMPLER = 1;
 constexpr int32_t MAX_FRAME_RATE_LIMIT = 120;
 constexpr int32_t MAX_BITRATE_MODE = 1;
@@ -47,6 +55,16 @@ constexpr int32_t MAX_AUDIO_BITRATE = 320000;
 struct TranscodeModuleState {
     std::shared_ptr<TranscodeJob> current;
 };
+// 销毁结果不明时，停用的回调上下文需留到进程结束。
+std::mutex g_retainedJobsMutex;
+std::vector<std::shared_ptr<TranscodeJob>> g_retainedJobs;
+
+bool IsTranscodeCleanupUnconfirmed()
+{
+    std::lock_guard<std::mutex> lock(g_retainedJobsMutex);
+    return !g_retainedJobs.empty();
+}
+
 struct TranscodeAsyncWork {
     napi_async_work work = nullptr;
     napi_deferred deferred = nullptr;
@@ -151,16 +169,27 @@ bool SetSubtitleTracks(napi_env env, napi_value result, const TranscodeSnapshot 
     return napi_set_named_property(env, result, "subtitleTracks", tracks) == napi_ok;
 }
 
-bool SetValidationNotes(napi_env env, napi_value result, const TranscodeSnapshot &snapshot)
+bool SetSnapshotFlags(napi_env env, napi_value result, const TranscodeSnapshot &snapshot)
+{
+    napi_value value = nullptr;
+    return napi_get_boolean(env, snapshot.audioCopied, &value) == napi_ok &&
+        napi_set_named_property(env, result, "audioCopied", value) == napi_ok &&
+        napi_get_boolean(env, snapshot.recoverableOutput, &value) == napi_ok &&
+        napi_set_named_property(env, result, "recoverableOutput", value) == napi_ok &&
+        napi_get_boolean(env, snapshot.cleanupUnconfirmed, &value) == napi_ok &&
+        napi_set_named_property(env, result, "cleanupUnconfirmed", value) == napi_ok;
+}
+
+bool SetTextArray(napi_env env, napi_value result, const char *key, const std::vector<std::string> &values)
 {
     napi_value notes = nullptr;
     if (napi_create_array(env, &notes) != napi_ok) { return false; }
-    for (uint32_t index = 0; index < snapshot.validationNotes.size(); ++index) {
+    for (uint32_t index = 0; index < values.size(); ++index) {
         napi_value note = nullptr;
-        if (napi_create_string_utf8(env, snapshot.validationNotes[index].c_str(), NAPI_AUTO_LENGTH, &note) != napi_ok ||
+        if (napi_create_string_utf8(env, values[index].c_str(), NAPI_AUTO_LENGTH, &note) != napi_ok ||
             napi_set_element(env, notes, index, note) != napi_ok) { return false; }
     }
-    return napi_set_named_property(env, result, "validationNotes", notes) == napi_ok;
+    return napi_set_named_property(env, result, key, notes) == napi_ok;
 }
 
 bool SetPixels(napi_env env, napi_value result, const char *key, const std::vector<uint8_t> &bytes)
@@ -176,13 +205,12 @@ bool SetPixels(napi_env env, napi_value result, const char *key, const std::vect
 napi_value ToValue(napi_env env, const TranscodeSnapshot &snapshot)
 {
     napi_value result = nullptr;
-    napi_value audio = nullptr;
     if (napi_create_object(env, &result) != napi_ok || !SetSnapshotFields(env, result, snapshot) ||
         !SetDiagnostics(env, result, snapshot) || !SetAudioTracks(env, result, snapshot) ||
         !SetSubtitleTracks(env, result, snapshot) ||
-        !SetValidationNotes(env, result, snapshot) ||
-        napi_get_boolean(env, snapshot.audioCopied, &audio) != napi_ok ||
-        napi_set_named_property(env, result, "audioCopied", audio) != napi_ok) {
+        !SetTextArray(env, result, "validationNotes", snapshot.validationNotes) ||
+        !SetTextArray(env, result, "samplePoints", snapshot.samplePoints) ||
+        !SetSnapshotFlags(env, result, snapshot)) {
         return nullptr;
     }
     if (!SetPixels(env, result, "previewRgba", snapshot.previewRgba) ||
@@ -266,6 +294,52 @@ bool ReadRemuxOption(napi_env env, napi_value object, TranscodeOptions &options)
         ReadOptionalBool(env, object, "remuxAllAudioTracks", options.remuxAllAudioTracks);
 }
 
+// 水印由页面绘制成位图，Native校验尺寸后保存像素。
+bool ReadWatermark(napi_env env, napi_value object, TranscodeOptions &options)
+{
+    bool isArrayBuffer = false;
+    napi_value watermark = nullptr;
+    napi_value rgba = nullptr;
+    int64_t width = 0;
+    int64_t height = 0;
+    void *data = nullptr;
+    size_t length = 0;
+    if (napi_get_named_property(env, object, "watermark", &watermark) != napi_ok ||
+        napi_get_named_property(env, watermark, "rgba", &rgba) != napi_ok ||
+        napi_is_arraybuffer(env, rgba, &isArrayBuffer) != napi_ok ||
+        napi_get_arraybuffer_info(env, rgba, &data, &length) != napi_ok ||
+        !ReadNumber(env, watermark, "width", width) || !ReadNumber(env, watermark, "height", height)) {
+        AVCODEC_SAMPLE_LOGE("Read watermark properties failed, array=%{public}d", isArrayBuffer ? 1 : 0);
+        return false;
+    }
+    if (width <= 0 || height <= 0 || width > MAX_WATERMARK_SIDE || height > MAX_WATERMARK_SIDE ||
+        data == nullptr || !isArrayBuffer ||
+        length != static_cast<size_t>(width) * static_cast<size_t>(height) * WATERMARK_BYTES_PER_PIXEL) {
+        AVCODEC_SAMPLE_LOGE("Invalid watermark, width=%{public}lld height=%{public}lld "
+            "bytes=%{public}zu array=%{public}d",
+            static_cast<long long>(width), static_cast<long long>(height), length,
+            isArrayBuffer ? 1 : 0);
+        return false;
+    }
+    const auto *bytes = static_cast<const uint8_t *>(data);
+    options.watermarkRgba.assign(bytes, bytes + length);
+    options.watermarkWidth = static_cast<int32_t>(width);
+    options.watermarkHeight = static_cast<int32_t>(height);
+    return true;
+}
+
+// 旋转只支持OpenGL路径。没有水印字段时只保留旋转设置。
+bool ReadOverlayOptions(napi_env env, napi_value object, TranscodeOptions &options)
+{
+    bool present = false;
+    if (!ReadOptionalNumber(env, object, "rotation", options.rotation) || options.rotation < 0 ||
+        options.rotation > MAX_ROTATION ||
+        napi_has_named_property(env, object, "watermark", &present) != napi_ok) {
+        return false;
+    }
+    return !present || ReadWatermark(env, object, options);
+}
+
 bool ReadQualityOptions(napi_env env, napi_value object, TranscodeOptions &options)
 {
     int32_t audioBitrate = static_cast<int32_t>(options.audioBitrate);
@@ -279,7 +353,7 @@ bool ReadQualityOptions(napi_env env, napi_value object, TranscodeOptions &optio
     if ((options.surface && !options.gpu && options.scalingFilter != 0) ||
         (options.gpu && (!options.surface || options.scalingFilter > 1))) { return false; }
     return !options.remuxOnly || (!options.deepValidation && !options.surface && options.longEdge == 0 &&
-        !options.grayscale &&
+        !options.grayscale && options.rotation == 0 && options.watermarkRgba.empty() &&
         options.resizeMode == 0 && options.frameRateLimit == 0 && options.scalingFilter == 0 &&
         options.startTimeMs == 0 && options.endTimeMs == 0 && options.audioMode != 1);
 }
@@ -328,12 +402,17 @@ bool ReadNumericOptions(napi_env env, napi_value object, TranscodeOptions &optio
         !ReadNumber(env, object, "encoderCategory", category) || category > MAX_ENCODER_CATEGORY ||
         !ReadNumber(env, object, "audioMode", audioMode) || audioMode > MAX_AUDIO_MODE ||
         !ReadNumber(env, object, "audioTrack", audioTrack) || !ReadProcessingOptions(env, object, options) ||
+        !ReadOverlayOptions(env, object, options) ||
         !ReadTimeRange(env, object, options)) {
         return false;
     }
     options.encoderCategory = static_cast<int32_t>(category);
     options.audioMode = static_cast<int32_t>(audioMode);
     options.audioTrack = static_cast<int32_t>(audioTrack);
+    // 画面旋转和水印依赖OpenGL处理，Buffer输入和仅转封装路径不能启用。
+    if ((options.rotation != 0 || !options.watermarkRgba.empty()) && !options.gpu) {
+        return false;
+    }
     return ReadQualityOptions(env, object, options);
 }
 
@@ -381,7 +460,12 @@ void Execute(napi_env env, void *data)
 void Complete(napi_env env, napi_status status, void *data)
 {
     std::unique_ptr<TranscodeAsyncWork> work(static_cast<TranscodeAsyncWork *>(data));
-    napi_value result = ToValue(env, work->job->Snapshot());
+    const TranscodeSnapshot snapshot = work->job->Snapshot();
+    if (snapshot.cleanupUnconfirmed) {
+        std::lock_guard<std::mutex> lock(g_retainedJobsMutex);
+        g_retainedJobs.push_back(work->job);
+    }
+    napi_value result = ToValue(env, snapshot);
     work->job->DiscardPreviewPixels();
     if (status == napi_ok && result != nullptr) {
         (void)napi_resolve_deferred(env, work->deferred, result);
@@ -406,6 +490,11 @@ napi_value StartWork(napi_env env, napi_callback_info info, bool inspect, bool p
         return nullptr;
     }
     auto *state = static_cast<TranscodeModuleState *>(data);
+    if (IsTranscodeCleanupUnconfirmed() ||
+        (state->current != nullptr && state->current->Snapshot().cleanupUnconfirmed)) {
+        napi_throw_error(env, nullptr, "Restart required after unconfirmed transcode cleanup");
+        return nullptr;
+    }
     if (!inspect && state->current != nullptr && state->current->Snapshot().state == 1) {
         napi_throw_error(env, nullptr, "A transcode task is already running");
         return nullptr;
@@ -463,11 +552,9 @@ napi_value Cancel(napi_env env, napi_callback_info info)
         return nullptr;
     }
     auto *state = static_cast<TranscodeModuleState *>(data);
-    if (state->current != nullptr) {
-        state->current->Cancel();
-    }
     napi_value result = nullptr;
-    napi_get_undefined(env, &result);
+    const bool accepted = state->current != nullptr && state->current->Cancel();
+    napi_get_boolean(env, accepted, &result);
     return result;
 }
 
@@ -485,6 +572,9 @@ napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor methods[] = {
         {"start", nullptr, Start, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"inspect", nullptr, Inspect, nullptr, nullptr, nullptr, napi_default, state.get()},
+        {"inspectCompressedSamples", nullptr, InspectCompressedSamples, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"inspectRecordingFrames", nullptr, InspectRecordingFrames, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"preview", nullptr, Preview, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"getStatus", nullptr, Status, nullptr, nullptr, nullptr, napi_default, state.get()},
         {"cancel", nullptr, Cancel, nullptr, nullptr, nullptr, napi_default, state.get()}};

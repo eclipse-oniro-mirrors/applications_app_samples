@@ -4,6 +4,7 @@ project(videoCodecSample)
 
 set(CMAKE_CXX_STANDARD 17)
 set(NATIVERENDER_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
+add_definitions(-DOHOS_PLATFORM)
 option(AVCODEC_SAMPLE_ENABLE_SMART_FLUENCY "Enable smart fluency video decoding" ON)
 option(AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID "Read temporal layer ID from encoded video output" ON)
 
@@ -43,13 +44,13 @@ set(BASE_LIBRARY
     libnative_media_avsource.so
     libnative_media_avmuxer.so
     libohaudio.so
-    libdl.so
     libnative_drm.so
     libnative_media_avcencinfo.so
 )
 add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/napi/DeviceCodecCapabilityNative.cpp
                           sample/player/napi/PlayerAsyncSeek.cpp
+                          sample/player/napi/PlayerSeekPreview.cpp
                           sample/player/napi/PlayerStartup.cpp
                           sample/player/napi/PlayerNapiParser.cpp
                           sample/player/napi/PlayerControlParser.cpp
@@ -68,6 +69,7 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/output/audio/PlayerAudioOutput.cpp
                           sample/player/output/video/PlayerVideoPresentation.cpp
                           sample/player/output/video/PlayerVideoOutput.cpp
+                          sample/player/output/video/SeekPreviewFrame.cpp
                           sample/player/output/video/renderer/BufferRenderer.cpp
                           sample/player/output/video/renderer/HdrMetadataHelper.cpp
                           sample/player/output/video/gpu/VideoFrameConverter.cpp
@@ -76,7 +78,13 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/output/video/gpu/OpenGLVideoSink.cpp
                           sample/player/output/video/gpu/VulkanVideoSink.cpp
                           capabilities/demuxer.cpp
+                          capabilities/AviAudioTiming.cpp
+                          capabilities/ElementaryVideoStream.cpp
+                          capabilities/AnnexBVideoStream.cpp
+                          capabilities/Mpeg2ElementaryStream.cpp
+                          capabilities/Mpeg4ElementaryStream.cpp
                           capabilities/codec_capability.cpp
+                          capabilities/AvcDecoderProfile.cpp
                           capabilities/video_decoder.cpp
                           capabilities/audio_decoder.cpp
                           render/plugin_render.cpp
@@ -117,7 +125,20 @@ if(AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
     target_compile_definitions(recorder PRIVATE AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
 endif()
 
+
 target_link_libraries(player PUBLIC ${BASE_LIBRARY})
+
+# [Start Muxer::TargetLinkLibraries]
+target_link_libraries(recorder PUBLIC libnative_media_avmuxer.so)
+target_link_libraries(recorder PUBLIC libnative_media_core.so)
+# [End Muxer::TargetLinkLibraries]
+# [Start Demuxer::TargetLinkLibraries]
+target_link_libraries(player PUBLIC libnative_media_codecbase.so)
+target_link_libraries(player PUBLIC libnative_media_avdemuxer.so)
+target_link_libraries(player PUBLIC libnative_media_avsource.so)
+target_link_libraries(player PUBLIC libnative_media_core.so)
+# [End Demuxer::TargetLinkLibraries]
+
 target_link_libraries(recorder PUBLIC ${BASE_LIBRARY} libimage_receiver.so libohimage.so)
 
 add_library(transcoder SHARED sample/transcoder/napi/TranscoderNative.cpp
@@ -135,5 +156,6 @@ add_library(transcoder SHARED sample/transcoder/napi/TranscoderNative.cpp
                               sample/transcoder/process/video/gpu/TranscodeGpuProcessor.cpp
                               sample/transcoder/output/TranscodeOutputValidation.cpp
                               sample/transcoder/output/TranscodeSampleValidator.cpp
+                              sample/transcoder/napi/MediaInspectionNative.cpp
                               common/graphics/EglWindowContext.cpp)
 target_link_libraries(transcoder PUBLIC ${BASE_LIBRARY})

@@ -67,6 +67,22 @@ struct Index {
         { name: 'template2/Index', label: $r('app.string.stepperIndex_text2') },
         { name: 'template4/Index', label: $r('app.string.stepperIndex_text4') },
         { name: 'animation/NavigationPage', label: $r('app.string.navigationAnimation') },
+        { name: 'animation/NavigationCustomAnimation', label: $r('app.string.navigationCustomAnimation') },
+        { name: 'animation/NavDestinationCustomAnimation', label: $r('app.string.navDestinationCustomAnimation') },
+        { name: 'animation/NavigationInteractiveAnimation', label: $r('app.string.navigationInteractiveAnimation') },
+        { name: 'memory/NavigationLowMemory', label: $r('app.string.navigationLowMemory') },
+        { name: 'memory/NavigationOnSaveState', label: $r('app.string.navigationOnSaveState') },
+        { name: 'memory/NavigationStackSizeLimit', label: $r('app.string.navigationStackSizeLimit') },
+        { name: 'splitmode/NavigationSplitLayout', label: $r('app.string.navigationSplitLayout') },
+        { name: 'splitmode/NavigationHomeDestination', label: $r('app.string.navigationHomeDestination') },
+        { name: 'splitmode/NavigationPlaceholder', label: $r('app.string.navigationPlaceholder') },
+        { name: 'splitmode/NavigationFullscreenPage', label: $r('app.string.navigationFullscreenPage') },
+        { name: 'splitmode/NavigationClearStack', label: $r('app.string.navigationClearStack') },
+        { name: 'pagelevel/NavigationSystemBarStyle', label: $r('app.string.navigationSystemBarStyle') },
+        { name: 'pagelevel/NavigationStatusBar', label: $r('app.string.navigationStatusBar') },
+        { name: 'pagelevel/NavigationBarStyle', label: $r('app.string.navigationBarStyle') },
+        { name: 'pagelevel/NavigationOrientation', label: $r('app.string.navigationOrientation') },
+        { name: 'pagelevel/NavigationVideoDemo', label: $r('app.string.navigationVideoDemo') }
       ]
     },
     {

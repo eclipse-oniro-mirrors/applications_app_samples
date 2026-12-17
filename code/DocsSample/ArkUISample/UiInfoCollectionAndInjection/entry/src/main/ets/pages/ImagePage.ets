@@ -13,22 +13,22 @@
  * limitations under the License.
  */
 
-import { NodeContent } from '@kit.ArkUI';
+import { FrameNode, NodeContent } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import nativeUi from 'libentry.so';
 import type { ImageCollectionResult, ImageItemResult } from 'libentry.so';
 import { failure } from '../common/Collection';
 
-const TAG = '[Sample_UiInfoCollectionAndInjection]';
-const DOMAIN = 0xF811;
+const TAG: string = '[Sample_UiInfoCollectionAndInjection]';
+const DOMAIN: number = 0xF811;
 // Time for the page to apply a state change before the next request reads the node ids again.
-const LAYOUT_SETTLE_MS = 100;
+const LAYOUT_SETTLE_MS: number = 100;
 // Time to keep the temporary node removed, so that removing and restoring it does not look like a
 // rendering glitch.
-const GHOST_RESTORE_MS = 600;
+const GHOST_RESTORE_MS: number = 600;
 // Size of each capture target, and height of the slot that hosts the removable node.
-const TARGET_SIZE = 96;
-const GHOST_SLOT_HEIGHT = 32;
+const TARGET_SIZE: number = 96;
+const GHOST_SLOT_HEIGHT: number = 32;
 
 @Entry
 @Component
@@ -55,10 +55,12 @@ struct ImagePage {
 
   // The integer node id differs from the string id configured by .id(). Each request reads it again,
   // because the id is only valid while the node exists.
+  // [Start ndk_image_node_id]
   private nodeId(componentId: string): number {
-    const node = this.getUIContext().getFrameNodeById(componentId);
+    const node: FrameNode | null = this.getUIContext().getFrameNodeById(componentId);
     return node === null ? -1 : node.getUniqueId();
   }
+  // [End ndk_image_node_id]
 
   private async wait(millis: number): Promise<void> {
     await new Promise<void>((resolve) => {
@@ -112,7 +114,7 @@ struct ImagePage {
   // Reads the node id first, removes the node, then requests it together with a live node. The removed
   // id still has exactly one result item, and its itemError reports that the node is gone.
   private async captureStale(): Promise<void> {
-    const staleId = this.nodeId('captureGhost');
+    const staleId: number = this.nodeId('captureGhost');
     if (staleId < 0) {
       return;
     }

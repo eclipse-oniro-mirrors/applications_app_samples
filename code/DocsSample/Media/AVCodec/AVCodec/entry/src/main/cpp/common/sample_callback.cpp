@@ -170,6 +170,7 @@ int32_t SampleCallback::OnRenderWriteData(OH_AudioRenderer *renderer, void *user
         return -1;
     }
 
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
     if (codecUserData->isDestroyed.load()) {
         AVCODEC_SAMPLE_LOGD("codecUserData is being destroyed, skip callback");
         return 0;
@@ -217,7 +218,11 @@ void SampleCallback::OnRenderInterrupt(OH_AudioRenderer *renderer, void *userDat
                                        OH_AudioInterrupt_ForceType type, OH_AudioInterrupt_Hint hint)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr) {
+        return;
+    }
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+    if (codecUserData->isDestroyed.load()) {
         return;
     }
     if (codecUserData->audioPlayback == nullptr) {
@@ -264,8 +269,11 @@ int32_t SampleCallback::OnRenderError(OH_AudioRenderer *renderer, void *userData
     (void)renderer;
     (void)error;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData != nullptr && !codecUserData->isDestroyed.load()) {
-        codecUserData->SignalError();
+    if (codecUserData != nullptr) {
+        std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+        if (!codecUserData->isDestroyed.load()) {
+            codecUserData->SignalError();
+        }
     }
     AVCODEC_SAMPLE_LOGE("OnRenderError");
     return 0;
@@ -286,13 +294,24 @@ void SampleCallback::OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *us
 }
 // [End SampleCallback::OnCodecError]
 
+void SampleCallback::OnReclaim(OH_AVCodec *codec, void *userData)
+{
+    (void)codec;
+    auto *codecUserData = static_cast<CodecUserData *>(userData);
+    if (codecUserData->isDestroyed.load() || codecUserData->isReclaimed.exchange(true)) {
+        return;
+    }
+    codecUserData->SignalError();
+}
+
 // [Start SampleCallback::OnCodecFormatChange]
 void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format, void *userData)
 {
     (void)codec;
     AVCODEC_SAMPLE_LOGI("On codec format change");
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || format == nullptr) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load() ||
+        format == nullptr) {
         return;
     }
     // 音频码流信息变化：采样率/声道数/采样格式。应用可据此判断变化并做对应处理。
@@ -324,7 +343,7 @@ void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format,
 void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
     }
     UpdateEncoderFirstInputDescription(codec, codecUserData);
@@ -360,27 +379,20 @@ static int32_t GetTemporalLayerID(OH_AVBuffer *buffer)
 void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     // [StartExclude quick_start]
+    (void)codec;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
     }
-    if (codecUserData->isDecFirstFrame) {
-        OH_AVFormat *format = OH_VideoDecoder_GetOutputDescription(codec);
-        if (format != nullptr) {
-            UpdateVideoOutputInfo(format, codecUserData);
-            OH_AVFormat_Destroy(format);
+    if (index % LIMIT_LOGD_FREQUENCY == 0) {
+        const int32_t layerID = GetTemporalLayerID(buffer);
+        if (layerID >= 0) {
+            AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
         }
-        codecUserData->isDecFirstFrame = false;
     }
     // 输出帧的数据buffer和对应的index送入outputBufferQueue队列。
     codecUserData->outputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
     // [EndExclude quick_start]
-
-    // 从AVBuffer中获取时域层级信息。
-    int32_t layerID = GetTemporalLayerID(buffer);
-    if (layerID >= 0 && index % LIMIT_LOGD_FREQUENCY == 0) {
-        AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
-    }
 }
 // [End SampleCallback::OnNewOutputBuffer]
 // [End quick_start]

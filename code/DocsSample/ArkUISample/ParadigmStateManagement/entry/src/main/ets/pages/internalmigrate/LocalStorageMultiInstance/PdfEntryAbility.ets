@@ -18,13 +18,15 @@ import { UIAbility } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import PDFData from './model/PDFData';
 
-export default class PDFAbility extends UIAbility {
+export default class PdfEntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
     // 用单例存储数据
     const data = this.launchWant.parameters as Record<string, string>;
     PDFData.getInstance().setData(data.key, data.value);
     PDFData.getInstance().setFlag(this.launchWant.uri || '');
-    windowStage.loadContent('pages/internalmigrate/LocalStorageMultiInstance/PDF').catch();
+    windowStage.loadContent('pages/internalmigrate/LocalStorageMultiInstance/PDF').catch((err: BusinessError) => {
+      console.error(`PdfEntryAbility failed, ${JSON.stringify(err)}.`);
+    });
   }
 }
 // [End Internal_localStorage_multi_instance_3]

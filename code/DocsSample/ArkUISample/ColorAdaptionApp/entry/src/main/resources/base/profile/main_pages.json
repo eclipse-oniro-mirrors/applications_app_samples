@@ -3,6 +3,9 @@
     "pages/Index",
     "pages/ImageAdaptation",
     "pages/BuilderNodeAdaptation",
-    "pages/SwitchColorMode"
+    "pages/SwitchColorMode",
+    "pages/TextColorAdaptation",
+    "pages/ResourceThemeAdaptation",
+    "pages/MemberColorAdaptation"
   ]
 }

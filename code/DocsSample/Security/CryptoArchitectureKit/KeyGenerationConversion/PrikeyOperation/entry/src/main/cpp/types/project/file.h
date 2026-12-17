@@ -17,8 +17,8 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestGetPubkeyFromPrikey();
-OH_Crypto_ErrCode doTestPriKeyPkcs1Encoded();
-OH_Crypto_ErrCode doTestPriKeyPkcs1Decoded();
+OH_Crypto_ErrCode DoTestGetPubkeyFromPrikey();
+OH_Crypto_ErrCode DoTestPriKeyPkcs1Encoded();
+OH_Crypto_ErrCode DoTestPriKeyPkcs1Decoded();
 
 #endif // FILE_H

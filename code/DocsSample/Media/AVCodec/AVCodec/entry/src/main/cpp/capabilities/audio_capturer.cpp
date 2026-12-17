@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <cstring>
 #include <new>
 #include "audio_capturer.h"
 #include "sample_callback.h"
@@ -25,7 +27,33 @@
 
 AudioCapturer::~AudioCapturer()
 {
-    AudioCapturerRelease();
+    (void)AudioCapturerRelease();
+}
+
+constexpr double SILENT_CAPTURE_PEAK = 0.0;
+constexpr uint32_t BITS_PER_BYTE = 8;
+
+// S16LE低字节在前，逐字节还原采样，避免对未对齐地址做类型转换。
+static int16_t ReadLeSample(const uint8_t *bytes)
+{
+    const uint16_t value = static_cast<uint16_t>(bytes[0]) |
+        static_cast<uint16_t>(static_cast<uint16_t>(bytes[1]) << BITS_PER_BYTE);
+    return static_cast<int16_t>(value);
+}
+
+// 采集器固定输出S16LE，按单次回调的最大绝对采样值换算0到1的峰值。
+static double MeasureCapturePeak(const void *buffer, int32_t bufferLen)
+{
+    constexpr int32_t silentSample = 0;
+    constexpr double fullScale = 32768.0;
+    const auto *bytes = static_cast<const uint8_t *>(buffer);
+    int32_t peak = silentSample;
+    for (int32_t offset = 0; offset + static_cast<int32_t>(sizeof(int16_t)) <= bufferLen;
+        offset += static_cast<int32_t>(sizeof(int16_t))) {
+        const int16_t sample = ReadLeSample(bytes + offset);
+        peak = std::max(peak, std::abs(static_cast<int32_t>(sample)));
+    }
+    return static_cast<double>(peak) / fullScale;
 }
 
 static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userData, void *buffer, int32_t bufferLen)
@@ -48,8 +76,8 @@ static int32_t AudioCapturerOnReadData(OH_AudioCapturer *capturer, void *userDat
     const bool accepted = codecUserData->WriteCache(buffer, bufferLen);
     if (codecUserData->recordingAudioStats != nullptr) {
         codecUserData->recordingAudioStats->CaptureCallback(accepted ? bufferLen : 0,
-            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(),
-            RecorderClockUs() - startedAtUs, !accepted);
+            codecUserData->CaptureSize(), codecUserData->captureQueue.Capacity(), RecorderClockUs() - startedAtUs,
+            !accepted, accepted ? MeasureCapturePeak(buffer, bufferLen) : SILENT_CAPTURE_PEAK);
     }
     if (!accepted) {
         if (codecUserData->failureDetails != nullptr) {
@@ -93,7 +121,10 @@ static bool PrepareCaptureQueue(const SampleInfo &sampleInfo, CodecUserData *aud
 int32_t AudioCapturer::AudioCapturerInit(const SampleInfo &sampleInfo, CodecUserData *audioEncContext)
 {
     // 停止旧回调后才允许替换缓存。
-    AudioCapturerRelease();
+    const int32_t releaseRet = AudioCapturerRelease();
+    if (releaseRet != AUDIOSTREAM_SUCCESS) {
+        return releaseRet;
+    }
     if (!PrepareCaptureQueue(sampleInfo, audioEncContext)) {
         return AVCODEC_SAMPLE_ERR_ERROR;
     }
@@ -135,16 +166,21 @@ bool AudioCapturer::AudioCapturerStart()
     return audioCapturer_ != nullptr && OH_AudioCapturer_Start(audioCapturer_) == AUDIOSTREAM_SUCCESS;
 }
 
-void AudioCapturer::AudioCapturerRelease()
+int32_t AudioCapturer::AudioCapturerRelease()
 {
     if (audioCapturer_ != nullptr) {
         // 先停止并释放Capturer，确认不再派发读数据回调后再销毁Builder。
-        OH_AudioCapturer_Stop(audioCapturer_);
-        OH_AudioCapturer_Release(audioCapturer_);
+        (void)OH_AudioCapturer_Stop(audioCapturer_);
+        const int32_t ret = OH_AudioCapturer_Release(audioCapturer_);
+        if (ret != AUDIOSTREAM_SUCCESS) {
+            AVCODEC_SAMPLE_LOGE("Release audio capturer failed, ret: %{public}d", ret);
+            return ret;
+        }
         audioCapturer_ = nullptr;
     }
     if (builder_ != nullptr) {
         OH_AudioStreamBuilder_Destroy(builder_);
         builder_ = nullptr;
     }
+    return AUDIOSTREAM_SUCCESS;
 }

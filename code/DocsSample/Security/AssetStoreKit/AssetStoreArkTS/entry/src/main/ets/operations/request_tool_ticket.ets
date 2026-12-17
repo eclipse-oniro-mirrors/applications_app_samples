@@ -15,7 +15,7 @@
 
 import { sleep } from './common';
 // [Start import]
-import { abilityToolAccessCtrl } from '@kit.abilityKit';
+import { abilityToolAccessCtrl } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 // [End import]
 

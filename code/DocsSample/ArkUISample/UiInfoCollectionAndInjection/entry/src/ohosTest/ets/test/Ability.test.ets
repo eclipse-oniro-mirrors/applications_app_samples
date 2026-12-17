@@ -16,9 +16,9 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 
-const TAG = '[Sample_UiInfoCollectionAndInjection]';
-const DOMAIN = 0xF811;
-const BUNDLE = 'uiinfocollectionandinjection_';
+const TAG: string = '[Sample_UiInfoCollectionAndInjection]';
+const DOMAIN: number = 0xF811;
+const BUNDLE: string = 'uiinfocollectionandinjection_';
 
 export default function abilityTest() {
   describe('ActsAbilityTest', () => {
@@ -46,14 +46,15 @@ export default function abilityTest() {
      * @tc.name AbilitySmoke_001
      * @tc.desc 测试基础断言能力可用
      */
-    it(BUNDLE + 'AbilitySmoke_001', 0, () => {
-      hilog.info(DOMAIN, TAG, BUNDLE + 'AbilitySmoke_001, begin');
+    it(`${BUNDLE}AbilitySmoke_001`, 0, () => {
+      hilog.info(DOMAIN, TAG, `${BUNDLE}AbilitySmoke_001, begin`);
       let a: string = 'abc';
       let b: string = 'b';
+      hilog.info(DOMAIN, TAG, `${BUNDLE}AbilitySmoke_001, a=${a}, b=${b}`);
       expect(a).assertContain(b);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'AbilitySmoke_001, a=' + a + ', b=' + b);
+      hilog.info(DOMAIN, TAG, `${BUNDLE}AbilitySmoke_001, a=${a}`);
       expect(a).assertEqual(a);
-      hilog.info(DOMAIN, TAG, BUNDLE + 'AbilitySmoke_001, end');
+      hilog.info(DOMAIN, TAG, `${BUNDLE}AbilitySmoke_001, end`);
     });
   })
 }

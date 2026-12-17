@@ -70,5 +70,7 @@ foreach(INDEX RANGE ${LAST})
     set_tests_properties(${NAME} PROPERTIES TIMEOUT ${AVCODEC_TEST_TIMEOUT_SECONDS})
 endforeach()
 
+target_compile_definitions(VideoEncoderBufferTest PRIVATE AVCODEC_SAMPLE_ENABLE_TEMPORAL_LAYER_ID)
+
 add_test(NAME NativeCheckNegative COMMAND NativeCheckTest --fail-check)
 set_tests_properties(NativeCheckNegative PROPERTIES WILL_FAIL TRUE TIMEOUT 10)

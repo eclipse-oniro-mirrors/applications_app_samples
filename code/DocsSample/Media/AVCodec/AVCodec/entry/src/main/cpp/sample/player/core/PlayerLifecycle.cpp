@@ -21,6 +21,7 @@
 
 #include <queue>
 
+#include "AvcDecoderProfile.h"
 #include "codec_capability.h"
 #include "av_codec_sample_log.h"
 #include "dfx/error/av_codec_sample_error.h"
@@ -154,43 +155,73 @@ int32_t Player::CreateVideoDecoder()
         isVideoDone.store(true);
         return AVCODEC_SAMPLE_ERR_OK;
     }
+    const bool canChoose = sampleInfo_.codec.codecName.empty() && requestedVideoDecoderType_ == AUTO &&
+        activeVideoDecoderType_ == AUTO;
+    bool triedSoftware = false;
+    if (canChoose && sampleInfo_.video.videoCodecMime == OH_AVCODEC_MIMETYPE_VIDEO_AVC &&
+        HasExtendedAvcProfile(sampleInfo_.video.codecConfig) && CanUseSoftwareVideoDecoder()) {
+        triedSoftware = true;
+        const int32_t ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
+        if (ret == AVCODEC_SAMPLE_ERR_OK) {
+            RecordSoftwareDecoderSelection();
+            diagnostics_.RecordEvent("video.decoder.ready");
+            return AVCODEC_SAMPLE_ERR_OK;
+        }
+        if (playbackFailed_.load()) {
+            return ret;
+        }
+        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    }
     int32_t ret = CreateVideoDecoderForType(activeVideoDecoderType_);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
         diagnostics_.RecordEvent("video.decoder.ready");
         return ret;
     }
-    if (!sampleInfo_.codec.codecName.empty() || requestedVideoDecoderType_ != AUTO || activeVideoDecoderType_ != AUTO) {
+    if (!canChoose || triedSoftware || playbackFailed_.load()) {
         isVideoDone.store(true);
         return ret;
     }
+    return TrySoftwareDecoderFallback(ret);
+}
 
+int32_t Player::TrySoftwareDecoderFallback(int32_t initialError)
+{
     AVCODEC_SAMPLE_LOGW("Automatic video decoder configuration failed, ret: %{public}d, run mode: %{public}d, "
-        "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", ret,
+        "HDR Vivid conversion: %{public}d; fallback to software decoder, mime: %{public}s", initialError,
         sampleInfo_.codec.codecRunMode, sampleInfo_.codec.convertHdrVividToBt709,
         sampleInfo_.video.videoCodecMime.c_str());
-    SampleInfo softwareFallbackInfo = sampleInfo_;
-    softwareFallbackInfo.codec.codecType = VIDEO_SW_DECODER;
-    if (!CodecCapability::ValidateVideoConfiguration(softwareFallbackInfo, false) ||
-        !CodecCapability::ValidateVideoFeatureConfiguration(softwareFallbackInfo)) {
+    if (!CanUseSoftwareVideoDecoder()) {
         isVideoDone.store(true);
         AVCODEC_SAMPLE_LOGW("Software decoder fallback is unsupported for this media, skip fallback, mime: %{public}s",
             sampleInfo_.video.videoCodecMime.c_str());
-        return ret;
+        return initialError;
     }
-    ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
+    const int32_t ret = CreateVideoDecoderForType(VIDEO_SW_DECODER);
     if (ret == AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
-        activeVideoDecoderType_ = VIDEO_SW_DECODER;
-        softwareDecoderFallbackUsed_.store(true);
-        diagnostics_.RecordEvent("video.decoder.software.fallback");
-        AVCODEC_SAMPLE_LOGI("Software video decoder fallback succeeded, mime: %{public}s",
-            sampleInfo_.video.videoCodecMime.c_str());
+        RecordSoftwareDecoderSelection();
         return AVCODEC_SAMPLE_ERR_OK;
     }
     isVideoDone.store(true);
     AVCODEC_SAMPLE_LOGE("Software video decoder fallback failed, mime: %{public}s",
         sampleInfo_.video.videoCodecMime.c_str());
     return ret;
+}
+
+bool Player::CanUseSoftwareVideoDecoder() const
+{
+    SampleInfo softwareInfo = sampleInfo_;
+    softwareInfo.codec.codecType = VIDEO_SW_DECODER;
+    return CodecCapability::ValidateVideoConfiguration(softwareInfo, false) &&
+        CodecCapability::ValidateVideoFeatureConfiguration(softwareInfo);
+}
+
+void Player::RecordSoftwareDecoderSelection()
+{
+    failure_.Reset(sampleInfo_.video.videoCodecMime, sampleInfo_.codec.codecName, sampleInfo_.codec.codecRunMode);
+    softwareDecoderFallbackUsed_.store(true);
+    diagnostics_.RecordEvent("video.decoder.software.fallback");
+    AVCODEC_SAMPLE_LOGI("Selected software video decoder for automatic playback, mime: %{public}s",
+        sampleInfo_.video.videoCodecMime.c_str());
 }
 
 int32_t Player::CreateVideoDecoderForType(int32_t decoderType)
@@ -393,6 +424,7 @@ void Player::UpdateSmartFluencyAvailability()
 void Player::UpdateMediaInfoSnapshot()
 {
     mediaInfo_.available = true;
+    mediaInfo_.elementaryStream = demuxer_ != nullptr && demuxer_->GetElementaryStream() != nullptr;
     mediaInfo_.fileSize = sampleInfo_.source.inputFileSize;
     mediaInfo_.durationUs = sampleInfo_.source.durationUs;
     mediaInfo_.trackCount = sampleInfo_.source.trackCount;
@@ -503,7 +535,7 @@ int32_t Player::Init(SampleInfo &sampleInfo, bool *completionOwned)
     CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginInitialization(), AVCODEC_SAMPLE_ERR_ERROR,
         "Init is not allowed in state: %{public}d", static_cast<int32_t>(previousState));
     std::unique_lock<std::mutex> lock(mutex_);
-    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr) {
+    if (demuxer_ != nullptr || videoDecoder_ != nullptr || audioDecoder_ != nullptr || audioRenderer_ != nullptr) {
         stateMachine_.AbortInitialization();
         AVCODEC_SAMPLE_LOGE("Player resources were not released before Init");
         return AVCODEC_SAMPLE_ERR_ERROR;
@@ -518,12 +550,14 @@ int32_t Player::StartVideoDecoder()
 {
     CHECK_AND_RETURN_RET_LOG(!videoPipeline_.HasThreads(), AVCODEC_SAMPLE_ERR_ERROR,
         "Video threads already running");
-    int32_t ret = videoDecoder_->Start();
+    CHECK_AND_RETURN_RET_LOG(!playbackFailed_.load(), AVCODEC_SAMPLE_ERR_ERROR, "Playback is already failing");
+    const int32_t ret = videoDecoder_->Start();
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         failure_.Record("decoder.start", ret, "启动视频解码器失败");
         AVCODEC_SAMPLE_LOGE("Video Decoder start failed");
         return ret;
     }
+    CHECK_AND_RETURN_RET_LOG(!playbackFailed_.load(), AVCODEC_SAMPLE_ERR_ERROR, "Playback is already failing");
     PipelineWorkers::StartConfig startConfig;
     startConfig.syncMode = sampleInfo_.codec.codecSyncMode;
     startConfig.inputSync = [this]() { VideoDecInputSyncThread(); };
@@ -610,7 +644,7 @@ int32_t Player::Start()
         isVideoDone = videoDecContext_ == nullptr;
     }
     isStarted_ = true;
-    paused_ = appBackgrounded_.load() && !backgroundPlaybackEnabled_.load();
+    paused_ = ShouldPauseForBackground();
     backgroundPausedPlayback_ = paused_.load();
     audioWorkerRunning_ = audioDecContext_ != nullptr;
     bool videoStarted = false;
@@ -626,6 +660,7 @@ int32_t Player::Start()
         stateMachine_.BeginPause();
         diagnostics_.SetBackgroundPaused(true);
     }
+    ApplyBackgroundPolicy();
     if (!StartRelease()) {
         failure_.Record("release.thread.start", AVCODEC_SAMPLE_ERR_ERROR, "Start playback release thread failed");
         playbackFailed_ = true;
@@ -660,10 +695,8 @@ int32_t Player::StartPlaybackDecoders(bool &videoStarted)
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         return ret;
     }
-    if (appBackgrounded_.load() && !backgroundPlaybackEnabled_.load()) {
-        paused_ = true;
-        backgroundPausedPlayback_ = true;
-    }
+    paused_ = ShouldPauseForBackground();
+    backgroundPausedPlayback_ = paused_.load();
     std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
     if (!paused_.load() && audioRenderer_ != nullptr &&
         OH_AudioRenderer_Start(audioRenderer_) != AUDIOSTREAM_SUCCESS) {
@@ -696,6 +729,10 @@ int32_t Player::ConfigureVideoDecoder(const SampleInfo &configureInfo, int32_t d
     videoDecContext_->isDecFirstFrame = true;
     videoDecContext_->outputPixelFormat = configureInfo.video.pixelFormat;
     int32_t ret = videoDecoder_->Config(configureInfo, videoDecContext_.get());
+    if (RecordVideoDecoderReclaim()) {
+        ReleaseVideoDecoder();
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
         failure_.Record("decoder.configure/prepare", ret, "视频解码器配置或准备失败；请核对规格、输出链路和可选特性");
         AVCODEC_SAMPLE_LOGW("Video decoder configuration failed, type: %{public}d", decoderType);

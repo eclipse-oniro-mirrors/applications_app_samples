@@ -15,6 +15,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <string_view>
 #include "../../entry/src/main/cpp/capabilities/include/audio_decoder.h"
 #include "../../entry/src/main/cpp/capabilities/include/audio_encoder.h"
 #include "../../entry/src/main/cpp/sample/player/output/audio/AudioOutputPump.h"
@@ -45,6 +46,9 @@ struct OH_AVCodec {
     int32_t destroys = 0;
     int32_t formatCreates = 0;
     int32_t formatDestroys = 0;
+    int32_t configuredBlockAlign = 0;
+    int32_t configureCalls = 0;
+    bool rejectBlockAlign = false;
 };
 
 const char *OH_MD_KEY_AUDIO_SAMPLE_FORMAT = "sampleFormat";
@@ -55,11 +59,14 @@ const char *OH_MD_KEY_CHANNEL_LAYOUT = "layout";
 const char *OH_MD_KEY_MAX_INPUT_SIZE = "maxInput";
 const char *OH_MD_KEY_ENABLE_SYNC_MODE = "sync";
 const char *OH_MD_KEY_CODEC_CONFIG = "config";
+const char *OH_MD_KEY_BLOCK_ALIGN = "audio_block_align";
 
 namespace {
 constexpr int64_t QUERY_TIMEOUT_US = 100000;
 constexpr uint32_t BUFFER_INDEX = 9;
 constexpr int32_t FRAME_BYTES = 32;
+constexpr int64_t TAIL_PTS = 20000;
+constexpr int32_t TAIL_OFFSET = 1;
 constexpr int32_t STOP_CALLS_AFTER_RELEASE = 2;
 constexpr int32_t ENCODER_STOP_FLUSHES = 1;
 constexpr int32_t ENCODER_RELEASE_FLUSHES = 3;
@@ -67,6 +74,7 @@ constexpr int32_t DECODER_STOP_FLUSHES = 0;
 constexpr int32_t DECODER_RELEASE_FLUSHES = 1;
 constexpr int32_t PCM_AND_EOS_FREE_CALLS = 2;
 constexpr int32_t TAIL_ACTION_REPEATS = 20;
+constexpr int32_t AUDIO_BLOCK_ALIGN = 1'024;
 enum class TailOutputAction { PAUSE, SEEK, TRACK_SWITCH, STOP };
 OH_AVCodec g_codec;
 OH_AVFormat g_format;
@@ -77,6 +85,27 @@ void Require(bool condition, const char *message)
         std::cerr << message << '\n';
         std::exit(EXIT_FAILURE);
     }
+}
+
+void TestDecoderBlockAlign()
+{
+    g_codec = {};
+    AudioDecoder decoder;
+    Require(decoder.Create("audio/wmapro") == AVCODEC_SAMPLE_ERR_OK, "Create decoder");
+    SampleInfo info;
+    info.codec.codecSyncMode = true;
+    CodecUserData context;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_OK && g_codec.configuredBlockAlign == 0,
+        "Do not write an unspecified block size");
+    info.audio.audioBlockAlign = AUDIO_BLOCK_ALIGN;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_OK &&
+        g_codec.configuredBlockAlign == AUDIO_BLOCK_ALIGN, "Forward the source audio block size");
+
+    const int32_t configureCalls = g_codec.configureCalls;
+    g_codec.rejectBlockAlign = true;
+    Require(decoder.Config(info, &context) == AVCODEC_SAMPLE_ERR_ERROR &&
+        g_codec.configureCalls == configureCalls && g_codec.formatCreates == g_codec.formatDestroys,
+        "Reject incomplete audio configuration and close its format");
 }
 
 template<typename AudioCodec>
@@ -166,7 +195,7 @@ void TestEncoderOutputIndexRelease()
 }
 
 template<typename AudioCodec>
-void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes)
+void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes, int32_t destroyError)
 {
     g_codec = {};
     {
@@ -184,7 +213,7 @@ void TestLifecycle(int32_t stopFlushes, int32_t releaseFlushes)
         Require(wrapper.Stop() == AVCODEC_SAMPLE_ERR_OK && g_codec.stops == 1 &&
             g_codec.flushes == stopFlushes, "Stop preserves the codec-specific Flush behavior");
         g_codec.destroyStatus = AV_ERR_UNKNOWN;
-        Require(wrapper.Release() == AVCODEC_SAMPLE_ERR_ERROR && g_codec.destroys == 1 &&
+        Require(wrapper.Release() == destroyError && g_codec.destroys == 1 &&
             g_codec.stops == STOP_CALLS_AFTER_RELEASE && g_codec.flushes == releaseFlushes,
             "Release attempts Flush and Stop before Destroy and reports its failure");
         Require(wrapper.Release() == AVCODEC_SAMPLE_ERR_OK && g_codec.destroys == 1 &&
@@ -253,6 +282,16 @@ bool ProcessPlaybackOutput(AudioOutputPump &pump, CodecUserData &context, bool a
     return pump.ProcessSyncOutput();
 }
 
+void VerifyTailPcm(CodecUserData &context, int32_t expectedBytes)
+{
+    Require(context.renderQueue.Size() == static_cast<size_t>(expectedBytes), "EOS preserves all PCM bytes");
+    for (int32_t i = 0; i < expectedBytes; ++i) {
+        uint8_t value = 0;
+        Require(context.renderQueue.Read(&value, 1) == 1 && value == static_cast<uint8_t>(i),
+            "Tail PCM order is preserved");
+    }
+}
+
 void TestPlaybackEos(bool asynchronous, int32_t eosSize)
 {
     g_codec = {};
@@ -266,14 +305,20 @@ void TestPlaybackEos(bool asynchronous, int32_t eosSize)
     int32_t dumpCalls = 0;
     AudioOutputPump pump({decoder, context, running, playbackFailed,
         [&prepareCalls](CodecBufferInfo &) {
+            Require(g_codec.frees == prepareCalls, "PCM is prepared before the codec reclaims its Buffer");
             ++prepareCalls;
             return true;
         },
-        [&decoder, &outputCalls](CodecBufferInfo &info) {
+        [&outputCalls, eosSize](int32_t size, int64_t pts) {
             ++outputCalls;
-            return decoder.FreeOutputBuffer(info) == AVCODEC_SAMPLE_ERR_OK;
+            Require(g_codec.frees == outputCalls, "Clock bookkeeping follows Buffer return");
+            Require(size == (outputCalls == 1 ? FRAME_BYTES : eosSize) && pts == (outputCalls == 1 ? 0 : TAIL_PTS),
+                "Clock bookkeeping receives the queued PCM size and PTS");
         },
-        [&dumpCalls](CodecBufferInfo &) { ++dumpCalls; }});
+        [&dumpCalls](CodecBufferInfo &) {
+            Require(g_codec.frees == dumpCalls, "Output dump reads the PCM before Buffer return");
+            ++dumpCalls;
+        }});
 
     g_codec.output.attr.size = FRAME_BYTES;
     for (int32_t i = 0; i < FRAME_BYTES; ++i) {
@@ -283,17 +328,19 @@ void TestPlaybackEos(bool asynchronous, int32_t eosSize)
         "Final PCM frame remains playable and returns its Buffer once");
     g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
     g_codec.output.attr.size = eosSize;
+    g_codec.output.attr.pts = TAIL_PTS;
+    g_codec.output.attr.offset = TAIL_OFFSET;
+    for (int32_t i = 0; i < eosSize; ++i) {
+        g_codec.output.data[TAIL_OFFSET + i] = static_cast<uint8_t>(FRAME_BYTES + i);
+    }
     Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !playbackFailed && running,
         "Normal EOS ends audio output without marking playback as failed");
-    Require(g_codec.frees == PCM_AND_EOS_FREE_CALLS && prepareCalls == 1 && outputCalls == 1 &&
-        dumpCalls == (asynchronous ? 1 : 0) && context.outputFrameCount == 1,
-        "EOS is returned once and bypasses PCM preparation, rendering and dumping");
-    Require(context.renderQueue.Size() == FRAME_BYTES, "EOS preserves queued tail audio without adding bytes");
-    for (int32_t i = 0; i < FRAME_BYTES; ++i) {
-        uint8_t value = 0;
-        Require(context.renderQueue.Read(&value, 1) == 1 && value == static_cast<uint8_t>(i),
-            "Tail PCM order is preserved");
-    }
+    const int32_t expectedFrames = eosSize > 0 ? PCM_AND_EOS_FREE_CALLS : 1;
+    Require(g_codec.frees == PCM_AND_EOS_FREE_CALLS && prepareCalls == expectedFrames &&
+        outputCalls == expectedFrames && dumpCalls == (asynchronous ? expectedFrames : 0) &&
+        context.outputFrameCount == expectedFrames,
+        "Each output is returned once and only PCM payloads are prepared, queued and counted");
+    VerifyTailPcm(context, FRAME_BYTES + eosSize);
 }
 
 void TestPlaybackQueryStatus()
@@ -352,6 +399,20 @@ void TestPlaybackStoppedDuringQuery(OH_AVErrCode queryStatus, bool eos, bool fre
         "Stop bypasses PCM callbacks and preserves query and PCM return errors");
 }
 
+void VerifyAudioReplay(AudioOutputPump &pump, CodecUserData &context, bool asynchronous,
+    const std::atomic<bool> &failed, const int32_t &rendered)
+{
+    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_NONE;
+    g_codec.output.attr.size = FRAME_BYTES;
+    Require(ProcessPlaybackOutput(pump, context, asynchronous) && rendered == PCM_AND_EOS_FREE_CALLS,
+        "Replay does not inherit the previous EOS state");
+    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+    g_codec.output.attr.size = 0;
+    const int32_t beforeReplayEos = g_codec.frees;
+    Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !failed &&
+        g_codec.frees == beforeReplayEos + 1, "Replay returns its own EOS exactly once");
+}
+
 void TestTailOutputActions(bool asynchronous, TailOutputAction action)
 {
     g_codec = {};
@@ -361,13 +422,16 @@ void TestTailOutputActions(bool asynchronous, TailOutputAction action)
     std::atomic<bool> running {true};
     std::atomic<bool> failed {false};
     bool discard = false;
+    bool stopOnPrepare = false;
     int32_t rendered = 0;
     AudioOutputPump pump({decoder, context, running, failed,
-        [&discard](CodecBufferInfo &) { return !discard; },
-        [&decoder, &rendered](CodecBufferInfo &info) {
-            ++rendered;
-            return decoder.FreeOutputBuffer(info) == AVCODEC_SAMPLE_ERR_OK;
-        }, {}});
+        [&discard, &running, &stopOnPrepare](CodecBufferInfo &) {
+            if (stopOnPrepare) {
+                running = false;
+            }
+            return !discard;
+        },
+        [&rendered](int32_t, int64_t) { ++rendered; }, {}});
     g_codec.output.attr.size = FRAME_BYTES;
     Require(ProcessPlaybackOutput(pump, context, asynchronous), "Render PCM before the tail action");
     const int32_t freesBeforeAction = g_codec.frees;
@@ -379,9 +443,14 @@ void TestTailOutputActions(bool asynchronous, TailOutputAction action)
             g_codec.frees == freesBeforeAction + 1, "Rebuild discards and returns the pending PCM once");
     }
     g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+    g_codec.output.attr.size = action == TailOutputAction::PAUSE ? 0 : FRAME_BYTES;
     const int32_t beforeEos = g_codec.frees;
-    if (action == TailOutputAction::STOP && !asynchronous) {
-        g_codec.stopOnOutputQuery = &running;
+    if (action == TailOutputAction::STOP) {
+        if (asynchronous) {
+            stopOnPrepare = true;
+        } else {
+            g_codec.stopOnOutputQuery = &running;
+        }
     }
     Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !failed &&
         g_codec.frees == beforeEos + 1 && rendered == 1, "Tail EOS returns once after every action");
@@ -389,14 +458,9 @@ void TestTailOutputActions(bool asynchronous, TailOutputAction action)
     Require(decoder.Create("audio/mp4a-latm") == AVCODEC_SAMPLE_ERR_OK, "Immediately recreate decoder");
     running = true;
     discard = false;
+    stopOnPrepare = false;
     g_codec.stopOnOutputQuery = nullptr;
-    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_NONE;
-    Require(ProcessPlaybackOutput(pump, context, asynchronous) && rendered == PCM_AND_EOS_FREE_CALLS,
-        "Replay does not inherit the previous EOS state");
-    g_codec.output.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
-    const int32_t beforeReplayEos = g_codec.frees;
-    Require(!ProcessPlaybackOutput(pump, context, asynchronous) && !failed &&
-        g_codec.frees == beforeReplayEos + 1, "Replay returns its own EOS exactly once");
+    VerifyAudioReplay(pump, context, asynchronous, failed, rendered);
 }
 } // namespace
 
@@ -512,8 +576,14 @@ extern "C" void FakeAvFormatDestroy(OH_AVFormat *)
 }
 extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *, int32_t)
     __asm__("OH_AVFormat_SetIntValue");
-extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *, int32_t)
+extern "C" bool FakeAvFormatSetIntValue(OH_AVFormat *, const char *key, int32_t value)
 {
+    if (std::string_view(key) == OH_MD_KEY_BLOCK_ALIGN) {
+        if (g_codec.rejectBlockAlign) {
+            return false;
+        }
+        g_codec.configuredBlockAlign = value;
+    }
     return true;
 }
 extern "C" bool FakeAvFormatSetLongValue(OH_AVFormat *, const char *, int64_t)
@@ -532,6 +602,7 @@ extern "C" OH_AVErrCode FakeAudioCodecConfigure(OH_AVCodec *, const OH_AVFormat 
     __asm__("OH_AudioCodec_Configure");
 extern "C" OH_AVErrCode FakeAudioCodecConfigure(OH_AVCodec *, const OH_AVFormat *)
 {
+    ++g_codec.configureCalls;
     return g_codec.configureStatus;
 }
 extern "C" OH_AVErrCode FakeAudioCodecRegisterCallback(OH_AVCodec *, OH_AVCodecCallback, void *)
@@ -581,8 +652,9 @@ int main()
     TestOutputOwnership<AudioEncoder>(AVCODEC_SAMPLE_ERR_OK, false);
     TestOutputOwnership<AudioDecoder>(AVCODEC_SAMPLE_ERR_END, true);
     TestEncoderOutputIndexRelease();
-    TestLifecycle<AudioEncoder>(ENCODER_STOP_FLUSHES, ENCODER_RELEASE_FLUSHES);
-    TestLifecycle<AudioDecoder>(DECODER_STOP_FLUSHES, DECODER_RELEASE_FLUSHES);
+    TestLifecycle<AudioEncoder>(ENCODER_STOP_FLUSHES, ENCODER_RELEASE_FLUSHES, AVCODEC_SAMPLE_ERR_ERROR);
+    TestLifecycle<AudioDecoder>(DECODER_STOP_FLUSHES, DECODER_RELEASE_FLUSHES, AV_ERR_UNKNOWN);
+    TestDecoderBlockAlign();
     TestReleaseAfterCleanupFailure<AudioEncoder>();
     TestReleaseAfterCleanupFailure<AudioDecoder>();
     TestEncoderStopFlushFailure();

@@ -21,7 +21,7 @@ const root = path.resolve(__dirname, '../../entry/src/main/ets');
 function deferred() {
   let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve };
 }
-function loader(mocks) {
+function loader(mocks, timers = { setTimeout, clearTimeout }) {
   const cache = new Map();
   function load(relative) {
     const file = path.resolve(root, relative);
@@ -30,7 +30,7 @@ function loader(mocks) {
     const compiled = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }
     }).outputText;
-    vm.runInNewContext(compiled, { module, exports: module.exports,
+    vm.runInNewContext(compiled, { module, exports: module.exports, ...timers,
       require(name) {
         if (name in mocks) return mocks[name];
         if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name + '.ets'));
@@ -44,7 +44,7 @@ function historyFixture() {
   const f = { disk: '[]', cache: '[]', failOpen: false, failRead: false, puts: 0, flushes: 0,
     putFailures: 0, flushFailures: 0, readGate: undefined, writeGate: undefined, events: [],
     backups: new Map(), backupCache: new Map(), backupPutFailures: 0, backupFlushFailures: 0,
-    backupCollisions: 0 };
+    backupCollisions: 0, journal: '[]', journalWriteFails: false };
   const prefs = {
     async has(key) {
       if (f.backupCollisions-- > 0) { f.backups.set(key, 'previous backup'); return true; }
@@ -76,9 +76,18 @@ function historyFixture() {
   };
   const load = loader({
     '@kit.ArkData': { preferences: { async getPreferences() { if (f.failOpen) throw Error('open failed'); return prefs; } } },
+    './MediaStateFiles': { MediaStateFiles: {
+      async read(_context, name) { return name === 'pending_sessions.json' ? f.journal : '[]'; },
+      async write(_context, _name, value) {
+        if (f.journalWriteFails) { throw Error('journal write failed'); }
+        f.journal = value;
+      }
+    } },
+    './MediaSessionReport': { MediaReports: { parseList: JSON.parse } },
     '../common/utils/Logger': { default: { warn: message => f.events.push(message) } }
   });
   f.Model = load('model/RecordingHistoryModel.ets').RecordingHistoryModel;
+  f.Journal = load('model/MediaSessionStore.ets').MediaSessionStore;
   f.Segments = load('controller/RecorderSegmentController.ets').RecorderSegmentController;
   f.context = { filesDir: '/history' };
   f.add = (model, id, group = '') => model.add('file://' + id, id + '.mp4', '', 100, 1, id, true, group);
@@ -252,15 +261,15 @@ async function testHistoryFailures() {
   assert.equal(f.puts, 0); f.readGate.resolve(); await loading; assert.equal(await adding, true);
   assert.deepEqual(f.ids(), ['late']);
 }
-function sessionFixture() {
+function sessionFixture(timers) {
   const f = { events: [], closeErrors: new Map(), frames: 0, failure: '', started: false, saved: true, released: true,
-    startResult: true, history: [], closeCalls: [] };
-  const lease = { id: 'recording-test', kind: 'recording' };
+    startResult: true, discardResult: true, history: [], closeCalls: [], snapshots: [], checks: [] };
+  const lease = { id: 'recording-test', kind: 'recording', startedAt: 1 };
   const api = {
     getDiagnostics: () => ({ sessionId: 'recording-test', endReason: 'user_stop', failure: { stage: f.failure },
       timeline: f.released ? [{ stage:'native.released' }] : [],
       primary: { frames:f.frames,fileBytes:f.frames ? 100 : 0,width:1920,height:1080 },
-      secondary: { frames:0,fileBytes:0,width:0,height:0 } }),
+      secondary: { frames:f.secondaryFrames ?? 0,fileBytes:f.secondaryFrames ? 50 : 0,width:640,height:480 } }),
     markStage: (id, stage) => f.events.push(stage), startNative: () => f.startResult,
     stopBeginNative: async () => f.events.push('native.stop.begin'),
     stopEndNative: async () => f.events.push('native.stop.end')
@@ -271,16 +280,32 @@ function sessionFixture() {
     '../common/utils/Logger': { default: { warn() {}, error() {} } },
     '../model/MediaTaskCoordinator': { MediaTaskCoordinator: { current: () => lease, running() {}, cancelling() {},
       release: () => f.events.push('lease.release') } },
-    '../model/MediaSessionStore': { MediaSessionStore: { finish: async () => f.events.push('journal.finish') } },
+    '../model/MediaSessionStore': { MediaSessionStore: {
+      stageRecordingHistory: async (_context, pending, history) => {
+        f.events.push('journal.stage');
+        f.staged = { ...pending, recordingHistory: history };
+        f.snapshots.push(f.staged);
+      },
+      finish: async () => f.events.push('journal.finish')
+    } },
     '../model/RecordingClock': { RecordingClock: class { start() { f.started = true; } seconds() { return f.started ? 1 : 0; } } },
-    './RecordingMetadataReader': { RecordingMetadataReader: { validate: async () => { f.events.push('metadata'); return {}; } } },
+    './RecordingMetadataReader': { RecordingMetadataReader: { validate: async (_uri, secondary) => {
+      f.events.push('metadata');
+      return f.checks[secondary ? 1 : 0] ?? {};
+    } } },
+    './RecorderOutputController': { RecorderOutputController: { async discardUnstarted(_context, data) {
+      assert.equal(data.outputfd, -1); assert.equal(data.secondaryOutputfd, -1);
+      f.events.push('gallery.discard');
+      return f.discardResult;
+    } } },
     '../model/RecordingHistoryModel': { RecordingHistoryModel: class { async load() {} async add(...args) { f.history.push(args); return f.saved; } } }
-  });
+  }, timers);
   f.Session = load('controller/RecordingSessionController.ets').RecordingSessionController;
   f.Closer = load('controller/RecordingFileCloser.ets').RecordingFileCloser;
   f.data = () => ({ outputfd:11,secondaryOutputfd:12,outputUri:'file://primary',secondaryOutputUri:'',
-    outputTitle:'video.mp4',recordAudio:true,enableDualOutput:false });
-  f.finish = (session, data = f.data()) => session.finish({}, data, async()=>{}, async()=>{});
+    outputTitle:'video.mp4',recordAudio:true,enableDualOutput:false,recordingGroupId:'' });
+  f.finish = (session, data = f.data()) => session.finish({}, data, async () => {},
+    async () => ({ feedStopped: true, failures: [] }));
   return f;
 }
 async function testCancellationAndFailures() {
@@ -288,15 +313,95 @@ async function testCancellationAndFailures() {
   console.info('Recording finish: preview cancellation does not consume history capacity');
   for (let i=0;i<35;i++) { const s=new f.Session(); s.ready(); assert.equal(await f.finish(s), undefined); }
   assert.equal(f.history.length, 0); assert.equal(f.events.includes('metadata'), false);
+  assert.equal(f.events.filter(event => event === 'gallery.discard').length, 35);
+  const declined = sessionFixture();
+  declined.discardResult = false;
+  const preview = new declined.Session(); preview.ready();
+  assert.equal(await declined.finish(preview), undefined);
+  assert.equal(preview.previewCleanupFailed, true);
+  assert.ok(declined.events.indexOf('gallery.discard') < declined.events.indexOf('lease.release'));
   console.info('Recording finish: attempted start, camera failure and partial output remain visible');
   const attempt = new f.Session(); attempt.ready(); f.startResult=false; assert.equal(attempt.start(), false);
   assert.equal((await f.finish(attempt)).complete, false); assert.equal(f.history.length, 1);
   const camera = new f.Session(); camera.mark('camera.failed','prepare_failed');
   assert.equal((await f.finish(camera)).complete, false); assert.equal(f.history.length, 2);
+  const clearedBeforeFailure = f.events.filter(event => event === 'journal.finish').length;
   f.frames=5; f.saved=false; const normal=new f.Session(); normal.ready(); f.startResult=true; normal.start();
   const result=await f.finish(normal); assert.equal(result.complete,true); assert.equal(result.historySaved,false);
+  assert.equal(f.staged.recordingHistory.entry.uri, result.primaryUri);
+  assert.equal(f.events.filter(event => event === 'journal.finish').length, clearedBeforeFailure);
+  assert.ok(f.events.lastIndexOf('journal.stage') < f.events.lastIndexOf('lease.release'));
+  assert.equal(f.events.filter(event => event === 'gallery.discard').length, 35);
   assert.equal(f.events.includes('history.save_failed'),true);
 }
+async function testCameraFeedHandoff() {
+  for (const feedStopped of [false, true]) {
+    const f = sessionFixture();
+    f.frames = 5;
+    const session = new f.Session(), data = f.data();
+    session.ready();
+    assert.equal(session.start(), true);
+    const finished = session.finish({}, data, async () => { throw { code: 7400201 }; }, async () => {
+      f.events.push('camera.fallback');
+      return { feedStopped, failures: [{ stage: 'output.release', code: 7400103, releaseUnconfirmed: true }] };
+    });
+    if (feedStopped) {
+      const result = await finished;
+      assert.equal(result.complete, false);
+      assert.equal(result.cameraCleanupPending, true);
+      assert.ok(f.events.indexOf('camera.fallback') < f.events.indexOf('native.stop.begin'));
+      assert.deepEqual(f.closeCalls, [11, 12]);
+    } else {
+      await assert.rejects(finished, /Camera feed stop was not confirmed/);
+      assert.equal(session.cameraStopUnconfirmed, true);
+      assert.equal(f.events.includes('native.stop.begin'), false);
+      assert.equal(f.events.includes('native.stop.end'), false);
+      assert.deepEqual(f.closeCalls, []);
+      assert.equal(data.outputfd, 11);
+    }
+    assert.ok(f.events.includes('camera.failed') && f.events.includes('camera.cleanup.output.release'));
+    assert.equal(f.events.includes('lease.release'), false);
+  }
+}
+
+async function testCameraReleaseDelay(stopRejected, releaseSucceeds) {
+  const releasing = deferred(), scheduled = deferred();
+  const f = sessionFixture({
+    setTimeout(callback, duration) { assert.equal(duration, 5000); scheduled.resolve(callback); return 1; },
+    clearTimeout() {}
+  });
+  f.frames = 5;
+  const data = f.data(), session = new f.Session();
+  session.ready();
+  assert.equal(session.start(), true);
+  const task = session.finish({}, data, async () => { if (stopRejected) { throw { code: 7400201 }; } },
+    () => releasing.promise, () => f.events.push('camera.waiting'));
+  const fire = await scheduled.promise;
+  fire();
+  if (stopRejected) {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.events.includes('native.stop.begin'), false);
+    assert.equal(data.outputfd, 11);
+    assert.equal(f.events.includes('lease.release'), false);
+    releasing.resolve({ feedStopped: true, failures: [] });
+    assert.equal((await task).complete, false);
+  } else {
+    const result = await task;
+    assert.equal(result.complete, true);
+    assert.equal(result.cameraCleanupPending, true);
+    assert.equal(result.cameraReleaseSessionId, result.sessionId);
+    assert.equal(result.historySaved, true);
+    assert.deepEqual(f.closeCalls, [11, 12]);
+    assert.equal(f.events.includes('lease.release'), false);
+    const failures = releaseSucceeds ? [] : [{ stage: 'session.release', code: 7400201, releaseUnconfirmed: true }];
+    releasing.resolve({ feedStopped: true, failures });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.events.includes('lease.release'), releaseSucceeds);
+    assert.equal(f.events.includes('journal.finish'), releaseSucceeds);
+  }
+  assert.ok(f.events.includes('camera.waiting') && f.events.includes('camera.release_timeout'));
+}
+
 async function testCloseFailures() {
   for (const fd of [11,12]) {
     const f=sessionFixture(); f.frames=5; f.closeErrors.set(fd,{code:13900005}); const data=f.data();
@@ -315,10 +420,144 @@ async function testCloseFailures() {
   await assert.rejects(()=>held.finish(new held.Session(),heldData),/release was not confirmed/);
   assert.equal(heldData.outputfd,11); assert.equal(held.closeCalls.length,0);
 }
+async function testRecordingJournalRecovery() {
+  const original = historyFixture();
+  const pending = { id: 'lease-1', operation: 'recording', startedAt: 1 };
+  const entry = { sessionId: 'part-1', uri: 'file://first', secondaryUri: '', title: 'first.mp4',
+    recordedAt: 100, durationSeconds: 1, complete: true };
+  await original.Journal.begin(original.context, pending);
+  await original.Journal.stageRecordingHistory(original.context, pending, { groupId: 'group', entry });
+  await original.Journal.acknowledge(original.context, pending);
+  assert.equal((await original.Journal.pending(original.context)).length, 1);
+
+  const restarted = historyFixture();
+  restarted.journal = original.journal;
+  const history = new restarted.Model();
+  await history.load(restarted.context);
+  await history.add('file://second', 'second.mp4', '', 200, 2, 'part-2', true, 'group');
+  await history.markIncomplete('group');
+  const recover = () => restarted.Journal.recoverRecordingHistory(restarted.context,
+    (record, groupId) => history.restoreEntry(record, groupId));
+  restarted.flushFailures = 2;
+  await recover();
+  assert.equal((await restarted.Journal.pending(restarted.context)).length, 1);
+  restarted.journalWriteFails = true;
+  await recover();
+  assert.equal((await restarted.Journal.pending(restarted.context)).length, 1);
+  restarted.journalWriteFails = false;
+  await recover();
+  assert.equal((await restarted.Journal.pending(restarted.context)).length, 0);
+  const [group] = JSON.parse(restarted.disk);
+  assert.deepEqual(group.segments.map(item => item.sessionId), ['part-1', 'part-2']);
+  assert.equal(group.complete, false);
+}
+
+async function testRecordingJournalKeepsValidation() {
+  const recording = sessionFixture();
+  const data = recording.data();
+  data.enableDualOutput = true;
+  data.secondaryOutputUri = 'file://secondary';
+  data.recordingGroupId = 'group';
+  recording.frames = 5;
+  recording.secondaryFrames = 3;
+  recording.saved = false;
+  const primary = { width: 1920, height: 1080, hasAudio: true, durationMs: 1000, fileBytes: 100 };
+  const secondary = { width: 640, height: 480, hasAudio: true, durationMs: 1000, fileBytes: 50 };
+  recording.checks = [
+    { uri: data.outputUri, secondary: false, status: 'matched', expected: primary, actual: primary,
+      differences: [], error: '' },
+    { uri: data.secondaryOutputUri, secondary: true, status: 'different', expected: secondary,
+      actual: { ...secondary, hasAudio: false }, differences: ['audio'], error: '' }
+  ];
+  const session = new recording.Session();
+  session.ready();
+  assert.equal(session.start(), true);
+  const result = await recording.finish(session, data);
+  assert.equal(result.historySaved, false);
+  assert.equal(recording.snapshots.length, 2);
+  const [early, validated] = recording.snapshots;
+  assert.equal(early.id, validated.id);
+  assert.equal(early.recordingHistory.entry.validation, undefined);
+  assert.deepEqual(Array.from(validated.recordingHistory.entry.validation), recording.checks);
+  const restarted = historyFixture();
+  await restarted.Journal.begin(restarted.context, early);
+  await restarted.Journal.begin(restarted.context, validated);
+  const history = new restarted.Model();
+  await history.load(restarted.context);
+  await restarted.Journal.recoverRecordingHistory(restarted.context,
+    (entry, groupId) => history.restoreEntry(entry, groupId));
+  const [group] = JSON.parse(restarted.disk);
+  assert.deepEqual(group.segments[0].validation, recording.checks);
+  assert.equal((await restarted.Journal.pending(restarted.context)).length, 0);
+}
+
+async function testRecordingRecoveryKeepsNewestEntries() {
+  const f = historyFixture();
+  const entry = { sessionId: 'old-part', uri: 'file://old', title: 'old.mp4', secondaryUri: '',
+    recordedAt: 1, durationSeconds: 1, complete: true };
+  const retained = Array.from({ length: 30 }, (_, index) => ({ ...entry, sessionId: 'recent-' + index,
+    uri: 'file://recent-' + index, recordedAt: 1000 - index }));
+  f.disk = JSON.stringify(retained.slice().reverse());
+  const history = new f.Model();
+  await history.load(f.context);
+  for (const groupId of ['', 'old-group']) {
+    const pending = { id: 'lease-old', operation: 'recording', startedAt: 1 };
+    await f.Journal.stageRecordingHistory(f.context, pending, { groupId, entry });
+    await f.Journal.recoverRecordingHistory(f.context, (record, group) => history.restoreEntry(record, group));
+    assert.deepEqual(f.ids(), retained.map(item => item.sessionId));
+    assert.equal((await f.Journal.pending(f.context)).length, 0);
+  }
+  const newest = { ...entry, sessionId: 'new-part', uri: 'file://new', recordedAt: 1001 };
+  assert.equal(await history.restoreEntry(newest, 'new-group'), true);
+  assert.deepEqual(f.ids(), ['new-group', ...retained.slice(0, 29).map(item => item.sessionId)]);
+}
+
+async function testSegmentPrivateOutput() {
+  const opened = [];
+  const deleted = [];
+  const { RecorderOutputController } = loader({
+    '@kit.CoreFileKit': { fileIo: {
+      OpenMode: { CREATE: 1, READ_WRITE: 2, NOFOLLOW: 4 },
+      mkdir: async () => { throw { code: 13900015 }; },
+      lstat: async () => ({ isDirectory: () => true, isSymbolicLink: () => false }),
+      open: async (path, mode) => { opened.push({ path, mode }); return { fd: opened.length }; },
+      unlink: async path => { deleted.push(path); }
+    } },
+    '@kit.MediaLibraryKit': { photoAccessHelper: {
+      getPhotoAccessHelper() { throw Error('Automatic rotation must not access Gallery'); }
+    } },
+    'librecorder.so': { default: { initNative: async () => ({ code: 0, outputId: 'surface' }) } },
+    '../model/RecorderPreprocessModel': {
+      RecorderPreprocessModel: { forCamera: () => ({ secondaryWidth: 1280, secondaryHeight: 720 }) }
+    },
+    '../model/DumpPolicyModel': { DumpPolicyModel: {} },
+    '../common/CommonConstants': { CommonConstants: { FORMAT_FLV: 1 } },
+    '../common/LocalizedText': {},
+    '../common/utils/Logger': { warn() {} }
+  })('controller/RecorderOutputController.ets');
+  const context = { filesDir: '/private' };
+  const data = { outputFormat: 2, segmentIndex: 2, enableDualOutput: true };
+  await RecorderOutputController.open(context, data, false);
+  assert.match(data.outputUri, /^\/private\/recording_segments\/AVCodecVideo_\d+_part2\.mp4$/);
+  assert.match(data.secondaryOutputUri, /_part2_secondary\.mp4$/);
+  assert.deepEqual(opened.map(item => item.mode), [7, 7]);
+  assert.equal(data.outputId, 'surface');
+  assert.equal(await RecorderOutputController.discardUnstarted(context, data), true);
+  assert.deepEqual(deleted, opened.map(item => item.path));
+}
+
 (async()=>{
+  await testSegmentPrivateOutput();
   await testSharedHistory(); await testHistoryFailures(); await testCorruptHistoryRecovery();
   await testCorruptBackupReuse();
   await testRecordingReadFailureAfterLoad();
   await testSegmentSaveRecovery(); await testCancellationAndFailures(); await testCloseFailures();
+  await testCameraFeedHandoff();
+  await testCameraReleaseDelay(false, true);
+  await testCameraReleaseDelay(false, false);
+  await testCameraReleaseDelay(true, true);
+  await testRecordingJournalRecovery();
+  await testRecordingJournalKeepsValidation();
+  await testRecordingRecoveryKeepsNewestEntries();
   console.info('Recording persistence: shared writes, bounded retry, cancellation and descriptor failures passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});

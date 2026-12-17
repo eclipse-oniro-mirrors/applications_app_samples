@@ -44,6 +44,7 @@ bool Recorder::PrepareReleaseThread()
         releaseRequested_ = false;
         releaseResult_ = AVCODEC_SAMPLE_ERR_OK;
         releaseCompleted_ = false;
+        cameraInputBound_ = false;
         return true;
     } catch (const std::system_error &error) {
         failure_.Record("recorder.release.thread", error.code().value(), "Start recorder release thread failed");
@@ -62,16 +63,34 @@ void Recorder::WaitForReleaseRequest()
     Release();
 }
 
-void Recorder::StartRelease()
+bool Recorder::BindCameraInput(const std::string &sessionId)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::lock_guard<std::mutex> releaseLock(releaseMutex_);
+    if (sessionId.empty() || sessionId != sampleInfo_.output.sessionId || releaseCompleted_ ||
+        releaseRequested_ || isStopping_) {
+        return false;
+    }
+    cameraInputBound_ = true;
+    return true;
+}
+
+bool Recorder::StartRelease(bool cameraStopped)
 {
     {
         std::lock_guard<std::mutex> releaseLock(releaseMutex_);
-        if (releaseCompleted_ || releaseRequested_) {
-            return;
+        if (cameraInputBound_ && !cameraStopped) {
+            // 编码故障能停止工作线程。相机仍借用输入端时，等待ArkTS确认停止供帧。
+            return false;
         }
+        if (releaseCompleted_ || releaseRequested_) {
+            return true;
+        }
+        cameraInputBound_ = false;
         releaseRequested_ = true;
     }
     doneCond_.notify_all();
+    return true;
 }
 
 void Recorder::ReleaseThread()
@@ -89,8 +108,11 @@ void Recorder::ReleaseThread()
     videoOutputWorker_.Join();
     cleanupProgress_.Enter("workers.secondary.output");
     secondaryVideoOutputWorker_.Join();
-    cleanupProgress_.Enter("workers.audio.input");
-    audioInputWorker_.Join();
+    {
+        std::lock_guard<std::mutex> inputLock(audioInputMutex_);
+        cleanupProgress_.Enter("workers.audio.input");
+        audioInputWorker_.Join();
+    }
     cleanupProgress_.Enter("workers.audio.output");
     audioOutputWorker_.Join();
     sessionReport_.Event("workers.joined", ElapsedMilliseconds(started));
@@ -145,11 +167,14 @@ void Recorder::ReleaseVideoEncoder()
 
 void Recorder::ReleaseAudioEncoder()
 {
+    if (audioEncContext_ != nullptr) {
+        // inputMutex保证已有采集回调退出。后续回调读取isDestroyed后直接返回。
+        std::lock_guard<std::mutex> inputLock(audioEncContext_->inputMutex);
+        audioEncContext_->isDestroyed.store(true);
+        audioEncContext_->inputCond.notify_all();
+    }
     if (audioEncoder_ != nullptr) {
         if (audioEncContext_ != nullptr) {
-            // 回调只借用上下文。停止codec前先使迟到回调直接返回。
-            audioEncContext_->isDestroyed.store(true);
-            audioEncContext_->inputCond.notify_all();
             std::unique_lock<std::shared_mutex> codecLock(audioEncContext_->codecMutex);
             audioEncContext_->ClearQueue();
         }
@@ -162,7 +187,15 @@ void Recorder::ReleaseAudioEncoder()
         audioEncoder_.reset();
     }
     if (audioCapturer_ != nullptr) {
-        audioCapturer_->AudioCapturerRelease();
+        const int32_t ret = audioCapturer_->AudioCapturerRelease();
+        if (ret != AUDIOSTREAM_SUCCESS) {
+            if (releaseResult_ == AVCODEC_SAMPLE_ERR_OK) {
+                releaseResult_ = ret;
+            }
+            failure_.Record("recorder.audio.capture.release", ret, "Release audio capturer failed");
+            sessionReport_.Event("audio.capture.release_unconfirmed", std::to_string(ret));
+            return;
+        }
         audioCapturer_.reset();
     }
     if (audioEncContext_ != nullptr) {
@@ -190,18 +223,7 @@ void Recorder::Release()
 
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        const auto muxerStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("muxers.release");
-        ReleaseMuxers();
-        sessionReport_.Event("muxers.released", ElapsedMilliseconds(muxerStarted));
-        const auto videoStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("codec.video.release");
-        ReleaseVideoEncoder();
-        sessionReport_.Event("video.codec.released", ElapsedMilliseconds(videoStarted));
-        const auto audioStarted = std::chrono::steady_clock::now();
-        cleanupProgress_.Enter("codec.audio.release");
-        ReleaseAudioEncoder();
-        sessionReport_.Event("audio.codec.released", ElapsedMilliseconds(audioStarted));
+        ReleaseMediaPipeline();
         audioStats_.Stop();
         cleanupProgress_.Enter("output.finalize");
         CloseVideoDumpFiles();
@@ -215,17 +237,37 @@ void Recorder::Release()
             // 视频codec已释放且输出线程已join，回调上下文不再会被访问。
             encContext_.reset();
         }
+        const bool released = audioCapturer_ == nullptr;
+        if (released) {
+            sessionReport_.Event("native.released");
+        }
         cleanupProgress_.Complete();
-        sessionReport_.Event("native.released");
         if (releaseResult_ == AVCODEC_SAMPLE_ERR_OK && !failure_.Snapshot().stage.empty()) {
             releaseResult_ = AVCODEC_SAMPLE_ERR_ERROR;
         }
         std::lock_guard<std::mutex> releaseLock(releaseMutex_);
-        sessionActive_.store(false);
+        // 收尾线程可以结束；采集器释放结果不明时继续持有会话，阻止交接给新任务。
+        sessionActive_.store(!released);
         releaseCompleted_ = true;
     }
     doneCond_.notify_all();
     AVCODEC_SAMPLE_LOGI("Release: Cleanup complete, notifying doneCond");
+}
+
+void Recorder::ReleaseMediaPipeline()
+{
+    const auto muxerStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("muxers.release");
+    ReleaseMuxers();
+    sessionReport_.Event("muxers.released", ElapsedMilliseconds(muxerStarted));
+    const auto videoStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("codec.video.release");
+    ReleaseVideoEncoder();
+    sessionReport_.Event("video.codec.released", ElapsedMilliseconds(videoStarted));
+    const auto audioStarted = std::chrono::steady_clock::now();
+    cleanupProgress_.Enter("codec.audio.release");
+    ReleaseAudioEncoder();
+    sessionReport_.Event("audio.codec.released", ElapsedMilliseconds(audioStarted));
 }
 
 void Recorder::CancelWorkerWaits()
@@ -295,13 +337,15 @@ int32_t Recorder::StopStart()
 
 int32_t Recorder::StopEnd()
 {
+    std::lock_guard<std::mutex> stopLock(stopMutex_);
     {
         // 先关闭动态参数入口，再给相机排空和编码器EOS留出收尾时间。
         std::lock_guard<std::mutex> lock(mutex_);
         isStopping_.store(true);
     }
+    // ArkTS确认停止供帧后才调用StopEnd；未交给相机的初始化回滚也走此入口。
     if (!isStarted_) {
-        StartRelease();
+        StartRelease(true);
         return WaitForDone();
     }
 
@@ -319,7 +363,7 @@ int32_t Recorder::StopEnd()
     }
     ret = WaitForEncoderEndOfStream();
     AVCODEC_SAMPLE_LOGI("StopEnd: Encoder drain finished, ret: %{public}d", ret);
-    StartRelease();
+    StartRelease(true);
     const int32_t releaseRet = WaitForDone();
     return ret == AVCODEC_SAMPLE_ERR_OK ? releaseRet : ret;
 }
@@ -337,20 +381,29 @@ int32_t Recorder::SendVideoEndOfStream()
 
 int32_t Recorder::SendAudioEndOfStream()
 {
-    const auto started = std::chrono::steady_clock::now();
-    // 先结束并join AAC输入线程，再发EOS；输出线程会排空剩余编码数据。
-    audioInputStopping_.store(true);
-    if (audioEncContext_ != nullptr) {
-        audioEncContext_->inputCond.notify_all();
+    std::lock_guard<std::mutex> inputLock(audioInputMutex_);
+    if (!isStarted_) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
-    cleanupProgress_.Enter("workers.audio.input");
-    audioInputWorker_.Join();
-    sessionReport_.Event("audio.input.joined", ElapsedMilliseconds(started));
     if (audioEncoder_ == nullptr) {
         return AVCODEC_SAMPLE_ERR_OK;
     }
+    if (audioEncContext_ == nullptr) {
+        return AVCODEC_SAMPLE_ERR_ERROR;
+    }
+    const auto started = std::chrono::steady_clock::now();
+    audioInputStopping_.store(true);
+    {
+        std::lock_guard<std::mutex> lock(audioEncContext_->inputMutex);
+        // 停止接收新的PCM，保留已采集的数据供正常收尾使用。
+        audioEncContext_->capturePaused = true;
+    }
+    audioEncContext_->inputCond.notify_all();
+    cleanupProgress_.Enter("workers.audio.input");
+    audioInputWorker_.Join();
+    sessionReport_.Event("audio.input.joined", ElapsedMilliseconds(started));
     cleanupProgress_.Enter("audio.eos.submit");
-    return sampleInfo_.codec.codecSyncMode ? SendAudioEndOfStreamSync() : SendAudioEndOfStreamAsync();
+    return FinishAudioInput();
 }
 
 int32_t Recorder::WaitForEncoderEndOfStream()
@@ -410,7 +463,7 @@ int32_t Recorder::WaitForAudioEndOfStream(std::chrono::steady_clock::time_point 
 int32_t Recorder::AbortAndWait(int32_t errorCode, const char *reason)
 {
     AbortRecording(reason);
-    StartRelease();
+    StartRelease(true);
     (void)WaitForDone();
     return errorCode;
 }

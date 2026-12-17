@@ -73,7 +73,7 @@ struct Index {
 
       // 加载音频资源。
       // [Start SoundPool_Load]
-      let context = this.getUIContext().getHostContext();;
+      let context = this.getUIContext().getHostContext();
       let fileDescriptor = await context!.resourceManager.getRawFd('test.ogg');
       this.soundId = await this.soundPool!.load(fileDescriptor.fd, fileDescriptor.offset, fileDescriptor.length);
       console.info(`load soundPool soundId: ${this.soundId}`)

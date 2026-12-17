@@ -66,7 +66,7 @@ struct Index {
         // 一切判断完成后，构造customAnimation给系统侧调用，执行自定义转场动画
         let customAnimation: NavigationAnimatedTransition = {
           onTransitionEnd: (isSuccess: boolean) => {
-            hilog.info(DOMAIN, 'current transition result is', 'isSuccess: %s', isSuccess.toString());
+            hilog.info(DOMAIN, TAG, 'current transition result, isSuccess: %s', isSuccess.toString());
           },
           timeout: 2000,
           transition: (transitionProxy: NavigationTransitionProxy) => {

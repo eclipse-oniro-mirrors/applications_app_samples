@@ -29,7 +29,7 @@ function fixture() {
         return { size: f.size, mtime: 1 }; },
       closeSync(file) { assert.equal(file, f.file); f.events.push('close'); if (f.closeError) throw f.closeError; }
     } },
-    'libplayer.so': { default: { PlayerState: { IDLE: 0 }, getState: () => f.state,
+    'libplayer.so': { default: { PlayerState: { IDLE: 0, CLEANUP_PENDING: 7 }, getState: () => f.state,
       getCompletedPlaybackInfo: () => { if (f.reportError) throw Error('report failed'); return {}; },
       async playAsync(options, complete) {
         assert.equal(options.inputFileFd, f.file.fd); f.events.push('play');
@@ -54,8 +54,9 @@ function fixture() {
   f.Controller = load('controller/PlaybackStartupController.ets').PlaybackStartupController;
   f.launch = () => f.Controller.launch({}, 'file://input', { createPlayOptions: options => options }, false,
     lease => { f.lease = lease; }, (result, cleanupPending) => { f.completed.push({ result, cleanupPending }); });
-  f.complete = (reason = 'completed') => {
-    f.state = 0; f.callbacks.at(-1)({ reason, success: reason === 'completed' });
+  f.complete = (reason = 'completed', rendererReleasePending = false) => {
+    f.state = rendererReleasePending ? 7 : 0;
+    f.callbacks.at(-1)({ reason, success: reason === 'completed', rendererReleasePending });
   };
   f.count = event => f.events.filter(item => item === event).length;
   f.assertHeld = () => assertUnconfirmedInputHeld(f);
@@ -84,7 +85,7 @@ async function assertUnconfirmedInputHeld(f) {
   assert.equal(f.count('close'), 1); assert.equal(f.count('finish'), 0);
   assert.equal(f.Coordinator.currentPhase(), 'cancelling');
   assert.equal(f.Coordinator.current().id, f.pending.id);
-  assert.equal(f.Controller.unconfirmedInputs.get(f.file.fd), f.file, 'The File remains retained');
+  assert.equal(f.Controller.unconfirmedInputs.has(f.file), true, 'The File remains retained');
   assert.equal(f.Activity.beginCleanup(), false); assert.equal(f.Activity.beginTranscode(), false);
   assert.equal(f.Coordinator.acquire('recording'), undefined);
   const opens = f.count('open'), next = await f.launch();
@@ -146,6 +147,22 @@ for (const failClose of [false, true]) {
 console.info('Playback startup: failed preparation, Native rejection and asynchronous release passed');
 
 async function testFailureOwnership() {
+  const invalid = fixture();
+  const fd = invalid.file.fd;
+  let fdValid = true;
+  Object.defineProperty(invalid.file, 'fd', { get() {
+    if (!fdValid) { throw Object.assign(Error('Invalid file entity'), { code: 13900020 }); }
+    return fd;
+  } });
+  assert.equal((await invalid.launch()).kind, 'started');
+  invalid.closeError = { code: 13900005 };
+  fdValid = false;
+  invalid.complete();
+  invalid.complete();
+  assert.equal(invalid.completed.length, 1);
+  assert.equal(invalid.completed[0].cleanupPending, true);
+  await invalid.assertHeld();
+
   const pending = fixture(); pending.playError = true;
   assert.equal((await pending.launch()).kind, 'releasing'); assert.equal(pending.count('close'), 0);
   assert.equal(pending.Coordinator.currentPhase(), 'cancelling');
@@ -161,6 +178,28 @@ async function testFailureOwnership() {
 }
 await testFailureOwnership();
 await testAsynchronousOwnership();
+await testRendererReleasePending();
+
+async function testRendererReleasePending() {
+  for (const early of [true, false]) {
+    const f = fixture();
+    if (early) { f.beforeLaunchResult = async () => f.complete('completed', true); }
+    const launch = await f.launch();
+    assert.equal(launch.kind, early ? 'close_pending' : 'started');
+    if (early) { assert.equal(launch.reason, 'renderer_release_unconfirmed'); }
+    else { f.complete('completed', true); }
+    assert.equal(f.count('close'), 1);
+    assert.equal(f.report.reason, 'completed');
+    assert.equal(f.completed[0].cleanupPending, true);
+    assert.equal(f.Coordinator.currentPhase(), 'cancelling');
+    assert.equal(f.Coordinator.acquire('recording'), undefined);
+    assert.equal(f.Activity.beginTranscode(), false);
+    const next = await f.launch();
+    assert.equal(next.kind, 'close_pending');
+    assert.equal(next.reason, 'renderer_release_unconfirmed');
+    assert.equal(f.count('open'), 1);
+  }
+}
 
 async function testAsynchronousOwnership() {
   for (const closeError of [undefined, { code: 13900005 }]) {

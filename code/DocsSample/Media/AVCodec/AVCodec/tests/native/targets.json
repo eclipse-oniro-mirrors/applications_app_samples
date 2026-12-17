@@ -12,10 +12,13 @@
     "sample/recorder/input/video/RecorderFrameEffects.cpp",
     "sample/recorder/output/video/RecorderVideoOutput.cpp",
     "sample/recorder/output/video/RecorderSecondaryOutput.cpp",
+    "sample/recorder/output/audio/RecorderAudio.cpp",
     "sample/recorder/diagnostics/RecorderDiagnostics.cpp",
     "common/SessionReport.cpp"
   ],
   "PlayerLifecycleIntegrationTest": [
+    "common/sample_callback.cpp",
+    "sample/player/output/video/gpu/VideoFrameConverter.cpp",
     "sample/player/napi/PlayerStartup.cpp",
     "sample/player/output/video/PlayerVideoOutput.cpp",
     "sample/player/output/video/PlayerVideoPresentation.cpp",
@@ -25,6 +28,7 @@
     "sample/player/sync/SeekController.cpp",
     "sample/player/core/Player.cpp",
     "sample/player/core/PlayerLifecycle.cpp",
+    "capabilities/AvcDecoderProfile.cpp",
     "sample/player/core/PlayerRelease.cpp",
     "sample/player/core/PlayerSeek.cpp",
     "sample/player/sync/PlayerStateMachine.cpp",
@@ -48,6 +52,34 @@
     "capabilities/video_encoder.cpp",
     "common/sample_callback.cpp"
   ],
+  "VideoDecoderTrackFormatTest": [
+    "common/sample_callback.cpp",
+    "capabilities/demuxer.cpp",
+    "capabilities/AviAudioTiming.cpp",
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp",
+    "capabilities/video_decoder.cpp"
+  ],
+  "ElementaryStreamMutationTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp"
+  ],
+  "AnnexBVideoStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/AnnexBVideoStream.cpp"
+  ],
+  "Mpeg2ElementaryStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/Mpeg2ElementaryStream.cpp"
+  ],
+  "Mpeg4ElementaryStreamTest": [
+    "capabilities/ElementaryVideoStream.cpp",
+    "capabilities/Mpeg4ElementaryStream.cpp"
+  ],
   "RecorderFrameCopyTest": [
     "sample/recorder/input/video/RecorderFrameCopy.cpp"
   ],
@@ -55,6 +87,9 @@
     "sample/recorder/input/video/RecorderFrameEffects.cpp"
   ],
   "VideoFramePacerTest": [],
+  "HdrMetadataHelperTest": [
+    "sample/player/output/video/renderer/HdrMetadataHelper.cpp"
+  ],
   "PlaybackLifecycleTest": [
     "sample/player/output/pipeline/VideoPipeline.cpp",
     "sample/player/sync/PlayerStateMachine.cpp"

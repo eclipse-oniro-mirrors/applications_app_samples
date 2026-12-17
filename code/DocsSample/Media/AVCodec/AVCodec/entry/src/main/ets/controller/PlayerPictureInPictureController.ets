@@ -25,6 +25,7 @@ export interface PlayerPictureInPictureCallbacks {
   onPlaybackChanged: () => void;
   onSeekBySeconds: (seconds: number) => void;
   getPlaybackSession: () => number;
+  getPauseRevision: () => number;
   setPaused: (paused: boolean) => boolean;
   onBackgroundChanged: (enabled: boolean) => void;
 }
@@ -36,7 +37,7 @@ export class PlayerPictureInPictureController {
   private pipController: PiPWindow.PiPController | undefined = undefined;
   private active: boolean = false;
   private lastSyncedPlaybackState: number = -1;
-  private resumePlaybackAfterStart: boolean = false;
+  private resumePauseRevision: number | undefined = undefined;
   private callbacks: PlayerPictureInPictureCallbacks;
   private revision: number = 0;
   private playbackSession: number = -1;
@@ -52,7 +53,7 @@ export class PlayerPictureInPictureController {
   get isCreated(): boolean { return this.pipController !== undefined; }
   get isBackgroundRequested(): boolean { return this.backgroundRequested; }
   get backgroundRequestRevision(): number { return this.backgroundRevision; }
-  get shouldKeepPlaybackOnPageDisappear(): boolean { return this.active || this.resumePlaybackAfterStart; }
+  get shouldKeepPlaybackOnPageDisappear(): boolean { return this.active || this.resumePauseRevision !== undefined; }
 
   // 同一播放的重复启动共用请求，停止收尾期间拒绝新启动。
   start(context: common.Context | undefined, componentController: XComponentController): Promise<boolean> {
@@ -83,7 +84,8 @@ export class PlayerPictureInPictureController {
       const controller: PiPWindow.PiPController = await this.prepareController(context, componentController);
       if (!this.isCurrent(revision, session)) { return await this.discardStart(controller, revision); }
       this.registerEvents(controller, revision, session);
-      this.resumePlaybackAfterStart = player.getState() === player.PlayerState.PLAYING;
+      this.resumePauseRevision = player.getState() === player.PlayerState.PLAYING ?
+        this.callbacks.getPauseRevision() : undefined;
       this.setActive(true);
       player.setBackgroundPlaybackEnabled(true);
       this.lastSyncedPlaybackState = -1;
@@ -285,8 +287,11 @@ export class PlayerPictureInPictureController {
   }
 
   private resumePlaybackIfNeeded(): void {
-    if (!this.resumePlaybackAfterStart) { return; }
-    if (this.callbacks.setPaused(false)) { this.resumePlaybackAfterStart = false; }
+    if (this.resumePauseRevision === undefined) { return; }
+    // 画中画启动期间的暂停或继续命令优先于启动前的状态。
+    if (this.resumePauseRevision !== this.callbacks.getPauseRevision() || this.callbacks.setPaused(false)) {
+      this.resumePauseRevision = undefined;
+    }
   }
 
   private isCurrent(revision: number, session: number): boolean {
@@ -295,7 +300,7 @@ export class PlayerPictureInPictureController {
   }
 
   private resetPlaybackPolicy(): void {
-    this.resumePlaybackAfterStart = false;
+    this.resumePauseRevision = undefined;
     this.lastSyncedPlaybackState = -1;
     this.setActive(false);
     const enabled: boolean = this.backgroundEnabled && this.pipController !== undefined &&

@@ -474,12 +474,14 @@ void SetTypingStyle(OH_ArkUI_TextEditorStyledStringController* controller)
 
 void GetShadows(OH_ArkUI_TextEditorTextStyle* textStyle)
 {
-    OH_ArkUI_ShadowOptions* shadow = OH_ArkUI_ShadowOptions_Create();
-    OH_ArkUI_ShadowOptions* shadowGet[] = {shadow, shadow};
+    OH_ArkUI_ShadowOptions* shadowGet[SHADOW_NUM];
+    for (int32_t i = 0; i < SHADOW_NUM; i++) {
+        shadowGet[i] = OH_ArkUI_ShadowOptions_Create();
+    }
     OH_ArkUI_ShadowOptions** shadowsGet = shadowGet;
     uint32_t length;
     OH_ArkUI_TextEditorTextStyle_GetTextShadows(textStyle, shadowsGet, SHADOW_NUM, &length);
-    for (int32_t i = 0; i < length; i++) {
+    for (int32_t i = 0; i < length && i < SHADOW_NUM; i++) {
         OH_ArkUI_ShadowOptions* tempShadow = shadowsGet[i];
         if (!tempShadow) {
             OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "TextEditorMaker", "Shadow is empty");
@@ -503,6 +505,9 @@ void GetShadows(OH_ArkUI_TextEditorTextStyle* textStyle)
                      "offsetX=%{public}f offsetY=%{public}f isFill=%{public}d",
                      radius, shadowType, shadowColor, offsetX, offsetY, isFill);
     }
+    for (int32_t i = 0; i < SHADOW_NUM; i++) {
+        OH_ArkUI_ShadowOptions_Destroy(shadowGet[i]);
+    }
 }
 
 void GetFontStyle(OH_ArkUI_TextEditorTextStyle* textStyle)
@@ -515,16 +520,16 @@ void GetFontStyle(OH_ArkUI_TextEditorTextStyle* textStyle)
     OH_ArkUI_TextEditorTextStyle_GetFontStyle(textStyle, &fontStyle);
     uint32_t fontWeight;
     OH_ArkUI_TextEditorTextStyle_GetFontWeight(textStyle, &fontWeight);
-    char* buffer = new char[FONT_FAMILY_LENGTH];
+    char buffer[FONT_FAMILY_LENGTH] = {0};
     int32_t writeLength = 0;
     OH_ArkUI_TextEditorTextStyle_GetFontFamily(textStyle, buffer, FONT_FAMILY_LENGTH, &writeLength);
-    char* fontFeatureBuffer = new char[FONT_FEATURE_LENGTH];
+    char fontFeatureBuffer[FONT_FEATURE_LENGTH] = {0};
     int32_t fontFeatureWriteLength = 0;
     OH_ArkUI_TextEditorTextStyle_GetFontFeature(textStyle, fontFeatureBuffer, FONT_FEATURE_LENGTH,
                                                 &fontFeatureWriteLength);
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "TextEditorMaker",
-                 "getTypingStyle font fontColor=%{public}d fontSize=%{public}f fontStyle=%{public}d"
-                 "fontWeight=%{public}d buffer=%{public}s writeLength=%{public}d fontFeatureWriteLength=${public}d"
+                 "getTypingStyle font fontColor=%{public}d fontSize=%{public}f fontStyle=%{public}d "
+                 "fontWeight=%{public}d buffer=%{public}s writeLength=%{public}d fontFeatureWriteLength=%{public}d "
                  "fontFeatureBuffer=%{public}s",
                  fontColor, fontSize, fontStyle, fontWeight, buffer, writeLength, fontFeatureWriteLength,
                  fontFeatureBuffer);
@@ -568,6 +573,8 @@ void GetTypingStyle(OH_ArkUI_TextEditorStyledStringController* controller)
                  "topRight=%{public}f bottomLeft=%{public}f bottomRight=%{public}f",
                  lineHeight, letterSpacing, halfLeading, bgColor, topLeft, topRight, bottomLeft, bottomRight);
     GetShadows(textStyle);
+    OH_ArkUI_DecorationStyleOptions_Destroy(decorationGet);
+    OH_ArkUI_TextEditorTextStyle_Destroy(textStyle);
 }
 
 void BuildPixelMap(OH_ArkUI_TextEditorParagraphStyle* style, uint32_t& width, uint32_t& height)

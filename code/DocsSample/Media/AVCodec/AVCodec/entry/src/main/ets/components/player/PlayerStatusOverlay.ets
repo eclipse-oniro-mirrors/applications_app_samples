@@ -25,6 +25,7 @@ export struct PlayerStatusOverlay {
   @Prop subtitleFontColor: string = '#FFFFFF';
   @Prop subtitleBackgroundColor: string = '#99000000';
   @Prop subtitleAtBottom: boolean = true;
+  @Prop subtitleControlsVisible: boolean = false;
 
   build() {
     Stack({ alignContent: Alignment.TopEnd }) {
@@ -46,16 +47,28 @@ export struct PlayerStatusOverlay {
           .hitTestBehavior(HitTestMode.None)
       }
       if (this.subtitleText.length > 0 && this.subtitleVisible) {
-        Text(this.subtitleText)
-          .fontSize(this.subtitleFontSize)
-          .fontColor(this.subtitleFontColor)
-          .textAlign(TextAlign.Center)
-          .backgroundColor(this.subtitleBackgroundColor)
-          .textShadow({ radius: 2, color: '#FF000000', offsetX: 1, offsetY: 1 })
-          .padding({ left: '12vp', right: '12vp', top: '4vp', bottom: '4vp' })
-          .margin({ left: '24vp', right: '24vp', top: '72vp', bottom: '72vp' })
-          .align(this.subtitleAtBottom ? Alignment.Bottom : Alignment.Top)
-          .hitTestBehavior(HitTestMode.None)
+        Column() {
+          Text(this.subtitleText)
+            .fontSize(this.subtitleFontSize)
+            .fontColor(this.subtitleFontColor)
+            .textAlign(TextAlign.Center)
+            .backgroundColor(this.subtitleBackgroundColor)
+            .textShadow({ radius: 2, color: '#FF000000', offsetX: 1, offsetY: 1 })
+            .padding({ left: '12vp', right: '12vp', top: '4vp', bottom: '4vp' })
+        }
+        // 容器铺满播放区域，字幕按设置停在顶部或底部并水平居中，不拦截触摸。
+        // 控件显示时上移字幕，避免被控制栏遮挡。
+        .width('100%')
+        .height('100%')
+        .padding({
+          left: '24vp',
+          right: '24vp',
+          top: '72vp',
+          bottom: this.subtitleControlsVisible ? '196vp' : '72vp'
+        })
+        .justifyContent(this.subtitleAtBottom ? FlexAlign.End : FlexAlign.Start)
+        .alignItems(HorizontalAlign.Center)
+        .hitTestBehavior(HitTestMode.None)
       }
     }
     .width('100%')

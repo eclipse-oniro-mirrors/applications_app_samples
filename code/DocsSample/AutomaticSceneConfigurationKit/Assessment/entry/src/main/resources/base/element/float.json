@@ -21,8 +21,16 @@
       "value": "10fp"
     },
     {
+      "name": "page_status_padding",
+      "value": "48vp"
+    },
+    {
       "name": "page_padding",
       "value": "16vp"
+    },
+    {
+      "name": "page_bottom_padding",
+      "value": "28vp"
     },
     {
       "name": "card_padding",
@@ -75,10 +83,6 @@
     {
       "name": "popup_width",
       "value": "340vp"
-    },
-    {
-      "name": "sheet_top_padding",
-      "value": "48vp"
     }
   ]
 }

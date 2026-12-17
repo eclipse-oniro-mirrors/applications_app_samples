@@ -14,17 +14,47 @@
  */
 
 #include <arkui/native_node_napi.h>
+#include <hilog/log.h>
+#include <napi/native_api.h>
+
+// [Start ui_agent_get_page_text]
 #include <arkui/ui_info_collection.h>
 #include <arkui/ui_json_wrapper.h>
-#include <hilog/log.h>
 #include <memory>
-#include <napi/native_api.h>
+#include <string>
+
+static ArkUI_ErrorCode ReadAndReleasePageText(OH_ArkUI_NativeModule_UIJsonWrapper* pageText, std::string& json);
+
+static ArkUI_ErrorCode CollectPageText(ArkUI_ContextHandle context, std::string& json)
+{
+    json.clear();
+    OH_ArkUI_NativeModule_UIJsonWrapper* pageText = nullptr;
+    ArkUI_ErrorCode code = OH_ArkUI_NativeModule_UIAgentGetPageText(context, &pageText);
+    if (code != ARKUI_ERROR_CODE_NO_ERROR) {
+        return code;
+    }
+    return ReadAndReleasePageText(pageText, json);
+}
+// [End ui_agent_get_page_text]
+
+// [Start ui_page_text_read_and_release]
+static ArkUI_ErrorCode ReadAndReleasePageText(OH_ArkUI_NativeModule_UIJsonWrapper* pageText, std::string& json)
+{
+    auto destroy = OH_ArkUI_NativeModule_UIJsonWrapperDestroy;
+    std::unique_ptr<OH_ArkUI_NativeModule_UIJsonWrapper, decltype(destroy)> result(pageText, destroy);
+    const char* data = OH_ArkUI_NativeModule_UIJsonWrapperGetData(result.get());
+    if (data == nullptr) {
+        return ARKUI_ERROR_CODE_INTERNAL_ERROR;
+    }
+    const auto size = OH_ArkUI_NativeModule_UIJsonWrapperGetSize(result.get());
+    json.assign(data, size);
+    return ARKUI_ERROR_CODE_NO_ERROR;
+}
+// [End ui_page_text_read_and_release]
 
 namespace {
 constexpr unsigned int SAMPLE_DOMAIN = 0xFF00;
 constexpr const char *SAMPLE_TAG = "Sample_UIAgentGetPageText";
-using JsonOwner = std::unique_ptr<OH_ArkUI_NativeModule_UIJsonWrapper,
-    decltype(&OH_ArkUI_NativeModule_UIJsonWrapperDestroy)>;
 
 struct ContextCache {
     napi_ref uiContext = nullptr;
@@ -37,7 +67,7 @@ void FinalizeContextCache(napi_env env, void *data, void *)
     if (cache->uiContext != nullptr) {
         napi_delete_reference(env, cache->uiContext);
     }
-    // 公开 SDK 未提供 ArkUI_ContextHandle 的析构函数，不要删除不透明的 SDK 类型。
+    // 公开SDK未提供ArkUI_ContextHandle的析构函数，不要删除不透明的SDK类型。
     delete cache;
 }
 
@@ -85,7 +115,6 @@ napi_value ThrowError(napi_env env, int32_t code, const char *message)
     return nullptr;
 }
 
-// [Start ui_agent_get_page_text]
 napi_value GetPageText(napi_env env, napi_callback_info info)
 {
     size_t argc = 1;
@@ -101,28 +130,23 @@ napi_value GetPageText(napi_env env, napi_callback_info info)
             "Cannot obtain the native UI context.");
     }
 
-    // 在 UI 线程的 ArkUI 事件中同步调用，不能从工作线程或异步任务中调用。
-    OH_ArkUI_NativeModule_UIJsonWrapper *pageText = nullptr;
-    code = OH_ArkUI_NativeModule_UIAgentGetPageText(context, &pageText);
-    JsonOwner ownedText(pageText, OH_ArkUI_NativeModule_UIJsonWrapperDestroy);
-    if (code != ARKUI_ERROR_CODE_NO_ERROR) {
-        return ThrowError(env, code, "OH_ArkUI_NativeModule_UIAgentGetPageText failed.");
+    // [Start ui_page_text_collect_in_ui]
+    std::string json;
+    const auto collectCode = CollectPageText(context, json);
+    if (collectCode != ARKUI_ERROR_CODE_NO_ERROR) {
+        return ThrowError(env, collectCode, "Cannot collect page text.");
     }
-    const char *jsonData = OH_ArkUI_NativeModule_UIJsonWrapperGetData(ownedText.get());
-    if (jsonData == nullptr) {
-        return ThrowError(env, ARKUI_ERROR_CODE_INTERNAL_ERROR, "The collected JSON is unavailable.");
-    }
-    uint32_t size = OH_ArkUI_NativeModule_UIJsonWrapperGetSize(ownedText.get());
+    // [End ui_page_text_collect_in_ui]
+
     napi_value result = nullptr;
-    // N-API 会在函数退出、所属包装器销毁前复制 UTF-8 字节。
-    if (napi_create_string_utf8(env, jsonData, size, &result) != napi_ok) {
+    if (napi_create_string_utf8(env, json.data(), json.size(), &result) != napi_ok) {
         return ThrowError(env, ARKUI_ERROR_CODE_INTERNAL_ERROR, "Cannot copy the collected JSON to ArkTS.");
     }
-    OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_DOMAIN, SAMPLE_TAG, "Collection succeeded, bytes=%{public}u", size);
+    OH_LOG_Print(LOG_APP, LOG_INFO, SAMPLE_DOMAIN, SAMPLE_TAG, "Collection succeeded, bytes=%{public}zu", json.size());
     return result;
 }
-// [End ui_agent_get_page_text]
 
+// [Start ui_page_text_init]
 napi_value Init(napi_env env, napi_value exports)
 {
     auto cache = std::make_unique<ContextCache>();
@@ -131,12 +155,13 @@ napi_value Init(napi_env env, napi_value exports)
         napi_add_finalizer(env, collect, cache.get(), FinalizeContextCache, nullptr, nullptr) != napi_ok) {
         return nullptr;
     }
-    cache.release(); // 导出函数的终结器持有缓存，其作用域限定在当前 N-API 环境中。
+    cache.release(); // 导出函数的终结器持有缓存，其作用域限定在当前N-API环境中。
     if (napi_set_named_property(env, exports, "getPageText", collect) != napi_ok) {
         return nullptr;
     }
     return exports;
 }
+// [End ui_page_text_init]
 }
 
 static napi_module pageTextModule = {

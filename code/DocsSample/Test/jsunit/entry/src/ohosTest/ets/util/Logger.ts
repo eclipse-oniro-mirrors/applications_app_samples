@@ -14,7 +14,7 @@
  */
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const TAG: string = '[Sample_ArkTest]';
+const TAG = '[Sample_ArkTest]';
 
 class Logger {
   private domain: number;

@@ -71,16 +71,32 @@ async function testAudioDialogOwnership() {
 }
 
 function subtitleFixture() {
-  const f = { stats: 0, reads: 0, parses: 0, stat: async () => ({ size: 10 }), read: async () => 'subtitle' };
+  const f = { stats: 0, reads: 0, parses: 0, opens: 0, closes: 0, encoding: '', stat: async () => ({ size: 10 }),
+    read: async () => 'subtitle' };
   class Timeline { setCues(cues) { this.cues = cues; } textAt() { return ''; } }
   const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
-    '@kit.CoreFileKit': { fileIo: { stat() { f.stats++; return f.stat(); },
-      readText() { f.reads++; return f.read(); } } },
+    '@kit.ArkTS': { util: { TextDecoder: { create(encoding) { f.encoding = encoding;
+      return { decodeWithStream: () => 'subtitle' }; } } } },
+    '@kit.BasicServicesKit': {},
+    '@kit.CoreFileKit': { fileIo: { OpenMode: { READ_ONLY: 0 }, open() { f.opens++; return { fd: 7 }; },
+      stat() { f.stats++; return f.stat(); }, read() { f.reads++; return f.read(); } } },
+    './TranscodeFileCloser': { TranscodeFileCloser: { close: async () => { f.closes++; return true; } } },
     '../model/SubtitleModel': { SubtitleTimeline: Timeline, parseSubtitle() {
       f.parses++; return [{ startUs: 0, endUs: 100, text: 'subtitle' }];
     } }
   });
   f.controller = new PlaybackSubtitleController(); return f;
+}
+async function testSubtitleReadArguments() {
+  const f = subtitleFixture();
+  check(await f.controller.load('a.srt'), 'a.srt', 'A readable subtitle loads');
+  check(f.encoding, 'utf-8', 'Subtitle bytes are decoded as UTF-8');
+  f.read = async () => { throw { code: 13900002, message: 'No such file or directory' }; };
+  let message = '';
+  try { await f.controller.load('b.srt'); } catch (error) { message = error.message; }
+  check(message, 'Unable to read subtitle: 13900002: No such file or directory',
+    'A failed read reports the stage, code and message');
+  check(f.closes, 2, 'The subtitle file is closed after a successful read and after a failed read');
 }
 async function testSubtitleCancellation() {
   for (const stage of ['stat', 'read']) {
@@ -183,28 +199,106 @@ async function testQueueSnapshots() {
   check(JSON.parse(JSON.stringify(restored[0].quality)), expected, 'All quality settings survive the copy');
 }
 
-function seekPreviewFixture() {
-  const f = { source: 'one', fetches: 0, bindings: 0, events: [], releasedFrames: 0 };
+const SEEK_PREVIEW_FILE = { fd: 1 };
+const SEEK_PREVIEW_FILE_SIZE = 100;
+const SEEK_PREVIEW_TIME_US = 1000;
+const SEEK_PREVIEW_WIDTH = 320;
+const SEEK_PREVIEW_HEIGHT = 180;
+const RGBA_8888 = 3;
+
+function seekPreviewFixture(elementaryStream = false) {
+  const f = { source: 'one', fetches: 0, bindings: 0, systemCreations: 0, events: [], releasedFrames: 0 };
+  f.nativeRequests = [];
+  f.pixelMaps = [];
+  f.closedFiles = [];
   const frame = { release(callback) { f.releasedFrames++; callback?.(); } };
   f.create = async () => generator;
+  f.nativeFrame = async () => undefined;
+  f.createPixelMap = async () => frame;
   const generator = { set fdSrc(value) { f.bindings++; },
     async fetchFrameByTime() { f.fetches++; return frame; }, async release() { f.events.push('release'); } };
+  const fileIo = {
+    OpenMode: { READ_ONLY: 0 },
+    openSync: () => SEEK_PREVIEW_FILE,
+    statSync: () => ({ size: SEEK_PREVIEW_FILE_SIZE }),
+    async close(file) {
+      f.closedFiles.push(file);
+      f.events.push('close');
+      await f.close?.();
+    }
+  };
+  const image = {
+    PixelMapFormat: { RGBA_8888 },
+    createPixelMap(bytes, options) {
+      f.pixelMaps.push({ bytes, width: options.size.width, height: options.size.height,
+        srcPixelFormat: options.srcPixelFormat, pixelFormat: options.pixelFormat, editable: options.editable });
+      f.events.push('convert');
+      return f.createPixelMap();
+    }
+  };
+  const logger = { default: { info() {}, error(...args) { f.logged = args.join(' '); } } };
+  const taskCoordinator = load('model/MediaTaskCoordinator.ets');
+  const activity = load('model/MediaFileActivity.ets', { './MediaTaskCoordinator': taskCoordinator });
+  const closer = load('controller/TranscodeFileCloser.ets', {
+    '@kit.CoreFileKit': { fileIo },
+    '../model/MediaFileActivity': activity,
+    '../common/utils/Logger': logger
+  });
+  const cleanup = load('controller/MediaSourceCleanup.ets', {
+    '../model/MediaFileActivity': activity,
+    '../common/utils/Logger': logger,
+    './TranscodeFileCloser': closer
+  });
+  f.activity = activity.MediaFileActivity;
   const { SeekPreviewController } = load('controller/SeekPreviewController.ets', {
-    '@kit.CoreFileKit': { fileIo: { OpenMode: { READ_ONLY: 0 }, openSync: () => ({ fd: 1 }),
-      statSync: () => ({ size: 100 }), closeSync() { f.events.push('close'); } } },
-    '@kit.MediaKit': { media: { createAVImageGenerator: () => f.create(),
-      AVImageQueryOptions: { AV_IMAGE_QUERY_CLOSEST_SYNC: 0 } } },
-    'libplayer.so': { default: {} },
+    '@kit.CoreFileKit': { fileIo },
+    '@kit.ImageKit': { image },
+    '@kit.MediaKit': { media: { createAVImageGenerator() {
+      f.systemCreations++;
+      return f.create();
+    }, AVImageQueryOptions: { AV_IMAGE_QUERY_CLOSEST_SYNC: 0 } } },
+    'libplayer.so': { default: { fetchSeekPreview(...args) {
+      f.nativeRequests.push(args);
+      f.events.push('decode');
+      return f.nativeFrame();
+    } } },
     '../common/CommonConstants': { CommonConstants: { DEFAULT_VALUE: 0 } },
-    '../common/utils/Logger': { default: { info() {}, error() {} } }
+    '../common/utils/Logger': logger,
+    '../model/MediaFileActivity': activity,
+    './MediaSourceCleanup': cleanup
   });
   f.model = { isSeeking: true, hasVideo: true, seekPreviewVisible: true, seekPreviewFailed: false,
     seekPreviewRotation: 0, seekPreviewFrame: undefined };
   f.generator = generator; f.frame = frame;
   f.controller = new SeekPreviewController(f.model, () => f.source,
-    () => ({ video: { rotation: 0, width: 1280, height: 720 } }));
+    () => ({ elementaryStream, video: { rotation: 0, width: 1280, height: 720 } }));
   return f;
 }
+async function testSeekPreviewCleanupFailure(mode) {
+  const f = seekPreviewFixture();
+  if (mode === 'seekPreviewCloseFailure') {
+    f.close = async () => { throw Error('Close failed'); };
+  } else {
+    f.generator.release = async () => { f.events.push('release'); throw Error('Release failed'); };
+  }
+  if (mode === 'seekPreviewReadAndReleaseFailure') {
+    f.generator.fetchFrameByTime = async () => { throw { code: 71984 }; };
+  }
+  await f.controller.fetchSeekPreview(1000, 0, 0);
+  await f.controller.fetchSeekPreview(2000, 0, 0);
+  check(f.events, mode === 'seekPreviewCloseFailure' ? ['release', 'close'] : ['release'],
+    'Release runs once and the borrowed descriptor stays open if release fails');
+  check(f.systemCreations, 1, 'The next preview does not open another generator');
+  check(f.model.seekPreviewFrame, undefined, 'Cleanup failure discards a generated frame');
+  check(f.model.seekPreviewCleanupPending, true, 'The current drag requests an app restart');
+  check(f.activity.beginLaunch(), false, 'A new media launch is blocked');
+  if (mode === 'seekPreviewReadAndReleaseFailure') {
+    assert.match(f.logged, /71984/);
+  } else {
+    check(f.releasedFrames, 1, 'The discarded frame is released once');
+  }
+}
+
 async function testSeekPreviewCancellation() {
   for (const action of ['cancel', 'source', 'release-drag']) {
     const f = seekPreviewFixture(), gate = deferred(); f.create = () => gate.promise;
@@ -220,17 +314,92 @@ async function testSeekPreviewCancellation() {
   }
   const current = seekPreviewFixture(); await current.controller.fetchSeekPreview(1000, 0, 0);
   check(current.fetches, 1, 'An active drag still fetches one frame');
+  check(current.nativeRequests, [], 'Container previews still use the system generator');
   check(current.model.seekPreviewFrame, current.frame, 'An active drag publishes its frame');
   check(current.events, ['release', 'close'], 'Successful preview releases generator and fd');
 }
 
-const cases = { audioDialog: testAudioDialogOwnership, subtitleCancellation: testSubtitleCancellation,
+function nativeSeekPreviewFixture() {
+  const fixture = seekPreviewFixture(true);
+  const width = 4;
+  const height = 2;
+  const rgbaBytesPerPixel = 4;
+  fixture.decoded = { width, height, rgba: new ArrayBuffer(width * height * rgbaBytesPerPixel) };
+  fixture.nativeFrame = async () => fixture.decoded;
+  return fixture;
+}
+
+async function testElementarySeekPreview() {
+  const fixture = nativeSeekPreviewFixture();
+  await fixture.controller.fetchSeekPreview(SEEK_PREVIEW_TIME_US, 0, 0);
+
+  check(fixture.systemCreations, 0, 'Elementary streams bypass the system generator');
+  check(fixture.nativeRequests,
+    [[SEEK_PREVIEW_FILE.fd, 0, SEEK_PREVIEW_FILE_SIZE, SEEK_PREVIEW_TIME_US, SEEK_PREVIEW_WIDTH, SEEK_PREVIEW_HEIGHT]],
+    'Native preview receives the file range, target time and requested bounds');
+  check(fixture.pixelMaps, [{ bytes: fixture.decoded.rgba, width: fixture.decoded.width, height: fixture.decoded.height,
+    srcPixelFormat: RGBA_8888, pixelFormat: RGBA_8888, editable: false }],
+    'PixelMap conversion reads and writes RGBA at the decoded dimensions');
+  check(fixture.model.seekPreviewFrame, fixture.frame, 'The current drag publishes the decoded frame');
+  check(fixture.model.seekPreviewFailed, false, 'A decoded frame clears the preview error state');
+  check(fixture.events, ['decode', 'convert', 'close'], 'PixelMap conversion follows decoding and the file closes');
+  check(fixture.closedFiles, [SEEK_PREVIEW_FILE], 'The preview closes the file it opened exactly once');
+}
+
+async function testStaleElementarySeekPreview() {
+  const fixture = nativeSeekPreviewFixture();
+  const conversionStarted = deferred();
+  const conversion = deferred();
+  fixture.createPixelMap = () => {
+    conversionStarted.resolve();
+    return conversion.promise;
+  };
+  const loading = fixture.controller.fetchSeekPreview(SEEK_PREVIEW_TIME_US, 0, 0);
+
+  await Promise.race([loading, conversionStarted.promise]);
+  check(fixture.pixelMaps.length, 1, 'The original drag starts PixelMap conversion');
+  fixture.controller.cancelSeekPreviewRequest();
+  conversion.resolve(fixture.frame);
+  await loading;
+
+  check(fixture.releasedFrames, 1, 'The cancelled drag releases its late PixelMap exactly once');
+  check(fixture.model.seekPreviewFrame, undefined, 'A late PixelMap stays out of the view model');
+  check(fixture.model.seekPreviewFailed, false, 'A cancelled preview leaves the error indicator hidden');
+  check(fixture.closedFiles, [SEEK_PREVIEW_FILE], 'The cancelled preview still closes its file');
+}
+
+async function testFailedElementarySeekPreview() {
+  const fixture = seekPreviewFixture(true);
+  await fixture.controller.fetchSeekPreview(SEEK_PREVIEW_TIME_US, 0, 0);
+
+  check(fixture.model.seekPreviewFrame, undefined, 'An empty decode result leaves the preview frame unset');
+  check(fixture.model.seekPreviewFailed, true, 'An empty decode result marks the current preview as failed');
+  check(fixture.pixelMaps, [], 'An empty decode result skips PixelMap conversion');
+  check(fixture.closedFiles, [SEEK_PREVIEW_FILE], 'The failed preview still closes its file');
+}
+
+const cases = { audioDialog: testAudioDialogOwnership, subtitleReadArguments: testSubtitleReadArguments,
+  subtitleCancellation: testSubtitleCancellation,
   sessionCleanup: testSessionCleanup, historySnapshots: testHistorySnapshots,
   historyCompletion: testHistoryCompletionRetention, queueSnapshots: testQueueSnapshots,
-  seekPreviewCancellation: testSeekPreviewCancellation };
+  seekPreviewCancellation: testSeekPreviewCancellation, elementarySeekPreview: testElementarySeekPreview,
+  staleElementarySeekPreview: testStaleElementarySeekPreview,
+  failedElementarySeekPreview: testFailedElementarySeekPreview };
+const cleanupCases = ['seekPreviewReleaseFailure', 'seekPreviewCloseFailure', 'seekPreviewReadAndReleaseFailure'];
 const guard = setTimeout(() => { console.error('Playback review timed out'); process.exit(1); }, 30000);
 (async () => {
   const selected = process.argv[3];
+  if (cleanupCases.includes(selected)) {
+    return await testSeekPreviewCleanupFailure(selected);
+  }
+  if (!selected) {
+    const { spawnSync } = require('node:child_process');
+    for (const name of cleanupCases) {
+      const result = spawnSync(process.execPath, [__filename, process.argv[2], name],
+        { encoding: 'utf8', timeout: 10000 });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    }
+  }
   if (selected && !cases[selected]) { throw Error('Unknown case: ' + selected); }
   for (const [name, test] of Object.entries(cases)) {
     if (!selected || selected === name) { await test(); console.info('Playback review passed: ' + name); }

@@ -18,6 +18,6 @@
 #include "CryptoArchitectureKit/crypto_common.h"
 #include "CryptoArchitectureKit/crypto_sym_cipher.h"
 
-OH_Crypto_ErrCode doTestScrypt();
+OH_Crypto_ErrCode DoTestScrypt();
 
 #endif // FILE_H

@@ -61,7 +61,17 @@ void Player::ReleaseWorker()
     std::unique_lock<std::mutex> lock(doneMutex);
     // 回调错误可能只停止一条流水线；有界等待可检查未发完成通知的线程失败。
     while (!playbackFailed_.load() && !(isAudioDone.load() && isVideoDone.load())) {
-        doneCond_.wait_for(lock, FAILURE_CHECK_INTERVAL);
+        if (!backgroundPolicyChanged_) {
+            doneCond_.wait_for(lock, FAILURE_CHECK_INTERVAL);
+            continue;
+        }
+        backgroundPolicyChanged_ = false;
+        lock.unlock();
+        {
+            std::lock_guard<std::mutex> playerLock(mutex_);
+            ApplyBackgroundPolicy();
+        }
+        lock.lock();
     }
     lock.unlock();
     if (isReleased_.exchange(true)) {
@@ -106,16 +116,30 @@ void Player::RecordCleanup(const char *stage, int32_t result)
     cleanupFailure_.Record(stage, result, "Native resource cleanup failed");
     AVCODEC_SAMPLE_LOGW("Playback cleanup failed: %{public}s, ret: %{public}d", stage, result);
 }
+
+bool Player::RecordVideoDecoderReclaim()
+{
+    if (videoDecContext_ == nullptr || !videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
+    failure_.Record("video.decoder.reclaim", AVCODEC_SAMPLE_ERR_ERROR, "视频解码器已被系统回收");
+    return true;
+}
+
 // [Start player_release]
 void Player::ReleaseVideoDecoder(bool trackCleanup)
 {
     OHNativeWindow *decoderWindow = decoderWindowLease_.GetWindow();
+    const bool reclaimed = videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load();
+    if (videoDecContext_ != nullptr) {
+        videoDecContext_->isDestroyed = true;
+    }
     if (videoDecoder_ != nullptr) {
         // [StartExclude player_release]
-        if (trackCleanup) {
+        if (trackCleanup && !reclaimed) {
             cleanupProgress_.Enter("gpu.quiesce");
         }
-        if (videoSink_ != nullptr && !videoSink_->Quiesce()) {
+        if (!reclaimed && videoSink_ != nullptr && !videoSink_->Quiesce()) {
             RecordCleanup("sink.quiesce", AVCODEC_SAMPLE_ERR_ERROR);
             AVCODEC_SAMPLE_LOGW("Wait video presentation before decoder release failed");
         }
@@ -140,21 +164,30 @@ void Player::ReleaseVideoDecoder(bool trackCleanup)
 }
 // [End player_release]
 
-void Player::ReleaseAudioDecoder(bool trackCleanup)
+int32_t Player::ReleaseAudioDecoderHandle()
 {
-    if (audioDecoder_ != nullptr) {
-        if (trackCleanup) {
-            cleanupProgress_.Enter("codec.audio.destroy");
-        }
-        RecordCleanup("audio.decoder.destroy", audioDecoder_->Release());
-        audioDecoder_.reset();
+    if (audioDecoder_ == nullptr) {
+        return AVCODEC_SAMPLE_ERR_OK;
     }
-    if (audioDecContext_ != nullptr) {
+    const int32_t ret = audioDecoder_->Release();
+    audioDecoder_.reset();
+    return ret;
+}
+
+int32_t Player::ReleaseAudioDecoder(bool trackCleanup)
+{
+    if (trackCleanup && audioDecoder_ != nullptr) {
+        cleanupProgress_.Enter("codec.audio.destroy");
+    }
+    const int32_t ret = ReleaseAudioDecoderHandle();
+    RecordCleanup("audio.decoder.destroy", ret);
+    if (audioDecContext_ != nullptr && audioRenderer_ == nullptr) {
         std::unique_lock<std::shared_mutex> codecLock(audioDecContext_->codecMutex);
         audioDecContext_->ClearQueue();
         codecLock.unlock();
         audioDecContext_.reset();
     }
+    return ret;
 }
 
 PlaybackCompletionReason Player::GetCompletionReason(bool &playbackSucceeded) const
@@ -172,23 +205,37 @@ PlaybackCompletionReason Player::GetCompletionReason(bool &playbackSucceeded) co
     return playbackSucceeded ? PlaybackCompletionReason::COMPLETED : PlaybackCompletionReason::ERROR;
 }
 
+int32_t Player::ReleaseAudioRenderer()
+{
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    if (audioRenderer_ == nullptr) {
+        return AUDIOSTREAM_SUCCESS;
+    }
+    const int32_t ret = OH_AudioRenderer_Release(audioRenderer_);
+    if (ret == AUDIOSTREAM_SUCCESS) {
+        audioRenderer_ = nullptr;
+    }
+    return ret;
+}
+
 void Player::ReleasePlaybackResources()
 {
     audioWorkerRunning_ = false;
     audioTrackSwitching_ = false;
+    // 回收后优先销毁解码器。送显线程已退出，输出Surface保留到Destroy完成。
+    const bool videoReclaimed = videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load();
+    if (videoReclaimed) {
+        ReleaseVideoDecoder(true);
+    }
     if (videoDecContext_ != nullptr) {
         videoDecContext_->isDestroyed = true;
     }
     if (audioDecContext_ != nullptr) {
         audioDecContext_->isDestroyed = true;
     }
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            cleanupProgress_.Enter("audio.renderer.release");
-            RecordCleanup("audio.renderer.release", OH_AudioRenderer_Release(audioRenderer_));
-            audioRenderer_ = nullptr;
-        }
+    if (audioRenderer_ != nullptr) {
+        cleanupProgress_.Enter("audio.renderer.release");
+        RecordCleanup("audio.renderer.release", ReleaseAudioRenderer());
     }
 #ifdef DEBUG_DECODE
     if (audioOutputFile_.is_open()) {
@@ -202,15 +249,10 @@ void Player::ReleasePlaybackResources()
     }
     // 先销毁codec。OpenGL的NativeImage和直连XComponent surface仍是其输出端，
     // 必须等codec完全释放后才能拆除sink。
-    ReleaseVideoDecoder(true);
-    // 每个sink持有当前解码器和XComponent的送显资源。全部释放后再创建新的Surface解码器。
-    if (videoSink_ != nullptr) {
-        completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
-        cleanupProgress_.Enter("gpu.reset");
-        videoSink_->Reset();
-        videoSink_.reset();
-        videoSinkRunMode_ = -1;
+    if (!videoReclaimed) {
+        ReleaseVideoDecoder(true);
     }
+    ReleaseVideoSink();
     ReleaseAudioDecoder(true);
     if (outputFile_ != nullptr && outputFile_->is_open()) {
         cleanupProgress_.Enter("dump.close");
@@ -227,6 +269,19 @@ void Player::ReleasePlaybackResources()
     doneCond_.notify_all();
 }
 
+void Player::ReleaseVideoSink()
+{
+    if (videoSink_ == nullptr) {
+        return;
+    }
+    // 先保存诊断，再释放解码输出和XComponent使用的送显资源。
+    completedPlaybackInfo_.videoSinkDiagnostics = videoSink_->GetDiagnostics();
+    cleanupProgress_.Enter("gpu.reset");
+    videoSink_->Reset();
+    videoSink_.reset();
+    videoSinkRunMode_ = -1;
+}
+
 void Player::Release()
 {
     cleanupProgress_.Enter("control.wait");
@@ -238,10 +293,10 @@ void Player::Release()
     paused_ = false;
     renderSingleFrameAfterSeek_ = false;
     NotifyPlaybackTimingChanged();
-    audioStartPendingAfterVideoSeek_ = false;
-    audioStartCond_.notify_all();
+    CancelAudioStartAfterVideoSeek();
     CancelWorkerWaits();
     JoinWorkerThreads(true);
+    (void)RecordVideoDecoderReclaim();
     bool playbackSucceeded = false;
     const PlaybackCompletionReason completionReason = GetCompletionReason(playbackSucceeded);
     diagnostics_.RecordEvent(completionReason == PlaybackCompletionReason::ERROR ? "playback.failed" :
@@ -254,6 +309,7 @@ void Player::Release()
     // 完成回调在资源释放后到达ArkTS；先保存计数，避免结束报告读取到重置后的零值。
     completedPlaybackInfo_ = GetPlaybackInfo();
     ReleasePlaybackResources();
+    const bool rendererReleasePending = audioRenderer_ != nullptr;
     completedPlaybackInfo_.cleanupFailure = cleanupFailure_.Snapshot();
     cleanupProgress_.Complete();
     completedPlaybackInfo_.cleanupProgress = cleanupProgress_.Snapshot();
@@ -262,10 +318,10 @@ void Player::Release()
     sampleInfo_.playback.playDoneCallback = nullptr;
     sampleInfo_.playback.playDoneCallbackData = nullptr;
     ResetReleasedPlaybackState();
-    stateMachine_.CompleteStop();
+    stateMachine_.CompleteStop(rendererReleasePending);
     lock.unlock();
     if (playDoneCallback != nullptr) {
-        playDoneCallback(playDoneCallbackData, playbackSucceeded, completionReason);
+        playDoneCallback(playDoneCallbackData, {playbackSucceeded, completionReason, rendererReleasePending});
     }
     AVCODEC_SAMPLE_LOGI("Succeed");
 }

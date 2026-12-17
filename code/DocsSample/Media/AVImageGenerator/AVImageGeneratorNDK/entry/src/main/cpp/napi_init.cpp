@@ -89,7 +89,7 @@ struct FetchFrameParams {
     int64_t offset = 0; // 媒体源在文件描述符中的偏移量。
     int32_t fileDescribe = -1; // 媒体文件描述符。
     int64_t fileSize = 0; // 媒体文件大小。
-    int32_t options = OH_AVIMAGE_GENERATOR_QUERY_CLOSEST; // OH_AVIMAGE_GENERATOR_QUERY_CLOSEST表示选取离传入时间点最近的关键帧。
+    int32_t options = OH_AVIMAGE_GENERATOR_QUERY_CLOSEST; // OH_AVIMAGE_GENERATOR_QUERY_CLOSEST表示提取距离指定时间点最近的视频帧。
 };
 // [StartExclude OH_AVImageGenerator_FetchFrameByTime]
 // 辅助函数：获取FetchFrameByTime的输入参数
@@ -165,7 +165,7 @@ static napi_value OhAvImageGeneratorFetchFrameByTime(napi_env env, napi_callback
         napi_throw_error(env, "EFAILED", "FetchFrameByTime failed");
         return nullptr;
     }
-    // 将nativePixelMap对象转换为PixelMapnapi对象。
+    // 将OH_PixelmapNative对象转换为PixelMapnapi对象。
     napi_value pixelmapNapi = nullptr;
     Image_ErrorCode errCode = OH_PixelmapNative_ConvertPixelmapNativeToNapi(env, pixelMap, &pixelmapNapi);
     // 释放OH_PixelmapNative资源。

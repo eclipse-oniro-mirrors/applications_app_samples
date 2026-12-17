@@ -25,6 +25,8 @@ export class RecorderSegmentController {
   private allComplete: boolean = true;
   private historySaved: boolean = true;
   private cleanupPending: boolean = false;
+  private cameraCleanupPending: boolean = false;
+  private cameraReleaseSessionId: string | undefined = undefined;
 
   started(now: number): void { this.startedAt = now; }
   canContinue(): boolean { return this.pieces.length < RecorderSegmentController.MAX_SEGMENTS; }
@@ -43,6 +45,8 @@ export class RecorderSegmentController {
     // 保存成功表示共享历史中的全部待保存变更已落盘；未知状态不清除已有失败提示。
     if (result.historySaved !== undefined) { this.historySaved = result.historySaved; }
     this.cleanupPending = this.cleanupPending || result.cleanupPending === true;
+    this.cameraCleanupPending = this.cameraCleanupPending || result.cameraCleanupPending === true;
+    this.cameraReleaseSessionId = result.cameraReleaseSessionId;
     this.pieces.push({ sessionId: result.sessionId, uri: result.primaryUri, secondaryUri: result.secondaryUri,
       title: result.title, recordedAt: result.recordedAt, durationSeconds: result.durationSeconds,
       complete: result.complete, validation: result.validation });
@@ -57,6 +61,8 @@ export class RecorderSegmentController {
       validation: first.validation,
       segments: this.pieces.slice(),
       historySaved: this.historySaved,
-      cleanupPending: this.cleanupPending };
+      cleanupPending: this.cleanupPending,
+      cameraCleanupPending: this.cameraCleanupPending,
+      cameraReleaseSessionId: this.cameraReleaseSessionId };
   }
 }

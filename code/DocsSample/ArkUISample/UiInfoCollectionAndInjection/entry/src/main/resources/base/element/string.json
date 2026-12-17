@@ -223,6 +223,182 @@
     {
       "name": "image_ghost_label",
       "value": "To remove"
+    },
+    {
+      "name": "nav_change",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "change_page_title",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "change_page_intro",
+      "value": "Register a content change subscription, trigger common page, scroll, overlay, Swiper and Tabs changes, and check the reported events."
+    },
+    {
+      "name": "change_page_hilog_hint",
+      "value": "Native logs of registration and each event are printed with the UiInfoCollection hilog tag."
+    },
+    {
+      "name": "change_section_register",
+      "value": "Registration options"
+    },
+    {
+      "name": "change_option_with_start",
+      "value": "Report start events"
+    },
+    {
+      "name": "change_event_mask_caption",
+      "value": "Event categories (eventMask): PAGE=1, SCROLL=2, OVERLAY=4"
+    },
+    {
+      "name": "change_category_page",
+      "value": "Page changes"
+    },
+    {
+      "name": "change_category_scroll",
+      "value": "Scroll changes"
+    },
+    {
+      "name": "change_category_overlay",
+      "value": "Overlay changes"
+    },
+    {
+      "name": "change_ignore_mask_caption",
+      "value": "Ignored sources (ignoreMask): SCROLL_BY=1, SCROLL_TO=2, TOAST=4"
+    },
+    {
+      "name": "change_ignore_scrollby",
+      "value": "Ignore scrollBy"
+    },
+    {
+      "name": "change_ignore_scrollto",
+      "value": "Ignore scrollTo"
+    },
+    {
+      "name": "change_ignore_toast",
+      "value": "Ignore toast"
+    },
+    {
+      "name": "change_register_button",
+      "value": "Register"
+    },
+    {
+      "name": "change_unregister_button",
+      "value": "Unregister"
+    },
+    {
+      "name": "change_section_scenario",
+      "value": "Common scenarios"
+    },
+    {
+      "name": "change_scenario_page_caption",
+      "value": "Router push and back report PAGE_CHANGE events"
+    },
+    {
+      "name": "change_push_page_button",
+      "value": "Push secondary page"
+    },
+    {
+      "name": "change_scenario_scroll_caption",
+      "value": "Animated scrollTo and scrollBy report SCROLL events"
+    },
+    {
+      "name": "change_scroll_down_button",
+      "value": "Scroll down"
+    },
+    {
+      "name": "change_scroll_top_button",
+      "value": "Back to top"
+    },
+    {
+      "name": "change_scroll_by_button",
+      "value": "Scroll by step"
+    },
+    {
+      "name": "change_scroll_row",
+      "value": "Row %d"
+    },
+    {
+      "name": "change_scenario_overlay_caption",
+      "value": "Dialog, toast and popup report OVERLAY events"
+    },
+    {
+      "name": "change_dialog_button",
+      "value": "Show dialog"
+    },
+    {
+      "name": "change_dialog_title",
+      "value": "Dialog"
+    },
+    {
+      "name": "change_dialog_message",
+      "value": "A dialog has finished appearing."
+    },
+    {
+      "name": "change_dialog_confirm",
+      "value": "Close"
+    },
+    {
+      "name": "change_toast_button",
+      "value": "Show toast"
+    },
+    {
+      "name": "change_toast_message",
+      "value": "Toast of the sample"
+    },
+    {
+      "name": "change_popup_button",
+      "value": "Show popup"
+    },
+    {
+      "name": "change_popup_message",
+      "value": "Popup"
+    },
+    {
+      "name": "change_scenario_swiper_caption",
+      "value": "Swiper switching reports SWIPER events"
+    },
+    {
+      "name": "change_swiper_next_button",
+      "value": "Next page"
+    },
+    {
+      "name": "change_swiper_state",
+      "value": "Current Swiper index: %d"
+    },
+    {
+      "name": "change_scenario_tabs_caption",
+      "value": "Tabs switching reports TABS events"
+    },
+    {
+      "name": "change_tabs_next_button",
+      "value": "Next tab"
+    },
+    {
+      "name": "change_section_log",
+      "value": "Reported events"
+    },
+    {
+      "name": "change_event_count",
+      "value": "Received events: %d"
+    },
+    {
+      "name": "change_clear_log_button",
+      "value": "Clear"
+    },
+    {
+      "name": "change_sub_title",
+      "value": "Secondary page"
+    },
+    {
+      "name": "change_sub_intro",
+      "value": "Pushing and returning this page reports PAGE_CHANGE events."
+    },
+    {
+      "name": "change_sub_back",
+      "value": "Back"
     }
   ]
 }

@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+/** 文字水印位图，宽高以像素计。 */
+export interface TranscodeWatermark {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
 export interface TranscodeRequest {
   inputFd: number;
   outputFd: number;
@@ -22,6 +29,10 @@ export interface TranscodeRequest {
   useSurfaceInput: boolean;
   gpuProcessing?: boolean;
   grayscale: boolean;
+  /** 顺时针旋转的四分之一圈数，0到3。仅OpenGL处理路径可用。 */
+  rotation?: number;
+  /** 页面绘制的文字位图，Native只使用透明度通道。 */
+  watermark?: TranscodeWatermark;
   resizeMode?: number;
   encoderCategory: number;
   audioMode: number;
@@ -57,6 +68,8 @@ export interface TranscodeMeasurement {
 
 export interface TranscodeStatus {
   cleanupStage?: string;
+  recoverableOutput?: boolean;
+  cleanupUnconfirmed?: boolean;
   cleanupCode?: number;
   state: number;
   stage: string;
@@ -101,6 +114,7 @@ export interface TranscodeStatus {
   sampleValidation?: string;
   expectedDurationUs?: number;
   validationNotes?: string[];
+  samplePoints?: string[];
   previewWidth?: number;
   previewHeight?: number;
   previewRgba?: ArrayBuffer;
@@ -115,4 +129,15 @@ export const start: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const inspect: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const preview: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const getStatus: () => TranscodeStatus;
-export const cancel: () => void;
+export const cancel: () => boolean;
+
+export interface MediaInspectionResult {
+  text: string;
+  code: number;
+  cleanupUnconfirmed: boolean;
+  limited: boolean;
+}
+
+export const inspectCompressedSamples: (fd: number, track: number, startUs: number,
+  endUs: number) => Promise<MediaInspectionResult>;
+export const inspectRecordingFrames: (fd: number) => Promise<MediaInspectionResult>;

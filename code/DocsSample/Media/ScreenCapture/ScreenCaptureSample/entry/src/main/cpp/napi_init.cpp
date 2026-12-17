@@ -205,7 +205,7 @@ void OnBufferAvailable(OH_AVScreenCapture *capture, OH_AVBuffer *buffer, OH_AVSc
 void OnDisplaySelected(struct OH_AVScreenCapture *capture, uint64_t displayId, void *userData)
 {
     (void)capture;
-    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== OnDisplaySelected displayId is %{public}uld", displayId);
+    OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== OnDisplaySelected displayId is %{public}llu", displayId);
     (void)userData;
 }
 
@@ -296,6 +296,7 @@ void SetConfig01(OH_AVScreenCaptureConfig &config)
 // [End screenCapture_config_buffer]
 
 // [Start screenCapture_config]
+// 在设置完所需要的参数后调用OH_AVScreenCapture_Init()方法将配置项设置到OH_AVScreenCapture中。
 void SetConfig02(OH_AVScreenCaptureConfig &config, OH_RecorderInfo &recorderInfo)
 {
     // 录屏时如果要获取麦克风或者内录，内录参数必填。如果内录和麦克风都设置了，两者参数设置需要一致。
@@ -507,7 +508,7 @@ void SetSpecifiedWindowScreenConfigBuffer2(OH_AVScreenCaptureConfig &config)
 void virtualExtendedScreenConfig(OH_AVScreenCaptureConfig &config)
 {
     // [Start screenCapture_virtualExtendedScreen]
-    // 在config中配置录虚拟扩展屏幕的宽度（px）、高度（px）。
+    // 在config中配置录制虚拟扩展屏幕的宽度（px）、高度（px）。
     int32_t width = 1920;
     int32_t height = 1080;
     config.videoInfo.videoCapInfo.videoFrameWidth = width;
@@ -1166,7 +1167,7 @@ static napi_value StopScreenCapture(napi_env env, napi_callback_info info)
         // [Start screenCapture_releaseScreenCapture]
         result = OH_AVScreenCapture_Release(g_avCapture);
         if (result != AV_SCREEN_CAPTURE_ERR_BASE) {
-            OH_LOG_ERROR(LOG_APP, "StopScreenCapture OH_AVScreenCapture_Release: %{public}d", result);
+            OH_LOG_ERROR(LOG_APP, "OH_AVScreenCapture_Release: %{public}d", result);
         }
         OH_LOG_INFO(LOG_APP, "OH_AVScreenCapture_Release success");
         g_avCapture = nullptr;

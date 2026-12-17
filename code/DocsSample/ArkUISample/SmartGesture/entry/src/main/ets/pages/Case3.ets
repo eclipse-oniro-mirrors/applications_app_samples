@@ -31,7 +31,6 @@ struct Demo3 {
   @State btnCount: number = 0; // 按钮点击计数
   @State textClickCount: number = 0; // 文本点击计数
   @State toggleOn: boolean = false; // Toggle开关状态
-  @State sliderVal: number = 30; // Slider滑块值
 
   // Monitor回调接收BaseGestureHandlingProposal参数，根据手势动作类型动态决策处理方案
   // BaseGestureHandlingProposal是基类，包含action(动作类型)和operateIntention(操作意图)
@@ -45,7 +44,7 @@ struct Demo3 {
     // 构造手势处理结果，参数true表示消费本次手势，后续回调不再执行
     const resolution = new GestureHandlingResolution(true);
 
-    // 敲一敲手势意图，需执行点击操作
+    // 敲一敲操作意图，需执行点击操作
     if (proposal.action === SmartGestureAction.CLICK) {
       if (nodeId) {
         // 通过组件id获取对应的FrameNode，用于构造点击动作提案
@@ -55,7 +54,7 @@ struct Demo3 {
           resolution.selectedProposal = new ClickActionProposal(node);
         }
       }
-    // 划一划手势意图，需切换选中组件
+    // 划一划操作意图，需切换选中组件
     } else if (proposal.action === SmartGestureAction.SELECT) {
       if (nodeId) {
         const node = this.getUIContext().getFrameNodeById(nodeId);
@@ -110,7 +109,7 @@ struct Demo3 {
           .borderWidth(1)
           .textAlign(TextAlign.Center)
           .backgroundColor('#e3f2fd')
-          // 标记组件为智慧手势目标：action指定手势动作类型，enabled控制是否响应，selectable控制是否可被选中
+          // 标记组件为智慧手势目标：action指定响应优先级，enabled控制是否响应，selectable控制是否可被选中
           .smartGestureShortcut({ action: GestureShortcut.PRIMARY, enabled: true, selectable: true })
           .onClick(() => {
             this.textClickCount += 1;
