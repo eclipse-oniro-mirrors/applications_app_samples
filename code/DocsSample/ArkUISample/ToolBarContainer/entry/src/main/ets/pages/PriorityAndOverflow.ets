@@ -25,9 +25,12 @@ import {
 @ComponentV2
 struct PriorityAndOverflow {
   private modifier: AdvancedToolBarV2Modifier = new AdvancedToolBarV2Modifier()
+    // 初始主轴长度
     .mainAxisLength(LengthMetrics.vp(300))
+    // 交叉轴长度
     .crossAxisLength(LengthMetrics.vp(48))
     .style(new ToolBarV2StyleConfigs({
+      // 统一子项尺寸
       itemSize: { width: 40, height: 40 }
     }));
 
@@ -37,13 +40,18 @@ struct PriorityAndOverflow {
     content: new ToolBarV2ItemText({ text: 'Favorite' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.heart')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
+    // 相同groupID的子项为一组
     groupID: 'actions',
     groupStyle: new ToolBarV2ItemGroupStyle({
       placement: ToolBarV2ItemPlacement.MAIN,
+      // 分组内子项间距
       space: LengthMetrics.vp(8),
+      // 是否显示分组内子项按压态效果
       stateEffect: true
     }),
+    // 仅显示图标
     isShowText: false,
+    // 显示优先级，值越小越先折叠
     displayPriority: 10,
     action: () => { promptAction.showToast({ message: 'Favorite (Priority 10 · folds last)' }); }
   })
@@ -62,6 +70,7 @@ struct PriorityAndOverflow {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'actions',
     isShowText: false,
+    // 优先级最低，最先折叠
     displayPriority: 1,
     action: () => { promptAction.showToast({ message: 'Share (Priority 1 · folds first)' }); }
   })
@@ -80,15 +89,18 @@ struct PriorityAndOverflow {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'actions',
     isShowText: false,
+    // 0表示始终收纳至溢出菜单
     displayPriority: 0,
     action: () => { promptAction.showToast({ message: 'Settings (Priority 0 · always collapsed)' }); }
   })
   @Local private item6: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
+    // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     groupID: 'actions',
     isShowText: false,
+    // 该子项作为溢出菜单按钮，收纳被折叠的子项
     isShowOverflowMenu: true
   })
 
@@ -96,8 +108,11 @@ struct PriorityAndOverflow {
     Stack() {
       ToolBarContainer({
         toolbars: [new ToolBarConfigs({
+          // 工具栏子项列表
           toolBarList: [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6],
+          // 停靠底部，固定态
           initialParams: { dockArea: DockArea.BOTTOM, state: ToolBarState.FIXED },
+          // 工具栏尺寸与样式
           advancedToolBarModifier: this.modifier
         })]
       }) {
@@ -111,6 +126,7 @@ struct PriorityAndOverflow {
               .fontSize(14)
               .onClick(() => {
                 this.currentWidth = Math.max(120, this.currentWidth - 60);
+                // 动态调整主轴长度，触发子项折叠重排
                 this.modifier.mainAxisLength(LengthMetrics.vp(this.currentWidth));
               })
             Text(`${this.currentWidth}vp`)
@@ -122,6 +138,7 @@ struct PriorityAndOverflow {
               .fontSize(14)
               .onClick(() => {
                 this.currentWidth = Math.min(600, this.currentWidth + 60);
+                // 动态调整主轴长度，触发子项折叠重排
                 this.modifier.mainAxisLength(LengthMetrics.vp(this.currentWidth));
               })
           }

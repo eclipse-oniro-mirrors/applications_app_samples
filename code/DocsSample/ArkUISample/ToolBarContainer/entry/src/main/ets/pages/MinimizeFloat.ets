@@ -17,7 +17,7 @@ import {
   ToolBarContainer, ToolBarConfigs, ToolBarController, DockArea, ToolBarState,
   ToolBarFloatingConfigs, ToolBarMinimizeConfigs,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
-  ToolBarV2ItemPlacement, ToolBarV2ItemText,
+  ToolBarV2ItemText,
   promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics
 } from '@kit.ArkUI';
 
@@ -58,10 +58,15 @@ struct MinimizeFloat {
           controller: this.controller,
           // [Start minimizeConfigs]
           floatingConfigs: new ToolBarFloatingConfigs({
+            // 最小化悬浮球配置
             minimizeConfigs: new ToolBarMinimizeConfigs({
+              // 悬浮球图标
               icon: $r('sys.symbol.gearshape'),
+              // 悬浮球文本
               text: 'Tool',
+              // 悬浮球尺寸
               buoySize: LengthMetrics.vp(56),
+              // 图标尺寸
               iconSize: LengthMetrics.vp(24)
             })
           })
@@ -70,9 +75,11 @@ struct MinimizeFloat {
       }) {
         Column() {
           // [Start minimizeRestore]
+          // 最小化为悬浮球
           Button('minimize()')
             .onClick(() => { this.controller.minimize(); })
             .margin(8)
+          // 从悬浮球恢复展开
           Button('restore()')
             .onClick(() => { this.controller.restore(); })
             .margin(8)

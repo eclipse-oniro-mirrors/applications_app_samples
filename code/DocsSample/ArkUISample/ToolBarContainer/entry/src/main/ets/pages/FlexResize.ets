@@ -76,8 +76,11 @@ struct FlexResize {
           initialParams: { dockArea: DockArea.BOTTOM, state: ToolBarState.FIXED },
           // [Start elasticModifier]
           advancedToolBarModifier: new AdvancedToolBarV2Modifier()
+            // 主轴长度（水平布局时即宽度）
             .mainAxisLength(LengthMetrics.vp(320))
+            // 交叉轴长度（水平布局时即高度）
             .crossAxisLength(LengthMetrics.vp(48))
+            // 布局方向
             .direction(Axis.Horizontal)
           // [End elasticModifier]
         })]

@@ -17,7 +17,7 @@ import {
   ToolBarContainer, ToolBarConfigs, ToolBarContainerConfigs, DockArea, ToolBarState,
   ToolBarFloatingConfigs, HandednessAdaptationMode,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
-  ToolBarV2ItemPlacement, ToolBarV2ItemText,
+  ToolBarV2ItemText,
   promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
@@ -52,6 +52,7 @@ struct HandednessAdaptation {
         })],
         // [Start adaptToHandedness]
         containerConfigs: new ToolBarContainerConfigs({
+          // 启用操作跟手，根据操作手自动调整停靠位置
           adaptToHandedness: HandednessAdaptationMode.DEFAULT
         })
         // [End adaptToHandedness]
