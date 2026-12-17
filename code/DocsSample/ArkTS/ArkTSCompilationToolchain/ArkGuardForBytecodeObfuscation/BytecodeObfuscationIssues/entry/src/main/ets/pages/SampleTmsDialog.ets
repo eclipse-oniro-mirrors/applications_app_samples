@@ -16,8 +16,8 @@
 // 代码1
 @CustomDialog
 export default struct TmsDialog {
-  controller?: CustomDialogController
-  dialogController:CustomDialogController
+  controller?: CustomDialogController;
+  dialogController: CustomDialogController;
 
   build() {
   }
@@ -26,22 +26,10 @@ export default struct TmsDialog {
 // 代码2
 @CustomDialog
 struct Index{
-  controller?: CustomDialogController
-  dialogController?:CustomDialogController
+  controller?: CustomDialogController;
+  dialogController?: CustomDialogController;
 
   build() {
   }
 }
 // [End export_build]
-
-
-// [Start fix_build]
-@CustomDialog
-export default struct TmsDialog {
-  controller?: CustomDialogController
-  dialogController:CustomDialogController|null = null;  // 修改此处的定义声明方式
-
-  build() {
-  }
-}
-// [End fix_build]

@@ -13,6 +13,9 @@
 * limitations under the License.
 */
 
+import { MyInfo2 } from './FileOutside';
+import { person as person1 } from './Person';
+
 // [Start call_want]
 // 混淆前
 import { Want } from '@kit.AbilityKit';
@@ -84,15 +87,32 @@ function testPropertyObfuscation() {
     address: {
       city1: 'shanghai'
     }
-  }
+  };
   // [End call_myInfo]
+
+  const person2: MyInfo2 = {
+    age: 22,
+    address: {
+      city1: 'hangzhou'
+    }
+  };
 
   let str = JSON.stringify(person);
   console.info(`person = ${str}`);
   let logMsg = `person = ${str}`;
 
+  let str1 = JSON.stringify(person1);
+  console.info(`person1 = ${str1}`);
+  let logMsg1 = `person1 = ${str1}`;
+
+  let str2 = JSON.stringify(person2);
+  console.info(`person2 = ${str2}`);
+  let logMsg2 = `person2 = ${str2}`;
+
   if (globalLogUpdate) {
     globalLogUpdate(logMsg, false);
+    globalLogUpdate(logMsg1, false);
+    globalLogUpdate(logMsg2, false);
   }
 }
 
@@ -142,7 +162,7 @@ function testHsp() {
   }
 }
 // [EndExclude import_json]
-let jsonProp = jsonData.jsonObj.jsonProperty;
+const jsonProp = jsonData.jsonObj.jsonProperty;
 // [End import_json]
 
 @Entry

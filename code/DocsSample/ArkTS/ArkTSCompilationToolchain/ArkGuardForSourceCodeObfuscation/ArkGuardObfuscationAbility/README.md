@@ -17,9 +17,9 @@ entry/src/main/cpp/
         └── Index.d.ts
 entry/src/main/ets/
 └── arkguardability
-    └── ArkGuardAbility.ets
-    └── ArkGuardAbility.js
-    └── ArkGuardAbility.ts
+    └── ArkGuardAbilityEts.ets
+    └── ArkGuardAbilityJs.js
+    └── ArkGuardAbilityTs.ts
     └── RequireFile.ts
     └── DynamicImportFile.ts
     └── ImportJson.json
@@ -34,11 +34,11 @@ entry/
 
 * ArkGuard混淆开启指南
   * 开启混淆开关，源码参考：[build-profile.json5](./entry/build-profile.json5)
-  * 混淆选项配置指导，源码参考：[ArkGuardAbility.ts](./entry/src/main/ets/arkguardability/ArkGuardAbility.ts)
+  * 混淆选项配置指导，源码参考：[ArkGuardAbilityTs.ts](./entry/src/main/ets/arkguardability/ArkGuardAbilityTs.ts)
 * ArkGuard混淆原理及功能
-    * 混淆能力局限性，源码参考：[ArkGuardAbility.ts](./entry/src/main/ets/arkguardability/ArkGuardAbility.ts)
-    * 混淆选项，源码参考：[ArkGuardAbility.ts](./entry/src/main/ets/arkguardability/ArkGuardAbility.ts)
-    * 保留选项，源码参考：[ArkGuardAbility.ts](./entry/src/main/ets/arkguardability/ArkGuardAbility.ts)
+    * 混淆能力局限性，源码参考：[ArkGuardAbilityTs.ts](./entry/src/main/ets/arkguardability/ArkGuardAbilityTs.ts)
+    * 混淆选项，源码参考：[ArkGuardAbilityTs.ts](./entry/src/main/ets/arkguardability/ArkGuardAbilityTs.ts)
+    * 保留选项，源码参考：[ArkGuardAbilityTs.ts](./entry/src/main/ets/arkguardability/ArkGuardAbilityTs.ts)
 
 ## 依赖
 
