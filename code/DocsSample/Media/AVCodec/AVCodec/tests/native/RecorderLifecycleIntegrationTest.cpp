@@ -224,21 +224,29 @@ void TestBufferInputStop(bool synchronous, bool paused, bool withFrame)
 }
 
 // 抓拍取下一帧的紧凑NV12数据；没有新帧时在超时后返回，Surface输入直接拒绝。
+// 亮度按行取模，色度行从固定基数开始递增，用来核对抓拍保留的Y和UV平面。
+size_t FillSnapshotPixels()
+{
+    const size_t yBytes = static_cast<size_t>(INPUT_WIDTH) * INPUT_HEIGHT;
+    g_inputPixels.assign(yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING, 0);
+    for (int32_t row = 0; row < INPUT_HEIGHT; ++row) {
+        const size_t rowOffset = static_cast<size_t>(row) * INPUT_WIDTH;
+        std::fill_n(g_inputPixels.begin() + rowOffset, INPUT_WIDTH, row % SNAPSHOT_LUMA_RANGE);
+    }
+    for (int32_t row = 0; row < INPUT_HEIGHT / SNAPSHOT_CHROMA_SUBSAMPLING; ++row) {
+        std::fill_n(g_inputPixels.begin() + yBytes + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH,
+            static_cast<uint8_t>(SNAPSHOT_CHROMA_BASE + row % SNAPSHOT_CHROMA_RANGE));
+    }
+    return yBytes;
+}
+
 void TestVideoSnapshot(bool synchronous, bool withFrame)
 {
     ResetBufferInput();
     g_snapshotPixels = withFrame;
     g_snapshotWidth = 0;
     g_snapshotHeight = 0;
-    const size_t yBytes = static_cast<size_t>(INPUT_WIDTH) * INPUT_HEIGHT;
-    g_inputPixels.assign(yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING, 0);
-    for (int32_t row = 0; row < INPUT_HEIGHT; ++row) {
-        std::fill_n(g_inputPixels.begin() + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH, row % SNAPSHOT_LUMA_RANGE);
-    }
-    for (int32_t row = 0; row < INPUT_HEIGHT / SNAPSHOT_CHROMA_SUBSAMPLING; ++row) {
-        std::fill_n(g_inputPixels.begin() + yBytes + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH,
-            static_cast<uint8_t>(SNAPSHOT_CHROMA_BASE + row % SNAPSHOT_CHROMA_RANGE));
-    }
+    const size_t yBytes = FillSnapshotPixels();
     Recorder recorder;
     SampleInfo info;
     info.audio.enabled = false;

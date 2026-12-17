@@ -63,6 +63,9 @@ bool ApplyEffects(uint8_t *data, size_t capacity, int32_t width, int32_t height,
 namespace {
 constexpr int32_t COLOR_SCALE = 1024;
 constexpr int32_t COLOR_SHIFT = 10;
+constexpr int32_t RED_INDEX = 0;
+constexpr int32_t GREEN_INDEX = 1;
+constexpr int32_t BLUE_INDEX = 2;
 constexpr int32_t LUMA_SCALE = 1192;
 constexpr int32_t RED_CHROMA = 1636;
 constexpr int32_t GREEN_U_CHROMA = 400;
@@ -82,9 +85,9 @@ void ConvertRow(const uint8_t *luma, const uint8_t *chroma, int32_t width, uint8
         const int32_t scaled = (luma[column] - LUMA_BIAS) * LUMA_SCALE;
         const int32_t u = chroma[column & ~1] - CHROMA_BIAS;
         const int32_t v = chroma[(column & ~1) + 1] - CHROMA_BIAS;
-        rgba[0] = static_cast<uint8_t>(ClampColor((scaled + RED_CHROMA * v) >> COLOR_SHIFT));
-        rgba[1] = static_cast<uint8_t>(ClampColor((scaled - GREEN_U_CHROMA * u - GREEN_V_CHROMA * v) >> COLOR_SHIFT));
-        rgba[2] = static_cast<uint8_t>(ClampColor((scaled + BLUE_CHROMA * u) >> COLOR_SHIFT));
+        rgba[RED_INDEX] = static_cast<uint8_t>(ClampColor((scaled + RED_CHROMA * v) >> COLOR_SHIFT));
+        rgba[GREEN_INDEX] = static_cast<uint8_t>(ClampColor((scaled - GREEN_U_CHROMA * u - GREEN_V_CHROMA * v) >> COLOR_SHIFT));
+        rgba[BLUE_INDEX] = static_cast<uint8_t>(ClampColor((scaled + BLUE_CHROMA * u) >> COLOR_SHIFT));
         rgba += RGBA_BYTES;
     }
 }
@@ -100,7 +103,8 @@ bool Nv12ToRgba(const uint8_t *nv12, size_t size, int32_t width, int32_t height,
     rgba.assign(lumaBytes * RGBA_BYTES, OPAQUE_ALPHA);
     const uint8_t *chromaPlane = nv12 + lumaBytes;
     for (int32_t row = 0; row < height; ++row) {
-        ConvertRow(nv12 + static_cast<size_t>(row) * width, chromaPlane + static_cast<size_t>(row / CHROMA_SUBSAMPLING) * width, width,
+        const uint8_t *chromaRow = chromaPlane + static_cast<size_t>(row / CHROMA_SUBSAMPLING) * width;
+        ConvertRow(nv12 + static_cast<size_t>(row) * width, chromaRow, width,
             rgba.data() + static_cast<size_t>(row) * width * RGBA_BYTES);
     }
     return true;

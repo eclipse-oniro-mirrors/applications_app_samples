@@ -40,6 +40,8 @@ constexpr int32_t WHITE_PIXEL = 2 * NV12_WIDTH + 2;
 constexpr int32_t RED_CHANNEL = 0;
 constexpr int32_t GREEN_CHANNEL = 1;
 constexpr int32_t BLUE_CHANNEL = 2;
+constexpr int32_t COLOR_CHANNELS = 3;
+constexpr int32_t ALPHA_INDEX = 3;
 constexpr uint8_t NEAR_FULL = 250;
 constexpr uint8_t NEAR_ZERO = 1;
 
@@ -47,8 +49,10 @@ constexpr uint8_t NEAR_ZERO = 1;
 bool CheckPixel(const std::vector<uint8_t> &rgba, int32_t pixel, int32_t dominant)
 {
     const size_t offset = static_cast<size_t>(pixel) * RecorderFrames::RGBA_BYTES;
-    if (rgba.size() <= offset || rgba[offset + 3] != RecorderFrames::OPAQUE_ALPHA) { return false; }
-    for (int32_t channel = 0; channel < 3; ++channel) {
+    if (rgba.size() <= offset || rgba[offset + ALPHA_INDEX] != RecorderFrames::OPAQUE_ALPHA) {
+        return false;
+    }
+    for (int32_t channel = 0; channel < COLOR_CHANNELS; ++channel) {
         const bool dominantChannel = channel == dominant;
         if (dominantChannel ? rgba[offset + channel] < NEAR_FULL : rgba[offset + channel] > NEAR_ZERO) {
             return false;
@@ -116,7 +120,7 @@ int main()
     CheckEffects(CheckPixel(rgba, BLUE_PIXEL, BLUE_CHANNEL));
     // 白色块三个分量都接近满量程。
     const size_t white = static_cast<size_t>(WHITE_PIXEL) * RecorderFrames::RGBA_BYTES;
-    CheckEffects(rgba[white] >= NEAR_FULL && rgba[white + 1] >= NEAR_FULL && rgba[white + 2] >= NEAR_FULL &&
-        rgba[white + 3] == RecorderFrames::OPAQUE_ALPHA);
+    CheckEffects(rgba[white + RED_CHANNEL] >= NEAR_FULL && rgba[white + GREEN_CHANNEL] >= NEAR_FULL &&
+        rgba[white + BLUE_CHANNEL] >= NEAR_FULL && rgba[white + ALPHA_INDEX] == RecorderFrames::OPAQUE_ALPHA);
     std::cout << "Recorder frame effects passed" << std::endl;
 }

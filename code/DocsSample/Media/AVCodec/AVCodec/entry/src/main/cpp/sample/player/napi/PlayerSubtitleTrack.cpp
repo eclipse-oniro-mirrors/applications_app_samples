@@ -226,9 +226,9 @@ napi_value ExtractEmbeddedSubtitle(napi_env env, napi_callback_info info)
     napi_value name = nullptr;
     const bool prepared = work->fd >= 0 && work->length > 0 &&
         napi_create_string_utf8(env, "SubtitleTrack", NAPI_AUTO_LENGTH, &name) == napi_ok;
-    const bool queued = prepared &&
-        napi_create_async_work(env, nullptr, name, ExecuteSubtitle, CompleteSubtitle, work.get(), &work->work) == napi_ok &&
-        napi_queue_async_work(env, work->work) == napi_ok;
+    const bool created = prepared &&
+        napi_create_async_work(env, nullptr, name, ExecuteSubtitle, CompleteSubtitle, work.get(), &work->work) == napi_ok;
+    const bool queued = created && napi_queue_async_work(env, work->work) == napi_ok;
     if (!queued) {
         napi_value empty = nullptr;
         (void)napi_get_undefined(env, &empty);
