@@ -16,10 +16,7 @@
     ├── validate.py                        编排器（加载规则、过滤文件、聚合结果）
     └── rules/                             规则目录（每个文件一条独立规则）
         ├── compile_check.py               R1: 拼写/编译/IDE 爆红检查（占位）
-        ├── format_check.py                R2: 格式化与可读性检查
-        ├── dup_prop_check.py              R3: 属性赋值重复检查
-        ├── resource_check.py              R4: 资源未释放检查
-        └── arkts_convention_check.py      R5: ArkTS 代码规范检查
+        └── dup_prop_check.py              R3: 属性赋值重复检查
 ```
 
 ## 工作流程
@@ -45,14 +42,11 @@ oh-cicd entry.py 启动
        ├─ 过滤出代码文件（.ets / .ts）
        │
        ▼
-  逐条执行 rules/ 下的 *_check.py
-       │
-       ├─ compile_check.py        → 占位，返回通过
-       ├─ format_check.py         → 行尾空格 / 超长行 / 混用缩进 / 连续空行 / 末尾换行
-       ├─ dup_prop_check.py       → struct 内装饰器属性同名重复
-       ├─ resource_check.py       → open/close、timer、on/off 配对
-       ├─ arkts_convention_check.py → var / any / console.log / struct 命名
-       │
+   逐条执行 rules/ 下的 *_check.py
+        │
+        ├─ compile_check.py        → 占位，返回通过
+        ├─ dup_prop_check.py       → 组件属性方法重复 + 重复代码块
+        │
        ▼
   聚合结果 → 退出码
        0 = 全部通过
@@ -70,45 +64,50 @@ oh-cicd entry.py 启动
 
 后续实现方向：接入 `hvigorw assembleHap` 编译检查、ArkTS Linter、领域词典拼写检查。
 
-### R2: format_check.py — 格式化与可读性
+### R3: dup_prop_check.py — 属性方法重复 + 重复代码块
 
-| 检查项 | 阈值 |
-|--------|------|
-| 行尾多余空格 | 出现即命中 |
-| 文件末尾缺少换行符 | 出现即命中 |
-| 单行超长 | > 120 字符 |
-| 连续空行 | > 2 行 |
-| 缩进 tab/space 混用 | 同一行缩进同时含 tab 和 space |
+#### 1. UI 组件属性方法重复调用
 
-### R3: dup_prop_check.py — 属性赋值重复
+检查同一组件实例上是否重复调用同名属性方法（如 `.width()` 调用两次）。
 
-检查 ArkTS `struct` 中以下装饰器修饰的属性是否存在同名重复声明：
+```typescript
+// 命中：Text 组件上 .width() 调用了两次
+Text('test')
+  .width('50%')
+  .fontSize(6)
+  .width('80%')
+```
 
-`@State` `@Prop` `@Link` `@Provide` `@Consume` `@ObjectLink` `@StorageLink` `@StorageProp` `@Local` `@Param` `@Once` `@Event` `@Monitor` `@Computed`
+支持的代码模式：
+- 简单链式：`Text('x').width('50%').width('80%')`
+- 多行链式：方法调用分行写
+- 容器组件后置方法：`Column() { ... }.width('100%').width('50%')`
+- 方法内含多行 lambda 体：`.onClick(() => { ... })` 后继续 `.width()` 不误报
 
-### R4: resource_check.py — 资源未释放
+#### 2. 重复代码块
 
-文件级正则配对匹配（非控制流分析）：
+检查同一文件内不同位置是否存在完全相同的代码块（≥5 行）。
 
-| 资源类型 | open 模式 | close 模式 |
-|----------|-----------|------------|
-| 文件句柄 | `fs.open(` / `fs.openSync(` | `fs.close(` / `fs.closeSync(` |
-| setTimeout 定时器 | `setTimeout(` | `clearTimeout(` |
-| setInterval 定时器 | `setInterval(` | `clearInterval(` |
-| 事件订阅 | `.on(` | `.off(` |
+```typescript
+// 命中：两个函数体完全相同
+function foo() {
+  let x = 1;
+  let y = 2;
+  let z = 3;
+  let w = 4;
+  return x + y + z + w;
+}
+function bar() {
+  let x = 1;
+  let y = 2;
+  let z = 3;
+  let w = 4;
+  return x + y + z + w;
+}
+```
 
-仅当 open 出现且 close **完全不存在**时才命中。局限性：无法识别跨函数/回调/条件分支中的释放，存在漏报可能。
-
-### R5: arkts_convention_check.py — ArkTS 代码规范
-
-| 检查项 | 规则 | 豁免 |
-|--------|------|------|
-| `var` 声明 | 应使用 `let`/`const` | 无 |
-| `any` 类型 | ArkTS 不推荐 | 无 |
-| `console.log` | 非测试代码禁止 | 路径含 `/test/` 或 `/ohosTest/` 的文件豁免 |
-| struct 命名 | 必须 PascalCase（首字母大写、不含 `_`） | 无 |
-
-注释行（`//`、`/*`、`*`）跳过检查。
+> 代码块提取采用花括号精确匹配（基于位置掩码），归一化后比较（去除空白行和行首尾空白）。小于 5 行的块不检查。
+> **例外**: 两个函数/方法声明体完全相同、且仅函数名不同 → 不报（视为合理的同名包装）。非函数代码块（如 if/组件块）重复仍会报。
 
 ## 声明配置（prcheck.yaml）
 
@@ -165,9 +164,9 @@ python3 .gitcode/scripts/validate.py file1.ets file2.ts
 # 输出示例
 # [samples-gate-config] 共 2 个变更文件待检查
 # [samples-gate-config] 其中 2 个代码文件需规则检查
-# [samples-gate-config] 加载 5 条规则: arkts_convention_check, compile_check, ...
-# [samples-gate-config] 规则 format_check: 通过
-# - [arkts_convention_check] file.ets:82: 非测试代码中使用 console.log
+# [samples-gate-config] 加载 2 条规则: compile_check, dup_prop_check
+# [samples-gate-config] 规则 compile_check: 通过
+# - [dup_prop_check] file.ets:42: struct Foo 属性 'count' 重复声明（@State 与 @State）
 # [samples-gate-config] 结论: 未通过（1 项命中）
 ```
 
