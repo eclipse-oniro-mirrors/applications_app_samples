@@ -23,6 +23,7 @@ export class SelectionModel {
   private selectionPanel: selectionManager.Panel | undefined;
   private context: SelectionExtensionContext | undefined;
   private listener: (selectionInfo: selectionManager.SelectionInfo) => void;
+  private static instance: SelectionModel | undefined = undefined;
 
   private constructor() {
     this.selectionInfo = undefined;
@@ -35,10 +36,10 @@ export class SelectionModel {
   }
 
   public static getInstance(): SelectionModel {
-    if (globalThis.instance == null) {
-      globalThis.instance = new SelectionModel();
+    if (SelectionModel.instance == null) {
+      SelectionModel.instance = new SelectionModel();
     }
-    return globalThis.instance;
+    return SelectionModel.instance;
   }
 
   public getSelectionInfo(): selectionManager.SelectionInfo | undefined {
