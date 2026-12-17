@@ -296,6 +296,7 @@ void SetConfig01(OH_AVScreenCaptureConfig &config)
 // [End screenCapture_config_buffer]
 
 // [Start screenCapture_config]
+// 在设置完所需要的参数后调用OH_AVScreenCapture_Init()方法将配置项设置到OH_AVScreenCapture中。
 void SetConfig02(OH_AVScreenCaptureConfig &config, OH_RecorderInfo &recorderInfo)
 {
     // 录屏时如果要获取麦克风或者内录，内录参数必填。如果内录和麦克风都设置了，两者参数设置需要一致。
@@ -599,6 +600,41 @@ void SetStrategyForPrivacyMaskMode(OH_AVScreenCapture *capture)
     // [End screenCapture_buffer_strategy_privacyMaskMode]
 }
 
+void SetStrategyForHDRCapture(OH_AVScreenCapture *capture)
+{
+    // [Start screenCapture_buffer_strategy_HDRCapture]
+    // enable值设为true，表示图像以HDR格式输出。enable值设为false，表示图像以SDR格式输出。默认为SDR格式输出。可根据实际需求选择合适取值。
+    bool enable = true;
+    OH_AVScreenCapture_CaptureStrategy* strategy = OH_AVScreenCapture_CreateCaptureStrategy();
+    OH_AVScreenCapture_StrategyForHDRCapture(strategy, enable);
+    OH_AVScreenCapture_SetCaptureStrategy(capture, strategy);
+    OH_AVScreenCapture_ReleaseCaptureStrategy(strategy);
+    // [End screenCapture_buffer_strategy_HDRCapture]
+}
+
+void SetHDRCaptureEncodeFormat(OH_AVFormat *format, bool isSurface)
+{
+    // [Start screenCapture_buffer_strategy_HDRCaptureEncodeFormat]
+    // HDR输出时，编码参数需配置为BT2020色域、HLG传递函数、Main_10编码档次。
+    // 视频YUV值域标志：Buffer模式取值为1；Surface模式取值为0。
+    OH_AVFormat_SetIntValue(format, OH_MD_KEY_RANGE_FLAG, isSurface ? 0 : 1);
+    // 视频色域，设置为BT2020。
+    OH_AVFormat_SetIntValue(format, OH_MD_KEY_COLOR_PRIMARIES, OH_ColorPrimary::COLOR_PRIMARY_BT2020);
+    // 视频传递函数，设置为HLG。
+    OH_AVFormat_SetIntValue(format, OH_MD_KEY_TRANSFER_CHARACTERISTICS,
+        OH_TransferCharacteristic::TRANSFER_CHARACTERISTIC_HLG);
+    // 视频矩阵系数，设置为BT2020_NCL。
+    OH_AVFormat_SetIntValue(format, OH_MD_KEY_MATRIX_COEFFICIENTS,
+        OH_MatrixCoefficient::MATRIX_COEFFICIENT_BT2020_NCL);
+    // 编码档次，设置为Main_10。
+    OH_AVFormat_SetIntValue(format, OH_MD_KEY_PROFILE, OH_HEVCProfile::HEVC_PROFILE_MAIN_10);
+    // Buffer模式下，编码器输入像素格式需设置为RGBA1010102，由编码器内部转换为10bit；Surface模式下，像素格式由Surface决定，无需设置。
+    if (!isSurface) {
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_PIXEL_FORMAT, AV_PIXEL_FORMAT_RGBA1010102);
+    }
+    // [End screenCapture_buffer_strategy_HDRCaptureEncodeFormat]
+}
+
 void SkipPrivacyMode(OH_AVScreenCapture *capture)
 {
     // [Start screenCapture_buffer_skipPrivacyMode]
@@ -739,16 +775,14 @@ static napi_value StartScreenCapture_02(napi_env env, napi_callback_info info)
     recorderInfo.url = const_cast<char *>(fileUrl.c_str());
     recorderInfo.fileFormat = OH_ContainerFormatType::CFT_MPEG_4;
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture fileUrl %{public}s", fileUrl.c_str());
-    // [Start screenCapture_startScreenRecording_for_file_init]
     SetConfig02(config_, recorderInfo);
+    bool isMicrophone = true;
+    OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
     OH_AVSCREEN_CAPTURE_ErrCode result = OH_AVScreenCapture_Init(g_avCapture, config_);
-    // [End screenCapture_startScreenRecording_for_file_init]
     if (result != AV_SCREEN_CAPTURE_ERR_OK) {
         OH_LOG_INFO(LOG_APP,
             "==ScreenCaptureSample== ScreenCapture OH_AVScreenCapture_Init failed %{public}d", result);
     }
-    bool isMicrophone = true;
-    OH_AVScreenCapture_SetMicrophoneEnabled(g_avCapture, isMicrophone);
     OH_LOG_INFO(LOG_APP, "==ScreenCaptureSample== ScreenCapture OH_AVScreenCapture_Init %{public}d", result);
     // [Start screenCapture_startScreenRecording_for_file]
     result = OH_AVScreenCapture_StartScreenRecording(g_avCapture);
