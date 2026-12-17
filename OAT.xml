@@ -2507,6 +2507,17 @@ Note:If the text contains special characters, please escape them according to th
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/screenshots/spc_uec_page.png" desc="auto menu uiextensionability page"/>
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUIAbilityDemo/screenshots/spc_ui_access.png" desc="auto menu uiability access item"/>
 				<filteritem type="filepath" name="code/DocsSample/Security/SecurityPrivacyCenter/MenuUIAbilityDemo/screenshots/spc_ui_page.png" desc="auto menu uiability page"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/AppScope/resources/base/media/background.png" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/AppScope/resources/base/media/foreground.png" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/rawfile/single_file_image.jpg" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/rawfile/single_file_video.mp4" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/main_page.jpg" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/is_single_file.jpg" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/unpacking.jpg" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/save_to_media_library.jpg" desc="Provided by code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample"/>
 			</filefilter>
             <filefilter name="defaultPolicyFilter" desc="License文件头校验策略的过滤条件" >
                 <filteritem type="filename" name="oh-package.json5" desc="OpenHarmony工程编译入口脚本，无需添加License头"/>
@@ -2531,6 +2542,11 @@ Note:If the text contains special characters, please escape them according to th
                 <filteritem type="filepath" name="code/BasicFeature/Connectivity/VPN/lib/VPNFoundation-1.0.0.tgz" desc="二进制文件，无需添加License头"/>
                 <filteritem type="filepath" name="code/UI/ArkTsComponentCollection/ComponentCollection/lib/DragEvent-1.0.0.tgz" desc="二进制文件，无需添加License头"/>
 				<filteritem type="filepath" name="code/UI/TabContentTouchHotZone/casesfeature/tabcontentoverflow/src/main/resources/rawfile/tabcontentoverflow_play_video.MP4" desc="二进制文件，无需添加License头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/rawfile/single_file_video.mp4" desc="二进制文件，无需添加License头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/main_page.jpg" desc="二进制文件，无需添加License头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/is_single_file.jpg" desc="二进制文件，无需添加License头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/unpacking.jpg" desc="二进制文件，无需添加License头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/save_to_media_library.jpg" desc="二进制文件，无需添加License头"/>
                 <filteritem type="filepath" name="code/LanguageBaseClassLibrary/LanguageBaseClassLibrary/lib/ProcessMessage-1.0.0.tgz" desc="二进制文件，无需添加License头"/>
                 <filteritem type="filepath" name="code/Solutions/Media/MultiMedia/lib/CameraPage-1.0.0.tgz" desc="二进制文件，无需添加License头"/>
                 <filteritem type="filepath" name="code/BasicFeature/Notification/CustomCommonEvent/lib/CardEvent-1.0.0.tgz" desc="二进制文件，无需添加License头"/>
@@ -2602,6 +2618,11 @@ Note:If the text contains special characters, please escape them according to th
                 <filteritem type="filepath" name="code/BasicFeature/Connectivity/VPN/lib/VPNFoundation-1.0.0.tgz" desc="二进制文件，无需添加版权头"/>
                 <filteritem type="filepath" name="code/UI/ArkTsComponentCollection/ComponentCollection/lib/DragEvent-1.0.0.tgz" desc="二进制文件，无需添加版权头"/>
 				<filteritem type="filepath" name="code/UI/TabContentTouchHotZone/casesfeature/tabcontentoverflow/src/main/resources/rawfile/tabcontentoverflow_play_video.MP4" desc="二进制文件，无需添加版权头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/entry/src/main/resources/rawfile/single_file_video.mp4" desc="二进制文件，无需添加版权头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/main_page.jpg" desc="二进制文件，无需添加版权头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/is_single_file.jpg" desc="二进制文件，无需添加版权头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/unpacking.jpg" desc="二进制文件，无需添加版权头"/>
+				<filteritem type="filepath" name="code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/assets/images/save_to_media_library.jpg" desc="二进制文件，无需添加版权头"/>
                 <filteritem type="filepath" name="code/LanguageBaseClassLibrary/LanguageBaseClassLibrary/lib/ProcessMessage-1.0.0.tgz" desc="二进制文件，无需添加版权头"/>
                 <filteritem type="filepath" name="code/Solutions/Media/MultiMedia/lib/CameraPage-1.0.0.tgz" desc="二进制文件，无需添加版权头"/>
                 <filteritem type="filepath" name="code/BasicFeature/Notification/CustomCommonEvent/lib/CardEvent-1.0.0.tgz" desc="二进制文件，无需添加版权头"/>
