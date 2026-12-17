@@ -84,6 +84,8 @@ constexpr int32_t K_MAX_TICKS = 1000;
 constexpr int32_t K_SOURCE_SAMPLE = 257;
 constexpr int32_t K_GAIN_DB = 6;
 constexpr int32_t K_GAIN_SAMPLE = 513;
+constexpr int32_t K_GAIN_RUNS = 4;
+constexpr int32_t K_CODECS_PER_PIPELINE = 2;
 constexpr int32_t K_READY_TICKS = 100;
 constexpr int32_t K_MUX_START_TICK = 20;
 constexpr int32_t K_EXPECTED_BYTES = 16;
@@ -128,7 +130,7 @@ void RecordEncoderInput(OH_AVCodec *codec)
     const int32_t bytesPerSample = codec->channels * K_PCM_SAMPLE_BYTES;
     Require(codec->input.attr.size == K_AAC_FRAME_SAMPLES * bytesPerSample, "PCM frame size");
     encodedPts.push_back(codec->input.attr.pts);
-    if (codec->input.attr.size >= 2 && g_sample == 0) {
+    if (codec->input.attr.size >= K_PCM_SAMPLE_BYTES && g_sample == 0) {
         g_sample = static_cast<int16_t>(codec->input.data[1] << K_PCM_SAMPLE_BITS_PER_BYTE | codec->input.data[0]);
     }
     for (int index = 0; index < codec->input.attr.size; index += bytesPerSample) {
@@ -741,6 +743,32 @@ void RunAsyncError(bool encoder)
     g_callbackError = false;
 }
 
+// 未声明的六声道布局必须在配置阶段被拒绝，随后核对全部codec已销毁。
+void RunInvalidLayoutRejected()
+{
+    g_invalidLayout = true;
+    OH_AVDemuxer demuxer;
+    bool failed = false;
+    {
+        TranscodeAudioPipeline pipeline([&failed](const char *, int32_t) {
+            failed = true;
+            return false;
+        });
+        auto source = std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)>(
+            FakeAvFormatCreateAudioFormat(OH_AVCODEC_MIMETYPE_AUDIO_AAC, K_SAMPLE_RATE, K_CHANNELS),
+            FakeAvFormatDestroy);
+        Require(pipeline.Configure(source.get(), &demuxer, 1), "Configure invalid layout pipeline");
+        for (int tick = 0; tick < K_READY_TICKS && !failed; ++tick) {
+            bool advanced = false;
+            pipeline.Pump(nullptr, 1, advanced);
+        }
+        Require(failed, "Invalid layout is rejected");
+    }
+    Require(g_destroyed == K_EXPECTED_DESTROYED + K_GAIN_RUNS * K_CODECS_PER_PIPELINE && g_returned > 0,
+        "Codec cleanup");
+    g_invalidLayout = false;
+}
+
 int main()
 {
     RunSuccess(true);
@@ -766,26 +794,7 @@ int main()
     RunGain(true, K_GAIN_DB, K_GAIN_SAMPLE);
     RunInterrupted(true);
     RunInterrupted(false);
-    g_invalidLayout = true;
-    OH_AVDemuxer demuxer;
-    bool failed = false;
-    {
-        TranscodeAudioPipeline pipeline([&failed](const char *, int32_t) {
-            failed = true;
-            return false;
-        });
-        auto source = std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)>(
-            FakeAvFormatCreateAudioFormat(OH_AVCODEC_MIMETYPE_AUDIO_AAC, K_SAMPLE_RATE, K_CHANNELS),
-            FakeAvFormatDestroy);
-        Require(pipeline.Configure(source.get(), &demuxer, 1), "Configure invalid layout pipeline");
-        for (int tick = 0; tick < K_READY_TICKS && !failed; ++tick) {
-            bool advanced = false;
-            pipeline.Pump(nullptr, 1, advanced);
-        }
-        Require(failed, "Invalid layout is rejected");
-    }
-    Require(g_destroyed == K_EXPECTED_DESTROYED + 4 * 2 && g_returned > 0, "Codec cleanup");
-    g_invalidLayout = false;
+    RunInvalidLayoutRejected();
     RunSuccess(true, 0, true);
     RunSuccess(false, K_FIRST_PTS, true);
     RunInterrupted(true, true);

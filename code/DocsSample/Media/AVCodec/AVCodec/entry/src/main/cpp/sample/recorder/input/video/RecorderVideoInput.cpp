@@ -382,12 +382,12 @@ void Recorder::StoreVideoSnapshot(OH_AVBuffer *buffer)
         AVCODEC_SAMPLE_LOGW("Skip recording snapshot: encoder input does not hold a full NV12 frame");
         return;
     }
-    snapshotFrame_.assign(yBytes + yBytes / 2, 0);
+    snapshotFrame_.assign(yBytes + yBytes / RecorderFrames::CHROMA_SUBSAMPLING, 0);
     const uint8_t *uvPlane = frame + static_cast<size_t>(stride) * sliceHeight;
     for (int32_t row = 0; row < height; ++row) {
         std::copy_n(frame + static_cast<size_t>(row) * stride, width, snapshotFrame_.data() + row * width);
     }
-    for (int32_t row = 0; row < height / 2; ++row) {
+    for (int32_t row = 0; row < height / RecorderFrames::CHROMA_SUBSAMPLING; ++row) {
         std::copy_n(uvPlane + static_cast<size_t>(row) * stride, width,
             snapshotFrame_.data() + yBytes + static_cast<size_t>(row) * width);
     }

@@ -128,6 +128,14 @@ OH_AVFormat g_inputFormat;
 OH_ImageNative g_cameraImage;
 OH_AVBuffer g_audioBuffer;
 constexpr int32_t AUDIO_EOS_SAMPLE_BYTES = 16;
+constexpr int32_t SNAPSHOT_CHROMA_SUBSAMPLING = 2;
+constexpr int32_t SNAPSHOT_LUMA_RANGE = 251;
+constexpr int32_t SNAPSHOT_CHROMA_BASE = 200;
+constexpr int32_t SNAPSHOT_CHROMA_RANGE = 50;
+constexpr int32_t SNAPSHOT_REQUEST_SETTLE_MS = 100;
+constexpr int32_t SNAPSHOT_TIMEOUT_MS = 3000;
+constexpr int32_t SNAPSHOT_FEED_INTERVAL_MS = 20;
+constexpr int32_t SNAPSHOT_FEED_ATTEMPTS = 50;
 constexpr int64_t AUDIO_EOS_PTS_US = 20'000;
 bool g_audioEosHasSample = false;
 int32_t g_audioEosWrites = 0;
@@ -223,13 +231,13 @@ void TestVideoSnapshot(bool synchronous, bool withFrame)
     g_snapshotWidth = 0;
     g_snapshotHeight = 0;
     const size_t yBytes = static_cast<size_t>(INPUT_WIDTH) * INPUT_HEIGHT;
-    g_inputPixels.assign(yBytes + yBytes / 2, 0);
+    g_inputPixels.assign(yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING, 0);
     for (int32_t row = 0; row < INPUT_HEIGHT; ++row) {
-        std::fill_n(g_inputPixels.begin() + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH, row % 251);
+        std::fill_n(g_inputPixels.begin() + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH, row % SNAPSHOT_LUMA_RANGE);
     }
-    for (int32_t row = 0; row < INPUT_HEIGHT / 2; ++row) {
+    for (int32_t row = 0; row < INPUT_HEIGHT / SNAPSHOT_CHROMA_SUBSAMPLING; ++row) {
         std::fill_n(g_inputPixels.begin() + yBytes + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH,
-            static_cast<uint8_t>(200 + row % 50));
+            static_cast<uint8_t>(SNAPSHOT_CHROMA_BASE + row % SNAPSHOT_CHROMA_RANGE));
     }
     Recorder recorder;
     SampleInfo info;
@@ -242,27 +250,29 @@ void TestVideoSnapshot(bool synchronous, bool withFrame)
     std::vector<uint8_t> frame;
     std::atomic<bool> requestDone {false};
     std::thread request([&recorder, &frame, &requestDone]() {
-        g_snapshotResult = recorder.RequestVideoSnapshot(frame, g_snapshotWidth, g_snapshotHeight, 3000);
+        g_snapshotResult = recorder.RequestVideoSnapshot(frame, g_snapshotWidth, g_snapshotHeight, SNAPSHOT_TIMEOUT_MS);
         requestDone = true;
     });
     // 抓拍请求登记前到达的帧不会被取走；替身图像的时间戳不变，第二帧会被丢弃，因此先等请求线程登记。
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    for (int attempt = 0; attempt < 50 && !requestDone; ++attempt) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(SNAPSHOT_REQUEST_SETTLE_MS));
+    for (int attempt = 0; attempt < SNAPSHOT_FEED_ATTEMPTS && !requestDone; ++attempt) {
         {
             std::lock_guard<std::mutex> lock(g_inputMutex);
             g_frameReady = true;
         }
         g_inputCond.notify_all();
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        std::this_thread::sleep_for(std::chrono::milliseconds(SNAPSHOT_FEED_INTERVAL_MS));
     }
     request.join();
 
     Require(g_snapshotResult == withFrame, "Snapshot needs a Buffer input frame");
-    Require(frame.size() == (withFrame ? yBytes + yBytes / 2 : 0), "Snapshot removes stride padding");
+    Require(frame.size() == (withFrame ? yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING : 0),
+        "Snapshot removes stride padding");
     Require(g_snapshotWidth == (withFrame ? INPUT_WIDTH : 0) && g_snapshotHeight == (withFrame ? INPUT_HEIGHT : 0),
         "Snapshot reports the configured size");
     if (withFrame) {
-        Require(frame[0] == 0 && frame[INPUT_WIDTH] == 1 && frame[yBytes] == 200 && frame[yBytes + INPUT_WIDTH] == 201,
+        Require(frame[0] == 0 && frame[INPUT_WIDTH] == 1 && frame[yBytes] == SNAPSHOT_CHROMA_BASE &&
+            frame[yBytes + INPUT_WIDTH] == SNAPSHOT_CHROMA_BASE + 1,
             "Snapshot keeps Y and UV planes");
     }
     Require(recorder.StopStart() == 0 && recorder.StopEnd() == 0, "Stop after snapshot");

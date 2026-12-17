@@ -18,7 +18,6 @@
 #include <array>
 #include <cerrno>
 #include <cmath>
-#include <cstdio>
 #include <cstring>
 #include <fcntl.h>
 #include <unistd.h>
@@ -42,6 +41,8 @@ constexpr int64_t US_PER_SECOND = 1000000;
 constexpr int64_t US_PER_MINUTE = 60 * US_PER_SECOND;
 constexpr int64_t US_PER_HOUR = 60 * US_PER_MINUTE;
 constexpr int32_t MS_PER_SECOND = 1000;
+constexpr size_t TWO_DIGITS = 2;
+constexpr size_t THREE_DIGITS = 3;
 
 struct SubtitleSample {
     int64_t ptsUs = 0;
@@ -81,9 +82,11 @@ int32_t FindSubtitleTrack(OH_AVSource *source, int32_t trackCount)
         const char *mime = nullptr;
         int32_t type = -1;
         if (format == nullptr) { continue; }
-        const bool typed = OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_TRACK_TYPE, &type) && type == MEDIA_TYPE_SUBTITLE;
-        if (typed || OH_AVFormat_GetStringValue(format.get(), OH_MD_KEY_CODEC_MIME, &mime)) {
-            if (typed || IsTextSubtitle(mime)) { return index; }
+        const bool subtitleType = OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_TRACK_TYPE, &type) &&
+            type == MEDIA_TYPE_SUBTITLE;
+        if (subtitleType) { return index; }
+        if (OH_AVFormat_GetStringValue(format.get(), OH_MD_KEY_CODEC_MIME, &mime) && IsTextSubtitle(mime)) {
+            return index;
         }
     }
     return -1;
@@ -123,6 +126,13 @@ bool ReadSubtitleSamples(OH_AVDemuxer *demuxer, int32_t track, bool tx3g, std::v
     return true;
 }
 
+// 转为定宽十进制，不足时在前面补零。
+std::string Digits(int64_t value, size_t width)
+{
+    std::string text = std::to_string(value);
+    return text.size() < width ? std::string(width - text.size(), '0') + text : text;
+}
+
 std::string FormatTime(int64_t ptsUs)
 {
     const int64_t clamped = ptsUs < 0 ? 0 : ptsUs;
@@ -130,11 +140,8 @@ std::string FormatTime(int64_t ptsUs)
     const int64_t minutes = clamped % US_PER_HOUR / US_PER_MINUTE;
     const int64_t seconds = clamped % US_PER_MINUTE / US_PER_SECOND;
     const int64_t millis = clamped % US_PER_SECOND / (US_PER_SECOND / MS_PER_SECOND);
-    char text[32];
-    (void)snprintf(text, sizeof(text), "%02lld:%02lld:%02lld,%03lld",
-        static_cast<long long>(hours), static_cast<long long>(minutes), static_cast<long long>(seconds),
-        static_cast<long long>(millis));
-    return text;
+    return Digits(hours, TWO_DIGITS) + ":" + Digits(minutes, TWO_DIGITS) + ":" + Digits(seconds, TWO_DIGITS) +
+        "," + Digits(millis, THREE_DIGITS);
 }
 
 // 样本本身已是SRT或WebVTT时直接拼接；否则按下一帧的PTS推算每条字幕的结束时间。
@@ -217,9 +224,12 @@ napi_value ExtractEmbeddedSubtitle(napi_env env, napi_callback_info info)
     work->offset = static_cast<int64_t>(values[OFFSET]);
     work->length = static_cast<int64_t>(values[LENGTH]);
     napi_value name = nullptr;
-    if (work->fd < 0 || work->length <= 0 || napi_create_string_utf8(env, "SubtitleTrack", NAPI_AUTO_LENGTH, &name) != napi_ok ||
-        napi_create_async_work(env, nullptr, name, ExecuteSubtitle, CompleteSubtitle, work.get(), &work->work) != napi_ok ||
-        napi_queue_async_work(env, work->work) != napi_ok) {
+    const bool prepared = work->fd >= 0 && work->length > 0 &&
+        napi_create_string_utf8(env, "SubtitleTrack", NAPI_AUTO_LENGTH, &name) == napi_ok;
+    const bool queued = prepared &&
+        napi_create_async_work(env, nullptr, name, ExecuteSubtitle, CompleteSubtitle, work.get(), &work->work) == napi_ok &&
+        napi_queue_async_work(env, work->work) == napi_ok;
+    if (!queued) {
         napi_value empty = nullptr;
         (void)napi_get_undefined(env, &empty);
         (void)napi_resolve_deferred(env, deferred, empty);

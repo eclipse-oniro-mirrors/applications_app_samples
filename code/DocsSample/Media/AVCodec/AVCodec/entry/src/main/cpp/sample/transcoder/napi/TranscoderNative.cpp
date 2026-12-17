@@ -402,12 +402,11 @@ bool ReadTimeRange(napi_env env, napi_value object, TranscodeOptions &options)
         (!options.surface || options.gpu || (options.startTimeMs == 0 && options.endTimeMs == 0));
 }
 
-bool ReadNumericOptions(napi_env env, napi_value object, TranscodeOptions &options, int64_t &inputFd, int64_t &outputFd)
+// 只读取描述符、码流类别和音轨等基础数值；依赖这些数值的组合校验由调用方完成。
+bool ReadNumericFields(napi_env env, napi_value object, TranscodeOptions &options, int64_t &inputFd, int64_t &outputFd,
+    int64_t &category, int64_t &audioMode, int64_t &audioTrack)
 {
-    int64_t category = 0;
-    int64_t audioMode = 0;
-    int64_t audioTrack = 0;
-    if (!ReadNumber(env, object, "inputFd", inputFd) || !ReadNumber(env, object, "outputFd", outputFd) ||
+    return ReadNumber(env, object, "inputFd", inputFd) || !ReadNumber(env, object, "outputFd", outputFd) ||
         !ReadNumber(env, object, "bitrate", options.bitrate) || options.bitrate < MIN_BITRATE ||
         !ReadBool(env, object, "useSurfaceInput", options.surface) ||
         !ReadOptionalBool(env, object, "gpuProcessing", options.gpu) ||
@@ -416,7 +415,15 @@ bool ReadNumericOptions(napi_env env, napi_value object, TranscodeOptions &optio
         !ReadNumber(env, object, "audioMode", audioMode) || audioMode > MAX_AUDIO_MODE ||
         !ReadNumber(env, object, "audioTrack", audioTrack) || !ReadProcessingOptions(env, object, options) ||
         !ReadOverlayOptions(env, object, options) ||
-        !ReadTimeRange(env, object, options)) {
+        !ReadTimeRange(env, object, options);
+}
+
+bool ReadNumericOptions(napi_env env, napi_value object, TranscodeOptions &options, int64_t &inputFd, int64_t &outputFd)
+{
+    int64_t category = 0;
+    int64_t audioMode = 0;
+    int64_t audioTrack = 0;
+    if (!ReadNumericFields(env, object, options, inputFd, outputFd, category, audioMode, audioTrack)) {
         return false;
     }
     options.encoderCategory = static_cast<int32_t>(category);

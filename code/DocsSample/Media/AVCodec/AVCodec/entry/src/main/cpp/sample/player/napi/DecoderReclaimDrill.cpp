@@ -66,11 +66,20 @@ int32_t StartDrillSession(DrillSession &session, int32_t &code)
     session.info.video.frameRate = DRILL_FRAME_RATE;
     session.info.video.pixelFormat = AV_PIXEL_FORMAT_NV12;
     int32_t ret = session.decoder.Create(OH_AVCODEC_MIMETYPE_VIDEO_AVC, VIDEO_HW_DECODER);
-    if (ret != AVCODEC_SAMPLE_ERR_OK) { code = ret; return STAGE_CREATED; }
+    if (ret != AVCODEC_SAMPLE_ERR_OK) {
+        code = ret;
+        return STAGE_CREATED;
+    }
     ret = session.decoder.Config(session.info, &session.context);
-    if (ret != AVCODEC_SAMPLE_ERR_OK) { code = ret; return STAGE_CONFIGURED; }
+    if (ret != AVCODEC_SAMPLE_ERR_OK) {
+        code = ret;
+        return STAGE_CONFIGURED;
+    }
     ret = session.decoder.Start();
-    if (ret != AVCODEC_SAMPLE_ERR_OK) { code = ret; return STAGE_STARTED; }
+    if (ret != AVCODEC_SAMPLE_ERR_OK) {
+        code = ret;
+        return STAGE_STARTED;
+    }
     return 0;
 }
 
@@ -109,7 +118,8 @@ void ExecuteDrill(napi_env, void *data)
 bool SetDrillNumber(napi_env env, napi_value object, const char *key, int64_t number)
 {
     napi_value value = nullptr;
-    return napi_create_int64(env, number, &value) == napi_ok && napi_set_named_property(env, object, key, value) == napi_ok;
+    return napi_create_int64(env, number, &value) == napi_ok &&
+        napi_set_named_property(env, object, key, value) == napi_ok;
 }
 
 void CompleteDrill(napi_env env, napi_status status, void *data)
