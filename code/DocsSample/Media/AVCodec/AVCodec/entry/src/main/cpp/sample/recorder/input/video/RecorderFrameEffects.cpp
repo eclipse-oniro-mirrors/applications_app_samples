@@ -86,7 +86,8 @@ void ConvertRow(const uint8_t *luma, const uint8_t *chroma, int32_t width, uint8
         const int32_t u = chroma[column & ~1] - CHROMA_BIAS;
         const int32_t v = chroma[(column & ~1) + 1] - CHROMA_BIAS;
         rgba[RED_INDEX] = static_cast<uint8_t>(ClampColor((scaled + RED_CHROMA * v) >> COLOR_SHIFT));
-        rgba[GREEN_INDEX] = static_cast<uint8_t>(ClampColor((scaled - GREEN_U_CHROMA * u - GREEN_V_CHROMA * v) >> COLOR_SHIFT));
+        const int32_t green = (scaled - GREEN_U_CHROMA * u - GREEN_V_CHROMA * v) >> COLOR_SHIFT;
+        rgba[GREEN_INDEX] = static_cast<uint8_t>(ClampColor(green));
         rgba[BLUE_INDEX] = static_cast<uint8_t>(ClampColor((scaled + BLUE_CHROMA * u) >> COLOR_SHIFT));
         rgba += RGBA_BYTES;
     }
