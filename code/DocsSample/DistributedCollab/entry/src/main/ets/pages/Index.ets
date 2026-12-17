@@ -37,7 +37,6 @@ const TAG: string = "IndexPage_DemoTest";
 let dmClass: distributedDeviceManager.DeviceManager;
 
 function initDmClass(): void {
-  // 其中createDeviceManager接口为系统API
   try {
     dmClass = distributedDeviceManager.createDeviceManager('com.example.remotephotodemo');
   } catch (err) {
@@ -124,7 +123,7 @@ struct Index {
     let context = this.getUIContext().getHostContext();
     try {
       this.sessionId = abilityConnectionManager.createAbilityConnectionSession('collabTest', context, peerInfo, connectOption);
-      hilog.info(0x0000, 'testTag', 'createSession sessionId is', this.sessionId);
+      hilog.info(0x0000, 'testTag', 'createSession sessionId is %{public}s', `${this.sessionId}`);
       abilityConnectionManager.connect(this.sessionId).then((connectResult) => {
         if (!connectResult.isConnected) {
           hilog.error(0x0000, 'testTag', 'connect failed');
@@ -134,7 +133,7 @@ struct Index {
         hilog.error(0x0000, 'testTag', 'connect failed');
       })
     } catch (error) {
-      hilog.error(0x0000, 'testTag', error);
+      hilog.error(0x0000, 'testTag', 'createSession failed: %{public}s', JSON.stringify(error));
     }
   }
   // [End source_2]
