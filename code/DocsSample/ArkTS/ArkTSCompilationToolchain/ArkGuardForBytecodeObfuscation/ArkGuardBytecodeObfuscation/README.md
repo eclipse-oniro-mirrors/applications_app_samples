@@ -17,10 +17,10 @@ entry/src/main/cpp/
         └── Index.d.ts
 entry/src/main/ets/
 └── bytecodeobfuscation
-    └── BytecodeObfuscation.ets
-    └── BytecodeObfuscation.js
-    └── BytecodeObfuscation.ts
-    └── file1.ts
+    └── BytecodeObfuscationEts.ets
+    └── BytecodeObfuscationJs.js
+    └── BytecodeObfuscationTs.ts
+    └── file1.js
     └── file2.ts
     └── test.json
 └── test1
@@ -34,11 +34,11 @@ entry/
 
 * ArkGuard字节码混淆开启指南
   * 开启混淆开关，源码参考：[build-profile.json5](./entry/build-profile.json5)
-  * 混淆选项配置指导，源码参考：[BytecodeObfuscation.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscation.ts)
+  * 混淆选项配置指导，源码参考：[BytecodeObfuscationTs.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscationTs.ts)
 * ArkGuard字节码混淆原理及功能
-    * 混淆能力局限性，源码参考：[BytecodeObfuscation.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscation.ts)
-    * 混淆选项，源码参考：[BytecodeObfuscation.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscation.ts)
-    * 保留选项，源码参考：[BytecodeObfuscation.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscation.ts)
+    * 混淆能力局限性，源码参考：[BytecodeObfuscationTs.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscationTs.ts)
+    * 混淆选项，源码参考：[BytecodeObfuscationTs.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscationTs.ts)
+    * 保留选项，源码参考：[BytecodeObfuscationTs.ts](./entry/src/main/ets/bytecodeobfuscation/BytecodeObfuscationTs.ts)
 
 ## 依赖
 

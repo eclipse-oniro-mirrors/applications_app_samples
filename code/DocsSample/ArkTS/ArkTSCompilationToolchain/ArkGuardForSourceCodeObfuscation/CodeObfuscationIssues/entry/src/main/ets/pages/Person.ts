@@ -15,8 +15,8 @@
 
 // [Start const_person]
 // 混淆前
-const person = {
+export const person = {
   myAge: 18
 }
-person["myAge"] = 20;
+person['myAge'] = 20;
 // [End const_person]
