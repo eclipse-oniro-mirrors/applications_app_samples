@@ -16,7 +16,7 @@
 // [Start action_sheet_dialog]
 @Entry
 @Component
-export struct showActionSheetExample {
+export struct ShowActionSheetExample {
 
   build() {
     NavDestination() {
