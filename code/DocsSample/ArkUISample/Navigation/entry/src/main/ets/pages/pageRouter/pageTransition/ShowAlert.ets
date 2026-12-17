@@ -27,7 +27,7 @@ struct ShowAlert {
   // [Start page_showAlert2]
   // 定义一个返回按钮的点击事件处理函数
   onBackClick(): void {
-    // 调用this.getUIContext().getRouter().showAlertBeforeBackPage方法，设置返回询问框的信息
+    // 调用this.getUIContext().getRouter().showAlertBeforeBackPage()方法，设置返回询问框的信息
     try {
       this.getUIContext().getRouter().showAlertBeforeBackPage({
         // 请在resources\base\element\string.json文件中配置name为'pageRouter_dialog_context'，value为非空字符串的资源
