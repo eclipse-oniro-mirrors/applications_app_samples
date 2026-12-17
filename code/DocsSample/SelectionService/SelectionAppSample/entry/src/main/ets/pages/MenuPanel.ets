@@ -18,13 +18,11 @@ import { SelectionModel } from '../models/SelectionModel';
 import { selectionManager, PanelInfo, BusinessError, PanelType, SelectionExtensionContext } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Want } from '@kit.AbilityKit';
-
 @Entry
 @Component
 struct MenuPanel {
   @State message: string = 'MenuPanel';
   selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
-
   CreateMainPanel() {
     this.selectionInfo = SelectionModel.getInstance().getSelectionInfo();
     let existingPanel = SelectionModel.getInstance().getSelectionPanel();
@@ -65,7 +63,6 @@ struct MenuPanel {
           hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
           return;
         }
-
         try {
           await panel.show();
           hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
@@ -78,7 +75,6 @@ struct MenuPanel {
         return;
       });
   }
-
   startEntryAbility() {   // 拉起应用
     let wantAbility: Want = {
       bundleName: 'com.selection.selectionapplication',   // 应用的bundleName
@@ -95,7 +91,6 @@ struct MenuPanel {
         })
     }
   }
-
   build() {
     Column() {
       Button('click to show MAIN_PANEL')
