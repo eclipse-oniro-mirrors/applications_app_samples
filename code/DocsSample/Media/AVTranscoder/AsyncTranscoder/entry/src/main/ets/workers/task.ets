@@ -15,7 +15,9 @@
 import { ErrorEvent, MessageEvents, ThreadWorkerGlobalScope, worker } from '@kit.ArkTS';
 import { media } from '@kit.MediaKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+// [Start performingTranscoding]
 import { fileIo } from '@kit.CoreFileKit';
+// [StartExclude performingTranscoding]
 import { SendableObject } from '../util/SendableObject';
 import { common, sendableContextManager } from '@kit.AbilityKit';
 import resourceManager from '@ohos.resourceManager';
@@ -46,7 +48,7 @@ workerPort.onerror = (event: ErrorEvent) => {
   console.info('workerPort onerror err is: ', event.message);
 };
 
-// [Start performingTranscoding]
+// [EndExclude performingTranscoding]
 async function doSome(context: common.Context) {
   console.info(`doSome in`);
   try {
