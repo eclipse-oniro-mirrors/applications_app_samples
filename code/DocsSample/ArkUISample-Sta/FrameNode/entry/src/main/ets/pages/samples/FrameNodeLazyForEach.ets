@@ -64,7 +64,7 @@ class MyNodeAdapter extends NodeAdapter {
   // 刷新数据
   refreshData(): void {
     let items = this.getAllAvailableItems()
-    hilog.info(0x0000, `TEST_TAG ' get All items:' + ${items.length}`, 'isClicked');
+    hilog.info(0x0000, TEST_TAG, `get All items: ${items.length}`);
     this.totalNodeCount -= 1;
     this.reloadAllItems();
   }
@@ -101,7 +101,7 @@ class MyNodeAdapter extends NodeAdapter {
     }
     this.insertItem(from, count); // 通知列表插入对应节点
     this.totalNodeCount += count;
-    hilog.info(0x0000, `TEST_TAG after insert count ${this.totalNodeCount}`, 'insertData');
+    hilog.info(0x0000, TEST_TAG, `after insert count: ${this.totalNodeCount}`);
   }
 
   // 从指定位置删除数据
@@ -109,7 +109,7 @@ class MyNodeAdapter extends NodeAdapter {
     let arr = this.data.splice(from, count);
     this.removeItem(from, count);
     this.totalNodeCount -= arr.length;
-    hilog.info(0x0000, `TEST_TAG after remove count: ${this.totalNodeCount}`, 'removeData');
+    hilog.info(0x0000, TEST_TAG, `after remove count: ${this.totalNodeCount}`);
   }
 
   moveData(from: int, to: int): void {
@@ -119,28 +119,28 @@ class MyNodeAdapter extends NodeAdapter {
   }
 
   onAttachToNode(target: FrameNode): void {
-    hilog.info(0x0000, `TEST_TAG onAttachToNode id: ${target.getUniqueId()}`, 'onAttachToNode');
+    hilog.info(0x0000, TEST_TAG, `onAttachToNode id: ${target.getUniqueId()}`);
     this.hostNode = target;
   }
 
   // 适配器从宿主节点解绑时触发
   onDetachFromNode(): void {
-    hilog.info(0x0000, 'TEST_TAG onDetachFromNode', 'onDetachFromNode');
+    hilog.info(0x0000, TEST_TAG, 'onDetachFromNode');
   }
 
   // 获取指定索引的子节点ID
   onGetChildId(index: int): int {
-    hilog.info(0x0000, `TEST_TAG onGetChildId: ${index}`, 'onGetChildId');
+    hilog.info(0x0000, TEST_TAG, `onGetChildId: ${index}`);
     return index;
   }
 
   onCreateChild(index: int): FrameNode {
-    hilog.info(0x0000, `TEST_TAG + ' onCreateChild:' + ${index}`, 'onCreateChild');
+    hilog.info(0x0000, TEST_TAG, `onCreateChild: ${index}`);
     // 缓存池有可用节点时，优先复用
     if (this.cachePool.length > 0) {
       let cacheNode = this.cachePool.pop();
       if (cacheNode !== undefined) {
-        hilog.info(0x0000, `TEST_TAG onCreateChild reused id: ${cacheNode.getUniqueId()}`, 'getUniqueId');
+        hilog.info(0x0000, TEST_TAG, `onCreateChild reused id: ${cacheNode.getUniqueId()}`);
         let text = cacheNode?.getFirstChild();
         let textNode = text as typeNode.Text;
         textNode?.initialize(this.data[index]).fontSize(20);
@@ -148,7 +148,7 @@ class MyNodeAdapter extends NodeAdapter {
       }
     }
     // 无缓存时创建新节点
-    hilog.info(0x0000, 'TEST_TAG onCreateChild createNew', 'createNew');
+    hilog.info(0x0000, TEST_TAG, 'onCreateChild createNew');
     let itemNode = typeNode.createListItemNode(this.uiContext);
     let textNode = typeNode.createTextNode(this.uiContext);
     textNode.initialize(this.data[index]).fontSize(20);
@@ -157,10 +157,10 @@ class MyNodeAdapter extends NodeAdapter {
   }
 
   onDisposeChild(id: int, node: FrameNode): void {
-    hilog.info(0x0000, `TEST_TAG onDisposeChild: ${id}`, 'onDisposeChild');
+    hilog.info(0x0000, TEST_TAG, `onDisposeChild: ${id}`);
     if (this.cachePool.length < 10) {
       if (!this.cachePool.includes(node)) {
-        hilog.info(0x0000, `TEST_TAG caching node id: ${node.getUniqueId()}`, 'getUniqueId');
+        hilog.info(0x0000, TEST_TAG, `caching node id: ${node.getUniqueId()}`);
         this.cachePool.push(node);
       }
     } else {

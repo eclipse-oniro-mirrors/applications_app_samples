@@ -156,7 +156,7 @@ struct DrawModifierExample {
       end: 2
     });
     this.drawAnimator!.onFrame = (value: number) => {
-      hilog.info(LOG_PRINT_DOMAIN, PREFIX, 'frame value = %{public}', value);
+      hilog.info(LOG_PRINT_DOMAIN, PREFIX, 'frame value = %{public}d', value);
       const tempModifier = self.modifier as MyFullDrawModifier | MyFrontDrawModifier;
       tempModifier.scaleX = Math.abs(value - 1);
       tempModifier.scaleY = Math.abs(value - 1);
@@ -167,7 +167,7 @@ struct DrawModifierExample {
   build(): void {
     Column() {
       Row() {
-        // $r('app.string.Modifier')需要替换为开发者所需的资源文件
+        // $r('app.string.app_name')需要替换为开发者所需的资源文件
         Text($r('app.string.app_name'))
           .width(100)
           .height(100)
