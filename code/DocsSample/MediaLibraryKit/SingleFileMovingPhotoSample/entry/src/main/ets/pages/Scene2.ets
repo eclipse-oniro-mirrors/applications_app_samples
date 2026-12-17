@@ -106,16 +106,11 @@ export struct Scene2 {
 }
 // [EndExclude Unpacking_Single_File_Moving_Photo_Sample]
 
-/**
- * Verify that unpackingSingleFileMovingPhoto returns the generated image and video
- * paths, and that wrong inputs report error 23800109 or 23800151.
- */
 function example(context: common.UIAbilityContext, singleFileUri: string): string {
   let result: string = '';
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // Unpacking requires the file to be a single file moving photo.
     let isSingleFile: boolean =
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto(singleFileUri);
     console.info(`isSingleFileMovingPhoto: ${isSingleFile}`);
@@ -126,7 +121,7 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
       return result;
     }
 
-    // Case 1: Split a single file moving photo into an image and a video.
+    // 场景将单文件动态照片拆分为图片和视频。
     let output: string[] = photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
       singleFileUri, paths.imageFolderUri, paths.videoFolderUri);
     console.info(`unpackingSingleFileMovingPhoto result: ${JSON.stringify(output)}`);
@@ -137,7 +132,7 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
       result += `  video: ${SingleFileTestUtil.describeFile(output[1])}\n`;
     }
 
-    // Case 2: A common jpeg is not a single file moving photo, error 23800109 is expected.
+    // 普通 jpeg 不是单文件动态照片，预期错误码 23800109。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
         paths.imageUri, paths.imageFolderUri, paths.videoFolderUri);
@@ -147,7 +142,7 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
         'expect code 23800109\n';
     }
 
-    // Case 3: An empty uri triggers error 23800151.
+    // 空 uri 会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
         '', paths.imageFolderUri, paths.videoFolderUri);

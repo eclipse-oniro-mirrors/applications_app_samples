@@ -112,10 +112,6 @@ export struct Scene5 {
 }
 // [EndExclude Save_Single_File_Moving_Photo_Sample]
 
-/**
- * Create an image asset from a sandbox single file moving photo fileUri, add the
- * private moving photo resource, and submit the request with applyChanges.
- */
 async function example(context: common.UIAbilityContext, singleFileUri: string): Promise<string> {
   try {
     let phAccessHelper: photoAccessHelper.PhotoAccessHelper =
@@ -126,7 +122,6 @@ async function example(context: common.UIAbilityContext, singleFileUri: string):
           title: 'single_file_moving_photo'
         });
 
-    // The fileUri must point to an application file in the sandbox.
     assetChangeRequest.addResource(photoAccessHelper.ResourceType.PRIVATE_MOVING_PHOTO_RESOURCE,
       singleFileUri);
 
