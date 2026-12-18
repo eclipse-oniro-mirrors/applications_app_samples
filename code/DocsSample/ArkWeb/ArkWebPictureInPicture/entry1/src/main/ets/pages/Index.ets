@@ -32,7 +32,7 @@ struct ShortWebPage {
         .visibility(this.isVisible ? Visibility.Visible :
           Visibility.None) // 当isVisible标志位为true的时候，组件状态为可见，否则组件状态为不可见，不参与布局、不进行占位
       Web({
-        src: $rawfile('FullScreen.html'), // 示例网址
+        src: $rawfile('FullScreen.html'), // 示例本地资源文件
         controller: this.controller
       })
         .onFullScreenEnter((event) => {
