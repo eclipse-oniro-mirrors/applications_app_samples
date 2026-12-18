@@ -20,14 +20,14 @@ import { webview } from '@kit.ArkWeb';
 @Component
 struct ShortWebPage {
   controller: webview.WebviewController = new webview.WebviewController();
-  CONSTANT_HEIGHT = 100;
+  @State marginTop: number = 100;
   @State isVisible: boolean = true; // 自定义标志位isVisible，来控制是否需要显示组件
 
   build() {
     Column() {
       Text('TextTextTextText')
         .width('100%')
-        .height(this.CONSTANT_HEIGHT)
+        .height(this.marginTop)
         .backgroundColor('#e1dede')
         .visibility(this.isVisible ? Visibility.Visible :
           Visibility.None) // 当isVisible标志位为true的时候，组件状态为可见，否则组件状态为不可见，不参与布局、不进行占位
