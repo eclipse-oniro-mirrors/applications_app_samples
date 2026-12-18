@@ -21,8 +21,6 @@
 ### 工程目录
 ```
 entry/src/main/ets/
-|---common
-|   |---Utils.ets                           // 自己封装获取uiContext的工具类
 |---entryability
 |   |---EntryAbility.ets                    // 在启动流程中通过resolveUIContext获取UIContext
 |---pages
