@@ -50,6 +50,12 @@ async function setAudioSessionBehavior() {
   return '设置音频会话行为和激活音频会话完成';
 }
 
+async function setSystemFade() {
+  let result = testNapi.SetSystemFade();
+  console.info('set system fade result: ' + result);
+  return '设置音频淡入淡出效果和激活音频会话完成';
+}
+
 async function setAudioSessionCapturerMuteHint(): Promise<string> {
   let result: string = testNapi.SetAudioSessionCapturerMuteHint();
   console.info('set audio session capturer mute hint result: ' + result);
@@ -167,6 +173,30 @@ struct Index {
             } catch (err) {
               const timestamp = new Date().toLocaleTimeString();
               this.runningResult = '激活失败';
+              this.logMessages = `[${timestamp}] 错误: ${err}`;
+            };
+          })
+        }
+        .width('100%')
+        .height(50)
+        .justifyContent(FlexAlign.Center)
+        .margin({ bottom: 12 })
+
+        Row() {
+          Button() {
+            Text('设置系统淡入淡出效果+激活焦点').fontSize(10).fontColor(Color.White).fontSize(18)
+          }
+          .width('80%')
+          .height(40)
+          .onClick(async () => {
+            try {
+              let result = await setSystemFade();
+              const timestamp = new Date().toLocaleTimeString();
+              this.runningResult = '设置成功';
+              this.logMessages = `[${timestamp}] ${result}`;
+            } catch (err) {
+              const timestamp = new Date().toLocaleTimeString();
+              this.runningResult = '设置失败';
               this.logMessages = `[${timestamp}] 错误: ${err}`;
             };
           })
