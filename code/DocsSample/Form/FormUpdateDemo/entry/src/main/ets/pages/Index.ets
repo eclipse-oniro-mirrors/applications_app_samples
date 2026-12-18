@@ -69,8 +69,7 @@ struct Index {
                 hilog.info(DOMAIN_NUMBER, TAG, 'EntryFormAbility requestForm success.');
               }).catch((error: BusinessError) => {
                 hilog.error(DOMAIN_NUMBER, TAG,
-                  `EntryFormAbility requestForm fail, code: ${error?.code}, message: ${error?.message}`);
-                hilog.error(DOMAIN_NUMBER, TAG, `EntryFormAbility requestForm fail, code: ${this.formId}`);
+                  `EntryFormAbility requestForm fail, code: ${error?.code}, message: ${error?.message}, formId: ${this.formId}`);
               })
             }
           })
