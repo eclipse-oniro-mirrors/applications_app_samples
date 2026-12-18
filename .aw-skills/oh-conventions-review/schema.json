@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "skills": "oh-conventions-review",
+  "findings": [
+    {
+      "severity": "blocker | major | minor | nit",
+      "file_path": "相对于仓库根目录的文件路径",
+      "line_number": 0,
+      "title": "问题一句话摘要",
+      "message": "具体问题描述，含实测值与违规事实",
+      "suggestion": "修复建议，含代码示例",
+      "rationale": "规则编号（如 G.FMT.02）+ CWE 编号 + 判定理由"
+    }
+  ]
+}
