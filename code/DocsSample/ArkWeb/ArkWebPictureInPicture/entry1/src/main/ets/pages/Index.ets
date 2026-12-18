@@ -32,7 +32,7 @@ struct ShortWebPage {
         .visibility(this.isVisible ? Visibility.Visible :
           Visibility.None)
       Web({
-        src: $rawfile('FullScreen.html'), // 示例网址
+        src: $rawfile('FullScreen.html'), // 示例本地资源文件
         controller: this.controller
       })
         .onFullScreenEnter((event) => {
