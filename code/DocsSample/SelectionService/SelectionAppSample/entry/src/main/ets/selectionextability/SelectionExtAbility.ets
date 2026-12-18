@@ -19,10 +19,12 @@ import { SelectionModel } from '../models/SelectionModel';
 import { Want } from '@kit.AbilityKit';
 import { rpc } from '@kit.IPCKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+
 class SelectionAbilityStub extends rpc.RemoteObject {
   constructor(des: string) {
     super(des);
   }
+
   onRemoteMessageRequest(
     code: number,
     data: rpc.MessageSequence,
@@ -32,21 +34,35 @@ class SelectionAbilityStub extends rpc.RemoteObject {
     return true;
   }
 }
+
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
+
   onConnect(want: Want): rpc.RemoteObject {
-    SelectionModel.getInstance().setContext(this.context);
-    selectionManager.on('selectionCompleted', async (info: selectionManager.SelectionInfo) => {
-      if (this.panel_ == undefined) {
-        await this.createSelectionPanel();
-      }
-      this.onSelected(info);
-    });
+    try {
+      SelectionModel.getInstance().setContext(this.context);
+      selectionManager.on('selectionCompleted', async (info: selectionManager.SelectionInfo) => {
+        if (this.panel_ == undefined) {
+          await this.createSelectionPanel();
+        }
+        this.onSelected(info);
+      });
+    } catch(error) {
+      hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to onConnect, error: ${JSON.stringify(error)}`);
+    }
     return new SelectionAbilityStub('remote');
   }
+
   onDisconnect(): void {
-    selectionManager.destroyPanel(this.panel_);
+    if (this.panel_) {
+      try {
+        selectionManager.destroyPanel(this.panel_);
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to destroyPanel, error: ${JSON.stringify(error)}`);
+      }
+    }
   }
+
   async createSelectionPanel() {
     let panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
@@ -75,6 +91,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: ${JSON.stringify(error)}`);
     }
   }
+
   async onSelected(info: selectionManager.SelectionInfo) {
     SelectionModel.getInstance().setSelectionInfo(info);
     try {
@@ -95,6 +112,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to move, error: ${JSON.stringify(error)}`);
       return;
     }
+
     try {
       await this.panel_.show()    // 显示弹窗
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Show succeed.');
@@ -104,5 +122,6 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 }
+
 export default SelectionExtAbility;
 // [End SelectionExtAbility]
