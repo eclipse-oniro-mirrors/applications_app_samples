@@ -75,7 +75,6 @@ struct MenuPanel {
               `Failed to setUiContent of main panel, error code: ${error.code}, error message: ${error.message}`);
             return;
           }
-
           try {
             await panel.show();
             hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
