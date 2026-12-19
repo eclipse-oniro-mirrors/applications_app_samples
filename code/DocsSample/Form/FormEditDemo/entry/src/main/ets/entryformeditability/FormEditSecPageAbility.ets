@@ -50,7 +50,7 @@ export default class FormEditSecPageAbility extends FormEditExtensionAbility {
       console.info(TAG, 'loadContent second edit page success');
     } catch (error) {
       console.error(TAG,
-        `FormEditSecPageAbility loadContent error, code: ${(error as BusinessError).code},message: ${(error as
+        `FormEditSecPageAbility loadContent error, code: ${(error as BusinessError).code}, message: ${(error as
           BusinessError)?.message}`);
     }
   }
