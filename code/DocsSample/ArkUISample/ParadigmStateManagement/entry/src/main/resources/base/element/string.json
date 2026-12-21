@@ -225,6 +225,10 @@
       "value": "connect向globalConnect迁移实现--模块2"
     },
     {
+      "name": "persistence_v2_computed",
+      "value": "PersistenceV2：globalConnect配合@Computed使用"
+    },
+    {
       "name": "recoverable_storage",
       "value": "RecoverableStorage：自动恢复UI状态"
     },
