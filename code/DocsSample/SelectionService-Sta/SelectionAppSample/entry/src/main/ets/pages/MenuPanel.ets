@@ -20,6 +20,7 @@ import { PanelInfo, PanelType } from '@ohos.selectionInput.SelectionPanel';
 import selectionManager from '@ohos.selectionInput.selectionManager';
 import SelectionExtensionContext from '@ohos.selectionInput.SelectionExtensionContext';
 import Want from '@ohos.app.ability.Want';
+import { BusinessError } from '@ohos.base';
 import hilog from '@ohos.hilog';
 import {Entry, Text, Column, Component, Button, ClickEvent } from '@ohos.arkui.component';
 import { State } from '@ohos.arkui.stateManagement';
@@ -35,11 +36,16 @@ struct MenuPanel {
     let existingPanel = SelectionModel.getInstance()?.getSelectionPanel();
     if (existingPanel !== undefined) {
       try {
+        if (this.selectionInfo !== undefined) {
+          await existingPanel.moveToGlobalDisplay(
+            (this.selectionInfo as selectionManager.SelectionInfo).startDisplayX + 100,
+            (this.selectionInfo as selectionManager.SelectionInfo).startDisplayY + 100);
+        }
         await existingPanel.show();
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show existing main panel.');
         return;
       } catch (error) {
-        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show existing panel: ${JSON.stringify(error)}`);
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to reuse existing panel: ${JSON.stringify(error)}`);
         SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     }
@@ -85,7 +91,7 @@ struct MenuPanel {
               `Failed to show main panel, error code: ${error.code}, error message: ${error.message}`);
           }
         })
-        .catch((error) => {
+        .catch((error: BusinessError) => {
           hilog.error(0x0000, 'SelectionExtensionAbility',
             `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
         });
