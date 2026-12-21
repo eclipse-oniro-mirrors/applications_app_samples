@@ -122,7 +122,7 @@ struct MenuPanel {
     }
   }
 
-  startEntryAbility(): void {   // 拉起应用
+  private startEntryAbility(): void {   // 拉起应用
     const wantAbility: Want = {
       bundleName: 'com.selection.selectionapplication',   // 应用的bundleName
       abilityName: 'EntryAbility',    // 应用的abilityName
