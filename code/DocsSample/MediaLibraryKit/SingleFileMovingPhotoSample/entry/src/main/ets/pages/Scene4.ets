@@ -105,16 +105,12 @@ export struct Scene4 {
 }
 // [EndExclude Get_Video_Offset_Sample]
 
-/**
- * Verify that getVideoOffset returns the byte offset of the video data, and that
- * wrong inputs report error 23800109 or 23800151.
- */
 function example(context: common.UIAbilityContext, singleFileUri: string): string {
   let result: string = '';
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // Reading the video offset requires the file to be a single file moving photo.
+    // 读取视频偏移量要求该文件是单文件动态照片。
     let isSingleFile: boolean =
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto(singleFileUri);
     console.info(`isSingleFileMovingPhoto: ${isSingleFile}`);
@@ -125,14 +121,14 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
       return result;
     }
 
-    // Case 1: Get the byte offset of the video in a single file moving photo.
+    // 获取单文件动态照片中视频的字节偏移量。
     let offset: number = photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset(singleFileUri);
     console.info(`getVideoOffset: ${offset}`);
     result += `[case 1] getVideoOffset = ${offset} bytes\n`;
     result += `  single file: ${SingleFileTestUtil.describeFile(singleFileUri)}\n`;
     result += `  source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
 
-    // Case 2: A common jpeg has an incorrect file format, error 23800109 is expected.
+    // 普通 jpeg 的文件格式不正确，预期错误码 23800109。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset(paths.imageUri);
       result += '[case 2] common jpeg: no error returned\n';
@@ -141,7 +137,7 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
         'expect code 23800109\n';
     }
 
-    // Case 3: An empty uri triggers error 23800151.
+    // 空 uri 会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset('');
       result += '[case 3] empty uri: no error returned\n';
