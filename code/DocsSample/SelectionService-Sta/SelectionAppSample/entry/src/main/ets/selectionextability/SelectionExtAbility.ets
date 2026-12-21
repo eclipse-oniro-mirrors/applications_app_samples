@@ -57,7 +57,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
-      throw error;
+      throw new Error(`Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
     }
     return new SelectionAbilityStub('remote');
   }

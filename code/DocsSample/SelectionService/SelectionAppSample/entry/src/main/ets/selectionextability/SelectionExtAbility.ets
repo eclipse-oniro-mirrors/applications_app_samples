@@ -53,7 +53,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       selectionManager.on('selectionCompleted', this.selectionCompletedCallback);
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to onConnect, error: ${JSON.stringify(error)}`);
-      throw error;
+      throw new Error(`Failed to onConnect, error: ${JSON.stringify(error)}`);
     }
     return new SelectionAbilityStub('remote');
   }
