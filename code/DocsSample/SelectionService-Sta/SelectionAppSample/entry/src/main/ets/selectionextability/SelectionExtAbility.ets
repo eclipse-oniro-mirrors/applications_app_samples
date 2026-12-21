@@ -132,7 +132,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     if (panelTemp !== undefined) {
       try {
         // 将弹窗移动到用户鼠标划词的起始点
-        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)
+        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY);
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',

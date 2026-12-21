@@ -83,6 +83,13 @@ struct MenuPanel {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
           `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
+        try {
+          selectionManager.destroyPanel(panel);
+        } catch (destroyError) {
+          hilog.error(0x0000, 'SelectionExtensionAbility',
+            `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
+        }
+        SelectionModel.getInstance().setSelectionPanel(undefined);
         return;
       }
       try {
