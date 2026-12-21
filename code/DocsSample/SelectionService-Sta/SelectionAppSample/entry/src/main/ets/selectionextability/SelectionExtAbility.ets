@@ -89,11 +89,17 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen panel hidden');
       }
+      try {
         await panel.setUiContent('pages/MenuPanel')   // 设置菜单面板样式
-      } catch(error) {
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
+      } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
-          `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
+          `Failed to setUiContent of menu panel, error code: ${error.code}, error message: ${error.message}`);
+        this.panel_ = undefined;
       }
+    } catch (error) {
+      hilog.error(0x0000, 'SelectionExtensionAbility',
+          `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
     }
 
   async onSelected(info: selectionManager.SelectionInfo): Promise<void> {

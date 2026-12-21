@@ -86,6 +86,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
+        this.panel_ = undefined;
       }
     } catch(error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: ${JSON.stringify(error)}`);
