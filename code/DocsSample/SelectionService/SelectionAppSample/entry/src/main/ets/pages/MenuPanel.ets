@@ -25,16 +25,22 @@ struct MenuPanel {
   @State message: string = 'MenuPanel';
   selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
 
-  CreateMainPanel() {
+  async CreateMainPanel() {
     this.selectionInfo = SelectionModel.getInstance().getSelectionInfo();
     let existingPanel = SelectionModel.getInstance().getSelectionPanel();
     if (existingPanel !== undefined) {
       try {
-        existingPanel.show();
+        if (this.selectionInfo !== undefined) {
+          await existingPanel.moveToGlobalDisplay(this.selectionInfo.startDisplayX + 100,
+            this.selectionInfo.startDisplayY + 100);
+        }
+        await existingPanel.show();
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to reuse existing main panel.');
+        return;
       } catch (error) {
-        SelectionModel.getInstance().setSelectionPanel(undefined);
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to reuse existing panel: ${JSON.stringify(error)}`);
+        SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
-      return;
     }
     let panelInfo: PanelInfo = {
       panelType: PanelType.MAIN_PANEL,
