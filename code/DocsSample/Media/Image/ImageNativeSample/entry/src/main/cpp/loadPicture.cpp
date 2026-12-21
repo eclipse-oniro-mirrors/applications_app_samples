@@ -162,11 +162,11 @@ napi_value CreatePictureByImageSource(napi_env env, napi_callback_info info)
     }
     
     if (g_thisPicture->errorCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "ImageSourceNative_CreatePicture failed, errCode: %{public}d.",
+        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceNative_CreatePicture failed, errCode: %{public}d.",
                      g_thisPicture->errorCode);
         return GetJsResult(env, g_thisPicture->errorCode);
     } else {
-        OH_LOG_DEBUG(LOG_APP, "ImageSourceNative_CreatePicture success !");
+        OH_LOG_DEBUG(LOG_APP, "OH_ImageSourceNative_CreatePicture success !");
     }
     
     return GetJsResult(env, g_thisPicture->errorCode);
@@ -256,7 +256,7 @@ napi_value PackToFileFromPicture(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "napi_get_cb_info failed!");
         return GetJsResult(env, g_thisPicture->errorCode);
     }
-    uint32_t fd = 0;
+    int32_t fd = 0;
     napi_get_value_uint32(env, args[0], &fd);
 
     if (g_thisPicture->packerOptions == nullptr) {
