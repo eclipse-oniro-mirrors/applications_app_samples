@@ -52,6 +52,16 @@ struct MenuPanel {
     await this.createNewPanel();
   }
 
+  private destroyPanelAndClearRef(panel: selectionManager.Panel): void {
+    try {
+      selectionManager.destroyPanel(panel);
+    } catch (destroyError) {
+      hilog.error(0x0000, 'SelectionExtensionAbility',
+        `Failed to destroyPanel: ${JSON.stringify(destroyError)}`);
+    }
+    SelectionModel.getInstance().setSelectionPanel(undefined);
+  }
+
   async createNewPanel(): Promise<void> {
     const panelInfo: PanelInfo = {
       panelType: PanelType.MAIN_PANEL,
@@ -59,7 +69,7 @@ struct MenuPanel {
       y: 0,
       width: 1500,
       height: 1000
-    }
+    };
     const context = SelectionModel.getInstance().getContext();
     let panel: selectionManager.Panel;
     try {
@@ -78,13 +88,7 @@ struct MenuPanel {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
           `Failed to move main panel: ${JSON.stringify(error)}`);
-        try {
-          selectionManager.destroyPanel(panel);
-        } catch (destroyError) {
-          hilog.error(0x0000, 'SelectionExtensionAbility',
-            `Failed to destroyPanel after move failure: ${JSON.stringify(destroyError)}`);
-        }
-        SelectionModel.getInstance().setSelectionPanel(undefined);
+        this.destroyPanelAndClearRef(panel);
         return;
       }
     }
@@ -102,13 +106,7 @@ struct MenuPanel {
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
-      try {
-        selectionManager.destroyPanel(panel);
-      } catch (destroyError) {
-        hilog.error(0x0000, 'SelectionExtensionAbility',
-          `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
-      }
-      SelectionModel.getInstance().setSelectionPanel(undefined);
+      this.destroyPanelAndClearRef(panel);
       return;
     }
     try {
@@ -117,17 +115,11 @@ struct MenuPanel {
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to show main panel, error: [${JSON.stringify(error)}]`);
-      try {
-        selectionManager.destroyPanel(panel);
-      } catch (destroyError) {
-        hilog.error(0x0000, 'SelectionExtensionAbility',
-          `Failed to destroyPanel after show failure: ${JSON.stringify(destroyError)}`);
-      }
-      SelectionModel.getInstance().setSelectionPanel(undefined);
+      this.destroyPanelAndClearRef(panel);
     }
   }
 
-  startEntryAbility() {   // 拉起应用
+  startEntryAbility(): void {   // 拉起应用
     const wantAbility: Want = {
       bundleName: 'com.selection.selectionapplication',   // 应用的bundleName
       abilityName: 'EntryAbility',    // 应用的abilityName
