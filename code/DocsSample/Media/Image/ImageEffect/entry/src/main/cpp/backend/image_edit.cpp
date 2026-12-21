@@ -151,7 +151,7 @@ napi_value ImageEdit::PixelMapFilterStart(napi_env env, napi_callback_info info)
     // [Start image_effect_pixelmap_native]
     ImageEffect_ErrorCode errorCode = OH_ImageEffect_SetInputPixelmap(imageEffectPtr.get(), pixelmapNativePtr.get());
     CHECK_AND_RETURN_RET_LOG(errorCode == ImageEffect_ErrorCode::EFFECT_SUCCESS, result,
-                             "OH_ImageEffect_SetInputPixelMap fail! errorCode = %{public}d", errorCode);
+                             "OH_ImageEffect_SetInputPixelmap fail! errorCode = %{public}d", errorCode);
 
     // 设置输出的Pixelmap（可选），不调用该接口时会在输入Pixelmap上直接生效滤镜效果。
     errorCode = OH_ImageEffect_SetOutputPixelmap(imageEffectPtr.get(), pixelmapNativePtr.get());
@@ -276,7 +276,7 @@ napi_value ImageEdit::URIFilterStart(napi_env env, napi_callback_info info)
     // 设置输入的URI。
     ImageEffect_ErrorCode errorCode = OH_ImageEffect_SetInputUri(imageEffectPtr.get(), path.c_str());
     CHECK_AND_RETURN_RET_LOG(errorCode == ImageEffect_ErrorCode::EFFECT_SUCCESS, result,
-                             "OH_ImageEffect_SetInputPixelMap fail! errorCode = %{public}d", errorCode);
+                             "OH_ImageEffect_SetInputUri fail! errorCode = %{public}d", errorCode);
 
     // 设置输出的URI（可选），不调用该接口时会在输入URI上直接生效滤镜效果。
     errorCode = OH_ImageEffect_SetOutputUri(imageEffect, path.c_str());
