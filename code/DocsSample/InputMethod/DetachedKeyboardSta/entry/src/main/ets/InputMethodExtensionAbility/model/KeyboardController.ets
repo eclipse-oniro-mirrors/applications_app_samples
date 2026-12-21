@@ -234,7 +234,6 @@ export class InputHandler {
       this.addLog(`startMovingPanel catch error: ${error.code} ${error.message}`);
     }
   }
-  // [End input_case_detached_startMovingPanel]
 
   // 移动键盘位置后刷新热区
   public movePanelByComponentPos(componentX: number, componentY: number): void {
@@ -249,6 +248,7 @@ export class InputHandler {
       this.addLog(`movePanelByComponentPos catch error: ${(err as BusinessError).code} ${(err as BusinessError).message}`);
     });
   }
+  // [End input_case_detached_startMovingPanel]
 
   public hideKeyboardSelf(): void {
     if (this.mKbController !== undefined) {
