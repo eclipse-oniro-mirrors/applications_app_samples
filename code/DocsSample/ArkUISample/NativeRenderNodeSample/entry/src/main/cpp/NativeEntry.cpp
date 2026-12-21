@@ -17,6 +17,7 @@
 #include <arkui/native_node_napi.h>
 #include <ArkUICustomNode.h>
 #include <arkui/native_render.h>
+#include <arkui/native_type_visual.h>
 #include <hilog/log.h>
 #include <js_native_api.h>
 #include <CreateNode.h>
@@ -760,6 +761,73 @@ napi_value RemoveAdopt(napi_env env, napi_callback_info info)
 }
 
 // [End Remove_Adopt_Node]
+
+void AdoptWithPolicyCompensation(ArkUI_NodeHandle parentNode, ArkUI_NodeHandle overlayAnchorNode)
+{
+    // [Start Adopt_With_Policy_Node]
+    ArkUI_Matrix4ScaleOptions *scale = OH_ArkUI_Matrix4ScaleOptions_Create();
+    ArkUI_Matrix4TranslationOptions *translation = OH_ArkUI_Matrix4TranslationOptions_Create();
+
+    ArkUI_Matrix4 *outer = OH_ArkUI_Matrix4_CreateIdentity();
+    OH_ArkUI_Matrix4ScaleOptions_SetX(scale, 2.0f);
+    OH_ArkUI_Matrix4ScaleOptions_SetY(scale, 2.0f);
+    OH_ArkUI_Matrix4_Scale(outer, scale);
+    OH_ArkUI_Matrix4TranslationOptions_SetX(translation, 10.0f);
+    OH_ArkUI_Matrix4TranslationOptions_SetY(translation, 20.0f);
+    OH_ArkUI_Matrix4_Translate(outer, translation);
+
+    ArkUI_Matrix4 *middle = OH_ArkUI_Matrix4_CreateIdentity();
+    OH_ArkUI_Matrix4ScaleOptions_SetX(scale, 0.5f);
+    OH_ArkUI_Matrix4ScaleOptions_SetY(scale, 0.5f);
+    OH_ArkUI_Matrix4_Scale(middle, scale);
+    OH_ArkUI_Matrix4TranslationOptions_SetX(translation, 30.0f);
+    OH_ArkUI_Matrix4TranslationOptions_SetY(translation, 40.0f);
+    OH_ArkUI_Matrix4_Translate(middle, translation);
+
+    ArkUI_Matrix4 *inner = OH_ArkUI_Matrix4_CreateIdentity();
+    OH_ArkUI_Matrix4ScaleOptions_SetX(scale, 1.0f);
+    OH_ArkUI_Matrix4ScaleOptions_SetY(scale, 1.0f);
+    OH_ArkUI_Matrix4_Scale(inner, scale);
+    OH_ArkUI_Matrix4TranslationOptions_SetX(translation, 5.0f);
+    OH_ArkUI_Matrix4TranslationOptions_SetY(translation, 6.0f);
+    OH_ArkUI_Matrix4_Translate(inner, translation);
+
+    // Combine(oriMatrix, anotherMatrix) 按 anotherMatrix * oriMatrix 合并。
+    OH_ArkUI_Matrix4_Combine(inner, middle);
+    OH_ArkUI_Matrix4_Combine(inner, outer);
+
+    ArkUI_PointF compensationOffset = { .x = 45.0f, .y = 66.0f };
+    ArkUI_Matrix4 *compensationTransform = inner;
+
+    int32_t result = OH_ArkUI_NativeModule_AdoptChildWithPolicy(
+        parentNode, overlayAnchorNode,
+        OH_ARKUI_NATIVE_MODULE_ADOPT_POLICY_OVERLAY_POSITION_FOLLOWS_ADOPT_PARENT_CHAIN);
+    if (result == ARKUI_ERROR_CODE_NO_ERROR && compensationTransform != nullptr) {
+        result = OH_ArkUI_NativeModule_SetAdoptedChildOverlayPositionCompensation(
+            overlayAnchorNode, &compensationOffset, compensationTransform);
+    }
+    OH_ArkUI_Matrix4_Dispose(compensationTransform);
+    OH_ArkUI_Matrix4_Dispose(outer);
+    OH_ArkUI_Matrix4_Dispose(middle);
+    OH_ArkUI_Matrix4ScaleOptions_Dispose(scale);
+    OH_ArkUI_Matrix4TranslationOptions_Dispose(translation);
+    // [End Adopt_With_Policy_Node]
+}
+
+napi_value AdoptWithPolicy(napi_env env, napi_callback_info info)
+{
+    size_t argc = 1;
+    napi_value args[1] = {nullptr};
+    napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+    // 获取ArkTS侧节点句柄。
+    int32_t ret = OH_ArkUI_GetNodeHandleFromNapiValue(env, args[0], &nodeHandle_);
+    if (ret != ARKUI_ERROR_CODE_NO_ERROR) {
+        return nullptr;
+    }
+    // 接纳父节点为Custom节点，被接纳节点为ArkTS侧传入的浮层锚点节点，并设置位置补偿。
+    AdoptWithPolicyCompensation(custom_->GetHandle(), nodeHandle_);
+    return nullptr;
+}
 
 napi_value DisposeNodeTree(napi_env env, napi_callback_info info)
 {
