@@ -26,15 +26,15 @@ struct MenuPanel {
   selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
 
   async CreateMainPanel() {
-    this.selectionInfo = SelectionModel.getInstance()?.getSelectionInfo();
-    let existingPanel = SelectionModel.getInstance()?.getSelectionPanel();
+    this.selectionInfo = SelectionModel.getInstance().getSelectionInfo();
+    let existingPanel = SelectionModel.getInstance().getSelectionPanel();
     if (existingPanel !== undefined) {
       try {
         await existingPanel.show();
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show existing main panel.');
         return;
       } catch (error) {
-        hilog.error(0x0000, 'SelectionExtensionAbility', '  Failed to show existing panel: &{JSON.stringify(error)}');
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show existing panel: ${JSON.stringify(error)}`);
         SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     }
@@ -64,7 +64,7 @@ struct MenuPanel {
           await panel.setUiContent('pages/MainPanel');
           hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
         } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
+          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [&{JSON.stringify(error)}]`);
           return;
         }
 

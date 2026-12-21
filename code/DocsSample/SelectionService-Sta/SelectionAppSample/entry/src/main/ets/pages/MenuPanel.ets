@@ -39,7 +39,7 @@ struct MenuPanel {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show existing main panel.');
         return;
       } catch (error) {
-        hilog.error(0x0000, 'SelectionExtensionAbility', '  Failed to show existing panel: &{JSON.stringify(error)}');
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show existing panel: ${JSON.stringify(error)}`);
         SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     }
@@ -85,7 +85,7 @@ struct MenuPanel {
               `Failed to show main panel, error code: ${error.code}, error message: ${error.message}`);
           }
         })
-        .catch((error: BusinessError) => {
+        .catch((error) => {
           hilog.error(0x0000, 'SelectionExtensionAbility',
             `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
         });

@@ -99,7 +99,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       }
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
-          `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
+        `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
     }
 
   async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
