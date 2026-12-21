@@ -68,6 +68,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel has hidden.');
       });
       selectionManager.destroyPanel(panelTemp);
+      this.panel_ = undefined;
+      SelectionModel.getInstance()?.setSelectionPanel(undefined);
     }
   }
 
@@ -96,6 +98,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         hilog.error(0x0000, 'SelectionExtensionAbility',
           `Failed to setUiContent of menu panel, error code: ${error.code}, error message: ${error.message}`);
         this.panel_ = undefined;
+        SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',

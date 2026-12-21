@@ -60,6 +60,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to destroyPanel, error: ${JSON.stringify(error)}`);
       }
+      this.panel_ = undefined;
+      SelectionModel.getInstance().setSelectionPanel(undefined);
     }
   }
 
@@ -87,6 +89,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
         this.panel_ = undefined;
+        SelectionModel.getInstance().setSelectionPanel(undefined);
       }
     } catch(error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: ${JSON.stringify(error)}`);
