@@ -53,6 +53,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
+      throw error;
     }
     return new SelectionAbilityStub('remote');
   }
@@ -73,7 +74,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 
-  async createSelectionPanel() {
+  async createSelectionPanel(): Promise<void> {
     let panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
@@ -82,7 +83,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       height: 300
     }
     try {
-      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);    // 创建菜单面板
+      // 创建菜单面板
+      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
       this.panel_ = panel;
       try {
         panel.onHide(() => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
@@ -110,6 +112,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
     }
+  }
 
   async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance()?.setSelectionInfo(info);
@@ -117,7 +120,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       let content = await selectionManager.getSelectionContent();   // 获取划词内容
       SelectionModel.getInstance()?.setSelectionContent(content);
     } catch (error) {
-      console.error(`Failed to get selection content, error code: ${error.code}, error message: ${error.message}`);
+      hilog.error(0x0000, 'SelectionExtensionAbility',
+        `Failed to get selection content, error code: ${error.code}, error message: ${error.message}`);
       return;
     }
     if (!this.panel_) {
@@ -127,7 +131,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     let panelTemp = this.panel_;
     if (panelTemp !== undefined) {
       try {
-        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)    // 将弹窗移动到用户鼠标划词的起始点
+        // 将弹窗移动到用户鼠标划词的起始点
+        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',

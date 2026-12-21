@@ -15,7 +15,8 @@
 
 // [Start MenuPanel]
 import { SelectionModel } from '../models/SelectionModel';
-import { selectionManager, PanelInfo, BusinessError, PanelType, SelectionExtensionContext } from '@kit.BasicServicesKit';
+import { selectionManager, PanelInfo, BusinessError, PanelType,
+  SelectionExtensionContext } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Want } from '@kit.AbilityKit';
 
@@ -48,6 +49,10 @@ struct MenuPanel {
         SelectionModel.getInstance().setSelectionPanel(undefined);
       }
     }
+    await this.createNewPanel();
+  }
+
+  async createNewPanel(): Promise<void> {
     let panelInfo: PanelInfo = {
       panelType: PanelType.MAIN_PANEL,
       x: 0,
@@ -55,40 +60,42 @@ struct MenuPanel {
       width: 1500,
       height: 1000
     }
-    selectionManager.createPanel(SelectionModel.getInstance().getContext(), panelInfo)
-      .then(async (panel: selectionManager.Panel) => {
-        SelectionModel.getInstance().setSelectionPanel(panel);
-        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to create main panel');
-        if (this.selectionInfo !== undefined) {
-          panel.moveToGlobalDisplay(this.selectionInfo.startDisplayX + 100, this.selectionInfo.startDisplayY + 100);
-        }
-        try {
-          panel.on('destroyed', () => {
-            hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has destroyed');
-            SelectionModel.getInstance().setSelectionPanel(undefined);
-          })
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen window destroy');
-        }
-        try {
-          await panel.setUiContent('pages/MainPanel');
-          hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
-          return;
-        }
-
-        try {
-          await panel.show();
-          hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show main panel, error: [${JSON.stringify(error)}]`);
-        }
-      })
-      .catch((error: BusinessError) => {
-        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: [${JSON.stringify(error)}]`);
+    try {
+      let context = SelectionModel.getInstance().getContext();
+      let panel: selectionManager.Panel = await selectionManager.createPanel(context, panelInfo);
+      SelectionModel.getInstance().setSelectionPanel(panel);
+      hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to create main panel');
+      if (this.selectionInfo !== undefined) {
+        await panel.moveToGlobalDisplay(this.selectionInfo.startDisplayX + 100,
+          this.selectionInfo.startDisplayY + 100);
+      }
+      try {
+        panel.on('destroyed', () => {
+          hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has destroyed');
+          SelectionModel.getInstance().setSelectionPanel(undefined);
+        });
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen window destroy');
+      }
+      try {
+        await panel.setUiContent('pages/MainPanel');
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility',
+          `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
         return;
-      });
+      }
+      try {
+        await panel.show();
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility',
+          `Failed to show main panel, error: [${JSON.stringify(error)}]`);
+      }
+    } catch (error) {
+      hilog.error(0x0000, 'SelectionExtensionAbility',
+        `Failed to createPanel, error: [${JSON.stringify(error)}]`);
+    }
   }
 
   startEntryAbility() {   // 拉起应用
@@ -104,7 +111,7 @@ struct MenuPanel {
         })
         .catch((error: BusinessError) => {
           hilog.error(0x0000, 'SelectionExtensionAbility', `startAbility failed, error: ${JSON.stringify(error)}`);
-        })
+        });
     }
   }
 
