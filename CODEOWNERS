@@ -370,7 +370,7 @@ code/DocsSample/ArkWeb/ArkWebJsInteraction/NdkJsBridge/ @aohui @ghiker @xuefuzha
 code/DocsSample/ArkWeb/ArkWebJsInteraction/NdkJsBridgeEX/ @aohui @ghiker @xuefuzhang
 code/DocsSample/ArkWeb/ArkWebMenu/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/ArkWebPageHeight/ @dzichou @ghiker @sinat_22543221
-code/DocsSample/ArkWeb/ArkWebPictureInPicture/ @ghiker @gzweioh @zhangyao75477
+code/DocsSample/ArkWeb/ArkWebPictureInPicture/ @aiu2333 @gzweioh @zhangyao75477
 code/DocsSample/ArkWeb/ArkWebSchemeHandler/ @aohui @ghiker @xuefuzhang
 code/DocsSample/ArkWeb/LifecycleWebComp/ @ghiker @spruceovo @xingyihang
 code/DocsSample/ArkWeb/ManageWebCompSecPriv/ @aohui @ghiker @xuefuzhang
@@ -389,7 +389,7 @@ code/DocsSample/ArkWeb/ShowWebPageDialog/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/UseFrontendJSApp/ @aohui @ghiker @xuefuzhang
 code/DocsSample/ArkWeb/UseOfflineWebComp/ @ghiker @lollipopolive @qianlf
 code/DocsSample/ArkWeb/UseSameLayerRender/ @dzichou @ghiker @zhanghaozhi1
-code/DocsSample/ArkWeb/UsingWebMultimedia/ @ghiker @gzweioh @qq_42700029 @zhangyao75477
+code/DocsSample/ArkWeb/UsingWebMultimedia/ @aiu2333 @gzweioh @zhangyao75477
 code/DocsSample/ArkWeb/WebDragInteraction/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/WebFocusManagement/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/WebGestureInteraction/ @ghiker @runlei @shulssins
