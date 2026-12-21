@@ -38,7 +38,7 @@ struct MenuPanel {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to reuse existing main panel.');
         return;
       } catch (error) {
-        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show existing panel: ${JSON.stringify(error)}`);
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to reuse existing panel: ${JSON.stringify(error)}`);
         SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     }
