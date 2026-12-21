@@ -33,9 +33,9 @@ import {
   State
 } from '@kit.ArkUI';
 
-const TAG = '[Sample_SupportingAgingFriendly]';
+const TAG = '[Sample_OnWillDismiss]';
 const DOMAIN: int = 0xF811;
-const BUNDLE = 'SupportingAgingFriendly_';
+const BUNDLE = 'OnWillDismiss_';
 
 @Entry
 @Component
