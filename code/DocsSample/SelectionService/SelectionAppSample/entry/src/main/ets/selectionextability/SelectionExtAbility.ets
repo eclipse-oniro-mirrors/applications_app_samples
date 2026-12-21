@@ -66,7 +66,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 
-  async createSelectionPanel() {
+  async createSelectionPanel(): Promise<void> {
     let panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
@@ -75,7 +75,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       height: 300
     }
     try {
-      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);    // 创建菜单面板
+      // 创建菜单面板
+      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
       this.panel_ = panel;
       try {
         panel.on('hidden', () => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
@@ -103,7 +104,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 
-  async onSelected(info: selectionManager.SelectionInfo) {
+  async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance().setSelectionInfo(info);
     try {
       let content = await selectionManager.getSelectionContent();   // 获取划词内容
@@ -117,7 +118,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       return;
     }
     try {
-      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)    // 将弹窗移动到用户鼠标划词的起始点
+      // 将弹窗移动到用户鼠标划词的起始点
+      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to move, error: ${JSON.stringify(error)}`);
