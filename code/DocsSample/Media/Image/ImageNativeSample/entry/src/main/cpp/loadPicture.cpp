@@ -23,7 +23,9 @@
 // [Start define_const]
 #define AUTO 0
 #define SDR 1
+// [Start define_max_size]
 const int MAX_SIZE = 1024;
+// [End define_max_size]
 const int MAX_FORMAT_LENGTH = 20;
 // [End define_const]
 #include <imageKits.h>
