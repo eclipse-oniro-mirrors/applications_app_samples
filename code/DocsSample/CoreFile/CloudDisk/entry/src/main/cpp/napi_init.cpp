@@ -1293,7 +1293,8 @@ static napi_value IsPlaceholderFile(napi_env env, napi_callback_info info)
 // ============================================================================
 // 16. updatePlaceholder(syncPath, relativePath, atimeMs, mtimeMs, logicalSize,
 //                       customInfo?): number
-//     更新占位符文件的元数据（时间戳、逻辑大小）
+//     更新占位符文件的元数据（时间戳、逻辑大小）；更新会清空本地已水合数据，
+//     若已水合数据中存在未上传的本地修改将丢失，调用前应确认本地修改已上传
 //     OH_CloudDisk_UpdatePlaceholder(const CloudDisk_SyncFolderPath syncFolderPath,
 //         const CloudDisk_PathInfo relativePathInfo,
 //         const OH_CloudDisk_PlaceholderInfo placeholderInfo,
@@ -1346,7 +1347,7 @@ static napi_value UpdatePlaceholder(napi_env env, napi_callback_info info)
          "customInfoLen: %{public}zu.",
          syncPath, relativePath, customInfoPtr ? customInfoPtr->dataLength : 0);
     // [EndExclude update_placeholder]
-    // 更新占位符文件元数据（customInfo为NULL时保留原有自定义信息，非NULL时更新）
+    // 更新占位符文件元数据（customInfo为NULL时保留原有自定义信息，非NULL时更新；会清空本地已水合数据）
     auto ret = OH_CloudDisk_UpdatePlaceholder(syncFolderPath, relativePathInfo, placeholderInfo, customInfoPtr);
     if (ret != CLOUD_DISK_OK) {
         LOGE("OH_CloudDisk_UpdatePlaceholder failed, errorCode: %{public}d.", ret);
@@ -1366,7 +1367,8 @@ static napi_value UpdatePlaceholder(napi_env env, napi_callback_info info)
 
 // ============================================================================
 // 17. convertPlaceholderToFile(syncPath, relativePath): number
-//     将占位符文件转换为普通文件（本地已有完整内容，不再需要水合）
+//     将占位符文件转换为0字节普通文件（转换后原占位符内容将被丢弃，
+//     若存在未上传的本地修改将丢失，调用前应确认本地修改已上传）
 //     OH_CloudDisk_ConvertPlaceholderToFile(const CloudDisk_SyncFolderPath syncFolderPath,
 //         const CloudDisk_PathInfo relativePathInfo)
 // ============================================================================
