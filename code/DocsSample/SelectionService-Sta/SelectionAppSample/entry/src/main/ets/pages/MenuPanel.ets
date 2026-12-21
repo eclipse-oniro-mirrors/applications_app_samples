@@ -33,7 +33,7 @@ struct MenuPanel {
 
   async createMainPanel(): Promise<void> {
     this.selectionInfo = SelectionModel.getInstance()?.getSelectionInfo();
-    let existingPanel = SelectionModel.getInstance()?.getSelectionPanel();
+    const existingPanel = SelectionModel.getInstance()?.getSelectionPanel();
     if (existingPanel !== undefined) {
       try {
         if (this.selectionInfo !== undefined) {
@@ -59,17 +59,17 @@ struct MenuPanel {
   }
 
   async createNewPanel(): Promise<void> {
-    let panelInfo: PanelInfo = {
+    const panelInfo: PanelInfo = {
       panelType: PanelType.MAIN_PANEL,
       x: 0,
       y: 0,
       width: 1500,
       height: 1000
     }
-    let contextTemp: SelectionExtensionContext | undefined = SelectionModel.getInstance()?.getContext();
+    const contextTemp: SelectionExtensionContext | undefined = SelectionModel.getInstance()?.getContext();
     if (contextTemp !== undefined) {
       try {
-        let panel: selectionManager.Panel = await selectionManager.createPanel(contextTemp, panelInfo);
+        const panel: selectionManager.Panel = await selectionManager.createPanel(contextTemp, panelInfo);
         SelectionModel.getInstance()?.setSelectionPanel(panel);
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to create main panel');
         if (this.selectionInfo !== undefined) {
@@ -115,11 +115,11 @@ struct MenuPanel {
   }
 
   startEntryAbility() {   // 拉起应用
-    let wantAbility: Want = {
+    const wantAbility: Want = {
       bundleName: 'com.selection.selectionapplication',   // 应用的bundleName
       abilityName: 'EntryAbility',    // 应用的abilityName
     };
-    let context: SelectionExtensionContext | undefined = SelectionModel.getInstance()?.getContext();
+    const context: SelectionExtensionContext | undefined = SelectionModel.getInstance()?.getContext();
     if (context !== undefined) {
       context.startAbility(wantAbility)
         .then(() => {
