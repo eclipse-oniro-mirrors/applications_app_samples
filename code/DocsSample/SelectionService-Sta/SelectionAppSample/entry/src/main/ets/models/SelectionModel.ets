@@ -34,7 +34,7 @@ export class SelectionModel {
   }
 
   public static getInstance(): SelectionModel | undefined {
-    if (SelectionModel.instance == undefined) {
+    if (SelectionModel.instance === undefined) {
       SelectionModel.instance = new SelectionModel();
     }
     return SelectionModel.instance;

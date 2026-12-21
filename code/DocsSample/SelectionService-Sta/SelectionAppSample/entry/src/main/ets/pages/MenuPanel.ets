@@ -31,7 +31,7 @@ struct MenuPanel {
   @State message: string = 'MenuPanel';
   selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
 
-  async CreateMainPanel() {
+  async createMainPanel() {
     this.selectionInfo = SelectionModel.getInstance()?.getSelectionInfo();
     let existingPanel = SelectionModel.getInstance()?.getSelectionPanel();
     if (existingPanel !== undefined) {
@@ -116,7 +116,7 @@ struct MenuPanel {
     Column() {
       Button('click to show MAIN_PANEL')
         .onClick(() => {
-          this.CreateMainPanel();
+          this.createMainPanel();
         })
       Button('start EntryAbility')
         .onClick(() => {
