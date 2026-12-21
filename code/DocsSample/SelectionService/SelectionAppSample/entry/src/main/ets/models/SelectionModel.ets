@@ -46,7 +46,7 @@ export class SelectionModel {
     return this.selectionInfo;
   }
 
-  public setSelectionInfo(selectionInfo: selectionManager.SelectionInfo) {
+  public setSelectionInfo(selectionInfo: selectionManager.SelectionInfo): void {
     this.selectionInfo = selectionInfo;
   }
 
@@ -54,7 +54,7 @@ export class SelectionModel {
     return this.selectionContent;
   }
 
-  public setSelectionContent(selectionContent: string) {
+  public setSelectionContent(selectionContent: string): void {
     this.selectionContent = selectionContent;
   }
 
@@ -62,7 +62,7 @@ export class SelectionModel {
     return this.selectionPanel;
   }
 
-  public setSelectionPanel(selectionPanel: selectionManager.Panel | undefined) {
+  public setSelectionPanel(selectionPanel: selectionManager.Panel | undefined): void {
     this.selectionPanel = selectionPanel;
   }
 
@@ -70,11 +70,11 @@ export class SelectionModel {
     return this.context;
   }
 
-  public setContext(context: SelectionExtensionContext) {
+  public setContext(context: SelectionExtensionContext): void {
     this.context = context;
   }
 
-  public registerListener(listener: (selectionInfo: selectionManager.SelectionInfo) => void) {
+  public registerListener(listener: (selectionInfo: selectionManager.SelectionInfo) => void): void {
     this.listener = listener;
   }
 }
