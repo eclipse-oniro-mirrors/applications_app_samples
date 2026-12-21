@@ -230,29 +230,6 @@ export class InputHandler {
     }
   }
 
-  // 移动键盘位置；onComplete 用于拖动场景串行化：上一次 moveTo 完成后回调，再发下一次
-  public movePanel(componentX: number, componentY: number,
-    onComplete?: (x: number, y: number, success: boolean) => void): void {
-    if (this.mPanel === undefined) {
-      this.addLog('movePanelByComponentPos panel is undefined');
-      if (onComplete !== undefined) {
-        onComplete(componentX, componentY, false);
-      }
-      return;
-    }
-    this.mPanel.moveTo(componentX, componentY).then(() => {
-      if (onComplete !== undefined) {
-        onComplete(componentX, componentY, true);
-      }
-    }).catch((err: BusinessError) => {
-      this.addLog(`movePanelByComponentPos catch error: ${err.code} ${err.message}`);
-      if (onComplete !== undefined) {
-        onComplete(componentX, componentY, false);
-      }
-    });
-  }
-  // [End input_case_detached_startMovingPanel]
-
   // 移动键盘位置后刷新热区
   public movePanelByComponentPos(componentX: number, componentY: number): void {
     if (this.mPanel === undefined) {
@@ -266,6 +243,7 @@ export class InputHandler {
       this.addLog(`movePanelByComponentPos catch error: ${err.code} ${err.message}`);
     });
   }
+  // [End input_case_detached_startMovingPanel]
 
   public hideKeyboardSelf(): void {
     if (this.mKbController !== undefined) {
