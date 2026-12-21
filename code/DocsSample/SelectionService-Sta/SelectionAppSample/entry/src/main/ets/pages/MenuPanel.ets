@@ -143,9 +143,7 @@ struct MenuPanel {
     Column() {
       Button('click to show MAIN_PANEL')
         .onClick(() => {
-          this.createMainPanel().catch((error: BusinessError) => {
-            hilog.error(0x0000, 'SelectionExtensionAbility', `createMainPanel failed: ${JSON.stringify(error)}`);
-          });
+          this.createMainPanel();
         })
       Button('start EntryAbility')
         .onClick(() => {

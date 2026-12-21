@@ -109,7 +109,6 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     try {
       // 创建菜单面板
       const panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
-      this.panel_ = panel;
       try {
         panel.onHide(() => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
           hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has hidden.');
@@ -119,6 +118,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       }
       try {
         await panel.setUiContent('pages/MenuPanel');   // 设置菜单面板样式
+        this.panel_ = panel;
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
@@ -129,8 +129,6 @@ class SelectionExtAbility extends SelectionExtensionAbility {
           hilog.error(0x0000, 'SelectionExtensionAbility',
             `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
         }
-        this.panel_ = undefined;
-        SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
