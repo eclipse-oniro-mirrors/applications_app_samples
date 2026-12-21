@@ -119,7 +119,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
     try {
       // 将弹窗移动到用户鼠标划词的起始点
-      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)
+      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY);
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to move, error: ${JSON.stringify(error)}`);
