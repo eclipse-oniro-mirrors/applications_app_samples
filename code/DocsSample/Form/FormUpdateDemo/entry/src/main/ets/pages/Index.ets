@@ -53,10 +53,13 @@ struct Index {
           })
           .onError((error) => {
             hilog.error(DOMAIN_NUMBER, TAG, `onError: code: ${error?.errcode}, message: ${error?.msg}`)
-          }) // [StartExclude FormUpdate_page]
-        Text(`formId:${this.formId}`).fontSize(25).margin(10) // [EndExclude FormUpdate_page]
+          })
+        // [StartExclude FormUpdate_page]
+        Text(`formId:${this.formId}`).fontSize(25).margin(10)
+        // [EndExclude FormUpdate_page]
         Button($r('app.string.button_update')).onClick(() => {
-          hilog.info(DOMAIN_NUMBER, TAG, `click to check requestForm, formId: ${this.formId}`); // formId需要为实际需要刷新的卡片ID
+          hilog.info(DOMAIN_NUMBER, TAG, `click to check requestForm, formId: ${this.formId}`);
+          // formId需要为实际需要刷新的卡片ID
           if (this.formId != null) {
             formHost.requestForm(this.formId).then(() => {
               hilog.info(DOMAIN_NUMBER, TAG, 'EntryFormAbility requestForm success.');
