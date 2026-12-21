@@ -48,9 +48,9 @@ struct MenuPanel {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to reuse existing panel: ${JSON.stringify(error)}`);
         try {
           selectionManager.destroyPanel(existingPanel);
-        } catch (error) {
+        } catch (destroyError) {
           hilog.error(0x0000, 'SelectionExtensionAbility',
-            `Failed to destroyPanel on reuse failure: ${JSON.stringify(error)}`);
+            `Failed to destroyPanel on reuse failure: ${JSON.stringify(destroyError)}`);
         }
         SelectionModel.getInstance()?.setSelectionPanel(undefined);
       }
