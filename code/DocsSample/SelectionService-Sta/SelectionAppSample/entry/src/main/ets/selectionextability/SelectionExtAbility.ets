@@ -45,6 +45,9 @@ class SelectionExtAbility extends SelectionExtensionAbility {
   onConnect(want: Want): rpc.RemoteObject {
     try {
       SelectionModel.getInstance()?.setContext(this.context);
+      if (this.selectionCompletedCallback) {
+        selectionManager.offSelectionComplete(this.selectionCompletedCallback);
+      }
       this.selectionCompletedCallback = (info: selectionManager.SelectionInfo) => {
         if (this.panel_ === undefined) {
           this.createSelectionPanel();
