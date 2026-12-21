@@ -178,7 +178,7 @@ void SampleBitMap::DrawCustomFontText()
     uint32_t errorCode = OH_Drawing_RegisterFont(fontCollection, fontFamily, fontPath);
     // 0表示注册成功，非0表示注册失败，失败时打印错误码并释放字体集对象后返回
     if (errorCode != 0) {
-        DRAWING_LOGE("OH_Drawing_RegisterFont failed, errorCode: %{public}d", errorCode);
+        DRAWING_LOGE("OH_Drawing_RegisterFont failed, errorCode: %{public}u", errorCode);
         OH_Drawing_DestroyFontCollection(fontCollection);
         return;
     }
@@ -351,7 +351,7 @@ void SampleBitMap::DrawDisableSysFontText()
     const char* fontPath = "/system/fonts/HarmonyOS_Sans.ttf"; 
     // 返回0表示成功，1表示文件不存在，2表示打开文件失败，3表示读取文件失败，4表示寻找文件失败，5表示获取大小失败，8表示fontCollection为NULL，9表示文件损坏
     uint32_t errorCode = OH_Drawing_RegisterFont(fontCollection, fontFamily, fontPath);
-    DRAWING_LOGI("errorCode = %{public}d", errorCode);
+    DRAWING_LOGI("errorCode = %{public}u", errorCode);
     const char *myFontFamilies[] = {"HarmonyOS_Sans"}; // 确保已成功注册自定义字体，填入自定义字体的字体家族名
     OH_Drawing_SetTextStyleFontFamilies(textStyle, 1, myFontFamilies);
     // [End custom_font_c_disable_system_font_text_step1]
