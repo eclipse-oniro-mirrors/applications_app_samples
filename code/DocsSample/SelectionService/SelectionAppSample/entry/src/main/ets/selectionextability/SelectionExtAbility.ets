@@ -37,16 +37,18 @@ class SelectionAbilityStub extends rpc.RemoteObject {
 
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
+  private selectionCompletedCallback: ((info: selectionManager.SelectionInfo) => void) | undefined = undefined;
 
   onConnect(want: Want): rpc.RemoteObject {
     try {
       SelectionModel.getInstance().setContext(this.context);
-      selectionManager.on('selectionCompleted', async (info: selectionManager.SelectionInfo) => {
+      this.selectionCompletedCallback = async (info: selectionManager.SelectionInfo) => {
         if (this.panel_ === undefined) {
           await this.createSelectionPanel();
         }
         this.onSelected(info);
-      });
+      };
+      selectionManager.on('selectionCompleted', this.selectionCompletedCallback);
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to onConnect, error: ${JSON.stringify(error)}`);
       throw error;
@@ -55,6 +57,10 @@ class SelectionExtAbility extends SelectionExtensionAbility {
   }
 
   onDisconnect(): void {
+    if (this.selectionCompletedCallback) {
+      selectionManager.off('selectionCompleted', this.selectionCompletedCallback);
+      this.selectionCompletedCallback = undefined;
+    }
     if (this.panel_) {
       try {
         selectionManager.destroyPanel(this.panel_);
