@@ -23,7 +23,7 @@ export class SelectionModel {
   private selectionPanel: selectionManager.Panel | undefined;
   private context: SelectionExtensionContext | undefined;
   private listener: (selectionInfo: selectionManager.SelectionInfo) => void;
-  private static instance: SelectionModel | undefined = undefined;
+  private static instance: SelectionModel | undefined;
 
   private constructor() {
     this.selectionInfo = undefined;
