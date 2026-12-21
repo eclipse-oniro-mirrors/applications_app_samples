@@ -26,7 +26,7 @@ struct MenuPanel {
   @State message: string = 'MenuPanel';
   selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
 
-  async createMainPanel(): Promise<void> {
+  private async createMainPanel(): Promise<void> {
     this.selectionInfo = SelectionModel.getInstance().getSelectionInfo();
     const existingPanel = SelectionModel.getInstance().getSelectionPanel();
     if (existingPanel !== undefined) {
@@ -40,13 +40,7 @@ struct MenuPanel {
         return;
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to reuse existing panel: ${JSON.stringify(error)}`);
-        try {
-          selectionManager.destroyPanel(existingPanel);
-        } catch (destroyError) {
-          hilog.error(0x0000, 'SelectionExtensionAbility',
-            `Failed to destroyPanel on reuse failure: ${JSON.stringify(destroyError)}`);
-        }
-        SelectionModel.getInstance().setSelectionPanel(undefined);
+        this.destroyPanelAndClearRef(existingPanel);
       }
     }
     await this.createNewPanel();
@@ -62,7 +56,7 @@ struct MenuPanel {
     SelectionModel.getInstance().setSelectionPanel(undefined);
   }
 
-  async createNewPanel(): Promise<void> {
+  private async createNewPanel(): Promise<void> {
     const panelInfo: PanelInfo = {
       panelType: PanelType.MAIN_PANEL,
       x: 0,
