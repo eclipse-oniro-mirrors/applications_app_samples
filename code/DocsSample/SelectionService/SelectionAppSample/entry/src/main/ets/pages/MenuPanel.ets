@@ -64,7 +64,7 @@ struct MenuPanel {
           await panel.setUiContent('pages/MainPanel');
           hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
         } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [&{JSON.stringify(error)}]`);
+          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
           return;
         }
 
