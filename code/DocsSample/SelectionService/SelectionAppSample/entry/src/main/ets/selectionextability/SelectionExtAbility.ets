@@ -90,9 +90,9 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
         try {
           selectionManager.destroyPanel(panel);
-        } catch (error) {
+        } catch (destroyError) {
           hilog.error(0x0000, 'SelectionExtensionAbility',
-            `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(error)}`);
+            `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
         }
         this.panel_ = undefined;
         SelectionModel.getInstance().setSelectionPanel(undefined);
