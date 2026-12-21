@@ -38,6 +38,7 @@ class SelectionAbilityStub extends rpc.RemoteObject {
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
   private selectionCompletedCallback: ((info: selectionManager.SelectionInfo) => void) | undefined = undefined;
+  private creatingPanel: Promise<void> | undefined = undefined;
 
   onConnect(want: Want): rpc.RemoteObject {
     try {
@@ -46,9 +47,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         selectionManager.off('selectionCompleted', this.selectionCompletedCallback);
       }
       this.selectionCompletedCallback = async (info: selectionManager.SelectionInfo) => {
-        if (this.panel_ === undefined) {
-          await this.createSelectionPanel();
-        }
+        await this.ensureSelectionPanel();
         this.onSelected(info);
       };
       selectionManager.on('selectionCompleted', this.selectionCompletedCallback);
@@ -75,7 +74,23 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 
-  async createSelectionPanel(): Promise<void> {
+  private async ensureSelectionPanel(): Promise<void> {
+    if (this.panel_ !== undefined) {
+      return;
+    }
+    if (this.creatingPanel) {
+      await this.creatingPanel;
+      return;
+    }
+    this.creatingPanel = this.createSelectionPanel();
+    try {
+      await this.creatingPanel;
+    } finally {
+      this.creatingPanel = undefined;
+    }
+  }
+
+  private async createSelectionPanel(): Promise<void> {
     const panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
@@ -113,7 +128,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
   }
 
-  async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
+  private async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance().setSelectionInfo(info);
     try {
       const content = await selectionManager.getSelectionContent();   // 获取划词内容
