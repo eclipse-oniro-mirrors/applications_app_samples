@@ -42,12 +42,12 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     try {
       SelectionModel.getInstance().setContext(this.context);
       selectionManager.on('selectionCompleted', async (info: selectionManager.SelectionInfo) => {
-        if (this.panel_ == undefined) {
+        if (this.panel_ === undefined) {
           await this.createSelectionPanel();
         }
         this.onSelected(info);
       });
-    } catch(error) {
+    } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to onConnect, error: ${JSON.stringify(error)}`);
     }
     return new SelectionAbilityStub('remote');
@@ -88,10 +88,15 @@ class SelectionExtAbility extends SelectionExtensionAbility {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
+        try {
+          selectionManager.destroyPanel(panel);
+        } catch (error) {
+          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(error)}`);
+        }
         this.panel_ = undefined;
         SelectionModel.getInstance().setSelectionPanel(undefined);
       }
-    } catch(error) {
+    } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: ${JSON.stringify(error)}`);
     }
   }
