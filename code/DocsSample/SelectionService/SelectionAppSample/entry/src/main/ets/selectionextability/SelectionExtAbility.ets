@@ -76,26 +76,26 @@ class SelectionExtAbility extends SelectionExtensionAbility {
   }
 
   async createSelectionPanel(): Promise<void> {
-    let panelInfo: PanelInfo = {
+    const panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
       y: 0,
       width: 500,
       height: 300
-    }
+    };
     try {
       // 创建菜单面板
-      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
+      const panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
       this.panel_ = panel;
       try {
         panel.on('hidden', () => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
           hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has hidden.');
-        })
+        });
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen panel hidden');
       }
       try {
-        await panel.setUiContent('pages/MenuPanel')   // 设置菜单面板样式
+        await panel.setUiContent('pages/MenuPanel');   // 设置菜单面板样式
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
@@ -116,7 +116,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
   async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance().setSelectionInfo(info);
     try {
-      let content = await selectionManager.getSelectionContent();   // 获取划词内容
+      const content = await selectionManager.getSelectionContent();   // 获取划词内容
       SelectionModel.getInstance().setSelectionContent(content);
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to get selection content: ${JSON.stringify(error)}`);
@@ -136,7 +136,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
 
     try {
-      await this.panel_.show()    // 显示弹窗
+      await this.panel_.show();    // 显示弹窗
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Show succeed.');
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show panel, error: ${JSON.stringify(error)}`);
