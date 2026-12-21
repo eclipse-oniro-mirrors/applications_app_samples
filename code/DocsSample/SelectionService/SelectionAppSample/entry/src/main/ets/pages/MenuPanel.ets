@@ -55,40 +55,37 @@ struct MenuPanel {
       width: 1500,
       height: 1000
     }
-    selectionManager.createPanel(SelectionModel.getInstance().getContext(), panelInfo)
-      .then(async (panel: selectionManager.Panel) => {
-        SelectionModel.getInstance().setSelectionPanel(panel);
-        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to create main panel');
-        if (this.selectionInfo !== undefined) {
-          panel.moveToGlobalDisplay(this.selectionInfo.startDisplayX + 100, this.selectionInfo.startDisplayY + 100);
-        }
-        try {
-          panel.on('destroyed', () => {
-            hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has destroyed');
-            SelectionModel.getInstance().setSelectionPanel(undefined);
-          })
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen window destroy');
-        }
-        try {
-          await panel.setUiContent('pages/MainPanel');
-          hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
-          return;
-        }
-
-        try {
-          await panel.show();
-          hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
-        } catch (error) {
-          hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show main panel, error: [${JSON.stringify(error)}]`);
-        }
-      })
-      .catch((error: BusinessError) => {
-        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: [${JSON.stringify(error)}]`);
+    try {
+      let panel: selectionManager.Panel = await selectionManager.createPanel(SelectionModel.getInstance().getContext(), panelInfo);
+      SelectionModel.getInstance().setSelectionPanel(panel);
+      hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to create main panel');
+      if (this.selectionInfo !== undefined) {
+        panel.moveToGlobalDisplay(this.selectionInfo.startDisplayX + 100, this.selectionInfo.startDisplayY + 100);
+      }
+      try {
+        panel.on('destroyed', () => {
+          hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has destroyed');
+          SelectionModel.getInstance().setSelectionPanel(undefined);
+        })
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen window destroy');
+      }
+      try {
+        await panel.setUiContent('pages/MainPanel');
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MainPanel].');
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent of main panel, error: [${JSON.stringify(error)}]`);
         return;
-      });
+      }
+      try {
+        await panel.show();
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to show main panel.');
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show main panel, error: [${JSON.stringify(error)}]`);
+      }
+    } catch (error) {
+      hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: [${JSON.stringify(error)}]`);
+    }
   }
 
   startEntryAbility() {   // 拉起应用
