@@ -98,6 +98,13 @@ struct MenuPanel {
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
           `Failed to show main panel, error: [${JSON.stringify(error)}]`);
+        try {
+          selectionManager.destroyPanel(panel);
+        } catch (destroyError) {
+          hilog.error(0x0000, 'SelectionExtensionAbility',
+            `Failed to destroyPanel after show failure: ${JSON.stringify(destroyError)}`);
+        }
+        SelectionModel.getInstance().setSelectionPanel(undefined);
       }
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',

@@ -40,16 +40,18 @@ class SelectionAbilityStub extends rpc.RemoteObject {
 
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
+  private selectionCompletedCallback: ((info: selectionManager.SelectionInfo) => void) | undefined = undefined;
 
   onConnect(want: Want): rpc.RemoteObject {
     try {
       SelectionModel.getInstance()?.setContext(this.context);
-      selectionManager.onSelectionComplete((info: selectionManager.SelectionInfo) => {
+      this.selectionCompletedCallback = (info: selectionManager.SelectionInfo) => {
         if (this.panel_ === undefined) {
           this.createSelectionPanel();
         }
         this.onSelected(info);
-      });
+      };
+      selectionManager.onSelectionComplete(this.selectionCompletedCallback);
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
@@ -59,11 +61,15 @@ class SelectionExtAbility extends SelectionExtensionAbility {
   }
 
   onDisconnect(): void {
+    if (this.selectionCompletedCallback) {
+      selectionManager.offSelectionComplete(this.selectionCompletedCallback);
+      this.selectionCompletedCallback = undefined;
+    }
     if (!this.panel_) {
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel is not created yet.');
       return;
     }
-    let panelTemp = this.panel_;
+    const panelTemp = this.panel_;
     if (panelTemp !== undefined) {
       panelTemp.onHide(() => {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel has hidden.');
@@ -128,7 +134,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel is not created yet.');
       return;
     }
-    let panelTemp = this.panel_;
+    const panelTemp = this.panel_;
     if (panelTemp !== undefined) {
       try {
         // 将弹窗移动到用户鼠标划词的起始点
