@@ -474,7 +474,6 @@ void RunGain(bool asynchronous, int32_t gainDb, int32_t expectedSample)
         }
         Require(pipeline.Done() && !failed && muxer.packets == K_EXPECTED_PACKET_COUNT && g_sample == expectedSample,
             "Apply gain to PCM samples");
-        Require(pipeline.Done() && !failed && g_sample == expectedSample, "Apply gain to PCM samples");
     }
 }
 

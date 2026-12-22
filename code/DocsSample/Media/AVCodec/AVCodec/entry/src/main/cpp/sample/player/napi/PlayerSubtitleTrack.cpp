@@ -98,8 +98,10 @@ std::string ReadSampleText(const uint8_t *data, int32_t size, bool tx3g)
     int32_t begin = 0;
     if (tx3g && size >= TX3G_LENGTH_BYTES) {
         const int32_t length = static_cast<int32_t>((data[0] << 8) | data[1]);
-        if (length <= size - TX3G_LENGTH_BYTES) { begin = TX3G_LENGTH_BYTES; }
-        size = length <= size - TX3G_LENGTH_BYTES ? length : size - TX3G_LENGTH_BYTES;
+        // 声明长度超过可用载荷时视为损坏样本，避免把长度前缀当成字幕正文。
+        if (length > size - TX3G_LENGTH_BYTES) { return std::string(); }
+        begin = TX3G_LENGTH_BYTES;
+        size = length;
     }
     while (size > begin && data[size - 1] == 0) { --size; }
     return size > begin ? std::string(reinterpret_cast<const char *>(data + begin), size - begin) : std::string();
@@ -118,8 +120,9 @@ bool ReadSubtitleSamples(OH_AVDemuxer *demuxer, int32_t track, bool tx3g, std::v
         }
         if ((attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0) { break; }
         if (attr.size <= 0) { continue; }
-        const auto *data = static_cast<const uint8_t *>(OH_AVBuffer_GetAddr(buffer.get())) + attr.offset;
-        if (data == nullptr || bytes + static_cast<size_t>(attr.size) > MAX_SUBTITLE_BYTES) { return false; }
+        const auto *base = static_cast<const uint8_t *>(OH_AVBuffer_GetAddr(buffer.get()));
+        if (base == nullptr || bytes + static_cast<size_t>(attr.size) > MAX_SUBTITLE_BYTES) { return false; }
+        const auto *data = base + attr.offset;
         samples.push_back({ attr.pts, ReadSampleText(data, attr.size, tx3g) });
         bytes += static_cast<size_t>(attr.size);
     }

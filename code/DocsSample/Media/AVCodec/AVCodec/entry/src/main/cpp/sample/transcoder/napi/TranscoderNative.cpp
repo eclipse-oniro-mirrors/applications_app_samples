@@ -406,7 +406,7 @@ bool ReadTimeRange(napi_env env, napi_value object, TranscodeOptions &options)
 bool ReadNumericFields(napi_env env, napi_value object, TranscodeOptions &options, int64_t &inputFd, int64_t &outputFd,
     int64_t &category, int64_t &audioMode, int64_t &audioTrack)
 {
-    return ReadNumber(env, object, "inputFd", inputFd) || !ReadNumber(env, object, "outputFd", outputFd) ||
+    return !ReadNumber(env, object, "inputFd", inputFd) || !ReadNumber(env, object, "outputFd", outputFd) ||
         !ReadNumber(env, object, "bitrate", options.bitrate) || options.bitrate < MIN_BITRATE ||
         !ReadBool(env, object, "useSurfaceInput", options.surface) ||
         !ReadOptionalBool(env, object, "gpuProcessing", options.gpu) ||
