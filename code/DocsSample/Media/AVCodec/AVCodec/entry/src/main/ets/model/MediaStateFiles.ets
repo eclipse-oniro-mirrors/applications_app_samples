@@ -17,6 +17,10 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { MediaFileWriter } from './MediaFileWriter';
+import { MediaFileActivity } from './MediaFileActivity';
+import { TranscodeFileCloser } from '../controller/TranscodeFileCloser';
+
+const FILE_NOT_FOUND: number = 13900002;
 
 export class MediaStateFiles {
   private static writes: Promise<void> = Promise.resolve();
@@ -25,8 +29,13 @@ export class MediaStateFiles {
     try {
       await MediaStateFiles.writes;
       const path: string = MediaStateFiles.path(context, name);
-      if (!await fileIo.access(path)) { return fallback; }
-      const stat: fileIo.Stat = await fileIo.lstat(path);
+      let stat: fileIo.Stat;
+      try {
+        stat = await fileIo.lstat(path);
+      } catch (error) {
+        if ((error as BusinessError).code === FILE_NOT_FOUND) { return fallback; }
+        throw error as Error;
+      }
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 8 * 1024 * 1024) {
         throw new Error('Invalid media state file');
       }
@@ -38,6 +47,7 @@ export class MediaStateFiles {
 
   static write(context: common.Context, name: string, snapshot: string): Promise<void> {
     const task: Promise<void> = MediaStateFiles.writes.then(async (): Promise<void> => {
+      if (MediaFileActivity.isCleanupUnconfirmed()) { throw new Error('Media state cleanup unconfirmed'); }
       if (snapshot.length > 2 * 1024 * 1024) { throw new Error('Media state snapshot too large'); }
       const directory: string = context.filesDir + '/media_state';
       try {
@@ -51,12 +61,14 @@ export class MediaStateFiles {
       const path: string = MediaStateFiles.path(context, name);
       const file: fileIo.File = await fileIo.open(path + '.pending', fileIo.OpenMode.CREATE |
         fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC | fileIo.OpenMode.NOFOLLOW);
+      let closed: boolean = true;
       try {
         await MediaFileWriter.writeAll(file.fd, snapshot);
         await fileIo.fsync(file.fd);
       } finally {
-        await fileIo.close(file);
+        closed = await TranscodeFileCloser.close(file);
       }
+      if (!closed) { throw new Error('Media state file close unconfirmed'); }
       await fileIo.rename(path + '.pending', path);
     });
     MediaStateFiles.writes = task.catch((): void => {});

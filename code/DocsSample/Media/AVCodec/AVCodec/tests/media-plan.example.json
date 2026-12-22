@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "file": "4_h264_yuv420.mp4",
+      "runs": [
+        {
+          "scheduling": "sync",
+          "output": "surface",
+          "expected": {
+            "outcome": "completed",
+            "frames": 60,
+            "tailUs": 2360000
+          }
+        },
+        {
+          "scheduling": "sync",
+          "output": "buffer",
+          "expected": {
+            "outcome": "completed",
+            "frames": 60,
+            "tailUs": 2360000
+          }
+        },
+        {
+          "scheduling": "async",
+          "output": "surface",
+          "expected": {
+            "outcome": "completed",
+            "frames": 60,
+            "tailUs": 2360000
+          }
+        },
+        {
+          "scheduling": "async",
+          "output": "buffer",
+          "expected": {
+            "outcome": "completed",
+            "frames": 60,
+            "tailUs": 2360000
+          }
+        }
+      ]
+    }
+  ]
+}
