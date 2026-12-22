@@ -28,6 +28,7 @@
 | 测试@Extend限制条件正例    | 设备正常运行 | 进入@Extend页面，点击跳转相应页面，页面显示正常，然后返回      | 页面显示正常 | 是       | Pass     |
 | 测试@Extend使用场景1    | 设备正常运行 | 进入@Extend页面，点击跳转相应页面，页面显示正常，然后返回   | 页面显示正常  | 是       | Pass     |
 | 测试@Extend使用场景2    | 设备正常运行 | 进入@Extend页面，点击跳转相应页面，页面显示正常，然后返回   | 页面显示正常  | 是       | Pass     |
+| 测试@Extend同类嵌套    | 设备正常运行 | 进入@Extend页面，点击跳转相应页面，页面显示正常，然后返回   | 页面显示正常 | 是       | Pass     |
 
 ### @Local用例
 
@@ -66,6 +67,16 @@
 | 测试PersistenceV2在不同的module中使用connect和globalConnect--模块1 | 设备正常运行   | 进入PersistenceV2页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
 | 测试PersistenceV2-connect向globalConnect迁移实现--模块1         | 设备正常运行   | 进入PersistenceV2页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
 | 测试PersistenceV2-connect向globalConnect迁移实现--模块2         | 设备正常运行   | 进入PersistenceV2页面，点击跳转相应页面，页面显示正常，然后返回 | 页面显示正常 | 是       | Pass     |
+
+### RecoverableStorage：自动恢复UI状态用例
+
+| 测试功能                                                   | 预置条件       | 输入                                                  | 预期输出                  | 是否自动 | 测试结果 |
+|--------------------------------------------------------| --------------|-----------------------------------------------------|-----------------------| :------- | -------- |
+| 测试RecoverableStorage保存普通对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，在输入框输入文字recover，然后返回 | 页面显示正常，输入框显示文字recover | 是       | Pass     |
+| 测试RecoverableStorage保存@Observed装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，点击文本，然后返回 | 页面显示正常，点击文本后显示count: 1 | 是       | Pass     |
+| 测试RecoverableStorage保存@ObservedV2装饰的对象 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，在输入框输入文字trace，然后返回 | 页面显示正常，输入框显示文字trace | 是       | Pass     |
+| 测试RecoverableStorage保存容器类数据 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示item 1，点击add item按钮，然后返回 | 页面显示正常，点击按钮后显示item 2 | 是       | Pass     |
+| 测试RecoverableStorage通过notifyOnError获取错误信息 | 设备正常运行   | 进入RecoverableStorage页面，点击跳转相应页面，页面显示data length: 204800，按Home键退后台后重新进入，然后返回 | 页面显示正常，重新进入后显示notifyOnError回调上报的信息 | 是       | Pass     |
 
 
 ### 数据对象状态变量的迁移指导用例
