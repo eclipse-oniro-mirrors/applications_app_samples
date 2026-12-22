@@ -92,6 +92,7 @@ entry/src/main/ets/
 |   |       |---PersistenceV2GlobalConnect.ets
 |   |       |---PersistenceV2ModuleConnectStorage1.ets
 |   |       |---PersistenceV2ModuleConnectStorage2.ets
+|   |       |---PersistenceV2Computed.ets
 |   |       |---Sample.ets
 |   |       |---index.ets
 |   |---recoverableStorage                      //RecoverableStorage：自动恢复UI状态

@@ -23,6 +23,7 @@ export class SelectionModel {
   private selectionPanel: selectionManager.Panel | undefined;
   private context: SelectionExtensionContext | undefined;
   private listener: (selectionInfo: selectionManager.SelectionInfo) => void;
+  private static instance: SelectionModel | undefined;
 
   private constructor() {
     this.selectionInfo = undefined;
@@ -35,17 +36,17 @@ export class SelectionModel {
   }
 
   public static getInstance(): SelectionModel {
-    if (globalThis.instance == null) {
-      globalThis.instance = new SelectionModel();
+    if (SelectionModel.instance === undefined) {
+      SelectionModel.instance = new SelectionModel();
     }
-    return globalThis.instance;
+    return SelectionModel.instance;
   }
 
   public getSelectionInfo(): selectionManager.SelectionInfo | undefined {
     return this.selectionInfo;
   }
 
-  public setSelectionInfo(selectionInfo: selectionManager.SelectionInfo) {
+  public setSelectionInfo(selectionInfo: selectionManager.SelectionInfo): void {
     this.selectionInfo = selectionInfo;
   }
 
@@ -53,7 +54,7 @@ export class SelectionModel {
     return this.selectionContent;
   }
 
-  public setSelectionContent(selectionContent: string) {
+  public setSelectionContent(selectionContent: string): void {
     this.selectionContent = selectionContent;
   }
 
@@ -61,7 +62,7 @@ export class SelectionModel {
     return this.selectionPanel;
   }
 
-  public setSelectionPanel(selectionPanel: selectionManager.Panel | undefined) {
+  public setSelectionPanel(selectionPanel: selectionManager.Panel | undefined): void {
     this.selectionPanel = selectionPanel;
   }
 
@@ -69,11 +70,11 @@ export class SelectionModel {
     return this.context;
   }
 
-  public setContext(context: SelectionExtensionContext) {
+  public setContext(context: SelectionExtensionContext): void {
     this.context = context;
   }
 
-  public registerListener(listener: (selectionInfo: selectionManager.SelectionInfo) => void) {
+  public registerListener(listener: (selectionInfo: selectionManager.SelectionInfo) => void): void {
     this.listener = listener;
   }
 }

@@ -197,9 +197,11 @@ void Recorder::VideoEncInputAsyncThread()
                 AbortRecording("Get video EOS input buffer failed");
                 break;
             }
+            // 配置buffer info信息，设置AVCODEC_BUFFER_FLAGS_EOS标识。
             CodecBufferInfo info = *input;
             info.attr.size = 0;
             info.attr.offset = 0;
+            // 注意此处和Surface模式不同，pts需要应用填充，可根据预期显示的时间进行计算写入，如：帧数 * 1000000 / frameRate。
             info.attr.pts = lastVideoInputPtsUs_;
             info.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
             const int32_t ret = videoEncoder_->PushInputBuffer(info);
