@@ -59,6 +59,7 @@ public:
     void DrawTranslationOperation(OH_Drawing_Canvas *canvas);
     void DrawRotationOperation(OH_Drawing_Canvas *canvas);
     void DrawScaleOperation(OH_Drawing_Canvas *canvas);
+    void DrawSkewOperation(OH_Drawing_Canvas *canvas);
     void DrawStateOperation(OH_Drawing_Canvas *canvas);
     // 绘制效果
     void DrawFilling(OH_Drawing_Canvas *canvas);
@@ -110,6 +111,7 @@ public:
 private:
     std::unordered_map<std::string,  void (SampleGraphics::*)(OH_Drawing_Canvas *)> drawFunctionMap_;
     void InitDrawFunction(std::string id);
+    void InitTextBlockDrawFunction();
     void DoRender(SampleGraphics *render, char* canvasType, char* shapeType);
     int32_t InitializeEglContext();
     void DeInitializeEglContext();
