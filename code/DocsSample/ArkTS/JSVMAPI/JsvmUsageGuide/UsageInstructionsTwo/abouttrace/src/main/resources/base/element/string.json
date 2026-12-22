@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "AbouttraceAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "AbouttraceAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}
