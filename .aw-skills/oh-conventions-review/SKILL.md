@@ -42,11 +42,11 @@ publish: summary
 
 | 扩展名 | 规则集 |
 |--------|--------|
-| `.c`/`.cpp`/`.cc`/`.cxx`/`.hpp`/`.h` | `gate-rules-cpp.md`, `OpenHarmony-c-coding-style-guide.md`, `OpenHarmony-cpp-coding-style-guide.md`, `OpenHarmony-c-cpp-secure-coding-guide.md`, `OpenHarmony-compile-rule.md`, `OpenHarmony-build-rule.md` |
-| `.ts`/`.js`/`.ets`/`.d.ts` | `gate-rules-ts-family.md` + `ts-js-style.md` |
-| `.java` | `gate-rules-java.md` + `java-secure-coding.md` |
-| `.py` | `gate-rules-python.md` |
-| `.cj` | `gate-rules-cangjie-xts.md` |
+| `.c`/`.cpp`/`.cc`/`.cxx`/`.hpp`/`.h` | `gate-rules-cpp.md`, `OpenHarmony-c-coding-style-guide.md`, `OpenHarmony-cpp-coding-style-guide.md`, `OpenHarmony-c-cpp-secure-coding-guide.md`, `OpenHarmony-compile-rule.md`, `OpenHarmony-build-rule.md`, `comment-consistency.md` |
+| `.ts`/`.js`/`.ets`/`.d.ts` | `gate-rules-ts-family.md` + `ts-js-style.md` + `comment-consistency.md` |
+| `.java` | `gate-rules-java.md` + `java-secure-coding.md` + `comment-consistency.md` |
+| `.py` | `gate-rules-python.md` + `comment-consistency.md` |
+| `.cj` | `gate-rules-cangjie-xts.md` + `comment-consistency.md` |
 | `.hcs` | `hdf-coding.md` |
 | `BUILD.gn`/`.gni`/`config.gni` | `OpenHarmony-compile-rule.md` + `OpenHarmony-build-rule.md` |
 | `config.json`/`ohos.build`/`bundle.json` | `json-config.md` |
@@ -59,13 +59,13 @@ publish: summary
 
 实际读取匹配到的规则文件**完整内容**（非仅列文件名），建立规则索引。规则文件长时可分批，但须覆盖全部规则。
 
-同时读取 `references/check-categories.md`——从规则文件提取的 48 个检查类别索引，每类标注规则编号来源和检查要点。此表用于系统化找问题，**表格之外的规则也需关注**，以规则文件实际内容为准。
+同时读取 `references/check-categories.md`——从规则文件提取的 54 个检查类别索引，每类标注规则编号来源和检查要点。此表用于系统化找问题，**表格之外的规则也需关注**，以规则文件实际内容为准。
 
 ### Step 3：逐类检查
 
 **3.1 按检查类别逐类比对（核心动作）**
 
-对每个源文件，按 `check-categories.md` 的类别逐类检查：定位代码结构（如"循环安全"→找 for/while；"安全函数"→找 `_s` 调用）→ 套用该类检查要点。这是找问题的主路径，确保不因直觉盲区遗漏整类规则。
+对每个源文件，按 `check-categories.md` 的类别逐类检查：定位代码结构（如"循环安全"→找 for/while；"安全函数"→找 `_s` 调用；"注释语义一致性"→找函数头注释/步骤注释/条件分支注释并比对代码逻辑）→ 套用该类检查要点。这是找问题的主路径，确保不因直觉盲区遗漏整类规则。
 
 **3.2 六维度补充扫描**
 
