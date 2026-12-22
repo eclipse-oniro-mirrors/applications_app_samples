@@ -17,3 +17,5 @@ let f = (s: string) => {
   console.info(s);
 }
 // [End no_funcExpressions]
+
+export {};

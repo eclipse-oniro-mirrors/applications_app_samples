@@ -16,3 +16,5 @@
 // 直接使用对应的类型，而非通过索引访问
 type PointXType = number;
 // [End no_aliases_by_index]
+
+export {};

@@ -20,3 +20,5 @@ console.info(typeof s1); // 'string'
 let n2: typeof n1;
 let s2: typeof s1;
 // [End no_typeQuery_ts]
+
+export {};

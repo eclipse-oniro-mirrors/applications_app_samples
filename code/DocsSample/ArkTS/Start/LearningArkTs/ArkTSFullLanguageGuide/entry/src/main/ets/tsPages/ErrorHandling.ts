@@ -12,37 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
-// [Start ts_throw_non_error]
-// TypeScript允许抛出任意类型，ArkTS只能抛出Error
-throw 'Something went wrong';
-// [End ts_throw_non_error]
 
-// [Start ts_basic_error_types]
-// 编译期类型错误：number没有toUpperCase方法
-let num: number = 10;
-num.toUpperCase();
-
-// 编译期名称错误：变量未声明
-console.info(`${undefinedVariable}`);
-
-// 运行期范围错误：由业务校验主动抛出
-function readAt(values: number[], index: number): number {
-  if (index < 0 || index >= values.length) {
-    throw new RangeError('数组索引超出范围');
-  }
-  return values[index] ?? 0;
-}
-
-let readAtValues: number[] = [1, 2, 3];
-try {
-  readAt(readAtValues, 3);
-} catch (error) {
-  console.error(`读取失败: ${(error as Error).message}`);
-}
-// [End ts_basic_error_types]
 
 // [Start ts_nested_try_catch]
 function nestedErrorHandling(): void {

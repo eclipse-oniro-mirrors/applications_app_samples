@@ -12,8 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+try {
 // [Start limited_throw_ts]
 throw 4;
 throw '';
 throw new Error();
 // [End limited_throw_ts]
+} catch (e) {}
+
+export {};

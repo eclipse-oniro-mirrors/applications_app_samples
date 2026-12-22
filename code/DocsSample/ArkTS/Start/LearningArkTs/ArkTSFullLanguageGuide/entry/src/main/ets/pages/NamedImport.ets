@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start named_import]
 import { UserService } from '../common/User';
