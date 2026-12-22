@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -21,11 +22,6 @@ import type { User } from '../common/User';
 export type { User };
 // [End ts_type_import_export]
 
-// [Start ts_avoid_commonjs]
-// TypeScript/CommonJS对照写法，ArkTS不使用
-const userModule = require('../common/User');
-module.exports = { userModule };
-// [End ts_avoid_commonjs]
 
 // [Start ts_avoid_namespace]
 // TypeScript对照写法，ArkTS普通业务代码不使用
@@ -41,11 +37,6 @@ namespace Validation {
 import { describe } from '@ohos/hypium';
 // [End ts_path_alias_import]
 
-// [Start ts_require_syntax]
-// TypeScript支持CommonJS require语法，ArkTS使用ES模块import
-const Service = require('../common/Service');
-Service.createProduct('Widget');
-// [End ts_require_syntax]
 
 // [Start ts_namespace_not_module]
 // TypeScript namespace对照写法
@@ -66,24 +57,13 @@ namespace UserModule {
 // [End ts_triple_slash_directives]
 
 // ===== ts_namespace_alias =====
-// [Start ts_namespace_alias]
-// TypeScript对照写法，ArkTS不支持
-namespace App {
-  export namespace Config {
-    export const version: string = '1.0';
-  }
-}
-
-import ver = App.Config.version;
-console.info(`${ver}`); // 1.0
-// [End ts_namespace_alias]
 
 // ===== lazy_import =====
 // [Start lazy_import]
 // main.ts
-import lazy { a } from './mod1';  // 冷启动时不执行mod1.ts的顶层代码
+import lazy { a } from './mod1'; // 冷启动时不执行mod1.ts的顶层代码
 
 export function loadOnDemand(): string {
-  return a;  // a首次被使用时，才触发mod1.ts的加载与执行
+  return a; // a首次被使用时，才触发mod1.ts的加载与执行
 }
 // [End lazy_import]

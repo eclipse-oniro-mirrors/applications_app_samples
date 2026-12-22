@@ -12,73 +12,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
-// [Start ts_avoid_any_unknown]
-// ArkTS中不使用：
-let value: any;
-let raw: unknown;
+{
+  // [Start ts_avoid_any_unknown]
+  // ArkTS中不使用：
+  let value: any;
+  let raw: unknown;
+  
+  type InputValue = string | number | boolean;
+  let inputValue: InputValue = 'ok';
+  // [End ts_avoid_any_unknown]
+}
 
-type InputValue = string | number | boolean;
-let inputValue: InputValue = 'ok';
-// [End ts_avoid_any_unknown]
 
-// [Start ts_const_reassignment]
-const MAX_SIZE: number = 100;
-const APP_NAME: string = 'MyApp';
-
-// 常量必须初始化
-const value: number = 10;  // 正确
-
-// 引用类型：引用不变，内容可修改
-const numbers: number[] = [1, 2, 3];
-numbers.push(4);           // 合法
-numbers = [5, 6];          // 编译错误
-// [End ts_const_reassignment]
-
-// [Start ts_illegal_naming]
-// 合法命名
-let validName: number = 1;
-let _private: number = 2;
-let $special: number = 3;
-let camelCase: number = 4;
-
-// 非法命名
-let 123start: number = 1;    // 数字开头
-let my-var: number = 2;      // 包含连字符
-let class: number = 3;       // 保留关键字
-// [End ts_illegal_naming]
 
 // [Start ts_type_mismatch]
 let typeCheckAge: number = 25;
-typeCheckAge = 'text';  // 编译错误：类型不匹配
+typeCheckAge = 'text'; // 编译错误：类型不匹配
 
 function typeCheckAdd(a: number, b: number): number {
   return a + b;
 }
 
-typeCheckAdd(1, 2);      // 正确
-typeCheckAdd(1, '2');    // 编译错误
+typeCheckAdd(1, 2); // 正确
+typeCheckAdd(1, '2'); // 编译错误
 // [End ts_type_mismatch]
 
-// [Start ts_immutability_violation]
-// const声明不可变常量
-const MAX_VALUE: number = 100;
-MAX_VALUE = 200;  // 编译错误
-
-// readonly只读属性
-interface Config {
-  readonly apiKey: string;
-}
-
-let config: Config = { apiKey: 'key' };
-config.apiKey = 'new';  // 编译错误
-
-// 只读数组
-let readonlyNumbers: ReadonlyArray<number> = [1, 2, 3];
-readonlyNumbers[0] = 10;  // 编译错误
-// [End ts_immutability_violation]
 
 // ===== ts_symbol_type =====
 // [Start ts_symbol_type]

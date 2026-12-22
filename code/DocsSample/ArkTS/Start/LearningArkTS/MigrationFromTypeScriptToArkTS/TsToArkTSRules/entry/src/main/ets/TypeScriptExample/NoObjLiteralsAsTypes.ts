@@ -20,3 +20,5 @@ let o: { x: number, y: number } = {
 
 type S = Set<{ x: number, y: number }>
 // [End no_objLiteralsAsTypes_ts]
+
+export {};

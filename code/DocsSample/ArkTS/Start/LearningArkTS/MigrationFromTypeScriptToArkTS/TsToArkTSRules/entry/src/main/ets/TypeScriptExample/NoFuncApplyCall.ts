@@ -20,3 +20,5 @@ function sumValues(a: number, b: number): number {
 let args: number[] = [2, 3];
 let result: number = sumValues.apply(null, args);
 // [End no_func_apply_call_ts]
+
+export {};

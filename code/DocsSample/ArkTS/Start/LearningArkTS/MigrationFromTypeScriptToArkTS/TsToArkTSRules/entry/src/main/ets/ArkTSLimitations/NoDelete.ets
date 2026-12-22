@@ -22,3 +22,5 @@ class Point {
 let p = new Point();
 p.y = null;
 // [End no_delete]
+
+export {};

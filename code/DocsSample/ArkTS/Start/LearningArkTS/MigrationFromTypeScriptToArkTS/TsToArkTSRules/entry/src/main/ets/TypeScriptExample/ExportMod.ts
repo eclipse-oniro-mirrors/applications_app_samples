@@ -14,9 +14,15 @@
  */
 export class normalize { }
 
+// 为NoMisplacedImports.ts的默认导入示例提供默认导出（位于代码段标记之外，不影响文档同源内容）
+export default function foo(): void {}
+
+
 // [Start export_class]
 // ExportMod.ts
 export class C {
   // ...
 }
 // [End export_class]
+
+export {};

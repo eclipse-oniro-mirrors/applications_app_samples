@@ -13,15 +13,8 @@
  * limitations under the License.
  */
 
-// [Start ts_main]
-// main.ets
-import {foo} from './testa'
-let e0: ESObject = foo();
+// [Start default_import_usage]
+import Logger from '../common/Logger';
 
-function f() {
-  let e1 = foo();
-  let e2: ESObject = 1;
-  let e3: ESObject = {};
-  let e4: ESObject = '';
-}
-// [End ts_main]
+let logger: Logger = new Logger();
+// [End default_import_usage]

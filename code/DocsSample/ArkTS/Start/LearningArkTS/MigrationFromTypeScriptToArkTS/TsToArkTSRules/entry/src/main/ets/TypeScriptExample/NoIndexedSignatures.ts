@@ -25,3 +25,5 @@ function getStringArray(): StringArray {
 const myArray: StringArray = getStringArray();
 const secondItem = myArray[1];
 // [End no_indexedSignatures_ts]
+
+export {};

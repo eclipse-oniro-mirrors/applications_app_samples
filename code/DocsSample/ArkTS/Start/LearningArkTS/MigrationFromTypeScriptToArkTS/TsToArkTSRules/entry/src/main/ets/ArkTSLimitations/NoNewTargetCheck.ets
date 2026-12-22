@@ -25,3 +25,5 @@ class Logger {
 
 new Logger();
 // [End no_new_target]
+
+export {};

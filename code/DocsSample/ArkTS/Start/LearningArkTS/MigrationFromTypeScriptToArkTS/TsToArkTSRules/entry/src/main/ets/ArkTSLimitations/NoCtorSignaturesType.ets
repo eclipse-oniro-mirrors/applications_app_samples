@@ -24,3 +24,5 @@ function fn(s: string): SomeObject {
   return new SomeObject(s);
 }
 // [End no_ctorSignatures]
+
+export {};

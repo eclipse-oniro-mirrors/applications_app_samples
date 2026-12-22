@@ -21,3 +21,5 @@ function foo(s: string): string {
 let n1: number | null = null;
 let n2: number = 0;
 // [End type_check]
+
+export {};
