@@ -216,7 +216,7 @@ code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowShadowSample/ @jingbotao @l
 code/DocsSample/ArkUISample/ArkUIWindowSamples/backgroundColor/ @jingbotao @liu_hongxian @shinmy
 code/DocsSample/ArkUISample/ArkUIWindowSamples/snapshot/ @fei_1007 @gcw_sPCsris4 @jingbotao
 code/DocsSample/ArkUISample/ArkUIWindowSamples/windowBrightness/ @fei_1007 @gcw_sPCsris4 @jingbotao
-code/DocsSample/ArkUISample/ArkUI_Binding/ @BIYynNe @TerryTsao @VictorS67
+code/DocsSample/ArkUISample/ArkUI_Binding/ @BIYynNe @TerryTsao @BlYynNe
 code/DocsSample/ArkUISample/ArktsMvvmSample/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/ArktsNewComputed/ @TerryTsao @liwenzhen3 @zhangboren
 code/DocsSample/ArkUISample/ArktsNewOnce/ @TerryTsao @jiyujia926 @zhangboren
@@ -231,7 +231,7 @@ code/DocsSample/ArkUISample/ChooseComponent/ @houguobiao @liyi0309 @lxl007
 code/DocsSample/ArkUISample/ClipShape/ @hehongyang3 @lxl007
 code/DocsSample/ArkUISample/ColorAdaptionApp/ @fangzhiyuan1 @gouyuanyuan
 code/DocsSample/ArkUISample/ColorAdaptionSys/ @fangzhiyuan1 @gouyuanyuan
-code/DocsSample/ArkUISample/ComponentExtension/ @BlYynNe @TerryTsao @VictorS67 @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/ComponentExtension/ @BlYynNe @TerryTsao @hehongyang3 @lxl007
 code/DocsSample/ArkUISample/ComponentSnapshot/ @piggyguy @songyanhong @zhou-chaobo
 code/DocsSample/ArkUISample/ComponentStateManagement/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/ComponentsLayout/ @fenglinbailu @liuli0427 @song-song-song
@@ -308,7 +308,7 @@ code/DocsSample/ArkUISample/NdkNodeQueryOperate/ @sally__ @wangyang2022
 code/DocsSample/ArkUISample/NdkScopeTask/ @sally__ @wangyang2022
 code/DocsSample/ArkUISample/NewGettarget/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/NewType/ @TerryTsao @jiyujia926 @zhangboren
-code/DocsSample/ArkUISample/ParadigmStateManagement/ @BIYynNe @BlYynNe @TerryTsao @VictorS67 @jiyujia926 @liwenzhen3 @zany_pink @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/ParadigmStateManagement/ @BIYynNe @BlYynNe @TerryTsao @jiyujia926 @liwenzhen3 @zhangboren @zhangwenhan12
 code/DocsSample/ArkUISample/ParadigmStateRestock/ @TerryTsao @liwenzhen3 @zhangboren
 code/DocsSample/ArkUISample/PersistenceV2/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/PersistentStorage/ @TerryTsao @jiyujia926 @zhangboren
@@ -316,9 +316,9 @@ code/DocsSample/ArkUISample/Prop/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/ProviderConsumer/ @TerryTsao @liwenzhen3 @zhangboren
 code/DocsSample/ArkUISample/RenderingControl/ @TerryTsao @keerecles @khq @maorh
 code/DocsSample/ArkUISample/RenderingControlContentslotNDK/ @liuli0427 @sd-wu @sunbees
-code/DocsSample/ArkUISample/RequireDemo/ @TerryTsao @VictorS67
+code/DocsSample/ArkUISample/RequireDemo/ @TerryTsao @BlYynNe
 code/DocsSample/ArkUISample/ResolvedUIContext/ @sally__ @wangyang2022
-code/DocsSample/ArkUISample/Restrictions/ @BlYynNe @TerryTsao @VictorS67
+code/DocsSample/ArkUISample/Restrictions/ @BlYynNe @TerryTsao
 code/DocsSample/ArkUISample/ReusableComponent/ @keerecles @khq @maorh
 code/DocsSample/ArkUISample/ReusableV2/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/ScrollableComponent/ @Hu_ZeQi @gouyuanyuan @guozejun @leiyuqian @rongShao-Z @wind_ @yangcan18
@@ -327,8 +327,8 @@ code/DocsSample/ArkUISample/ShapeDrawing/ @camlostshi @fenglinbailu @liuli0427
 code/DocsSample/ArkUISample/SmartGesture/ @piggyguy @songyanhong @zhou-chaobo
 code/DocsSample/ArkUISample/StartWindow/EnhancedStartingWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
 code/DocsSample/ArkUISample/StartWindow/sampleForStartWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
-code/DocsSample/ArkUISample/StateManagement/ @zany_pink @zhangboren @zhangwenhan12
-code/DocsSample/ArkUISample/StateManagementFAQApplication/ @zany_pink @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/StateManagement/ @jiyujia926 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/StateManagementFAQApplication/ @jiyujia926 @zhangboren @zhangwenhan12
 code/DocsSample/ArkUISample/StateMgmtV2MVVM/ @TerryTsao @jiyujia926 @katabanga @zhangboren
 code/DocsSample/ArkUISample/StateMigrationProject/ @TerryTsao @jiyujia926 @liwenzhen3 @zhangboren @zhangwenhan12
 code/DocsSample/ArkUISample/StateStyle/ @piggyguy @songyanhong @zhou-chaobo
@@ -345,7 +345,7 @@ code/DocsSample/ArkUISample/UIContext/ @sally__ @wangyang2022
 code/DocsSample/ArkUISample/UIExtensionAndAccessibility/ @dutie123 @fredyuan0912 @wangyinhua
 code/DocsSample/ArkUISample/UIUtilsCanBeObserved/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/UiInfoCollectionAndInjection/ @lushi871202 @sally__
-code/DocsSample/ArkUISample/UpdateDirtySync/ @TerryTsao @zany_pink @zhangboren
+code/DocsSample/ArkUISample/UpdateDirtySync/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/VideoPlayer/ @dutie123 @fenglinbailu @liuli0427 @pengzhiwen3 @qianpinyi
 code/DocsSample/ArkUISample/Watch/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/WindowAdaptive/ @ALTNAT @jingbotao @wxcHello
@@ -358,7 +358,7 @@ code/DocsSample/ArkUISample/createCustomComponents/ @TerryTsao @jiyujia926 @liwe
 code/DocsSample/ArkUISample/internationalization/ @camlostshi @fenglinbailu @liuli0427
 code/DocsSample/ArkUISample/mutableBuilder/ @zhangboren @zhangwenhan
 code/DocsSample/ArkUISample/native_node_sample/ @hddgzw @jiaoaozihao @xiangyuan6
-code/DocsSample/ArkUISample/statemanagementproject/ @zany_pink @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/statemanagementproject/ @jiyujia926 @zhangboren @zhangwenhan12
 code/DocsSample/ArkUISample/wrapbuilder/ @TerryTsao @jiyujia926 @xin11112 @zhangboren
 code/DocsSample/ArkWeb/ArkWebClipboard/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/ArkWebCreatePdf/ @ghiker @handyohos @zhang-yinglie
