@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "TriggergcAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "TriggergcAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}
