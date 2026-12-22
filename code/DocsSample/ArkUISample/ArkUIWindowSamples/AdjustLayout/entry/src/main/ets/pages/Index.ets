@@ -130,7 +130,7 @@ struct Index {
 
 // [EndExclude aspectRatio]
   /**
-   步骤2：为主窗口设置指定宽高比例
+   * 为主窗口设置指定宽高比例
    */
   private setWindowAspectRatioEnabled(enabled: boolean): void {
     const mainWindow = this.getMainWindow();
