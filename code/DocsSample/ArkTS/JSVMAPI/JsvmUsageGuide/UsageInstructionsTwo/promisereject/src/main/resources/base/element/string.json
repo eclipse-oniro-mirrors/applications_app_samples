@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "PromiserejectAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "PromiserejectAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}
