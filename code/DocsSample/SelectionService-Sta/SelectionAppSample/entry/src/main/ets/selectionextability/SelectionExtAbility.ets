@@ -40,88 +40,129 @@ class SelectionAbilityStub extends rpc.RemoteObject {
 
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
+  private selectionCompletedCallback: ((info: selectionManager.SelectionInfo) => void) | undefined = undefined;
+  private creatingPanel: Promise<void> | undefined = undefined;
 
   onConnect(want: Want): rpc.RemoteObject {
     try {
       SelectionModel.getInstance()?.setContext(this.context);
-      selectionManager.onSelectionComplete((info: selectionManager.SelectionInfo) => {
-        if (this.panel_ == undefined) {
-          this.createSelectionPanel();
-        }
+      if (this.selectionCompletedCallback) {
+        selectionManager.offSelectionComplete(this.selectionCompletedCallback);
+      }
+      this.selectionCompletedCallback = async (info: selectionManager.SelectionInfo) => {
+        await this.ensureSelectionPanel();
         this.onSelected(info);
-      });
-    } catch(error) {
+      };
+      selectionManager.onSelectionComplete(this.selectionCompletedCallback);
+    } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
+      throw new Error(`Failed to onConnect, error code: ${error.code}, error message: ${error.message}`);
     }
     return new SelectionAbilityStub('remote');
   }
 
   onDisconnect(): void {
+    if (this.selectionCompletedCallback) {
+      selectionManager.offSelectionComplete(this.selectionCompletedCallback);
+      this.selectionCompletedCallback = undefined;
+    }
     if (!this.panel_) {
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel is not created yet.');
       return;
     }
-    let panelTemp = this.panel_;
+    const panelTemp = this.panel_;
     if (panelTemp !== undefined) {
       panelTemp.onHide(() => {
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel has hidden.');
       });
       selectionManager.destroyPanel(panelTemp);
+      this.panel_ = undefined;
+      SelectionModel.getInstance()?.setSelectionPanel(undefined);
     }
   }
 
-  async createSelectionPanel() {
-    let panelInfo: PanelInfo = {
+  private async ensureSelectionPanel(): Promise<void> {
+    if (this.panel_ !== undefined) {
+      return;
+    }
+    if (this.creatingPanel) {
+      await this.creatingPanel;
+      return;
+    }
+    this.creatingPanel = this.createSelectionPanel();
+    try {
+      await this.creatingPanel;
+    } finally {
+      this.creatingPanel = undefined;
+    }
+  }
+
+  private async createSelectionPanel(): Promise<void> {
+    const panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
       y: 0,
       width: 500,
       height: 300
-    }
+    };
     try {
-      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);    // 创建菜单面板
-      this.panel_ = panel;
+      // 创建菜单面板
+      const panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
       try {
         panel.onHide(() => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
           hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has hidden.');
-        })
+        });
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen panel hidden');
       }
-      await panel.setUiContent('pages/MenuPanel')   // 设置菜单面板样式
-    } catch(error) {
+      try {
+        await panel.setUiContent('pages/MenuPanel');   // 设置菜单面板样式
+        this.panel_ = panel;
+        hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility',
+          `Failed to setUiContent of menu panel, error code: ${error.code}, error message: ${error.message}`);
+        try {
+          selectionManager.destroyPanel(panel);
+        } catch (destroyError) {
+          hilog.error(0x0000, 'SelectionExtensionAbility',
+            `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
+        }
+      }
+    } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility',
         `Failed to createPanel, error code: ${error.code}, error message: ${error.message}`);
     }
   }
 
-  async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
+  private async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance()?.setSelectionInfo(info);
     try {
-      let content = await selectionManager.getSelectionContent();   // 获取划词内容
+      const content = await selectionManager.getSelectionContent();   // 获取划词内容
       SelectionModel.getInstance()?.setSelectionContent(content);
     } catch (error) {
-      console.error(`Failed to get selection content, error code: ${error.code}, error message: ${error.message}`);
+      hilog.error(0x0000, 'SelectionExtensionAbility',
+        `Failed to get selection content, error code: ${error.code}, error message: ${error.message}`);
       return;
     }
     if (!this.panel_) {
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Panel is not created yet.');
       return;
     }
-    let panelTemp = this.panel_;
+    const panelTemp = this.panel_;
     if (panelTemp !== undefined) {
       try {
-        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)    // 将弹窗移动到用户鼠标划词的起始点
+        // 将弹窗移动到用户鼠标划词的起始点
+        await panelTemp.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY);
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
           `Failed to move, error code: ${error.code}, error message: ${error.message}`);
         return;
       }
-
       try {
-        await panelTemp.show()    // 显示弹窗
+        await panelTemp.show();    // 显示弹窗
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Show succeed.');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility',
