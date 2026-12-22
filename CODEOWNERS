@@ -551,6 +551,7 @@ code/DocsSample/MediaLibraryKit/MovingPhotoViewSample/ @YanSanzo @tangye123456 @
 code/DocsSample/MediaLibraryKit/RequestMediaAssetsCppSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MediaLibraryKit/ResourceUsageSample/ @liweilu1 @xchaosioda @yixiaoff @zhaochang14
 code/DocsSample/MediaLibraryKit/SaveButtonSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/ @liweilu1 @zhaochang14 @yixiaoff @FileStream
 code/DocsSample/MediaLibraryKit/SystemAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MediaLibraryKit/UserAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MindSporeLiteKit/MindSporeLiteArkTSDemo/ @jjfeing @principal87 @zhuguodong8
