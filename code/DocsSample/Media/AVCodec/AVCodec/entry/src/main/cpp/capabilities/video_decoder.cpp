@@ -207,7 +207,8 @@ int32_t VideoDecoder::SetCallback(CodecUserData *codecUserData)
     return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End decoder_set_callback]
-
+// [start decoder_set_reclaimcallback]
+// 注册资源回收回调，必须在Prepare之前调用。
 int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
 {
     const int32_t ret = OH_VideoDecoder_RegisterReclaimCallback(decoder_, SampleCallback::OnReclaim, codecUserData);
@@ -215,7 +216,7 @@ int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
     AVCODEC_SAMPLE_LOGI("Video decoder reclaim callback registered");
     return AV_ERR_OK;
 }
-
+// [End decoder_set_reclaimcallback]
 // [Start decoder_configure]
 int32_t VideoDecoder::Configure(const SampleInfo &sampleInfo)
 {
