@@ -536,6 +536,16 @@ static bool ExportPlayerMethods(napi_env env, napi_value exports)
     return napi_define_properties(env, exports, sizeof(classProp) / sizeof(classProp[0]), classProp) == napi_ok;
 }
 
+// 在独立工作线程上执行的入口单独导出，控制每个导出函数的长度。
+static bool ExportWorkerMethods(napi_env env, napi_value exports)
+{
+    napi_property_descriptor workerProp[] = {
+        {"extractEmbeddedSubtitle", nullptr, ExtractEmbeddedSubtitle, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"runDecoderReclaimDrill", nullptr, RunDecoderReclaimDrill, nullptr, nullptr, nullptr, napi_default, nullptr},
+    };
+    return napi_define_properties(env, exports, sizeof(workerProp) / sizeof(workerProp[0]), workerProp) == napi_ok;
+}
+
 napi_value PlayerNative::RequestFrameCapture(napi_env env, napi_callback_info info)
 {
     (void)info;
@@ -588,7 +598,7 @@ static napi_value Init(napi_env env, napi_value exports)
     }
 
     NativeXComponentSample::PluginManager::GetInstance()->Export(env, exports);
-    if (!ExportPlayerMethods(env, exports) ||
+    if (!ExportPlayerMethods(env, exports) || !ExportWorkerMethods(env, exports) ||
         !PlayerNapiSerializer::ExportPlayerState(env, exports)) {
         napi_throw_error(env, nullptr, "Export player NAPI failed");
     }

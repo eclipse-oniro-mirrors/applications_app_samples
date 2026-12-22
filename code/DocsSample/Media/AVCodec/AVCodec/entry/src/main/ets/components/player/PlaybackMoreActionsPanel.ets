@@ -22,6 +22,7 @@ export enum PlaybackMoreAction {
   CAPTURE_FRAME,
   SELECT_AUDIO_TRACK,
   SELECT_SUBTITLE_FILE,
+  LOAD_EMBEDDED_SUBTITLE,
   SELECT_SUBTITLE_DELAY,
   SELECT_SUBTITLE_STYLE,
   OPEN_PLAYER_SETTINGS,
@@ -194,6 +195,20 @@ export struct PlaybackMoreActionsPanel {
           } else {
             Blank().layoutWeight(1)
           }
+        }
+        .height('44vp')
+      }
+      if (this.hasVideo) {
+        Row({ space: '8vp' }) {
+          Button($r('app.string.playback_subtitle_embedded'))
+            .layoutWeight(1)
+            .height('30vp')
+            .responseRegion({ x: 0, y: '-7vp', width: '100%', height: '44vp' })
+            .fontSize('10fp')
+            .onClick(async () => {
+              await this.onAction(PlaybackMoreAction.LOAD_EMBEDDED_SUBTITLE);
+            })
+          Blank().layoutWeight(1)
         }
         .height('44vp')
       }

@@ -27,6 +27,8 @@ export interface TranscodeQualitySnapshot {
   audioResampler?: number;
   deepValidation?: boolean;
   remuxAllAudioTracks?: boolean;
+  encodeAllAudioTracks?: boolean;
+  audioGainDb?: number;
 }
 
 @Observed
@@ -44,6 +46,8 @@ export class TranscodeQualityModel {
   public audioResampler: number = 0;
   public deepValidation: boolean = false;
   public remuxAllAudioTracks: boolean = false;
+  public encodeAllAudioTracks: boolean = false;
+  public audioGainDb: number = 0;
 
   static valid(snapshot: TranscodeQualitySnapshot | undefined): boolean {
     if (snapshot === undefined) { return true; }
@@ -56,6 +60,11 @@ export class TranscodeQualityModel {
     if (snapshot.remuxAllAudioTracks !== undefined && typeof snapshot.remuxAllAudioTracks !== 'boolean') {
       return false;
     }
+    if (snapshot.encodeAllAudioTracks !== undefined && typeof snapshot.encodeAllAudioTracks !== 'boolean') {
+      return false;
+    }
+    if (snapshot.audioGainDb !== undefined && (!Number.isInteger(snapshot.audioGainDb) ||
+      Math.abs(snapshot.audioGainDb) > 24)) { return false; }
     if (snapshot.audioSourceLayout !== undefined && (!Number.isInteger(snapshot.audioSourceLayout) ||
       snapshot.audioSourceLayout < 0 || snapshot.audioSourceLayout > 2)) { return false; }
     const values: number[] = [snapshot.operation, snapshot.filter, snapshot.frameRate, snapshot.bitrateMode,
@@ -72,7 +81,9 @@ export class TranscodeQualityModel {
       audioSourceLayout: this.audioSourceLayout,
       audioResampler: this.audioResampler,
       deepValidation: this.deepValidation,
-      remuxAllAudioTracks: this.remuxAllAudioTracks };
+      remuxAllAudioTracks: this.remuxAllAudioTracks,
+      encodeAllAudioTracks: this.encodeAllAudioTracks,
+      audioGainDb: this.audioGainDb };
   }
 
   restore(snapshot: TranscodeQualitySnapshot | undefined): void {
@@ -85,5 +96,7 @@ export class TranscodeQualityModel {
     this.audioResampler = snapshot?.audioResampler ?? 0;
     this.deepValidation = snapshot?.deepValidation ?? false;
     this.remuxAllAudioTracks = snapshot?.remuxAllAudioTracks ?? false;
+    this.encodeAllAudioTracks = snapshot?.encodeAllAudioTracks ?? false;
+    this.audioGainDb = snapshot?.audioGainDb ?? 0;
   }
 }
