@@ -19,13 +19,10 @@ import {
   ToolBarConfigs,
   ToolBarContainerConfigs,
   DockArea,
-  ToolBarState,
   ToolBarSafeAreaMode,
   AdvancedToolBarV2Item,
-  AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  ToolBarV2TitleConfigs,
   promptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
@@ -40,7 +37,9 @@ struct MultiToolBar {
   private topItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Copy' }),
     icon: new ToolBarV2ItemImage({ src: $r('sys.media.ohos_ic_public_copy') }),
+    // 仅显示图标
     isShowText: false,
+    // 相同groupID的子项为一组
     groupID: 'edit',
     action: () => {
       promptAction.showToast({ message: 'Copy' });
@@ -61,6 +60,7 @@ struct MultiToolBar {
   private topItem3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
+    // 尾随区域独立项，不参与分组
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
@@ -71,6 +71,7 @@ struct MultiToolBar {
   private bottomItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Favorite' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.heart')) }),
+    // 相同groupID的子项为一组
     groupID: 'edit-group',
     action: () => {
       promptAction.showToast({ message: 'Fav' });
@@ -90,6 +91,7 @@ struct MultiToolBar {
   private bottomItem3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
+    // 尾随区域独立项，不参与分组
     placement: ToolBarV2ItemPlacement.TRAILING,
     action: () => {
       promptAction.showToast({ message: 'Delete' });
@@ -100,24 +102,33 @@ struct MultiToolBar {
     Stack() {
       ToolBarContainer({
         toolbars: [
+          // 右侧工具栏
           new ToolBarConfigs({
+            // 工具栏子项列表
             toolBarList: [this.topItem1, this.topItem2, this.topItem3],
+            // 停靠右侧
             initialParams: { dockArea: DockArea.RIGHT },
           }),
+          // 底部工具栏
           new ToolBarConfigs({
             toolBarList: [this.bottomItem1, this.bottomItem2, this.bottomItem3],
+            // 停靠底部
             initialParams: { dockArea: DockArea.BOTTOM },
           })
         ],
+        // 容器级配置
         // [Start gutter]
         containerConfigs: new ToolBarContainerConfigs({
+          // 多工具栏之间的间距
           gutter: LengthMetrics.vp(16),
+          // 各边停靠偏移
           dockOffset: {
             top: LengthMetrics.vp(16),
             bottom: LengthMetrics.vp(16),
             left: LengthMetrics.vp(12),
             right: LengthMetrics.vp(12)
           },
+          // 逐边避让策略
           safeArea: { top: ToolBarSafeAreaMode.PADDING, bottom: ToolBarSafeAreaMode.PADDING }
         })
         // [End gutter]

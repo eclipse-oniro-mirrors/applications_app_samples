@@ -20,11 +20,7 @@ import {
   ToolBarContainerConfigs,
   DockArea,
   ToolBarState,
-  ToolBarFloatingConfigs,
   ToolBarSafeAreaMode,
-  ToolBarMinimizeConfigs,
-  ToolBarHideMode,
-  ToolBarScrollController,
   AdvancedToolBarV2Item,
   AdvancedToolBarV2Modifier,
   ToolBarV2StyleConfigs,
@@ -36,7 +32,6 @@ import {
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
-  ColorMetrics,
   ToolBarV2TitleStyle
 } from '@kit.ArkUI';
 
@@ -55,14 +50,16 @@ struct AdaptiveCollapse {
           promptAction.showToast({ message: 'Back' });
         }
       }),
-      // 左侧：标题（标题 + 副标题）
+      // 左侧：标题（含副标题）
       new AdvancedToolBarV2Item({
         content: new ToolBarV2ItemText({ text: 'File' }),
         placement: ToolBarV2ItemPlacement.LEADING,
         isShowText: false,
         titleConfigs: new ToolBarV2TitleConfigs({
           content: 'File',
+          // 副标题
           subTitleContent: 'December 5, 2026',
+          // 空间不足时标题压缩至的最小宽度
           style: new ToolBarV2TitleStyle({ minLength: LengthMetrics.vp(100) })
         })
       }),
@@ -81,11 +78,14 @@ struct AdaptiveCollapse {
         content: new ToolBarV2ItemText({ text: 'Font' }),
         icon: new ToolBarV2SymbolGlyph(
           { normal: new SymbolGlyphModifier($r('sys.symbol.doc_text_badge_checkmark_fill')) }),
+        // 相同groupID的子项为一组
         groupID: 'edit-group',
+        // 分组样式，仅组首项配置生效
         groupStyle: new ToolBarV2ItemGroupStyle({
           space: LengthMetrics.vp(8),
           placement: ToolBarV2ItemPlacement.TRAILING,
           padding: { mainAxisStart: LengthMetrics.vp(4), mainAxisEnd: LengthMetrics.vp(4) },
+          // 是否显示分组内子项按压态效果
           stateEffect: false
         }),
         isShowText: false,
@@ -129,17 +129,16 @@ struct AdaptiveCollapse {
           promptAction.showToast({ message: 'Pencil' });
         }
       }),
-      // 右侧：搜索
       new AdvancedToolBarV2Item({
         content: new ToolBarV2ItemText({ text: 'Search' }),
         icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.search_things')) }),
+        // 尾随区域独立项，不参与分组
         placement: ToolBarV2ItemPlacement.TRAILING,
         isShowText: false,
         action: () => {
           promptAction.showToast({ message: 'Search' });
         }
       }),
-      // 右侧：分享
       new AdvancedToolBarV2Item({
         content: new ToolBarV2ItemText({ text: 'Share' }),
         icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.share')) }),
@@ -149,16 +148,18 @@ struct AdaptiveCollapse {
           promptAction.showToast({ message: 'Share' });
         }
       }),
-      // 右侧：更多菜单
       new AdvancedToolBarV2Item({
         content: new ToolBarV2ItemText({ text: 'More' }),
         placement: ToolBarV2ItemPlacement.TRAILING,
         isShowText: false,
+        // 溢出菜单按钮，收纳空间不足的子项
         isShowOverflowMenu: true
       })
     ],
+    // 停靠顶部，固定态
     initialParams: { dockArea: DockArea.TOP, state: ToolBarState.FIXED },
     advancedToolBarModifier: new AdvancedToolBarV2Modifier()
+      // 交叉轴长度
       .crossAxisLength(LengthMetrics.vp(40))
       .style(new ToolBarV2StyleConfigs({
         itemSize: { width: 32, height: 32 },
@@ -172,6 +173,7 @@ struct AdaptiveCollapse {
       ToolBarContainer({
         toolbars: [this.topBar],
         containerConfigs: new ToolBarContainerConfigs({
+          // 顶部PADDING避让，标题区不被内容覆盖
           safeArea: {
             top: ToolBarSafeAreaMode.PADDING,
           }

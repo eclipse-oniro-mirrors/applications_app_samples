@@ -35,7 +35,7 @@ class BasicDataSource implements IDataSource {
   // 该方法为框架侧调用，为LazyForEach组件向其数据源处添加listener监听
   registerDataChangeListener(listener: DataChangeListener): void {
     if (this.listeners.indexOf(listener) < 0) {
-      hilog.info(0x0000, 'add listener', 'registerDataChangeListener');
+      hilog.info(0x0000, TEST_TAG, 'add listener');
       this.listeners.push(listener);
     }
   }
@@ -44,7 +44,7 @@ class BasicDataSource implements IDataSource {
   unregisterDataChangeListener(listener: DataChangeListener): void {
     const pos = this.listeners.indexOf(listener);
     if (pos >= 0) {
-      hilog.info(0x0000, 'remove listener', 'unregisterDataChangeListener');
+      hilog.info(0x0000, TEST_TAG, 'remove listener');
       this.listeners.splice(pos, 1);
     }
   }
@@ -136,7 +136,7 @@ function buildData(params: Params) {
           Text(item)
             .fontSize(20)
             .onAppear(() => {
-              hilog.info(0x0000, `TEST_TAG node appear: ${item}`, 'item');
+              hilog.info(0x0000, TEST_TAG, `node appear: ${item}`);
             })
             .backgroundColor(Color.Pink)
             .margin({
@@ -179,44 +179,42 @@ class MyNodeController extends NodeController {
   }
 
   getFirstChildIndexWithoutExpand() {
-    hilog.info(0x0000,
-      `${TEST_TAG} getFirstChildIndexWithoutExpand: ${this.rootNode!.getFirstChildIndexWithoutExpand()}`,
-      'getFirstChildIndexWithoutExpand');
+    hilog.info(0x0000, TEST_TAG,
+      `getFirstChildIndexWithoutExpand: ${this.rootNode!.getFirstChildIndexWithoutExpand()}`);
   }
 
   getLastChildIndexWithoutExpand() {
-    hilog.info(0x0000,
-      `${TEST_TAG} getLastChildIndexWithoutExpand: ${this.rootNode!.getLastChildIndexWithoutExpand()}`,
-      'getLastChildIndexWithoutExpand');
+    hilog.info(0x0000, TEST_TAG,
+      `getLastChildIndexWithoutExpand: ${this.rootNode!.getLastChildIndexWithoutExpand()}`);
   }
 
   getChildWithNotExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.NOT_EXPAND);
-    hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND): ${childNode!.getId()}`, 'getId');
+    hilog.info(0x0000, TEST_TAG, `getChild(3, ExpandMode.NOT_EXPAND): ${childNode!.getId()}`);
     if (childNode!.getId() === 'N9') {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND) result: success.`, 'success');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.NOT_EXPAND) result: success.');
     } else {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND)  result: fail.`, 'fail');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.NOT_EXPAND) result: fail.');
     }
   }
 
   getChildWithExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.EXPAND);
-    hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.EXPAND): ${childNode!.getId()}`, 'getId');
+    hilog.info(0x0000, TEST_TAG, `getChild(3, ExpandMode.EXPAND): ${childNode!.getId()}`);
     if (childNode!.getId() === 'N3') {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.EXPAND)  result: success.`, 'success');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.EXPAND) result: success.');
     } else {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.EXPAND)  result: fail.`, 'fail');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.EXPAND) result: fail.');
     }
   }
 
   getChildWithLazyExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.LAZY_EXPAND);
-    hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND): ${childNode!.getId()}`, 'getId');
+    hilog.info(0x0000, TEST_TAG, `getChild(3, ExpandMode.LAZY_EXPAND): ${childNode!.getId()}`);
     if (childNode!.getId() === 'N3') {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND) result: success.`, 'success');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.LAZY_EXPAND) result: success.');
     } else {
-      hilog.info(0x0000, `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND)  result: fail.`, 'fail');
+      hilog.info(0x0000, TEST_TAG, 'getChild(3, ExpandMode.LAZY_EXPAND) result: fail.');
     }
   }
 }

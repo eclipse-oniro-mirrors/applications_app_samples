@@ -339,6 +339,7 @@ code/DocsSample/ArkUISample/SupportingAgingFriendly/ @fredyuan912 @liyi0309
 code/DocsSample/ArkUISample/SyncMonitor/ @TerryTsao @jiyujia926 @zhangboren
 code/DocsSample/ArkUISample/TextAreaEventNDK/ @jiaoaozihao @jiaxiaguang @xiangyuan6
 code/DocsSample/ArkUISample/TextComponent/ @hddgzw @jiaoaozihao @jiaxiaguang @tzcurtain @xiangyuan6
+code/DocsSample/ArkUISample/ToolBarContainer/ @song-song-song @l30014443
 code/DocsSample/ArkUISample/TroubleshootingStateManage/ @liwenzhen3 @zhangboren @zhangwenhan12
 code/DocsSample/ArkUISample/UIAgentGetPageText/ @lushi871202 @sally__
 code/DocsSample/ArkUISample/UIContext/ @sally__ @wangyang2022
@@ -551,6 +552,7 @@ code/DocsSample/MediaLibraryKit/MovingPhotoViewSample/ @YanSanzo @tangye123456 @
 code/DocsSample/MediaLibraryKit/RequestMediaAssetsCppSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MediaLibraryKit/ResourceUsageSample/ @liweilu1 @xchaosioda @yixiaoff @zhaochang14
 code/DocsSample/MediaLibraryKit/SaveButtonSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/ @liweilu1 @zhaochang14 @yixiaoff @FileStream
 code/DocsSample/MediaLibraryKit/SystemAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MediaLibraryKit/UserAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
 code/DocsSample/MindSporeLiteKit/MindSporeLiteArkTSDemo/ @jjfeing @principal87 @zhuguodong8
@@ -680,7 +682,7 @@ code/DocsSample/Test/uitest/ @inter515 @laonie666
 code/DocsSample/USB/USBManagerCApiSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
 code/DocsSample/USB/USBManagerSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
 code/DocsSample/USB/USBManagerSerialSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
-code/DocsSample/UserAuthentication/ @WALL_EYE @jane_lz @lichangting518
+code/DocsSample/UserAuthentication/ @WALL_EYE @lichangting518 @tianshiliu25 @wangxu43 @HelloMiracle123
 code/DocsSample/Vibrator/VibratorCapiSamples/ @butterls @dilligencer @zhaofangyuan
 code/DocsSample/Vibrator/VibratorJsSamples/ @butterls @dilligencer @zhaofangyuan
 code/DocsSample/bmsSample/AppConfigurationFile/ @hanfeng6 @memghaiyang @wanghang904
@@ -708,5 +710,6 @@ code/DocsSample/print/NativePrintFile/ @Zouhaifeng1 @baozewei
 code/DocsSample/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
 code/Solutions/InputMethod/KikaInputMethod/ @codexu62 @murphy84 @zhaolinglan
 code/SystemFeature/Security/DLP/ @QRF @nacyli @winnieHuYu
+code/DocsSample/ArkGraphics3D/ @jason_stark @zdustc @dongchao01
 code/DocsSample/Form/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu @allenlee6

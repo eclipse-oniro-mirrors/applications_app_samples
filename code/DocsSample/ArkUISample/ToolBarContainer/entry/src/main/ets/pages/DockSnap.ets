@@ -22,7 +22,6 @@ import {
   DockCornerMode,
   AdvancedToolBarV2Item,
   AdvancedToolBarV2Modifier,
-  ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
   promptAction,
   SymbolGlyphModifier,
@@ -60,11 +59,13 @@ struct DockSnap {
           advancedToolBarModifier: new AdvancedToolBarV2Modifier(),
           // [Start dockAreas]
           floatingConfigs: new ToolBarFloatingConfigs({
+            // 允许停靠的边和角热区集合
             dockAreas: [
               DockArea.TOP, DockArea.BOTTOM, DockArea.LEFT, DockArea.RIGHT,
               DockArea.TOP_LEFT, DockArea.TOP_RIGHT,
               DockArea.BOTTOM_LEFT, DockArea.BOTTOM_RIGHT
             ],
+            // 释放到角后保持展开贴角停靠，默认MINIMIZE为切换最小化
             cornerMode: DockCornerMode.EXPAND
           })
           // [End dockAreas]

@@ -8,7 +8,8 @@
 version: 1
 checks:
   - id: samples-gate-config                       # 检查标识，同仓唯一
-    paths: ["**"]                             # 匹配所有文件（对所有 PR 生效）
+    paths: 
+    - "code/**"                             # 匹配所有文件（对所有 PR 生效）
     command: python3 .gitcode/scripts/validate.py ${CHANGED_PATHS}
     timeout: 120                              # 秒，可调小
     mode: warn                                # warn=仅告警不拦截 / strict=计入门禁

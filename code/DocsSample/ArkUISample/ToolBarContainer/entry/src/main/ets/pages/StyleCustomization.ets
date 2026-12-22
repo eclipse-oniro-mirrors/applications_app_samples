@@ -56,7 +56,9 @@ struct StyleCustomization {
     content: new ToolBarV2ItemText({ text: 'Share' }),
     icon: new ToolBarV2SymbolGlyph(
       { normal: new SymbolGlyphModifier($r('sys.symbol.arrow_up_left_and_arrow_down_right')) }),
+    // 主内容区域
     placement: ToolBarV2ItemPlacement.MAIN,
+    // 在该子项后显示分割线
     isShowSeparator: true,
     action: () => {
       promptAction.showToast({ message: 'Share' });
@@ -66,6 +68,7 @@ struct StyleCustomization {
   private item4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
+    // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     action: () => {
       promptAction.showToast({ message: 'More' });
@@ -83,13 +86,21 @@ struct StyleCustomization {
           advancedToolBarModifier: new AdvancedToolBarV2Modifier()
           // [Start stylePadding]
             .style(new ToolBarV2StyleConfigs({
+              // 背景模糊
               backgroundBlurStyle: BlurStyle.COMPONENT_THICK,
+              // 按压态效果
               stateEffect: true,
+              // 分组间距
               groupSpace: LengthMetrics.vp(16),
+              // 圆角半径
               borderRadius: LengthMetrics.vp(24),
+              // 边框宽度
               borderWidth: LengthMetrics.vp(1),
+              // 主轴两端内边距
               padding: { mainAxisStart: LengthMetrics.vp(12), mainAxisEnd: LengthMetrics.vp(12) },
+              // 子项文本字号
               fontSize: LengthMetrics.vp(14),
+              // 子项尺寸
               itemSize: { width: 48, height: 40 }
             }))
           // [End stylePadding]

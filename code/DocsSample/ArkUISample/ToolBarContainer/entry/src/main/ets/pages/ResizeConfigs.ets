@@ -17,10 +17,8 @@ import {
   ToolBarContainer,
   ToolBarConfigs,
   DockArea,
-  ToolBarState,
   AdvancedToolBarV2Item,
   AdvancedToolBarV2Modifier,
-  ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
   ToolBarV2ResizeConfigs,
   ToolBarV2ResizeMode,
@@ -36,9 +34,13 @@ struct ResizeConfigs {
   private modifier: AdvancedToolBarV2Modifier =
     // [Start resizeConfigs]
     new AdvancedToolBarV2Modifier()
+      // 主轴长度（水平布局时即宽度）
       .mainAxisLength(LengthMetrics.vp(560))
+      // 交叉轴长度（水平布局时即高度）
       .crossAxisLength(LengthMetrics.vp(48))
+      // 布局方向
       .direction(Axis.Horizontal)
+      // 弹性伸缩：MAIN区域启用伸缩，空间不足时自动压缩
       .resizeConfigs(new ToolBarV2ResizeConfigs({
         main: ToolBarV2ResizeMode.ENABLED
       }));

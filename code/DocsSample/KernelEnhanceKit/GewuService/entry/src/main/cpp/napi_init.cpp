@@ -82,15 +82,15 @@ void OnChatResponse(void *context, const char *response)
         chatContext->responseContent += responseJson.at("message").at("content").get<std::string>();
         json finishReasonJson = responseJson.at("finish_reason");
         if (!finishReasonJson.is_null()) {
-            /* finish */
+            /* 结束 */
             std::string finishReasonStr = finishReasonJson.get<std::string>();
             chatContext->Complete(finishReasonStr);
         } else if (chatContext->responseContent.find("\n") != std::string::npos) {
-            /* customized stop */
+            /* 自定义停止 */
             chatContext->Complete("customized");
             chatContext->earlyAbort = true;
         } else {
-            /* continue */
+            /* 继续 */
             ;
         }
     } catch (json::exception &e) {

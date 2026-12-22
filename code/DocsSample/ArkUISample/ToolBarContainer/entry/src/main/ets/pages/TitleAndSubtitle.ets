@@ -49,16 +49,22 @@ struct TitleAndSubtitle {
   private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Title' }),
     placement: ToolBarV2ItemPlacement.MAIN,
+    // 将该子项配置为标题载体，仅在水平布局时生效
     titleConfigs: new ToolBarV2TitleConfigs({
+      // 主标题文本
       content: 'Main Title',
+      // 副标题文本
       subTitleContent: 'Subtitle content',
+      // 标题所在区域
       placement: ToolBarV2ItemPlacement.LEADING,
       visible: true,
+      // 主标题样式，minLength为空间不足时标题压缩的最小宽度
       style: new ToolBarV2TitleStyle({
         fontSize: LengthMetrics.vp(18),
         fontWeight: FontWeight.Bold,
         minLength: LengthMetrics.vp(48)
       }),
+      // 副标题样式
       subTitleStyle: new ToolBarV2TitleStyle({
         fontSize: LengthMetrics.vp(10),
         fontWeight: FontWeight.Regular
