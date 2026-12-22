@@ -603,7 +603,7 @@ void SetStrategyForPrivacyMaskMode(OH_AVScreenCapture *capture)
 void SetStrategyForHDRCapture(OH_AVScreenCapture *capture)
 {
     // [Start screenCapture_buffer_strategy_HDRCapture]
-    // enable值设为true，表示图像以HDR格式输出。enable值设为false，表示图像以SDR格式输出。默认为false，即以SDR格式输出。可根据实际需求选择合适取值。
+    // enable值设为true，表示图像以HDR格式输出。enable值设为false，表示图像以SDR格式输出。默认为SDR格式输出。可根据实际需求选择合适取值。
     bool enable = true;
     OH_AVScreenCapture_CaptureStrategy* strategy = OH_AVScreenCapture_CreateCaptureStrategy();
     OH_AVScreenCapture_StrategyForHDRCapture(strategy, enable);
