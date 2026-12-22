@@ -121,18 +121,16 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
       return result;
     }
 
-    // 场景将单文件动态照片拆分为图片和视频。
     let output: string[] = photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
       singleFileUri, paths.imageFolderUri, paths.videoFolderUri);
     console.info(`unpackingSingleFileMovingPhoto result: ${JSON.stringify(output)}`);
     result += `[case 1] result: ${JSON.stringify(output)}\n`;
-    result += `  result length = ${output.length}, expect 2\n`;
+    result += ` result length = ${output.length}, expect 2\n`;
     if (output.length >= 2) {
-      result += `  image: ${SingleFileTestUtil.describeFile(output[0])}\n`;
-      result += `  video: ${SingleFileTestUtil.describeFile(output[1])}\n`;
+      result += ` image: ${SingleFileTestUtil.describeFile(output[0])}\n`;
+      result += ` video: ${SingleFileTestUtil.describeFile(output[1])}\n`;
     }
 
-    // 普通 jpeg 不是单文件动态照片，预期错误码 23800109。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
         paths.imageUri, paths.imageFolderUri, paths.videoFolderUri);
@@ -142,7 +140,6 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
         'expect code 23800109\n';
     }
 
-    // 空 uri 会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.unpackingSingleFileMovingPhoto(
         '', paths.imageFolderUri, paths.videoFolderUri);
