@@ -127,7 +127,7 @@ export default struct ConnectNetworkBtn {
       // [StartExclude notification_network_register]
       if (err) {
         // [EndExclude notification_network_register]
-        hilog.error(0x0000, 'testTag', 'Error occurred during connection:', JSON.stringify(err));
+        hilog.error(0x0000, 'testTag', 'Error occurred during connection: %{public}s', JSON.stringify(err));
         // [StartExclude notification_network_register]
         this.connectStatus = 'Connection failed';
         return;
@@ -148,7 +148,7 @@ export default struct ConnectNetworkBtn {
     // 当不使用该网络时，可以调用该对象的unregister()方法，取消订阅。
     conn.unregister((err: BusinessError, data: void) => {
       if (err) {
-        hilog.error(0x0000, 'testTag', 'Error occurred during unsubscription:', JSON.stringify(err));
+        hilog.error(0x0000, 'testTag', 'Error occurred during unsubscription: %{public}s', JSON.stringify(err));
       } else {
         // [StartExclude notification_network_unregister]
         this.disconnectStatus = 'Network disconnected';
