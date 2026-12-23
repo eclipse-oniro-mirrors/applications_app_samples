@@ -144,7 +144,7 @@ export struct DeviceDiagnosticsPage {
     return text;
   }
 
-  // 自定义时长只接受10到600的整数，输入不合法时沿用上一个有效值。
+  // 自定义时长只接受10到600的整数，输入不合法时回退到默认保持时长。
   private reclaimHoldSeconds(): number {
     if (this.reclaimHoldIndex !== RECLAIM_CUSTOM_HOLD_INDEX) {
       return RECLAIM_HOLD_OPTIONS[this.reclaimHoldIndex] ?? RECLAIM_HOLD_OPTIONS[RECLAIM_DEFAULT_HOLD_INDEX];
