@@ -237,6 +237,8 @@ private:
     bool ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     void InitVideoOutputContext();
     void UpdateVideoOutputLayout(OH_AVFormat *format, bool formatChanged);
+    // 取帧结果为格式变化时读取新布局并返回true，本轮不送显。
+    bool HandleVideoOutputNotice(int32_t result);
     void FinishVideoOutput(bool reachedEos);
     void CancelWorkerWaits();
     void WaitIfPaused(bool audioWorker = false);

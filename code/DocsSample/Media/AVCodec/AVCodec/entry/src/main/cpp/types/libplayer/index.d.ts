@@ -287,17 +287,29 @@ export const fetchSeekPreview: (fd: number, offset: number, length: number, time
 /** 读取容器内首条纯文本字幕轨并转换为SRT；没有可转换的字幕轨时返回undefined。 */
 export const extractEmbeddedSubtitle: (fd: number, offset: number, length: number) => Promise<string | undefined>
 
-/** 解码器回收演练：逐个启动硬件H.264解码器，统计被系统回收的实例数。 */
+/** 解码器回收演练：逐个启动硬件H.264解码器并保持holdSeconds秒，统计被系统回收的实例数。 */
 export interface DecoderReclaimDrillResult {
   started: number;
   reclaimed: number;
   /** 0表示全部启动成功，1创建失败，2配置失败，3启动失败。 */
   failedStage: number;
   failedCode: number;
+  /** 实例创建完毕后保持的秒数。 */
+  holdSeconds: number;
   durationMs: number;
 }
 
-export const runDecoderReclaimDrill: () => Promise<DecoderReclaimDrillResult>
+/** holdSeconds为10到600的整数；超出范围时Promise被拒绝。 */
+export const runDecoderReclaimDrill: (holdSeconds: number) => Promise<DecoderReclaimDrillResult>
+
+/** 演练进度：ready为1表示实例已创建完毕，可以退到后台。 */
+export interface DecoderReclaimDrillProgress {
+  started: number;
+  ready: number;
+  reclaimed: number;
+}
+
+export const getReclaimDrillProgress: () => DecoderReclaimDrillProgress | undefined
 
 /** 解码输出帧的RGBA数据，宽高为零表示当前送显模式没有可读像素。 */
 export interface NativeFrameCapture {

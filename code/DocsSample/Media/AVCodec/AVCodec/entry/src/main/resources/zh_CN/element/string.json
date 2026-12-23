@@ -1041,6 +1041,7 @@
     {"name":"dump_cleanup_title","value":"清理这组 Dump？"},
     {"name":"dump_cleanup_message_prefix","value":"\n仅删除应用私有目录中的 "},
     {"name":"dump_cleanup_message_suffix","value":" 个 Dump 文件，不删除录制视频和已导出的副本。此操作无法撤销。"},
+    {"name":"action_ok","value":"知道了"},
     {"name":"action_cancel","value":"取消"},
     {"name":"action_cleanup","value":"清理"},
     {"name":"dump_cleaned_prefix","value":"已清理 "},
@@ -1147,8 +1148,146 @@
     {"name":"diagnostics_decoder_prefix","value":"指定解码器："},
     {"name":"diagnostics_encoder_prefix","value":"指定编码器："},
     {"name":"configuration_auto","value":"自动"},
+
+
     {"name":"diagnostics_reclaim_drill","value":"解码器回收演练"},
-    {"name":"diagnostics_reclaim_running","value":"正在演练解码器回收…"},
+
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold","value":"保持时长"},
+
+
+
+    {"name":"diagnostics_reclaim_hold_option","value":"%s 秒"},
+
+
+
+    {"name":"diagnostics_reclaim_description","value":"演练会持有硬件解码器一段时间，用来观察系统是否回收后台应用的解码实例。"},
+
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_start","value":"开始演练"},
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_running","value":"剩余 %s 秒，目前已被回收 %s 个。"},
+
+
+
+
+    {"name":"diagnostics_reclaim_confirm_title","value":"开始解码器回收演练"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_1","value":"1"},
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_step_1","value":"开始演练后，等页面提示“解码器已就绪”，再按Home键退到后台。"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_step_2","value":"在另一个前台应用（例如图库）播放一段视频。"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_3","value":"回到设备页查看统计结果。"},
+
+
+
+
+    {"name":"diagnostics_reclaim_result_reclaimed","value":"回收数量大于0：系统回收了后台实例。"},
+
+
+
+
+    {"name":"diagnostics_reclaim_result_none","value":"回收数量为0：本次没有触发回收，不能据此断言设备不支持回收。"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_2","value":"2"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_3","value":"3"},
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom","value":"自定义"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom_text","value":"自定义 %s 秒"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom_input","value":"秒数（10到600）"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_ready_toast","value":"解码器已就绪，请现在退到后台。"},
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_ready","value":"解码器已就绪，请现在按Home键退到后台，并在其他应用播放视频。"},
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_creating","value":"正在创建解码器，已启动 %s 个…"},
+
+
+
+
+
+
     {"name":"diagnostics_reclaim_summary","value":"已启动 %s 个解码器，回收 %s 个，耗时 %s ms。"},
     {"name":"diagnostics_reclaim_failed","value":" 首个未启动的会话：阶段 %s，错误码 %s。"},
     {"name":"diagnostics_reclaim_stage_hint","value":"阶段：1 创建，2 配置，3 启动。"},

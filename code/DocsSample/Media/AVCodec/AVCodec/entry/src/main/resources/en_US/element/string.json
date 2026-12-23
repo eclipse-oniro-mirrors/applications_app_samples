@@ -1041,6 +1041,7 @@
     {"name":"dump_cleanup_title","value":"Clean up this Dump session?"},
     {"name":"dump_cleanup_message_prefix","value":"\nDelete only the "},
     {"name":"dump_cleanup_message_suffix","value":" Dump files in app-private storage. Recorded videos and exported copies are not deleted. This cannot be undone."},
+    {"name":"action_ok","value":"OK"},
     {"name":"action_cancel","value":"Cancel"},
     {"name":"action_cleanup","value":"Clean up"},
     {"name":"dump_cleaned_prefix","value":"Cleaned up "},
@@ -1147,8 +1148,146 @@
     {"name":"diagnostics_decoder_prefix","value":"Selected decoder: "},
     {"name":"diagnostics_encoder_prefix","value":"Selected encoder: "},
     {"name":"configuration_auto","value":"Automatic"},
-    {"name":"diagnostics_reclaim_drill","value":"Run decoder reclaim drill"},
-    {"name":"diagnostics_reclaim_running","value":"Running decoder reclaim drill…"},
+
+
+    {"name":"diagnostics_reclaim_drill","value":"Decoder reclaim drill"},
+
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold","value":"Hold duration"},
+
+
+
+    {"name":"diagnostics_reclaim_hold_option","value":"%s s"},
+
+
+
+    {"name":"diagnostics_reclaim_description","value":"The drill holds hardware decoders for a while so you can watch whether the system reclaims decoders of a background app."},
+
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_start","value":"Start drill"},
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_running","value":"%s s left, %s reclaimed so far."},
+
+
+
+
+    {"name":"diagnostics_reclaim_confirm_title","value":"Start decoder reclaim drill"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_1","value":"1"},
+
+
+
+
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_step_1","value":"Start the drill, wait until the page says the decoders are ready, then press Home to go to the background."},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_step_2","value":"Play a video in another foreground app, for example Gallery."},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_3","value":"Return to the device page and read the result."},
+
+
+
+
+    {"name":"diagnostics_reclaim_result_reclaimed","value":"Reclaimed above 0: the system reclaimed background instances."},
+
+
+
+
+    {"name":"diagnostics_reclaim_result_none","value":"Reclaimed 0: no reclaim was triggered this time; this does not prove the device lacks reclaim support."},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_2","value":"2"},
+
+
+
+
+    {"name":"diagnostics_reclaim_step_index_3","value":"3"},
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom","value":"Custom"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom_text","value":"Custom: %s s"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_hold_custom_input","value":"Seconds (10-600)"},
+
+
+
+
+
+    {"name":"diagnostics_reclaim_ready_toast","value":"Decoders ready, press Home now."},
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_ready","value":"Decoders ready. Press Home now and play a video in another app."},
+
+
+
+
+
+
+    {"name":"diagnostics_reclaim_creating","value":"Creating decoders, %s started…"},
+
+
+
+
+
+
     {"name":"diagnostics_reclaim_summary","value":"Started %s decoders, reclaimed %s, %s ms."},
     {"name":"diagnostics_reclaim_failed","value":" First session that did not start: stage %s, code %s."},
     {"name":"diagnostics_reclaim_stage_hint","value":" Stages: 1 create, 2 configure, 3 start."},

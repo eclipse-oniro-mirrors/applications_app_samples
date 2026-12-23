@@ -542,6 +542,7 @@ static bool ExportWorkerMethods(napi_env env, napi_value exports)
     napi_property_descriptor workerProp[] = {
         {"extractEmbeddedSubtitle", nullptr, ExtractEmbeddedSubtitle, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"runDecoderReclaimDrill", nullptr, RunDecoderReclaimDrill, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getReclaimDrillProgress", nullptr, GetReclaimDrillProgress, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     return napi_define_properties(env, exports, sizeof(workerProp) / sizeof(workerProp[0]), workerProp) == napi_ok;
 }

@@ -515,7 +515,7 @@ Muxer按本地版本保留直接调用Destroy、清空句柄并返回成功的�
 | Host录制启动 | 模拟副路图库资产创建失败、Native初始化失败、路由失败和系统拒绝删除。检查关闭描述符后只提交本次创建的资产，关闭结果不明时保留条目。Pass |
 | Host播放切换 | 阻塞前一条素材的AVSession状态更新，切到3秒素材。检查初始状态使用当前素材，并保留激活前收到的当前进度。Pass |
 | Host转码取消 | 分别在Native拒绝迟到取消、ArkTS等待关闭文件时调用取消。检查队列和租约状态，确认成品仍可用。Pass |
-| Native | `VideoDecoderTrackFormatTest`覆盖连续格式变化后出帧及等待预算耗尽。`TranscodeJobIntegrationTest`检查Native的取消受理结果。`PlayerLifecycleIntegrationTest`复验播放生命周期。Debug及Release均通过，检查负向控制按预期退出1。 |
+| Native | `VideoDecoderTrackFormatTest`覆盖每次格式通知单独返回、通知结束后出帧，以及零超时时的通知。`TranscodeJobIntegrationTest`检查Native的取消受理结果。`PlayerLifecycleIntegrationTest`复验播放生命周期。Debug及Release均通过，检查负向控制按预期退出1。 |
 | 构建和设备 | CodeLinter有244条存量告警，0条新增。签名HAP构建通过，最终工作区的默认Hypium套件49条全部通过。 |
 
 图库删除确认、连续格式变化和转码终态取消的故障场景使用宿主替身验证。默认真机套件复验应用安装和已有设备用例。

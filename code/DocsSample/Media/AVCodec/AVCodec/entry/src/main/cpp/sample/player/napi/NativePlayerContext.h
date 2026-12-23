@@ -101,6 +101,8 @@ napi_value FetchSeekPreview(napi_env env, napi_callback_info info);
 napi_value ExtractEmbeddedSubtitle(napi_env env, napi_callback_info info);
 // 在工作线程上逐个启动硬件解码器并统计被系统回收的实例数。
 napi_value RunDecoderReclaimDrill(napi_env env, napi_callback_info info);
+// 返回当前演练已启动的实例数、是否就绪和已被回收的实例数。
+napi_value GetReclaimDrillProgress(napi_env env, napi_callback_info info);
 int32_t StartPlayerPlayback(NativePlayerSession &session, SampleInfo &info,
     PlaybackCompletionCallback callback, void *data);
 
