@@ -42,7 +42,7 @@ entry/src/
 
 ### 具体实现
 
-演示线程私有数据管理，源码参考：[thread_local_before.cpp](./entry/src/main/cpp/thread_local_before.cpp)、[thread_local_after.cpp](./entry/src/main/cpp/thread_local_after.cpp)、[thread_local_unique_ptr.cpp](./entry/src/main/cpp/thread_local_unique_ptr.cpp)。
+演示线程私有数据管理，源码参考：[thread_local_before.cpp](./entry/src/main/cpp/cmake/thread_local_before.cpp)、[thread_local_after.cpp](./entry/src/main/cpp/cmake/thread_local_after.cpp)、[thread_local_unique_ptr.cpp](./entry/src/main/cpp/cmake/thread_local_unique_ptr.cpp)。
 
 ### 下载
 

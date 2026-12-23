@@ -42,7 +42,7 @@ entry/src/
 
 ### 具体实现
 
-演示fdsan文件描述符安全检测机制，源码参考：[fdsan_double_close_demo.cpp](./entry/src/main/cpp/fdsan_double_close_demo.cpp)、[fdsan_fopen_example.cpp](./entry/src/main/cpp/fdsan_fopen_example.cpp)、[fdsan_fd_struct.cpp](./entry/src/main/cpp/fdsan_fd_struct.cpp)、[fdsan_fd_usage.cpp](./entry/src/main/cpp/fdsan_fd_usage.cpp)。
+演示fdsan文件描述符安全检测机制，源码参考：[fdsan_double_close_demo.cpp](./entry/src/main/cpp/cmake/fdsan_double_close_demo.cpp)、[fdsan_fopen_example.cpp](./entry/src/main/cpp/cmake/fdsan_fopen_example.cpp)、[fdsan_fd_struct.cpp](./entry/src/main/cpp/cmake/fdsan_fd_struct.cpp)、[fdsan_fd_usage.cpp](./entry/src/main/cpp/cmake/fdsan_fd_usage.cpp)。
 
 ### 下载
 

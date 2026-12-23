@@ -42,7 +42,7 @@ entry/src/
 
 ### 具体实现
 
-演示使用CMake命令行构建Native工程，源码参考：[hello.cpp](./entry/src/main/cpp/hello.cpp)、[sum.cpp](./entry/src/main/cpp/sum.cpp)、[sum.h](./entry/src/main/cpp/sum.h)。
+演示使用CMake命令行构建Native工程，源码参考：[hello.cpp](./entry/src/main/cpp/cmake/src/hello.cpp)、[sum.cpp](./entry/src/main/cpp/cmake/src/sum.cpp)、[sum.h](./entry/src/main/cpp/cmake/include/sum.h)。
 
 ### 下载
 
