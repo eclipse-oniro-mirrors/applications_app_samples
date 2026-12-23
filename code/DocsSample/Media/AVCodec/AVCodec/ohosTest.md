@@ -1284,4 +1284,4 @@ Host全量及3组入口检查通过，Native共23项Debug、Release通过，失�
 
 | 编号 | 检查对象与步骤 | 本轮结果 | 验证边界 |
 |---|---|---|---|
-| URI-ACCESS-001 | 移除`ohos.permission.FILE_ACCESS_PERSIST`后，Host核对：文档URI不再申请持久化和激活权限；相册URI仍通过PhotoAccessHelper查询；选择器返回后立即切换到最近记录时，迟到的选择结果不会覆盖新选择。 | Host Pass | 未在HarmonyOS设备上验证安装，本次改动前设备未连接。 |
+| URI-ACCESS-001 | 移除`ohos.permission.FILE_ACCESS_PERSIST`后，Host核对：文档URI不再申请持久化和激活权限；相册URI仍通过PhotoAccessHelper查询；选择器返回后立即切换到最近记录时，迟到的选择结果不会覆盖新选择。 | Host Pass、设备安装Pass | 移除设备上旧签名的同名包后安装成功；两个包的分发类型不同，直接覆盖安装会报权限授予失败，需先卸载。 |
