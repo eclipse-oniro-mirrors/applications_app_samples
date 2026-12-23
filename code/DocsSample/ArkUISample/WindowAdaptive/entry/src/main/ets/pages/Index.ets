@@ -175,10 +175,12 @@ struct AdaptiveWindow {
       } catch (err) {
         console.error('avoidAreaChange subscription failed:', JSON.stringify(err));
       }
+      // [StartExclude avoidAreaListener]
       // [EndExclude getLastWindow]
     }).catch((err: BusinessError) => {
       console.error(`getLastWindow failed: ${err.code} ${err.message}`);
     });
+    // [EndExclude avoidAreaListener]
   }
 
   aboutToDisappear(): void {
