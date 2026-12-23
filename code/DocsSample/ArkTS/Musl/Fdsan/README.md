@@ -46,14 +46,10 @@ entry/src/
 
 ### 下载
 
-如需单独下载本工程，执行如下命令：
+如需下载本工程，执行如下命令：
 
 ```
-git init
-git config core.sparsecheckout true
-echo code/DocsSample/ArkTS/Musl/Fdsan/ > .git/info/sparse-checkout
-git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
-git pull origin master
+git clone https://gitcode.com/openharmony/applications_app_samples.git
 ```
 
 ### 相关权限

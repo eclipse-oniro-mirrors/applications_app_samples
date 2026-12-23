@@ -42,18 +42,14 @@ entry/src/
 
 ### 具体实现
 
-演示使用DevEco Studio IDE构建NDK工程，源码参考：[napi_init.cpp](./entry/src/main/cpp/napi_init.cpp)。
+演示使用DevEco Studio IDE构建Native工程，源码参考：[napi_init.cpp](./entry/src/main/cpp/napi_init.cpp)。
 
 ### 下载
 
-如需单独下载本工程，执行如下命令：
+如需下载本工程，执行如下命令：
 
 ```
-git init
-git config core.sparsecheckout true
-echo code/DocsSample/ArkTS/Musl/BuildWithNdkIde/ > .git/info/sparse-checkout
-git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
-git pull origin master
+git clone https://gitcode.com/openharmony/applications_app_samples.git
 ```
 
 ### 相关权限
