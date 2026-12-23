@@ -103,7 +103,7 @@ class MyNodeController extends NodeController {
 // 导出渲染节点更新函数
 export function updateRenderNodeData() {
   renderNodeMap.forEach((node) => {
-    // 主动触发节点重绘制
+    // 主动触发节点重新绘制
     node.invalidate();
   });
 }
