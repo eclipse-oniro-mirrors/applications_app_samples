@@ -43,7 +43,7 @@ class Logger {
 
 const logger = new Logger();
 
-const BUNDLE_NAME: string = 'com.samples.startabilityagc';
+const BUNDLE_NAME: string = 'com.samples.startabilityag';
 const ABILITY_NAME: string = 'StartAbilityEntry';
 
 // define delay time interface
