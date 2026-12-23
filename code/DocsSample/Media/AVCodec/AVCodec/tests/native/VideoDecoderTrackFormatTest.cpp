@@ -331,7 +331,8 @@ void TestOutputFormatChange()
     g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
     for (unsigned int notice = 0; notice < formatChangesBeforeOutput; ++notice) {
-        Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_CHANGED && output.buffer == nullptr,
+        Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_CHANGED &&
+            output.buffer == nullptr,
             "Report each format notice without an output frame");
     }
     Require(g_outputTimeouts.size() == formatChangesBeforeOutput &&
@@ -343,7 +344,8 @@ void TestOutputFormatChange()
     Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == formatChangesBeforeOutput + 1,
         "Return the frame after both notices");
     g_pendingFormatChanges = 1;
-    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_CHANGED, "Forward a notice even with a zero timeout");
+    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_CHANGED,
+        "Forward a notice even with a zero timeout");
     g_outputIdle = true;
     g_outputTimeouts.clear();
     Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
