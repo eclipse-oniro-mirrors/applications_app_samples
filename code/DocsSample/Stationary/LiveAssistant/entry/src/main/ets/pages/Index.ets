@@ -1,5 +1,7 @@
 'use static'
+// [Start onscreen_import]
 import onScreen from '@ohos.multimodalAwareness.onScreen';
+// [End onscreen_import]
 import {
   Entry,
   Text,
@@ -29,6 +31,7 @@ struct Index {
   @State pageKey: string = '';
   @State resultMsg: string = '尚未调用';
 
+  // [Start onscreen_page_info]
   private buildPageInfo(liveStatus: onScreen.OnscreenLiveStatus): onScreen.OnscreenPageInfo | undefined {
     let sessionId: long;
     try {
@@ -89,6 +92,7 @@ struct Index {
       this.resultMsg = `update failed, ${JSON.stringify(err)}`;
     }
   }
+  // [End onscreen_page_info]
 
   build() {
     Column({ space: 16 } as ColumnOptions) {
