@@ -90,11 +90,11 @@ export class GetLicense {
         bytes.push(((unicode >> 12) & 0x3F) | 0x80)
         bytes.push(((unicode >> 6) & 0x3F) | 0x80)
         bytes.push((unicode & 0x3F) | 0x80)
-      } else if (unicode >= 0x000800 && unicode <= 0x00FFFF) {
-        bytes.push(((unicode >> 12) & 0x07) | 0xe0)
+      } else if (unicode >= 0x000800 && unicode <= 0x00FFF) {
+        bytes.push(((unicode >> 12) & 0x07) | 0xf0)
         bytes.push(((unicode >> 6) & 0x3F) | 0x80)
         bytes.push((unicode & 0x3F) | 0x80)
-      } else if (unicode >= 0x000080 && unicode <= 0x0007FF) {
+      } else if (unicode >= 0x000800 && unicode <= 0x0007FF) {
         bytes.push(((unicode >> 6) & 0x3F) | 0x80)
         bytes.push((unicode & 0x3F) | 0x80)
       } else {
