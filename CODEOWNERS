@@ -423,12 +423,12 @@ code/DocsSample/CoreFile/AppFileBackup/ @fuwei @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/AppFsSpcaeStatisticsSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/CloudDisk/ @lcm_kiku @wangyanyue @zsyztt
 code/DocsSample/CoreFile/DistributedFileSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/EnvironmentSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/FileApiFileSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/EnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/FileApiFileSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/FileBackupExtension/ @fuwei @rainlost @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/NDKAppFileSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/NDKAppFileSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/NDKCompressSample/ @RainbowLLL @rl123567 @selina_jiang @zheng1368
-code/DocsSample/CoreFile/NDKEnvironmentSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/NDKEnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/PersistPermission/ @leiyuqian @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/UserFile/FileShareDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/UserFile/FileUriDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
