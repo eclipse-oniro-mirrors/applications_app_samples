@@ -89,9 +89,7 @@
 │  ├──common                          // 公共模块
 │  │  ├──utils                        // 共用的工具类
 │  │  │  ├──BackgroundTaskManager.ets // 后台任务工具类
-│  │  │  ├──CameraCheck.ets           // 检查相机参数是否支持
 │  │  │  ├──DateTimeUtils.ets         // 时间转换工具类
-│  │  │  ├──ImageUtil.ets             // 图片处理工具类
 │  │  │  ├──Logger.ets                // 日志工具
 │  │  │  ├──PermissionUtil.ets        // 权限工具类
 │  │  │  └──WindowUtils.ets           // 窗口工具类
