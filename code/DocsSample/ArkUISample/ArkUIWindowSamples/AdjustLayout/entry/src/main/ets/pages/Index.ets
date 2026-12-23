@@ -114,7 +114,7 @@ struct Index {
 
 // [EndExclude aspectRatio]
   /**
-   步骤2：为主窗口设置指定宽高比例
+   * 为主窗口设置指定宽高比例
    */
   private setWindowAspectRatioEnabled(enabled: boolean): void {
     const mainWindow = this.getMainWindow();
@@ -132,7 +132,7 @@ struct Index {
         })
         .catch((err: Error) => {
           const businessError = err as BusinessError;
-          this.resultText = `设置比例限制失败: ${JSON.stringify(businessError)}`;
+          this.resultText = `设置比例限制失败： ${JSON.stringify(businessError)}`;
           hilog.error(DOMAIN, TAG, `set aspect ratio failed: ${JSON.stringify(businessError)}`);
         });
     } else {

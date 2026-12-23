@@ -27,7 +27,7 @@ entry/src/main/
 entry/src/ohosTest/
 |---ets
 |   |---test
-|       |---printExtension.test.ets     // 测试代码
+|       |---PrintExtension.test.ets     // 测试代码
 ```
 
 ### 具体实现

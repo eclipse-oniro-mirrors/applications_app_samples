@@ -37,11 +37,11 @@ struct GridEts {
   onPageShow(): void {
     let i: number = 0;
     for(i = 0; i < 100; i++) {
-    this.numbers.push(i);
-    this.isSelectedGrid.push(false);
-    this.previewData.push({});
+      this.numbers.push(i);
+      this.isSelectedGrid.push(false);
+      this.previewData.push({});
+    }
   }
-}
 
 @Builder
 RandomBuilder(idx: number) {

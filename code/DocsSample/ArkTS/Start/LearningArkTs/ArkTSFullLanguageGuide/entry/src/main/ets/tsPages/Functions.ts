@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -39,7 +40,7 @@ let greet: GreetingFunction = (name: string): string => {
 };
 
 // 不匹配的类型会编译错误
-let invalid: MathOperation = (a: string) => a; // 编译错误
+let invalid: MathOperation = (a: string) => a; // 编译错误：参数类型与返回类型均与MathOperation不匹配
 // [End ts_function_types]
 
 // [Start ts_optional_chaining_use_cases]
@@ -81,7 +82,7 @@ interface Chain {
 
 let chain: Chain | null = { next: { execute: () => console.info(`Executed`) } };
 
-chain?.next?.execute?.();  // 执行
+chain?.next?.execute?.(); // 执行
 
 // API响应处理
 interface APIResponseData {
@@ -95,8 +96,8 @@ interface APIResponse {
 
 let response: APIResponse | null = null;
 
-response?.callback?.();  // 不执行
-response?.data?.items?.forEach?.(item => console.info(`${item}`));
+response?.callback?.(); // 不执行
+response?.data?.items?.forEach(item => console.info(`${item}`));
 // [End ts_optional_chaining_use_cases]
 
 // ===== ts_nested_function_declaration =====
@@ -116,38 +117,38 @@ function addNum(a: number, b: number): void {
 // 可选调用函数
 let callback: (() => void) | null = null;
 
-callback?.();  // 不执行（callback为null）
+callback?.(); // 不执行（callback为null）
 
 callback = () => console.info(`Called`);
-callback?.();  // 执行，输出 "Called"
+callback?.(); // 执行，输出 "Called"
 
 // 方法可选调用
 let service: Service | null = null;
 
-service?.processData?.();  // 不执行
+service?.processData?.(); // 不执行
 
 interface Service {
   processData?: () => void;
 }
 
 service = { processData: () => console.info(`Processing`) };
-service?.processData?.();  // 执行
+service?.processData?.(); // 执行
 
 // 回调可选调用
 function triggerEvent(callback?: () => void): void {
-  callback?.();  // 安全调用
+  callback?.(); // 安全调用
 }
 
-triggerEvent();  // 无回调，不执行
-triggerEvent(() => console.info(`Event triggered`));  // 执行回调
+triggerEvent(); // 无回调，不执行
+triggerEvent(() => console.info(`Event triggered`)); // 执行回调
 
 // 对象方法可选调用
 let handler: { onClick?: () => void } | null = null;
 
-handler?.onClick?.();  // 不执行
+handler?.onClick?.(); // 不执行
 
 handler = { onClick: () => console.info(`Clicked`) };
-handler?.onClick?.();  // 执行
+handler?.onClick?.(); // 执行
 // [End ts_optional_chaining_function_call]
 
 // [Start ts_call_signature]
@@ -195,5 +196,5 @@ function createCtorPoint(ctor: new (x: number, y: number) => CtorPoint, x: numbe
 }
 
 let ctorP: CtorPoint = createCtorPoint(CtorPoint, 3, 4);
-console.info(`${ctorP.x}, ${ctorP.y}`);  // 3, 4
+console.info(`${ctorP.x}, ${ctorP.y}`); // 3, 4
 // [End construct_signature_alternative]

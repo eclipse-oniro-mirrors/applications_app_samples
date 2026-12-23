@@ -44,11 +44,11 @@ export class DialogPresenterClassNew {
       // [Start dialog_presenter_class_open_custom_dialog]
       DialogPresenterClassNew.ctx.getDialogPresenter()?.present(this.contentNode, DialogPresenterClassNew.options)
         .then((result: DialogResult) => {
-          hilog.info(DOMAIN, 'testTag', 'testTag', 'OpenCustomDialog complete.');
+          hilog.info(DOMAIN, 'testTag', 'OpenCustomDialog complete.');
         }).catch((error: BusinessError) => {
         let message = (error as BusinessError).message;
         let code = (error as BusinessError).code;
-        hilog.error(DOMAIN, 'testTag', 'testTag', `OpenCustomDialog args error code is ${code}, message is ${message}`);
+        hilog.error(DOMAIN, 'testTag', `OpenCustomDialog args error code is ${code}, message is ${message}`);
       });
       // [End dialog_presenter_class_open_custom_dialog]
     }
@@ -59,12 +59,12 @@ export class DialogPresenterClassNew {
     if (DialogPresenterClassNew.contentNode !== null) {
       DialogPresenterClassNew.ctx.getDialogPresenter()?.dismiss(this.contentNode)
         .then(() => {
-          hilog.info(DOMAIN, 'testTag', 'testTag', 'CloseCustomDialog complete.');
+          hilog.info(DOMAIN, 'testTag', 'CloseCustomDialog complete.');
         })
         .catch((error: BusinessError) => {
           let message = (error as BusinessError).message;
           let code = (error as BusinessError).code;
-          hilog.error(DOMAIN, 'testTag', 'testTag', `CloseCustomDialog args error code is ${code}, message is ${message}`);
+          hilog.error(DOMAIN, 'testTag', `CloseCustomDialog args error code is ${code}, message is ${message}`);
         });
     }
   }
@@ -75,12 +75,12 @@ export class DialogPresenterClassNew {
       // [Start dialog_presenter_class_update_options]
       DialogPresenterClassNew.ctx.getDialogPresenter()?.update(this.contentNode, options)
         .then(() => {
-          hilog.info(DOMAIN, 'testTag', 'testTag', 'UpdateCustomDialog complete.');
+          hilog.info(DOMAIN, 'testTag', 'UpdateCustomDialog complete.');
         })
         .catch((error: BusinessError) => {
           let message = (error as BusinessError).message;
           let code = (error as BusinessError).code;
-          hilog.error(DOMAIN, 'testTag', 'testTag', `UpdateCustomDialog args error code is ${code}, message is ${message}`);
+          hilog.error(DOMAIN, 'testTag', `UpdateCustomDialog args error code is ${code}, message is ${message}`);
         });
       // [End dialog_presenter_class_update_options]
     }

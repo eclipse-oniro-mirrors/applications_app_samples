@@ -15,6 +15,7 @@
     "pages/canvas/DrawIrregularFigures",
     "pages/canvas/InitCanvasComponent",
     "pages/canvas/OffScreenDrawing",
+    "pages/canvas/OffScreenCanvasConcurrentDrawing",
     "pages/canvas/CanvasContentSetOnVisibleAreaApproximateChange",
     "pages/canvas/CanvasContentOnVisibleAreaApproximateChange"
   ]

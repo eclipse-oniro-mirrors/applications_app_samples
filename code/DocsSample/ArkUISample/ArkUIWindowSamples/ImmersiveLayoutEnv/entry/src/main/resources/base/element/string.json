@@ -11,6 +11,30 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "top_container",
+      "value": "Top Container"
+    },
+    {
+      "name": "bottom_container",
+      "value": "Bottom Container"
+    },
+    {
+      "name": "auto_rotation",
+      "value": "Auto Rotation"
+    },
+    {
+      "name": "portrait",
+      "value": "Portrait"
+    },
+    {
+      "name": "landscape",
+      "value": "Landscape"
+    },
+    {
+      "name": "cutout_test_hint",
+      "value": "Cutout test: rotate the app and observe whether leftAvoidWidth / rightAvoidWidth change on a cutout device."
     }
   ]
 }

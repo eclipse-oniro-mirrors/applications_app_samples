@@ -14,7 +14,7 @@
  */
 
 // [Start widget_event_call_card_entry_ability]
-//src/main/ets/WidgetEventCallEntryAbility/WidgetEventCallEntryAbility.ets
+//src/main/ets/widgeteventcallentryability/WidgetEventCallEntryAbility.ets
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { rpc } from '@kit.IPCKit';

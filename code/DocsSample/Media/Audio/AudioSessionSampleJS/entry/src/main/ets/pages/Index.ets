@@ -24,6 +24,7 @@
 // [Start enable_mute_suggestion]
 // [Start set_default_output_device]
 // [Start set_session_behavior]
+// [Start set_system_fade]
 // [Start print_session_info]
 import { audio } from '@kit.AudioKit';
 // [StartExclude get_session_manager]
@@ -42,6 +43,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 // [StartExclude enable_mute_suggestion]
 // [StartExclude set_default_output_device]
 // [StartExclude set_session_behavior]
+// [StartExclude set_system_fade]
 // [StartExclude print_session_info]
 import { common, abilityAccessCtrl, PermissionRequestResult } from '@kit.AbilityKit';
 // [EndExclude print_session_info]
@@ -628,6 +630,39 @@ async function setSessionBehavior(){
   // [End set_session_behavior]
 }
 
+async function setSystemFade(){
+  // [EndExclude set_system_fade]
+
+  // 会话级设置：必须在激活AudioSession之前调用。
+  // 禁用本应用作为被打断方恢复播放时的淡入效果。
+  audioSessionManager.setSystemFadeInEnabled(false);
+  // 禁用本应用作为打断方时被打断方的淡出效果。
+  audioSessionManager.setSystemFadeOutEnabled(false);
+
+  // 设置音频会话策略并激活AudioSession。
+  let strategy: audio.AudioSessionStrategy = {
+    concurrencyMode: audio.AudioConcurrencyMode.CONCURRENCY_PAUSE_OTHERS
+  };
+  audioSessionManager.activateAudioSession(strategy).then(() => {
+    console.info('Succeeded in activating audio session.');
+  }).catch((err: BusinessError) => {
+    console.error(`Failed to activate audio session. Code: ${err.code}, message: ${err.message}`);
+  });
+
+  // 流级设置：必须在调用start之前调用。
+  // [StartExclude set_system_fade]
+  if (audioRenderer !== undefined) {
+    // [EndExclude set_system_fade]
+    // 禁用本音频流作为被打断方恢复播放时的淡入效果。
+    audioRenderer.setSystemFadeInEnabled(false);
+    // 禁用本音频流作为打断方时被打断方的淡出效果。
+    audioRenderer.setSystemFadeOutEnabled(false);
+    // [StartExclude set_system_fade]
+  }
+  // [EndExclude set_system_fade]
+  // [End set_system_fade]
+}
+
 async function deactivateAudioSession(){
   // [EndExclude audio_session_v1]
 
@@ -924,6 +959,21 @@ struct Index {
           .onClick(async (): Promise<void> => {
             await setSessionBehavior();
             this.runningResult = 'Set session behavior and activate audioSession V2 success.';
+          })
+        }
+        .width('80%')
+        .height(50)
+        .justifyContent(FlexAlign.Center)
+
+        Row() {
+          Button() {
+            Text('设置音频淡入淡出效果').fontSize(15).fontColor(Color.White)
+          }
+          .width('80%')
+          .height(40)
+          .onClick(async (): Promise<void> => {
+            await setSystemFade();
+            this.runningResult = 'Set system fade success.';
           })
         }
         .width('80%')

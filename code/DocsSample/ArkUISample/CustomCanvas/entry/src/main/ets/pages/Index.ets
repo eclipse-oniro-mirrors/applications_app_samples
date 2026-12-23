@@ -29,6 +29,10 @@ let demandList: listItem[] = [
     router: "pages/canvas/OffScreenDrawing",
   },
   {
+    name: "OffScreenCanvasConcurrentDrawing",
+    router: "pages/canvas/OffScreenCanvasConcurrentDrawing",
+  },
+  {
     name: "InitCanvasComponent",
     router: "pages/canvas/InitCanvasComponent",
   },

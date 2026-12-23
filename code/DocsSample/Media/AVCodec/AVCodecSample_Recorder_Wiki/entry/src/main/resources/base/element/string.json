@@ -1,0 +1,84 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Native video recording sample"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Record video with the device camera"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "AVCodecSample_Recorder_Wiki"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "Use the camera to record video."
+    },
+    {
+      "name": "start_recording",
+      "value": "Start recording"
+    },
+    {
+      "name": "retry_save_recording",
+      "value": "Save again"
+    },
+    {
+      "name": "camera_permission_needed",
+      "value": "Allow camera access to record a video."
+    },
+    {
+      "name": "record_saved",
+      "value": "Recording saved."
+    },
+    {
+      "name": "record_save_cancelled",
+      "value": "Save canceled."
+    },
+    {
+      "name": "record_save_failed",
+      "value": "Could not save the video. Tap Save again to retry."
+    },
+    {
+      "name": "record_interrupted",
+      "value": "Recording interrupted."
+    },
+    {
+      "name": "record_failed",
+      "value": "Could not record the video."
+    },
+    {
+      "name": "async_buffer",
+      "value": "Asynchronous mode · Buffer mode"
+    },
+    {
+      "name": "async_encoder_window",
+      "value": "Asynchronous mode · Surface mode"
+    },
+    {
+      "name": "choose_recording_mode",
+      "value": "Choose recording mode"
+    },
+    {
+      "name": "preview_failed",
+      "value": "Camera preview could not start."
+    },
+    {
+      "name": "recording_mode",
+      "value": "Recording mode"
+    },
+    {
+      "name": "stop_recording",
+      "value": "End recording"
+    },
+    {
+      "name": "sync_buffer",
+      "value": "Synchronous mode · Buffer mode"
+    },
+    {
+      "name": "sync_encoder_window",
+      "value": "Synchronous mode · Surface mode"
+    }
+  ]
+}

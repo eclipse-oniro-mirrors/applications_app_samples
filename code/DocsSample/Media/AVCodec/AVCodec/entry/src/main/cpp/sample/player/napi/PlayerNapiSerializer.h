@@ -20,7 +20,7 @@
 #include "napi/native_api.h"
 
 namespace PlayerNapiSerializer {
-bool CreatePlaybackResult(napi_env env, bool success, PlaybackCompletionReason reason,
+bool CreatePlaybackResult(napi_env env, const PlaybackCompletion &completion,
     bool structuredResult, napi_value &result);
 bool CreatePlaybackInfo(napi_env env, const PlaybackInfo &info, napi_value &result);
 bool CreateMediaInfo(napi_env env, const MediaInfo &info, napi_value &result);

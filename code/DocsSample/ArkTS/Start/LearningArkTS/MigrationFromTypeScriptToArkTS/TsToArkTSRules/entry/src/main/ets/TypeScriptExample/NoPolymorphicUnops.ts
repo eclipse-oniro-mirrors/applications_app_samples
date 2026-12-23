@@ -32,3 +32,5 @@ function returnString(): string {
 let x = +returnTen();  // -10（number类型）
 let y = +returnString(); // NaN
 // [End no_polymorphicUnops_ts]
+
+export {};

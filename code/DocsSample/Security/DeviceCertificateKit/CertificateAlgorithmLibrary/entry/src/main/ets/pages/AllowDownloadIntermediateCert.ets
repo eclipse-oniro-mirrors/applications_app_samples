@@ -88,7 +88,7 @@ async function createX509Cert(certData: string): Promise<cert.X509Cert> {
   // 证书二进制数据，需业务自行赋值。
   let encodingBlob: cert.EncodingBlob = {
     data: stringToUint8Array(certData),
-    // 根据encodingData的格式进行赋值，支持FORMAT_PEM和FORMAT_DER。
+    // 支持FORMAT_PEM和FORMAT_DER。
     encodingFormat: cert.EncodingFormat.FORMAT_PEM
   };
 
@@ -118,7 +118,8 @@ async function buildX509CertChain() {
     let data = await cert.buildX509CertChain(param);
     console.info('buildX509CertChain result: success, certChainLength = ' + data.certChain.getCertList().length);
   } catch (err) {
-    console.error(`buildX509CertChain failed: errCode: ${err.code}, message: ${err.message}`);
+    let e: BusinessError = err as BusinessError;
+    console.error(`buildX509CertChain failed: errCode: ${e.code}, message: ${e.message}`);
   }
 }
 

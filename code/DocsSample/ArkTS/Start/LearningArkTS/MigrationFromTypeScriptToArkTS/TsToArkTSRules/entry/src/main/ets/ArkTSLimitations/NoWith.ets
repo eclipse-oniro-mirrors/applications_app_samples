@@ -16,3 +16,5 @@
 let r: number = 42;
 let area: number = Math.PI * r * r;
 // [End no_with]
+
+export {};

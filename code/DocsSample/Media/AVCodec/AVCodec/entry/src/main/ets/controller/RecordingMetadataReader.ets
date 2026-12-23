@@ -15,35 +15,110 @@
 
 import { fileIo } from '@kit.CoreFileKit';
 import { media } from '@kit.MediaKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
 import { LocalizedText } from '../common/LocalizedText';
+import { MediaFileActivity } from '../model/MediaFileActivity';
+import { RecordingOutputCheck, RecordingOutputExpectation, RecordingOutputMetadata,
+  RecordingOutputValidation } from '../model/RecordingOutputValidation';
+import { MediaSourceCleanup, MediaSourceCleanupResult, MediaSourceResources } from './MediaSourceCleanup';
+
+const METADATA_TIMEOUT_MS: number = 3000;
+
+interface RecordingMetadataInspection {
+  actual?: RecordingOutputMetadata;
+  readError: string;
+  cleanup: MediaSourceCleanupResult;
+}
 
 export class RecordingMetadataReader {
   static async read(uri: string, label: string): Promise<string> {
     if (uri.length === 0) { return ''; }
-    let file: fileIo.File | undefined = undefined;
-    let extractor: media.AVMetadataExtractor | undefined = undefined;
+    const result: RecordingMetadataInspection = await RecordingMetadataReader.inspect(uri);
+    const error: string = RecordingMetadataReader.describeFailure(result);
+    if (error.length === 0 && result.actual !== undefined) {
+      return label + ': ' + RecordingMetadataReader.values(result.actual);
+    }
+    return label + ': ' + LocalizedText.get($r('app.string.rec_result_metadata_unavailable')) + ' · ' + error;
+  }
+
+  static async validate(uri: string, secondary: boolean, expected: RecordingOutputExpectation,
+    closed: boolean): Promise<RecordingOutputCheck> {
+    if (!closed) {
+      return RecordingOutputValidation.compare(uri, secondary, expected, undefined, 'Output file close failed');
+    }
+    const result: RecordingMetadataInspection = await RecordingMetadataReader.inspect(uri);
+    return RecordingOutputValidation.compare(uri, secondary, expected, result.actual,
+      RecordingMetadataReader.describeFailure(result));
+  }
+
+  static describe(checks: RecordingOutputCheck[]): string {
+    return checks.map((check: RecordingOutputCheck): string => {
+      const label: string = LocalizedText.get(check.secondary ? $r('app.string.recorder_secondary') :
+        $r('app.string.recorder_primary'));
+      const status: string = LocalizedText.get(check.status === 'matched' ? $r('app.string.rec_check_matched') :
+        (check.status === 'different' ? $r('app.string.rec_check_different') : $r('app.string.rec_check_unavailable')));
+      const expected = check.expected;
+      return label + ': ' + status + '\n' + LocalizedText.get($r('app.string.rec_check_expected')) + ': ' +
+        RecordingMetadataReader.values(expected) + '\n' + LocalizedText.get($r('app.string.rec_check_actual')) + ': ' +
+        (check.actual === undefined ? '--' : RecordingMetadataReader.values(check.actual)) +
+        (check.differences.length > 0 ? '\n' + check.differences.join(', ') : '') +
+        (check.error.length > 0 ? '\n' + check.error : '');
+    }).join('\n');
+  }
+
+  private static values(data: RecordingOutputMetadata): string {
+    return data.width + ' x ' + data.height + ' · ' + data.durationMs.toFixed(0) + ' ms · ' +
+      data.fileBytes + ' B · audio=' + (data.hasAudio === undefined ? '--' : data.hasAudio);
+  }
+
+  private static describeFailure(result: RecordingMetadataInspection): string {
+    if (result.cleanup === 'released') {
+      return result.readError;
+    }
+    const message: string = LocalizedText.get($r('app.string.rec_result_metadata_cleanup_unconfirmed'));
+    return result.readError.length === 0 ? message : result.readError + '\n' + message;
+  }
+
+  private static async inspect(uri: string): Promise<RecordingMetadataInspection> {
+    if (MediaFileActivity.isCleanupUnconfirmed()) {
+      return { readError: LocalizedText.get($r('app.string.rec_result_metadata_cleanup_unconfirmed')),
+        cleanup: 'released' };
+    }
+    const resources: MediaSourceResources = {};
+    const result: RecordingMetadataInspection = { readError: '', cleanup: 'released' };
     try {
       if (!canIUse('SystemCapability.Multimedia.Media.AVMetadataExtractor')) {
         throw new Error('Metadata extractor unavailable');
       }
       // 使用独立fd，不与Native Muxer或播放器共享；只在文件关闭后读取成品。
-      file = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      resources.file = file;
       const stat: fileIo.Stat = await fileIo.stat(file.fd);
-      extractor = await media.createAVMetadataExtractor();
+      const extractor: media.AVMetadataExtractor = await media.createAVMetadataExtractor();
+      resources.reader = extractor;
       extractor.fdSrc = { fd: file.fd, offset: 0, length: stat.size };
       const metadata: media.AVMetadata | undefined = deviceInfo.sdkApiVersion >= 26 ?
-        await extractor.fetchMetadataWithTimeout(3000) : await extractor.fetchMetadata();
+        await extractor.fetchMetadataWithTimeout(METADATA_TIMEOUT_MS) : await extractor.fetchMetadata();
       if (metadata === undefined) { throw new Error('Metadata unavailable'); }
-      return label + ': ' + (metadata.videoWidth ?? '--') + ' x ' + (metadata.videoHeight ?? '--') +
-        ' · ' + (metadata.duration ?? '--') + ' ms · ' + (stat.size / 1048576).toFixed(2) + ' MiB · ' +
-        (metadata.mimeType ?? '--') + ' · tracks=' + (metadata.trackCount ?? '--') +
-        ' · audio=' + (metadata.hasAudio ?? '--') + ' / ' + (metadata.sampleRate ?? '--') + ' Hz';
-    } catch (_error) {
-      return label + ': ' + LocalizedText.get($r('app.string.rec_result_metadata_unavailable'));
+      const audio: string = String(metadata.hasAudio ?? '').trim().toLowerCase();
+      const singleVideoTrack: boolean = Number(metadata.trackCount) === 1 &&
+        String(metadata.hasVideo ?? '').toLowerCase() === 'yes';
+      result.actual = { width: RecordingMetadataReader.number(metadata.videoWidth),
+        height: RecordingMetadataReader.number(metadata.videoHeight),
+        durationMs: RecordingMetadataReader.number(metadata.duration), fileBytes: stat.size,
+        hasAudio: ['yes', 'true', '1'].includes(audio) ? true :
+          (['no', 'false', '0'].includes(audio) || (audio.length === 0 && singleVideoTrack) ? false : undefined) };
+    } catch (error) {
+      const failure: BusinessError = error as BusinessError;
+      result.readError = failure?.code === undefined ? String(error) : `${String(error)} (code=${failure.code})`;
     } finally {
-      if (extractor !== undefined) { try { await extractor.release(); } catch (_error) {} }
-      if (file !== undefined) { try { await fileIo.close(file); } catch (_error) {} }
+      result.cleanup = await MediaSourceCleanup.close(resources, 'recording.metadata');
     }
+    return result;
+  }
+
+  private static number(text: string | undefined): number {
+    const parsed: number = Number(text);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
   }
 }

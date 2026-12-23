@@ -91,7 +91,7 @@ export class InputHandler {
       AppStorage.setOrCreate('enterKeyType', res.enterKeyType);
       AppStorage.setOrCreate('inputPattern', res.inputPattern);
 
-      this.setInputInfo('EditorInfo：enterKeyType = ' + this.mEditorAttribute.enterKeyType + ';inputPattern = ' +
+      this.setInputInfo('EditorInfo: enterKeyType = ' + this.mEditorAttribute.enterKeyType + ';inputPattern = ' +
       this.mEditorAttribute.inputPattern +
         '; isTextPreviewSupported = ' + this.mEditorAttribute.isTextPreviewSupported);
       this.addLog(`onInputStart editorAttribute enterKeyType : ${res.enterKeyType}, inputPattern : ${res.inputPattern}`);
@@ -368,7 +368,7 @@ export class InputHandler {
     let showText = '';
     try {
       if (this.mTextInputClient) {
-        showText += 'five chars: before：[' + this.mTextInputClient.getForward(5) + '];after：[' +
+        showText += 'five chars: before: [' + this.mTextInputClient.getForward(5) + '];after: [' +
         this.mTextInputClient.getBackward(5) + ']\n';
         showText += this.cursorInfo + "\n";
         showText += this.selectInfo + "\n";
@@ -681,7 +681,7 @@ class KeyboardController {
       this.inputHandle.addLog(`keyCode KeyUp is intercepted: ${keyCode}`);
     }
 
-    // For KEYCODE_DEL/KEYCODE_FORWARD_DEL, processed in OnKeyDown, so just intercept it
+    // 对于KEYCODE_DEL/KEYCODE_FORWARD_DEL，已在OnKeyDown中处理，这里直接拦截
     if (keyCode === 2055 || keyCode === 2071 || (keyCode >= 2012 && keyCode <= 2016)) {
       this.inputHandle.addLog(`special code: ${keyCode}`);
       return true;

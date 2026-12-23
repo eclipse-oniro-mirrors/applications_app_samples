@@ -29,3 +29,5 @@ function doSomething(fn: DescribableFunction): void {
 
 doSomething(new DescribableFunction());
 // [End no_callSignatures]
+
+export {};

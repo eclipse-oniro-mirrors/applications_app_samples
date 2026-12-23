@@ -255,7 +255,7 @@ static OH_Crypto_ErrCode ValidateEccKeyPair(OH_CryptoKeyPair *keyPair)
     return CRYPTO_SUCCESS;
 }
 
-OH_Crypto_ErrCode doTestEccGenKeyPairBySpec()
+OH_Crypto_ErrCode DoTestEccGenKeyPairBySpec()
 {
     EccParams params = {};
     PrepareEccParams(&params);

@@ -21,6 +21,7 @@
   "author": "",
   "license": "",
   "dependencies": {
+    "libentry.so": "file:./src/main/cpp/types/libentry",
     "@ohos/hypium": "1.0.15",
     "@ohos/hamock": "1.0.0"
   }

@@ -28,7 +28,7 @@ void KillChildProcess(int32_t pid)
 {
     Ability_NativeChildProcess_ErrCode ret = OH_Ability_KillChildProcess(pid);
     if (ret != NCP_NO_ERROR) {
-        // 子进程未成功杀死的异常处理
+        // 终止子进程失败，进行异常处理
     }
     // [StartExclude kill_child_process_main]
     g_result = ret;

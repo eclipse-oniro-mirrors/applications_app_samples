@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "SidebarTabs"
+    },
+    {
+      "name": "index_title",
+      "value": "Tabs 侧边栏模式"
+    },
+    {
+      "name": "button_sidebar_fixed",
+      "value": "侧边栏固定样式 (TabBarStyle.SIDEBAR)"
+    },
+    {
+      "name": "button_sidebar_adaptive",
+      "value": "侧边栏自适应样式 (TabBarStyle.SIDEBAR_ADAPTABLE)"
+    },
+    {
+      "name": "search_placeholder",
+      "value": "搜索页签"
+    }
+  ]
+}

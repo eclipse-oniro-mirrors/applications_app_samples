@@ -32,3 +32,5 @@ let s1: string = null; // 没有报错
 // @ts-ignore
 let s2: string = null; // 没有报错
 // [End strict_typingRequired_ts]
+
+export {};

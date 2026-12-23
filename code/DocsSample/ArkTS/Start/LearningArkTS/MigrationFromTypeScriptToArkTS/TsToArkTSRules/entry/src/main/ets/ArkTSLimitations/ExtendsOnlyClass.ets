@@ -21,3 +21,5 @@ interface SelectableControl extends Control {
   select(): void
 }
 // [End extends_onlyClass]
+
+export {};

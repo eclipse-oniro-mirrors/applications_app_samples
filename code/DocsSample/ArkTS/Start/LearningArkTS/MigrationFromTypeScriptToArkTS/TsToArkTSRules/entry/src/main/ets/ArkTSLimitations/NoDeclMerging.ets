@@ -21,3 +21,5 @@ interface Document {
   createElement(tagName: Object): object;
 }
 // [End no_declMerging]
+
+export {};

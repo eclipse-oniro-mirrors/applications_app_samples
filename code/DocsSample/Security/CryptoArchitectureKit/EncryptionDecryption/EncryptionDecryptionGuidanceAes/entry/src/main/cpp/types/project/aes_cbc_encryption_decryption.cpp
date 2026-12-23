@@ -19,41 +19,41 @@
 #include <cstring>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestAesCbc()
+static OH_Crypto_ErrCode GenerateSymKey(OH_CryptoSymKey **keyCtx)
 {
     OH_CryptoSymKeyGenerator *genCtx = nullptr;
-    OH_CryptoSymCipher *encCtx = nullptr;
-    OH_CryptoSymCipher *decCtx = nullptr;
-    OH_CryptoSymKey *keyCtx = nullptr;
-    OH_CryptoSymCipherParams *params = nullptr;
-    Crypto_DataBlob outUpdate = {.data = nullptr, .len = 0};
-    Crypto_DataBlob decUpdate = {.data = nullptr, .len = 0};
-    char *plainText = const_cast<char *>("this is test!");
-    Crypto_DataBlob msgBlob = {.data = (uint8_t *)(plainText), .len = strlen(plainText)};
-    uint8_t iv[16] = {1, 2, 4, 12, 3, 4, 2, 3, 3, 2, 0, 4, 3, 1, 0, 10}; // iv使用安全随机数生成
-    Crypto_DataBlob ivBlob = {.data = iv, .len = sizeof(iv)};
     // 生成对称密钥
     OH_Crypto_ErrCode ret = OH_CryptoSymKeyGenerator_Create("AES128", &genCtx);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymKeyGenerator_Generate(genCtx, &keyCtx);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
+    ret = OH_CryptoSymKeyGenerator_Generate(genCtx, keyCtx);
+end:
+    OH_CryptoSymKeyGenerator_Destroy(genCtx);
+    return ret;
+}
 
+static OH_Crypto_ErrCode CreateCipherParams(Crypto_DataBlob &ivBlob, OH_CryptoSymCipherParams **params)
+{
     // 设置参数
-    ret = OH_CryptoSymCipherParams_Create(&params);
+    OH_Crypto_ErrCode ret = OH_CryptoSymCipherParams_Create(params);
     if (ret != CRYPTO_SUCCESS) {
-        goto end;
+        return ret;
     }
-    ret = OH_CryptoSymCipherParams_SetParam(params, CRYPTO_IV_DATABLOB, &ivBlob);
+    ret = OH_CryptoSymCipherParams_SetParam(*params, CRYPTO_IV_DATABLOB, &ivBlob);
     if (ret != CRYPTO_SUCCESS) {
-        goto end;
+        OH_CryptoSymCipherParams_Destroy(*params);
+        *params = nullptr;
     }
+    return ret;
+}
 
+static OH_Crypto_ErrCode EncryptData(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+    Crypto_DataBlob &msgBlob, Crypto_DataBlob *outUpdate)
+{
+    OH_CryptoSymCipher *encCtx = nullptr;
     // 加密
-    ret = OH_CryptoSymCipher_Create("AES128|CBC|PKCS7", &encCtx);
+    OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("AES128|CBC|PKCS7", &encCtx);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
@@ -61,13 +61,18 @@ OH_Crypto_ErrCode doTestAesCbc()
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymCipher_Final(encCtx, &msgBlob, &outUpdate);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
-    }
+    ret = OH_CryptoSymCipher_Final(encCtx, &msgBlob, outUpdate);
+end:
+    OH_CryptoSymCipher_Destroy(encCtx);
+    return ret;
+}
 
+static OH_Crypto_ErrCode DecryptData(OH_CryptoSymKey *keyCtx, OH_CryptoSymCipherParams *params,
+    Crypto_DataBlob &outUpdate, Crypto_DataBlob *decUpdate)
+{
+    OH_CryptoSymCipher *decCtx = nullptr;
     // 解密
-    ret = OH_CryptoSymCipher_Create("AES128|CBC|PKCS7", &decCtx);
+    OH_Crypto_ErrCode ret = OH_CryptoSymCipher_Create("AES128|CBC|PKCS7", &decCtx);
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
@@ -75,16 +80,35 @@ OH_Crypto_ErrCode doTestAesCbc()
     if (ret != CRYPTO_SUCCESS) {
         goto end;
     }
-    ret = OH_CryptoSymCipher_Final(decCtx, &outUpdate, &decUpdate);
-    if (ret != CRYPTO_SUCCESS) {
-        goto end;
+    ret = OH_CryptoSymCipher_Final(decCtx, &outUpdate, decUpdate);
+end:
+    OH_CryptoSymCipher_Destroy(decCtx);
+    return ret;
+}
+
+OH_Crypto_ErrCode DoTestAesCbc()
+{
+    OH_CryptoSymKey *keyCtx = nullptr;
+    OH_CryptoSymCipherParams *params = nullptr;
+    Crypto_DataBlob outUpdate = {.data = nullptr, .len = 0};
+    Crypto_DataBlob decUpdate = {.data = nullptr, .len = 0};
+    char *plainText = const_cast<char *>("this is test!");
+    Crypto_DataBlob msgBlob = {.data = (uint8_t *)(plainText), .len = strlen(plainText)};
+    uint8_t iv[16] = {1, 2, 4, 12, 3, 4, 2, 3, 3, 2, 0, 4, 3, 1, 0, 10};
+    Crypto_DataBlob ivBlob = {.data = iv, .len = sizeof(iv)};
+
+    OH_Crypto_ErrCode ret = GenerateSymKey(&keyCtx);
+    if (ret == CRYPTO_SUCCESS) {
+        ret = CreateCipherParams(ivBlob, &params);
+    }
+    if (ret == CRYPTO_SUCCESS) {
+        ret = EncryptData(keyCtx, params, msgBlob, &outUpdate);
+    }
+    if (ret == CRYPTO_SUCCESS) {
+        ret = DecryptData(keyCtx, params, outUpdate, &decUpdate);
     }
 
-end:
     OH_CryptoSymCipherParams_Destroy(params);
-    OH_CryptoSymCipher_Destroy(encCtx);
-    OH_CryptoSymCipher_Destroy(decCtx);
-    OH_CryptoSymKeyGenerator_Destroy(genCtx);
     OH_CryptoSymKey_Destroy(keyCtx);
     OH_Crypto_FreeDataBlob(&outUpdate);
     OH_Crypto_FreeDataBlob(&decUpdate);

@@ -78,7 +78,7 @@ static JSVM_Value CreateInt64(JSVM_Env env, JSVM_CallbackInfo info)
     } else {
         int64_t number = 0;
         OH_JSVM_GetValueInt64(env, result, &number);
-        OH_LOG_INFO(LOG_APP, "JSVM CreateInt64 success: %{public}ld", number);
+        OH_LOG_INFO(LOG_APP, "JSVM CreateInt64 success: %{public}lld", number);
     }
     return result;
 }

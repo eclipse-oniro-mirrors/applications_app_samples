@@ -16,9 +16,9 @@
 // [Start onWillDismiss_Dismiss]
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const TAG = '[Sample_SupportingAgingFriendly]';
+const TAG = '[Sample_OnWillDismiss]';
 const DOMAIN = 0xF811;
-const BUNDLE = 'SupportingAgingFriendly_';
+const BUNDLE = 'OnWillDismiss_';
 
 @Entry
 @Component

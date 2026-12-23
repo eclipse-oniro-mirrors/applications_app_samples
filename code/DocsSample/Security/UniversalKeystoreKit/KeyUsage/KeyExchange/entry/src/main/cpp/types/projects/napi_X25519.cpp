@@ -39,8 +39,8 @@ static OH_Huks_Result InitParamSet(struct OH_Huks_ParamSet **paramSet, const str
     }
     return ret;
 }
-static struct OH_Huks_Blob g_keyAliasFinal1001 = {(uint32_t)strlen("HksECDHAgreeKeyAliasTest001_1_final"),
-                                                  (uint8_t *)"HksECDHAgreeKeyAliasTest001_1_final"};
+static struct OH_Huks_Blob g_keyAliasFinal1001 = {(uint32_t)strlen("HksX25519AgreeKeyAliasTest001_1_final"),
+                                                  (uint8_t *)"HksX25519AgreeKeyAliasTest001_1_final"};
 /* 集成密钥参数集 */
 static struct OH_Huks_Param g_genAgreeParams[] = {
     {.tag = OH_HUKS_TAG_ALGORITHM, .uint32Param = OH_HUKS_ALG_X25519},

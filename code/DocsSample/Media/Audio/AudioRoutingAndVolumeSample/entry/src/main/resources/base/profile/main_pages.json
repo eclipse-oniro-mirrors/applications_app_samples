@@ -6,6 +6,7 @@
     "pages/AudioOutputDeviceSwitcher",
     "pages/AudioOutputDeviceChange",
     "pages/AudioInputDeviceSwitcher",
-    "pages/VolumeManagement"
+    "pages/VolumeManagement",
+    "pages/VoipPlaybackTest"
   ]
 }

@@ -150,7 +150,7 @@ struct Index {
       Image($r("app.media.longevity_flower"))
         .opacity(this.opacityDegree)
         .width('90%')
-        .id('origin')// 挂载半模态页
+        .id('origin')
         .enabled(this.isEnabled)
         .onClick(() => {
           // 获取原始图像的位置信息，将模态页上图片移动缩放至该位置

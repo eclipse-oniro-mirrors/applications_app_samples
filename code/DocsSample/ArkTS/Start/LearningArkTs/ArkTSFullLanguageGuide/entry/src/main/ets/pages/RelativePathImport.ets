@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start relative_path_import]
 import { User } from '../common/User';

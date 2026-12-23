@@ -38,9 +38,9 @@ export const createStringLatin1: () => string | undefined;
 // [End napi_create_string_latin1_api]
 
 // [Start napi_create_external_string_utf16_api]
-export const CreateExternalStringUtf16: () => string | undefined;
+export const createExternalStringUtf16: () => string | undefined;
 // [End napi_create_external_string_utf16_api]
 
 // [Start napi_create_external_string_ascii_api]
-export const CreateExternalStringAscii: () => string | undefined;
+export const createExternalStringAscii: () => string | undefined;
 // [End napi_create_external_string_ascii_api]

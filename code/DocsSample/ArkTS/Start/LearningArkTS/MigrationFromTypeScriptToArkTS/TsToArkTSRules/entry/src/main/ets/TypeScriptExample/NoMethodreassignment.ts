@@ -30,3 +30,5 @@ c2.foo = bar;
 c1.foo(); // foo
 c2.foo(); // bar
 // [End no_reassignMethod_ts]
+
+export {};

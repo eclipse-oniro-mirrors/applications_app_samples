@@ -33,7 +33,7 @@ struct Index {
           .backgroundColor('#0D9FFB')
           .width('40%')
           .height('5%')
-          // 按钮绑定onClick事件，点击时打印日志，注意realse hap包默认无法打印debug级别日志
+          // 按钮绑定onClick事件，点击时打印日志，注意release hap包默认无法打印debug级别日志
           .onClick(() => {
             //isLoggable是用来判断，domainID和tag是否满足目前的日志级别打印，建议对返回值进行判断
             let ret = hilog.isLoggable(0xFF00, 'testTag', hilog.LogLevel.INFO);
@@ -70,9 +70,9 @@ struct Index {
           .backgroundColor('#0D9FFB')
           .width('40%')
           .height('5%')
-          // 按钮绑定onClick事件，点击时打印日志，注意realse hap包默认无法打印debug级别日志
+          // 按钮绑定onClick事件，点击时打印日志，注意release hap包默认无法打印debug级别日志
           .onClick(() => {
-            // 设置日志输出类型SHARE_SANDBOX_WITH_CONSOLE，同时输出公有沙箱和控制台
+            // 设置日志输出类型，可选择不同的日志输出方式，此处设为SHARE_SANDBOX_WITH_CONSOLE表示同时输出公有沙箱和控制台
             hilog.setOutputType(hilog.OutputType.SHARE_SANDBOX_WITH_CONSOLE);
             let lastType = hilog.getOutputType();
             hilog.info(0xFF00, 'testTag', 'current log type:%{public}d', lastType);

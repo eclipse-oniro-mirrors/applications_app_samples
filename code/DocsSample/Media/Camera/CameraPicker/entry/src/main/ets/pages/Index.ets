@@ -12,10 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 // [Start camera_picker_full_example]
 // [Start camera_picker_imports]
 import { camera, cameraPicker as picker } from '@kit.CameraKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 // [End camera_picker_imports]
 
@@ -23,19 +23,22 @@ import { fileIo, fileUri } from '@kit.CoreFileKit';
 @Component
 struct Index {
   @State imgSrc: string = '';
-  @State videoSrc: string = '';  
+  @State videoSrc: string = '';
 // [Start camera_picker_profile_setup]
   createPickerProfile(context: Context): picker.PickerProfile {
     let pathDir = context.filesDir;
     let fileName = `${new Date().getTime()}`;
     let filePath = pathDir + `/${fileName}.tmp`;
-    fileIo.createRandomAccessFileSync(filePath, fileIo.OpenMode.CREATE);
-
-    let uri = fileUri.getUriFromPath(filePath);
     let pickerProfile: picker.PickerProfile = {
-      cameraPosition: camera.CameraPosition.CAMERA_POSITION_BACK,
-      saveUri: uri
+      cameraPosition: camera.CameraPosition.CAMERA_POSITION_BACK
     };
+    try {
+      fileIo.createRandomAccessFileSync(filePath, fileIo.OpenMode.CREATE);
+      pickerProfile.saveUri = fileUri.getUriFromPath(filePath);
+    } catch (error) {
+      let err = error as BusinessError;
+      console.error(`createRandomAccessFileSync failed, err: ${err.code}`);
+    }
     return pickerProfile;
   }
   // [End camera_picker_profile_setup]

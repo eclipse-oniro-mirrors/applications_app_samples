@@ -41,7 +41,7 @@ class MyNodeController extends NodeController {
   private rootNode: BuilderNode<[Params]> | undefined | null;
   private embedId_ : string = '';
   private surfaceId_ : string = '';
-  private renderType_ :NodeRenderType = NodeRenderType.RENDER_TYPE_DISPLAY;
+  private renderType_ : NodeRenderType = NodeRenderType.RENDER_TYPE_DISPLAY;
   private width_ : number = 0;
   private height_ : number = 0;
   private type_ : string = '';

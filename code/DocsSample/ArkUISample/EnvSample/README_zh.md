@@ -24,10 +24,12 @@ entry/src/
 │   │   ├── entryability
 │   │   ├── entrybackupability
 │   │   ├── pages
+│   │   │   ├── EnvBreakpointReference.ets
 │   │   │   ├── EnvBuilderNode.ets
 │   │   │   ├── EnvBuilderNodeLambda.ets
 │   │   │   ├── EnvBuilderNodeLambdaSubWindow.ets
 │   │   │   ├── EnvBuilderNodeSubWindow.ets
+│   │   │   ├── EnvFontScaleInitialization.ets
 │   │   │   ├── EnvInComponent.ets
 │   │   │   ├── EnvInComponentV2.ets
 │   │   │   ├── EnvInitFlow.ets
@@ -51,6 +53,10 @@ entry/src/
 
 5. 从API版本26.0.0开始，在\@Component中可通过\@Watch、在\@ComponentV2中可通过\@Monitor监听\@Env装饰变量的变化（仅整体赋值时触发）。
 
+6. 在同一自定义组件中声明其他成员变量时，不能直接使用\@Env装饰的变量或其属性初始化（编译报错）。组件构造阶段通过\@Env读取`WritableEnvKey.FONT_SCALE`得到`undefined`，取得局部环境值后\@Env变量更新，而构造阶段保存的值保持不变。
+
+7. 在`aboutToAppear()`等非声明阶段将\@Env装饰的断点对象赋给V1常规变量或V2 \@Local变量后，接收变量与\@Env变量引用同一对象，其\@Trace属性变化仍会刷新读取该属性的UI；将断点对象赋给\@State等V1状态变量会运行时报错（错误码140115）。
+
 ## 相关权限
 
 不涉及。
@@ -61,7 +67,7 @@ entry/src/
 
 ## 约束与限制
 
-1.本示例已适配API version 22及以上版本SDK，其中\@Watch/\@Monitor监听\@Env相关样例需API version 26.0.0及以上。
+1.本示例已适配API version 22及以上版本SDK，其中\@Watch/\@Monitor监听\@Env相关样例及构造阶段读取FONT_SCALE样例（EnvFontScaleInitialization）需API version 26.0.0及以上。
 
 ## 下载
 

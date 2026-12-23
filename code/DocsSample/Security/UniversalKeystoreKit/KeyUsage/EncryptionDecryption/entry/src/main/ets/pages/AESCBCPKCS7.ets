@@ -157,7 +157,6 @@ async function encryptData() {
 async function decryptData() {
   /*
    * 模拟解密场景
-   * 1. 获取密钥别名
    */
   /*
    * 1. 获取解密算法参数配置

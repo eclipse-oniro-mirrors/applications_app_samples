@@ -42,8 +42,11 @@ entry/src/main/ets/
 |   |       |---DrawIrregularFigures.ets
 |   |       |---InitCanvasComponent.ets 
 |   |       |---OffScreenDrawing.ets 
+|   |       |---OffScreenCanvasConcurrentDrawing.ets 
 |   |       |---CanvasContentSetOnVisibleAreaApproximateChange.ets 
 |   |       |---CanvasContentOnVisibleAreaApproximateChange.ets 
+|---workers
+|   |---Worker.ets                       // OffscreenCanvas并发绘制Worker线程
 |---pages
 |   |---Index.ets                       // 应用主页面
 entry/src/ohosTest/

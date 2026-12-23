@@ -21,3 +21,5 @@ enum ColorSet {
   BLUE
 }
 // [End no_enumMerging]
+
+export {};

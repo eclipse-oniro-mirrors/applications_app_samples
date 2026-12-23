@@ -22,3 +22,5 @@ function drawText({ text = '', location: [x, y] = [0, 0], bold = false }) {
 
 drawText({ text: 'Hello, world!', location: [100, 50], bold: true });
 // [End no_destructParams_ts]
+
+export {};

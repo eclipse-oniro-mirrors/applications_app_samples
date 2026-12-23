@@ -21,7 +21,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 @Entry
 @Component
 struct WebComponent {
-  controller: WebviewController = new webview.WebviewController();
+  controller: webview.WebviewController = new webview.WebviewController();
   uiContext: UIContext = this.getUIContext();
 
   build() {
@@ -37,7 +37,7 @@ struct WebComponent {
             this.controller.loadUrl('file://' + this.uiContext.getHostContext()!.resourceDir + '/index.html');
           } catch (error) {
             console.error(
-              `ErrorCode: ${(error as BusinessError).code},  Message: ${(error as   BusinessError).message}`);
+              `ErrorCode: ${(error as BusinessError).code}, Message: ${(error as BusinessError).message}`);
           }
         })
         .javaScriptAccess(true)

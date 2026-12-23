@@ -19,35 +19,35 @@
 static napi_value NAPI_Global_doTestAesGcm(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesGcm(), &ret);
+    napi_create_int32(env, DoTestAesGcm(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestAesCcm(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesCcm(), &ret);
+    napi_create_int32(env, DoTestAesCcm(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestAesCbc(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesCbc(), &ret);
+    napi_create_int32(env, DoTestAesCbc(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestAesEcb(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesEcb(), &ret);
+    napi_create_int32(env, DoTestAesEcb(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_testAesGcmSeg(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestAesGcmSeg(), &ret);
+    napi_create_int32(env, DoTestAesGcmSeg(), &ret);
     return ret;
 }
 

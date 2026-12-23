@@ -86,6 +86,7 @@ bool PlayerStateMachine::BeginStop()
                 }
                 break;
             case PLAYER_STATE_IDLE:
+            case PLAYER_STATE_CLEANUP_PENDING:
             case PLAYER_STATE_STOPPING:
                 return current == PLAYER_STATE_STOPPING;
         }
@@ -93,7 +94,7 @@ bool PlayerStateMachine::BeginStop()
     return true;
 }
 
-bool PlayerStateMachine::CompleteStop()
+bool PlayerStateMachine::CompleteStop(bool cleanupPending)
 {
-    return Transition(PLAYER_STATE_STOPPING, PLAYER_STATE_IDLE);
+    return Transition(PLAYER_STATE_STOPPING, cleanupPending ? PLAYER_STATE_CLEANUP_PENDING : PLAYER_STATE_IDLE);
 }

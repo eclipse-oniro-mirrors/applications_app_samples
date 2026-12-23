@@ -39,7 +39,13 @@ let netSpecifier: connection.NetSpecifier = {
 let TIMEOUT = 10 * NETWORK_CONNECTION_TIMEOUT;
 
 // 创建NetConnection对象
-let conn = connection.createNetConnection(netSpecifier, TIMEOUT);
+let conn: connection.NetConnection | undefined = undefined;
+try {
+  conn = connection.createNetConnection(netSpecifier, TIMEOUT);
+} catch (err) {
+  let error = err as BusinessError;
+  hilog.error(0x0000, 'testTag', `createNetConnection failed, code: ${error.code}, message: ${error.message}`);
+}
 // [End notification_network_create_NetConnection]
 @Component
 export default struct ConnectNetworkBtn {
@@ -76,6 +82,11 @@ export default struct ConnectNetworkBtn {
 
   // 连接并接收指定网络的状态变化通知
   connectNetwork() {
+    if (!conn) {
+      hilog.error(0x0000, 'testTag', 'NetConnection is not created');
+      this.connectStatus = 'Connection failed';
+      return;
+    }
     // [Start notification_network_netAvailable_netUnavailable]
     // 订阅事件，如果当前指定网络可用，通过on_netAvailable通知用户
     conn.on('netAvailable', (data: connection.NetHandle) => {
@@ -122,7 +133,7 @@ export default struct ConnectNetworkBtn {
       // [StartExclude notification_network_register]
       if (err) {
         // [EndExclude notification_network_register]
-        hilog.error(0x0000, 'testTag', 'Error occurred during connection:', JSON.stringify(err));
+        hilog.error(0x0000, 'testTag', 'Error occurred during connection: %{public}s', JSON.stringify(err));
         // [StartExclude notification_network_register]
         this.connectStatus = 'Connection failed';
         return;
@@ -135,11 +146,15 @@ export default struct ConnectNetworkBtn {
 
   // 当不使用该网络时，可以调用该对象的unregister()方法，取消订阅
   disconnectNetwork() {
+    if (!conn) {
+      hilog.error(0x0000, 'testTag', 'NetConnection is not created');
+      return;
+    }
     // [Start notification_network_unregister]
     // 当不使用该网络时，可以调用该对象的unregister()方法，取消订阅。
     conn.unregister((err: BusinessError, data: void) => {
       if (err) {
-        hilog.error(0x0000, 'testTag', 'Error occurred during unsubscription:', JSON.stringify(err));
+        hilog.error(0x0000, 'testTag', 'Error occurred during unsubscription: %{public}s', JSON.stringify(err));
       } else {
         // [StartExclude notification_network_unregister]
         this.disconnectStatus = 'Network disconnected';

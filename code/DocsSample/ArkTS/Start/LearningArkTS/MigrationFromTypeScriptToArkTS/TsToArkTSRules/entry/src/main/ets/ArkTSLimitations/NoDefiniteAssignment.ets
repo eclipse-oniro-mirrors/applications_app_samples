@@ -35,3 +35,5 @@ class C {
 let c = new C();
 c.initAge(10);
 // [End no_definiteAssignment_c]
+
+export {};

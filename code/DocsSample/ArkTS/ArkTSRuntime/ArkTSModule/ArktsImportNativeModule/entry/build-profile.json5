@@ -15,6 +15,22 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      "runtimeOnly": {
+        "sources": [
+          "./src/main/ets/pages/DefaultImport.ets",
+          "./src/main/ets/pages/DynamicExport.ets",
+          "./src/main/ets/pages/DynamicImport.ets",
+          "./src/main/ets/pages/DynamicImportFromExport.ets",
+          "./src/main/ets/pages/NameExport.ets",
+          "./src/main/ets/pages/NameImport.ets",
+          "./src/main/ets/pages/NameImportFromExport.ets",
+          "./src/main/ets/pages/NamespaceExport.ets",
+          "./src/main/ets/pages/NamespaceImport.ets",
+          "./src/main/ets/pages/NamespaceImportFromExport.ets"
+        ]
+      }
+    },
     "resOptions": {
       "copyCodeResource": {
         "enable": true

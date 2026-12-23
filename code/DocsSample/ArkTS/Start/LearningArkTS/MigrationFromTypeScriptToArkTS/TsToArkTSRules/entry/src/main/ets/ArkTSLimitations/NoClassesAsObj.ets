@@ -20,3 +20,5 @@ class MyClass {
 // 使用类的实例而非类本身
 let myInstance = new MyClass();
 // [End no_classes_as_obj]
+
+export {};

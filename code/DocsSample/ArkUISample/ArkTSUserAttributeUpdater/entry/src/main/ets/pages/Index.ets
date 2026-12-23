@@ -14,10 +14,12 @@
  */
 
 import router from '@kit.ArkUI';
+import { AttributeUpdater } from './Common';
 
 @Entry
 @Component
 struct RenderTest {
+  updaterObjSample: AttributeUpdater<TextAttribute, TextInterface> | undefined = undefined;
   build() {
     Column() {
       Row() {

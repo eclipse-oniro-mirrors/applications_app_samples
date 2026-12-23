@@ -16,7 +16,8 @@
 import { LocalizedText } from '../common/LocalizedText';
 import { deviceInfo, pasteboard } from '@kit.BasicServicesKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
-import player, { DeviceCodecCapability, DeviceCodecCapabilityRange, DeviceCodecProfileLevels, MediaInfo, PlaybackInfo, PlaybackTimelineEvent } from 'libplayer.so';
+import player, { DecoderReclaimDrillResult, DeviceCodecCapability, DeviceCodecCapabilityRange,
+  DeviceCodecProfileLevels, MediaInfo, PlaybackInfo, PlaybackTimelineEvent } from 'libplayer.so';
 import { CameraDataModel } from '../model/CameraDataModel';
 import { DumpFilesPanel } from '../components/DumpFilesPanel';
 import { ConfigurationPanel } from '../components/ConfigurationPanel';
@@ -39,6 +40,7 @@ export struct DeviceDiagnosticsPage {
   onSaveConfiguration: () => void = (): void => {};
   onLoadConfiguration: () => void = (): void => {};
   onDumpPolicyChanged: () => void = (): void => {};
+  public onPlayDump: (path: string) => void = (_path: string): void => {};
   @ObjectLink model: PlaybackViewModel;
   @ObjectLink cameraData: CameraDataModel;
   @Prop selectedDecoder: string = '';
@@ -56,6 +58,8 @@ export struct DeviceDiagnosticsPage {
   @State private timelineText: string = '';
   @State private timelineTiming: string = '';
   @State private timelineExpanded: boolean = false;
+  @State private reclaimText: string = '';
+  @State private reclaimRunning: boolean = false;
 
   aboutToAppear(): void {
     this.refreshCapabilities();
@@ -108,6 +112,31 @@ export struct DeviceDiagnosticsPage {
         (result.frameRateRangeAvailable ? LocalizedText.get($r('app.string.diagnostics_rate_range_prefix')) + this.rangeText(result.frameRateRange) : '');
     } catch (_error) {
       this.checkResult = LocalizedText.get($r('app.string.diagnostics_combination_unknown'));
+    }
+  }
+
+  private describeReclaimDrill(result: DecoderReclaimDrillResult): string {
+    let text: string = LocalizedText.format($r('app.string.diagnostics_reclaim_summary'), result.started.toString(),
+      result.reclaimed.toString(), result.durationMs.toString());
+    if (result.failedStage !== 0) {
+      text += LocalizedText.format($r('app.string.diagnostics_reclaim_failed'), result.failedStage.toString(),
+        result.failedCode.toString()) + LocalizedText.get($r('app.string.diagnostics_reclaim_stage_hint'));
+    }
+    return text;
+  }
+
+  // 演练在Native工作线程逐个启动硬件解码器，页面只在结束后显示统计结果。
+  private async runReclaimDrill(): Promise<void> {
+    if (this.reclaimRunning) { return; }
+    this.reclaimRunning = true;
+    this.reclaimText = LocalizedText.get($r('app.string.diagnostics_reclaim_running'));
+    try {
+      const pending: Promise<DecoderReclaimDrillResult> = player.runDecoderReclaimDrill();
+      this.reclaimText = this.describeReclaimDrill(await pending);
+    } catch (_error) {
+      this.reclaimText = LocalizedText.get($r('app.string.diagnostics_reclaim_error'));
+    } finally {
+      this.reclaimRunning = false;
     }
   }
 
@@ -584,6 +613,11 @@ export struct DeviceDiagnosticsPage {
             Text(LocalizedText.get($r('app.string.diagnostics_decoder_prefix')) + (this.selectedDecoder || LocalizedText.get($r('app.string.configuration_auto'))) + LocalizedText.get($r('app.string.diagnostics_encoder_line_prefix')) +
               (this.selectedEncoder || LocalizedText.get($r('app.string.configuration_auto')))).fontSize(12).width('100%').fontColor('#475467')
             Button(LocalizedText.get($r('app.string.diagnostics_restore_auto'))).fontSize(12).onClick((): void => this.onClearCodecs())
+            Button($r('app.string.diagnostics_reclaim_drill')).fontSize(12).enabled(!this.reclaimRunning)
+              .onClick((): void => { void this.runReclaimDrill(); })
+            if (this.reclaimText.length > 0) {
+              Text(this.reclaimText).fontSize(12).fontColor('#475467').width('100%')
+            }
             if (this.checkResult.length > 0) {
               Text(this.checkResult).fontSize(12).fontColor('#175CD3').width('100%')
             }
@@ -598,7 +632,11 @@ export struct DeviceDiagnosticsPage {
             CodecCapabilityMatrixPanel({ codecs: this.capabilities })
             ConfigurationPanel({ ready: this.configurationReady, notice: this.configurationNotice,
               onPreset: this.onPreset, onSave: this.onSaveConfiguration, onLoad: this.onLoadConfiguration })
-            DumpFilesPanel({ onPolicyChanged: this.onDumpPolicyChanged, policyRevision: this.configurationRevision })
+            DumpFilesPanel({
+              onPolicyChanged: this.onDumpPolicyChanged,
+              policyRevision: this.configurationRevision,
+              onPlayDump: this.onPlayDump
+            })
             Column({ space: 8 }) {
               Row({ space: 8 }) {
                 Text(LocalizedText.get($r('app.string.diagnostics_timeline_title'))).fontSize(16).fontWeight(FontWeight.Medium).layoutWeight(1)

@@ -18,6 +18,7 @@
 // [Start onStreamVolumeChange]
 // [Start setAppVolumePercentage]
 // [Start setVolume]
+// [Start getAppVolumePercentageSetByUser]
 import { audio } from '@kit.AudioKit';
 // [StartExclude getVolumeManager]
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -25,6 +26,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 // [StartExclude setAppVolumePercentage]
 // [StartExclude setVolume]
 // [StartExclude onStreamVolumeChange]
+// [StartExclude getAppVolumePercentageSetByUser]
 import { common } from '@kit.AbilityKit';
 import { fileIo as fs, ReadOptions } from '@kit.CoreFileKit';
 
@@ -380,6 +382,30 @@ async function getVolume(){
   }
 }
 
+async function getAppVolumePercentageSetByUser(){
+  // [EndExclude getAppVolumePercentageSetByUser]
+
+  try {
+    // 获取系统为当前应用设置的音量。
+    let volumePercentage: number = audioVolumeManager.getAppVolumePercentageSetByUser();
+    console.info(`Succeeded in getting app volume percentage set by user, volumePercentage: ${volumePercentage}.`);
+    // [StartExclude getAppVolumePercentageSetByUser]
+    if (globalLogUpdate) {
+      globalLogUpdate(`Succeeded in getting app volume percentage set by user. VolumePercentage: ${volumePercentage}`, false);
+    }
+    // [EndExclude getAppVolumePercentageSetByUser]
+  } catch (err) {
+    let error = err as BusinessError;
+    console.error(`Failed to get app volume percentage set by user. Code: ${error.code}, message: ${error.message}`);
+    // [StartExclude getAppVolumePercentageSetByUser]
+    if (globalLogUpdate) {
+      globalLogUpdate(`Failed to get app volume percentage set by user. Code: ${error.code}, message: ${error.message}`, true);
+    }
+    // [EndExclude getAppVolumePercentageSetByUser]
+  }
+  // [End getAppVolumePercentageSetByUser]
+}
+
 @Entry
 @Component
 struct Index {
@@ -672,6 +698,22 @@ struct Index {
             .onClick(async (): Promise<void> => {
               await setVolume();
               this.runningResult = 'Succeeded in setting volume.';
+            })
+          }
+          .width('80%')
+          .height(50)
+          .justifyContent(FlexAlign.Center)
+
+          Row() {
+            Button() {
+              Text('获取系统为当前应用设置的音量').fontSize(15).fontColor(Color.White)
+            }
+            .id('volume_getAppVolumePercentageSetByUser')
+            .width('80%')
+            .height(40)
+            .onClick(async (): Promise<void> => {
+              await getAppVolumePercentageSetByUser();
+              this.runningResult = 'Succeeded in getting app volume percentage set by user.';
             })
           }
           .width('80%')

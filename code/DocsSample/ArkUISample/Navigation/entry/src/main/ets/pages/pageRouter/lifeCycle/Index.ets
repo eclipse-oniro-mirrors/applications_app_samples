@@ -40,7 +40,7 @@ struct MyComponent {
 
   build() {
     Column() {
-      // push到Page页面，执行onPageHide
+      // push到Page页面，执行onPageHide()
       Button('push to next page')
         .onClick(() => {
           this.getUIContext().getRouter().pushUrl({ url: 'pages/pageRouter/lifeCycle/Page' });

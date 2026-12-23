@@ -22,3 +22,5 @@ let x = 0;
 ++x;
 x = x++;
 // [End no_commaLoops]
+
+export {};

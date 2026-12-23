@@ -14,7 +14,7 @@
 */
 // [Start Internal_@Trace_setOrCreate_V1_pag2]
 // Page2.ets
-import { storage } from './Page1'
+import { storage } from './Page1';
 
 @Builder
 export function Page2Builder() {

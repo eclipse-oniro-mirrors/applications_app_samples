@@ -57,18 +57,13 @@ void SetRendererVolume(OH_AudioRenderer *renderer, float volume, const char *rea
 size_t DrainRenderQueue(CodecUserData *codecUserData, uint8_t *destination, int32_t length)
 {
     // 调用方已持有outputMutex。destination属于AudioRenderer，仅在本次回调内可写。
-    size_t index = 0;
-    while (!codecUserData->renderQueue.empty() && index < static_cast<size_t>(length)) {
-        destination[index] = codecUserData->renderQueue.front();
-        ++index;
-        codecUserData->renderQueue.pop();
-    }
-    return index;
+    return codecUserData->renderQueue.Read(destination, static_cast<size_t>(length));
 }
 
 void UpdateAudioPlaybackPosition(CodecUserData *codecUserData, size_t writtenBytes)
 {
-    if (codecUserData->sampleInfo == nullptr) {
+    // 音轨结束后的补零回调不再写媒体进度，避免覆盖尾部视频推进的位置。
+    if (codecUserData->sampleInfo == nullptr || writtenBytes == 0) {
         return;
     }
     const int32_t channelCount = codecUserData->sampleInfo->audio.audioChannelCount;
@@ -82,65 +77,49 @@ void UpdateAudioPlaybackPosition(CodecUserData *codecUserData, size_t writtenByt
     }
     codecUserData->audioFramesWritten += static_cast<int64_t>(writtenBytes / bytesPerFrame);
     codecUserData->currentPosAudioBufferPts = codecUserData->endPosAudioBufferPts -
-        GetQueuedAudioDurationUs(codecUserData->renderQueue.size(), *codecUserData->sampleInfo);
+        GetQueuedAudioDurationUs(codecUserData->renderQueue.Size(), *codecUserData->sampleInfo);
     codecUserData->UpdateAudioQueueDuration();
-    if (codecUserData->playbackPositionUs != nullptr) {
-        codecUserData->playbackPositionUs->store(codecUserData->currentPosAudioBufferPts);
+    if (codecUserData->audioPlayback != nullptr) {
+        codecUserData->audioPlayback->positionUs.store(codecUserData->currentPosAudioBufferPts);
     }
 }
 
-void HandlePauseInterrupt(OH_AudioRenderer *renderer, CodecUserData *codecUserData)
+void HandlePauseInterrupt(OH_AudioRenderer *renderer, AudioPlaybackCallbackContext &audio)
 {
-    if (codecUserData->audioInterrupted != nullptr) {
-        codecUserData->audioInterrupted->store(true);
-    }
-    if (codecUserData->audioResumePending != nullptr) {
-        codecUserData->audioResumePending->store(true);
-    }
+    audio.interrupted = true;
+    audio.resumePending = true;
     if (renderer != nullptr && OH_AudioRenderer_Pause(renderer) != AUDIOSTREAM_SUCCESS) {
         AVCODEC_SAMPLE_LOGW("Audio renderer was already paused by interruption");
     }
 }
 
-void HandleResumeInterrupt(OH_AudioRenderer *renderer, CodecUserData *codecUserData)
+void HandleResumeInterrupt(OH_AudioRenderer *renderer, AudioPlaybackCallbackContext &audio)
 {
-    if (codecUserData->audioResumePending == nullptr || codecUserData->audioResumePending->exchange(false)) {
-        const bool playbackPaused = codecUserData->pausedFlag != nullptr && codecUserData->pausedFlag->load();
-        const bool playbackRunning = codecUserData->runningFlag == nullptr || codecUserData->runningFlag->load();
-        if (!playbackPaused && playbackRunning && renderer != nullptr &&
-            OH_AudioRenderer_Start(renderer) != AUDIOSTREAM_SUCCESS) {
-            AVCODEC_SAMPLE_LOGW("Audio renderer resume after interruption failed");
-        }
+    if (audio.resumePending.exchange(false) && !audio.paused.load() && audio.running.load() &&
+        renderer != nullptr && OH_AudioRenderer_Start(renderer) != AUDIOSTREAM_SUCCESS) {
+        AVCODEC_SAMPLE_LOGW("Audio renderer resume after interruption failed");
     }
-    if (codecUserData->audioInterrupted != nullptr) {
-        codecUserData->audioInterrupted->store(false);
+    audio.interrupted = false;
+}
+
+void HandleDuckInterrupt(OH_AudioRenderer *renderer, AudioPlaybackCallbackContext &audio)
+{
+    if (!audio.ducked.exchange(true)) {
+        SetRendererVolume(renderer, audio.volume.load() * 0.2F, "duck");
     }
 }
 
-void HandleDuckInterrupt(OH_AudioRenderer *renderer, CodecUserData *codecUserData)
+void HandleUnduckInterrupt(OH_AudioRenderer *renderer, AudioPlaybackCallbackContext &audio)
 {
-    if (codecUserData->audioDucked != nullptr && !codecUserData->audioDucked->exchange(true) &&
-        renderer != nullptr && codecUserData->audioVolume != nullptr) {
-        SetRendererVolume(renderer, codecUserData->audioVolume->load() * 0.2F, "duck");
+    if (audio.ducked.exchange(false)) {
+        SetRendererVolume(renderer, audio.volume.load(), "unduck");
     }
 }
 
-void HandleUnduckInterrupt(OH_AudioRenderer *renderer, CodecUserData *codecUserData)
+void HandleStopInterrupt(AudioPlaybackCallbackContext &audio)
 {
-    if (codecUserData->audioDucked != nullptr && codecUserData->audioDucked->exchange(false) &&
-        renderer != nullptr && codecUserData->audioVolume != nullptr) {
-        SetRendererVolume(renderer, codecUserData->audioVolume->load(), "unduck");
-    }
-}
-
-void HandleStopInterrupt(CodecUserData *codecUserData)
-{
-    if (codecUserData->audioInterrupted != nullptr) {
-        codecUserData->audioInterrupted->store(true);
-    }
-    if (codecUserData->audioResumePending != nullptr) {
-        codecUserData->audioResumePending->store(false);
-    }
+    audio.interrupted = true;
+    audio.resumePending = false;
 }
 
 void UpdateVideoOutputInfo(OH_AVFormat *format, CodecUserData *codecUserData)
@@ -160,20 +139,23 @@ void UpdateVideoOutputInfo(OH_AVFormat *format, CodecUserData *codecUserData)
     }
 }
 
-// 视频编码首帧：从输入描述中读取宽高/stride信息，音频编解码不会进入此分支。
+// 视频编码首帧：从输入描述中读取跨距和像素格式，音频编解码不会进入此分支。
 void UpdateEncoderFirstInputDescription(OH_AVCodec *codec, CodecUserData *codecUserData)
 {
-    if (codec == nullptr || !codecUserData->isEncFirstFrame) {
+    if (!codecUserData->isEncFirstFrame) {
         return;
     }
-    OH_AVFormat *format = OH_VideoEncoder_GetInputDescription(codec);
-    if (format != nullptr) {
-        OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_WIDTH, &codecUserData->width);
-        OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_HEIGHT, &codecUserData->height);
-        OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_STRIDE, &codecUserData->widthStride);
-        OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_SLICE_HEIGHT, &codecUserData->heightStride);
-        OH_AVFormat_Destroy(format);
+    auto format = std::shared_ptr<OH_AVFormat>(OH_VideoEncoder_GetInputDescription(codec), OH_AVFormat_Destroy);
+    int32_t pixelFormat = -1;
+    if (format == nullptr ||
+        !OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_STRIDE, &codecUserData->inputWidthStride) ||
+        !OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_SLICE_HEIGHT, &codecUserData->inputHeightStride) ||
+        !OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_PIXEL_FORMAT, &pixelFormat)) {
+        AVCODEC_SAMPLE_LOGE("Get encoder input description failed");
+        codecUserData->SignalError();
+        return;
     }
+    codecUserData->inputPixelFormat = static_cast<OH_AVPixelFormat>(pixelFormat);
     codecUserData->isEncFirstFrame = false;
 }
 } // namespace
@@ -188,6 +170,7 @@ int32_t SampleCallback::OnRenderWriteData(OH_AudioRenderer *renderer, void *user
         return -1;
     }
 
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
     if (codecUserData->isDestroyed.load()) {
         AVCODEC_SAMPLE_LOGD("codecUserData is being destroyed, skip callback");
         return 0;
@@ -203,19 +186,14 @@ int32_t SampleCallback::OnRenderWriteData(OH_AudioRenderer *renderer, void *user
     const size_t index = DrainRenderQueue(codecUserData, dest, length);
     if (index < static_cast<size_t>(length)) {
         std::fill(dest + index, dest + length, 0);
-        if (codecUserData->audioUnderruns != nullptr) {
-            codecUserData->audioUnderruns->fetch_add(1);
+        if (codecUserData->audioPlayback != nullptr) {
+            codecUserData->audioPlayback->underruns.fetch_add(1);
         }
     }
-    AVCODEC_SAMPLE_LOGD_LIMIT(LIMIT_LOGD_FREQUENCY,
-        "render BufferLength:%{public}d Out buffer count: %{public}u, renderQueue.size: %{public}u "
-        "renderReadSize: %{public}u",
-        length, codecUserData->outputFrameCount,
-        static_cast<uint32_t>(codecUserData->renderQueue.size()), static_cast<uint32_t>(index));
 
     UpdateAudioPlaybackPosition(codecUserData, index);
 
-    if (codecUserData->renderQueue.size() < length) {
+    if (codecUserData->renderQueue.Size() < static_cast<size_t>(length)) {
         codecUserData->renderCond.notify_all();
     }
     return 0;
@@ -240,48 +218,48 @@ void SampleCallback::OnRenderInterrupt(OH_AudioRenderer *renderer, void *userDat
                                        OH_AudioInterrupt_ForceType type, OH_AudioInterrupt_Hint hint)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr) {
         return;
     }
-    const bool startsInterruption = hint == AUDIOSTREAM_INTERRUPT_HINT_PAUSE ||
-        hint == AUDIOSTREAM_INTERRUPT_HINT_STOP;
-    if (startsInterruption && codecUserData->audioInterruptCount != nullptr) {
-        codecUserData->audioInterruptCount->fetch_add(1);
+    std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+    if (codecUserData->isDestroyed.load()) {
+        return;
     }
-    if (codecUserData->audioInterruptHint != nullptr) {
-        codecUserData->audioInterruptHint->store(static_cast<int32_t>(hint));
+    if (codecUserData->audioPlayback == nullptr) {
+        return;
     }
+    AudioPlaybackCallbackContext &audio = *codecUserData->audioPlayback;
+    if (hint == AUDIOSTREAM_INTERRUPT_HINT_PAUSE || hint == AUDIOSTREAM_INTERRUPT_HINT_STOP) {
+        audio.interruptCount.fetch_add(1);
+    }
+    audio.interruptHint = static_cast<int32_t>(hint);
 
     switch (hint) {
         case AUDIOSTREAM_INTERRUPT_HINT_PAUSE:
-            HandlePauseInterrupt(renderer, codecUserData);
+            HandlePauseInterrupt(renderer, audio);
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_RESUME:
-            HandleResumeInterrupt(renderer, codecUserData);
+            HandleResumeInterrupt(renderer, audio);
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_DUCK:
-            HandleDuckInterrupt(renderer, codecUserData);
+            HandleDuckInterrupt(renderer, audio);
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_UNDUCK:
-            HandleUnduckInterrupt(renderer, codecUserData);
+            HandleUnduckInterrupt(renderer, audio);
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_MUTE:
             SetRendererVolume(renderer, 0.0F, "mute");
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_UNMUTE:
-            if (renderer != nullptr && codecUserData->audioVolume != nullptr) {
-                SetRendererVolume(renderer, codecUserData->audioVolume->load(), "unmute");
-            }
+            SetRendererVolume(renderer, audio.volume.load(), "unmute");
             break;
         case AUDIOSTREAM_INTERRUPT_HINT_STOP:
-            HandleStopInterrupt(codecUserData);
+            HandleStopInterrupt(audio);
             break;
         default:
             break;
     }
-    if (codecUserData->pauseCond != nullptr) {
-        codecUserData->pauseCond->notify_all();
-    }
+    audio.pauseChanged.notify_all();
     AVCODEC_SAMPLE_LOGI("Audio interruption handled, type: %{public}d, hint: %{public}d",
         static_cast<int32_t>(type), static_cast<int32_t>(hint));
 }
@@ -291,8 +269,11 @@ int32_t SampleCallback::OnRenderError(OH_AudioRenderer *renderer, void *userData
     (void)renderer;
     (void)error;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData != nullptr && !codecUserData->isDestroyed.load()) {
-        codecUserData->SignalError();
+    if (codecUserData != nullptr) {
+        std::shared_lock<std::shared_mutex> callbackLock(codecUserData->rendererCallbackMutex);
+        if (!codecUserData->isDestroyed.load()) {
+            codecUserData->SignalError();
+        }
     }
     AVCODEC_SAMPLE_LOGE("OnRenderError");
     return 0;
@@ -313,13 +294,28 @@ void SampleCallback::OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *us
 }
 // [End SampleCallback::OnCodecError]
 
+// [Start SampleCallback::OnReclaim]
+// 资源回收回调OH_AVCodecOnReclaim实现，系统回收实例时触发。
+// 回调中请勿执行耗时操作，建议仅设置标志并尽快返回，由业务线程完成停流、销毁和重建。
+void SampleCallback::OnReclaim(OH_AVCodec *codec, void *userData)
+{
+    (void)codec;
+    auto *codecUserData = static_cast<CodecUserData *>(userData);
+    if (codecUserData->isDestroyed.load() || codecUserData->isReclaimed.exchange(true)) {
+        return;
+    }
+    codecUserData->SignalError();
+}
+// [End SampleCallback::OnReclaim]
+
 // [Start SampleCallback::OnCodecFormatChange]
 void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format, void *userData)
 {
     (void)codec;
     AVCODEC_SAMPLE_LOGI("On codec format change");
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || format == nullptr) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load() ||
+        format == nullptr) {
         return;
     }
     // 音频码流信息变化：采样率/声道数/采样格式。应用可据此判断变化并做对应处理。
@@ -351,15 +347,13 @@ void SampleCallback::OnCodecFormatChange(OH_AVCodec *codec, OH_AVFormat *format,
 void SampleCallback::OnNeedInputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
-        return;
-    }
-    if (codec == nullptr || buffer == nullptr) {
-        AVCODEC_SAMPLE_LOGE("Invalid codec input callback argument");
-        codecUserData->SignalError();
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
     }
     UpdateEncoderFirstInputDescription(codec, codecUserData);
+    if (codecUserData->hasError.load()) {
+        return;
+    }
     // 输入帧的数据buffer和对应的index送入inputBufferQueue队列。
     codecUserData->inputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
 }
@@ -389,32 +383,20 @@ static int32_t GetTemporalLayerID(OH_AVBuffer *buffer)
 void SampleCallback::OnNewOutputBuffer(OH_AVCodec *codec, uint32_t index, OH_AVBuffer *buffer, void *userData)
 {
     // [StartExclude quick_start]
+    (void)codec;
     auto *codecUserData = static_cast<CodecUserData *>(userData);
-    if (codecUserData == nullptr || codecUserData->isDestroyed.load()) {
+    if (codecUserData == nullptr || codecUserData->isDestroyed.load() || codecUserData->isReclaimed.load()) {
         return;
     }
-    if (codec == nullptr || buffer == nullptr) {
-        AVCODEC_SAMPLE_LOGE("Invalid codec output callback argument");
-        codecUserData->SignalError();
-        return;
-    }
-    if (codecUserData->isDecFirstFrame) {
-        OH_AVFormat *format = OH_VideoDecoder_GetOutputDescription(codec);
-        if (format != nullptr) {
-            UpdateVideoOutputInfo(format, codecUserData);
-            OH_AVFormat_Destroy(format);
+    if (index % LIMIT_LOGD_FREQUENCY == 0) {
+        const int32_t layerID = GetTemporalLayerID(buffer);
+        if (layerID >= 0) {
+            AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
         }
-        codecUserData->isDecFirstFrame = false;
     }
     // 输出帧的数据buffer和对应的index送入outputBufferQueue队列。
     codecUserData->outputBufferQueue.Enqueue(std::make_shared<CodecBufferInfo>(index, buffer));
     // [EndExclude quick_start]
-
-    // 从AVBuffer中获取时域层级信息。
-    int32_t layerID = GetTemporalLayerID(buffer);
-    if (layerID >= 0 && index % LIMIT_LOGD_FREQUENCY == 0) {
-        AVCODEC_SAMPLE_LOGD("Temporal layer ID: %{public}d", layerID);
-    }
 }
 // [End SampleCallback::OnNewOutputBuffer]
 // [End quick_start]

@@ -24,15 +24,15 @@ struct ComponentPage {
         .fontSize(20)
         .id('TEXT')
         .onClick(() => {
-          hilog.info(0x0000,`Text is clicked`, 'isClicked');
+          hilog.info(0x0000, 'isClicked', 'Text is clicked');
         })
       Button('getInspectorByKey').onClick(() => {
         let result = getInspectorByKey('TEXT');
-        hilog.info(0x0000,`result is ${result}`, 'result');
+        hilog.info(0x0000, 'result', 'result is %{public}s', result);
       })
       Button('getInspectorTree').onClick(() => {
         let result = getInspectorTree();
-        hilog.info(0x0000,`result is ${JSON.stringify(result)}`, 'result');
+        hilog.info(0x0000, 'result', 'result is %{public}s', JSON.stringify(result));
       })
       Button('sendEventByKey').onClick(() => {
         sendEventByKey('TEXT', 10, '');

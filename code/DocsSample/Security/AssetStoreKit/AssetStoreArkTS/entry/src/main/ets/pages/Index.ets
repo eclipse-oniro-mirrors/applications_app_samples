@@ -17,7 +17,7 @@ import {
   addAsset, removeAsset, updateAsset, queryAssetPlaintext, queryAssetAttribute, queryBatchAssetAttributes,
   addUserAuthAsset, removeUserAuthAsset, queryUserAuthAsset,
   addGroupAsset, removeGroupAsset, updateGroupAsset, queryGroupAssetPlaintext, queryGroupAssetAttribute,
-  addSyncAsset, querySyncResult, requestToolTicket
+  addSyncAsset, querySyncResult, queryControlAppStatus, requestControlAppPermissionFromUser
 } from '../operations';
 
 @Entry
@@ -43,7 +43,8 @@ struct Index {
   @State message15: string = 'Add Sync Asset';
   @State message16: string = 'Query Sync Result';
 
-  @State message17: string = 'Request tool ticket';
+  @State message17: string = 'Query Control App Status';
+  @State message18: string = 'Request Control App Permission From User';
 
   build() {
     Column() {
@@ -113,7 +114,11 @@ struct Index {
         })
       Button(this.message17).width('70%').margin(3)
         .onClick(async () => {
-          requestToolTicket().then(str => this.message17 = str);
+          queryControlAppStatus().then(str => this.message17 = str);
+        })
+      Button(this.message18).width('70%').margin(3)
+        .onClick(async () => {
+          requestControlAppPermissionFromUser().then(str => this.message18 = str);
         })
     }
     .height('100%')

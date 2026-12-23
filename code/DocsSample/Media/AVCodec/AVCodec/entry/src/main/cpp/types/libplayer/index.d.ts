@@ -21,6 +21,7 @@ export enum PlayerState {
   STOPPING = 4,
   SEEKING = 5,
   PAUSED = 6,
+  CLEANUP_PENDING = 7,
 }
 
 export type PlaybackCompletionReason = 'completed' | 'stopped' | 'error'
@@ -31,6 +32,10 @@ export interface PlayOptions {
   dumpMaxMiB?: number;
   /** Dump写入时长上限（秒）；0表示不限。 */
   dumpMaxSeconds?: number;
+  /** 网络或本地URI输入（可选）；提供时优先于fd，需申请ohos.permission.INTERNET权限。 */
+  inputUri?: string;
+  /** 沙箱文件路径输入（可选），走自定义数据源；提供时优先于fd。 */
+  inputFilePath?: string;
   inputFileFd: number;
   inputFileOffset: number;
   inputFileSize: number;
@@ -54,12 +59,22 @@ export interface PlayOptions {
 export interface PlaybackResult {
   success: boolean;
   reason: PlaybackCompletionReason;
+  rendererReleasePending?: boolean;
 }
 
 export const play: (
   options: PlayOptions,
   cbFn: (result: PlaybackResult) => void
 ) => boolean
+
+export interface PlaybackStartResult {
+  started: boolean;
+  /** 为true时，输入资源须保留至完成回调。 */
+  completionOwned: boolean;
+}
+
+/** 工作线程初始化和启动；完成通知仍在资源释放后到达。 */
+export const playAsync: (options: PlayOptions, cbFn: (result: PlaybackResult) => void) => Promise<PlaybackStartResult>
 
 export const playNative: (
   inputFileFd: number,
@@ -87,6 +102,8 @@ export const seekTo: (positionUs: number) => boolean
 export const seekToAsync: (positionUs: number) => Promise<boolean>
 
 export const selectAudioTrack: (trackIndex: number) => boolean
+
+export const selectAudioTrackAsync: (trackIndex: number) => Promise<boolean>
 
 export const getState: () => PlayerState
 
@@ -123,6 +140,12 @@ export interface PlaybackDiagnostics {
   backgroundPaused: boolean;
 }
 
+export interface NativeCleanupFailure {
+  stage: string;
+  code: number;
+  message: string;
+}
+
 export interface PlaybackFailure {
   stage: string;
   code: number;
@@ -152,7 +175,9 @@ export interface VideoCapabilityCheck {
 export const checkVideoCapability: (request: VideoCapabilityRequest) => VideoCapabilityCheck
 
 export interface PlaybackInfo {
+  cleanupProgress?: { stage: string; elapsedMs: number; totalMs: number; revision: number; active: boolean; };
   failure: PlaybackFailure;
+  cleanupFailure?: NativeCleanupFailure;
   state: PlayerState;
   speed: number;
   durationUs: number;
@@ -236,6 +261,7 @@ export interface MediaTrackInfo {
 
 export interface MediaInfo {
   available: boolean;
+  elementaryStream: boolean;
   fileSize: number;
   durationUs: number;
   trackCount: number;
@@ -247,6 +273,44 @@ export interface MediaInfo {
 }
 
 export const getMediaInfo: () => MediaInfo
+
+export interface NativeSeekPreview {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+/** 从当前本地裸码流的只读索引预览最近的同步帧，时间单位为微秒。 */
+export const fetchSeekPreview: (fd: number, offset: number, length: number, timeUs: number,
+  width: number, height: number) => Promise<NativeSeekPreview | undefined>
+
+/** 读取容器内首条纯文本字幕轨并转换为SRT；没有可转换的字幕轨时返回undefined。 */
+export const extractEmbeddedSubtitle: (fd: number, offset: number, length: number) => Promise<string | undefined>
+
+/** 解码器回收演练：逐个启动硬件H.264解码器，统计被系统回收的实例数。 */
+export interface DecoderReclaimDrillResult {
+  started: number;
+  reclaimed: number;
+  /** 0表示全部启动成功，1创建失败，2配置失败，3启动失败。 */
+  failedStage: number;
+  failedCode: number;
+  durationMs: number;
+}
+
+export const runDecoderReclaimDrill: () => Promise<DecoderReclaimDrillResult>
+
+/** 解码输出帧的RGBA数据，宽高为零表示当前送显模式没有可读像素。 */
+export interface NativeFrameCapture {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+/** 请求视频输出线程保存下一帧，随后通过getFrameCapture取走结果。 */
+export const requestFrameCapture: () => void
+
+/** 取走已保存的帧；尚未收到帧时返回undefined。 */
+export const getFrameCapture: () => NativeFrameCapture | undefined
 
 /** 返回系统公布的编解码能力；该查询不会创建编解码器实例。 */
 export interface DeviceCodecCapabilityRange {

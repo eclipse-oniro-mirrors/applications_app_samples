@@ -19,7 +19,7 @@
 #include <arkui/native_interface.h>
 #include <arkui/styled_string.h>
 #include <arkui/drag_and_drop.h>
-#include <arkui/text.h>
+#include <arkui/node_attributes/text.h>
 #include <hilog/log.h>
 #include <native_drawing/drawing_brush.h>
 #include <native_drawing/drawing_color.h>
@@ -538,7 +538,7 @@ void setText1(ArkUI_NodeHandle &text)
             // 设置字体粗细
             ArkUI_NumberValue fontWeight = {.i32 = ARKUI_FONT_WEIGHT_W500};
             ArkUI_AttributeItem fontWeightItem = {&fontWeight, VALUE_1};
-            Manager::nodeAPI_->setAttribute(span, NODE_IMMUTABLE_FONT_WEIGHT, &fontWeightItem);
+            Manager::nodeAPI_->setAttribute(span, NODE_FONT_WEIGHT, &fontWeightItem);
             ArkUI_NumberValue fontWeight1 = {.i32 = ARKUI_FONT_WEIGHT_W500};
             ArkUI_AttributeItem fontWeight1Item = {&fontWeight1, VALUE_1};
             Manager::nodeAPI_->setAttribute(text, NODE_IMMUTABLE_FONT_WEIGHT, &fontWeight1Item);
@@ -805,7 +805,7 @@ void setTextInput3(ArkUI_NodeHandle &textInput3)
     // 断行规则：CJK任意断行（ARKUI_WORD_BREAK_NORMAL）
     ArkUI_NumberValue wordBreakVal = {.i32 = ARKUI_WORD_BREAK_NORMAL};
     ArkUI_AttributeItem wordBreakItem = {&wordBreakVal, VALUE_1};
-    Manager::nodeAPI_->setAttribute(textInput3, NODE_TEXT_WORD_BREAK, &wordBreakItem);
+    Manager::nodeAPI_->setAttribute(textInput3, NODE_TEXT_INPUT_WORD_BREAK, &wordBreakItem);
 
     // 设置输入框在submit状态下，触发回车键是否失焦
     ArkUI_NumberValue blurOrSubmit = {.i32 = false};
@@ -1537,7 +1537,7 @@ void setText5_1(ArkUI_NodeHandle &text5)
 
     // 设置线性渐变
     ArkUI_NumberValue linearGradient[] = {
-        {.f32 = FLOAT_50}, {.f32 = FLOAT_50}, {.f32 = FLOAT_50}};
+        {.f32 = FLOAT_50}, {.i32 = VALUE_50}, {.i32 = VALUE_50}};
     ArkUI_AttributeItem linearGradientItem = {
         linearGradient, sizeof(linearGradient) / sizeof(ArkUI_NumberValue)};
     linearGradientItem.object = reinterpret_cast<void *>(colorStopPtr);
@@ -2126,7 +2126,7 @@ void setText23(ArkUI_NodeHandle &text)
             // 文本基线的偏移量属性
             ArkUI_NumberValue baselineOffsetVal = {.f32 = VALUE_10};
             ArkUI_AttributeItem baselineOffsetItem = {&baselineOffsetVal, VALUE_1};
-            Manager::nodeAPI_->setAttribute(text, NODE_SPAN_BASELINE_OFFSET, &baselineOffsetItem);
+            Manager::nodeAPI_->setAttribute(span, NODE_SPAN_BASELINE_OFFSET, &baselineOffsetItem);
 
             //设置字体粗细及配置
             OH_ArkUI_FontWeightConfigs* configs = OH_ArkUI_FontWeightConfigs_Create();
@@ -2184,7 +2184,7 @@ void setText24(ArkUI_NodeHandle &text)
             // 文本基线的偏移量属性
             ArkUI_NumberValue baselineOffsetVal = {.f32 = VALUE_10};
             ArkUI_AttributeItem baselineOffsetItem = {&baselineOffsetVal, VALUE_1};
-            Manager::nodeAPI_->setAttribute(text, NODE_SPAN_BASELINE_OFFSET, &baselineOffsetItem);
+            Manager::nodeAPI_->setAttribute(span, NODE_SPAN_BASELINE_OFFSET, &baselineOffsetItem);
 
             // 设置fontConfigs enableVariableFontWeight 为false，默认也为false
             OH_ArkUI_FontWeightConfigs* fontWeightConfigs = OH_ArkUI_FontWeightConfigs_Create();
@@ -2471,12 +2471,12 @@ void setTextArea16(ArkUI_NodeHandle &textArea, ArkUI_NodeHandle &textArea2)
 {
     ArkUI_AttributeItem content_item = {};
     content_item.string = "这是一段超长文本，用来测试复制和选中回调";
-    Manager::nodeAPI_->setAttribute(textArea, NODE_TEXT_INPUT_TEXT, &content_item);
+    Manager::nodeAPI_->setAttribute(textArea, NODE_TEXT_AREA_TEXT, &content_item);
     ArkUI_NumberValue widthValue[] = {{.f32 = 200.0f}};
     ArkUI_AttributeItem width_item = {widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
     Manager::nodeAPI_->setAttribute(textArea, NODE_WIDTH, &width_item);
 
-    Manager::nodeAPI_->setAttribute(textArea2, NODE_TEXT_INPUT_TEXT, &content_item);
+    Manager::nodeAPI_->setAttribute(textArea2, NODE_TEXT_AREA_TEXT, &content_item);
     Manager::nodeAPI_->setAttribute(textArea2, NODE_WIDTH, &width_item);
 
     Manager::nodeAPI_->registerNodeEvent(textArea, NODE_TEXT_AREA_ON_WILL_CUT,

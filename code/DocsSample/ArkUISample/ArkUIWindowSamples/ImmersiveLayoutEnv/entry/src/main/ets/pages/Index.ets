@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 // [Start ImmersiveLayoutEnv_start]
-// [Start ImmersiveLayoutEnv3_start]
- // [StartExclude ImmersiveLayoutEnv3_start]
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const DOMAIN = 0x0000;
+const DOMAIN = 0xF811;
 
 @Entry
 @Component
@@ -66,30 +64,32 @@ struct Index {
     try {
       await this.mainWindow.setPreferredOrientation(orientation);
       this.statusText = `setPreferredOrientation(${label}) success`;
-      hilog.info(DOMAIN, 'ImmersiveLayout', this.statusText);
+      hilog.info(DOMAIN, '[Sample_ImmersiveLayoutEnv]', this.statusText);
       this.refreshOrientationText();
     } catch (err) {
       this.statusText = `setPreferredOrientation(${label}) failed: ${JSON.stringify(err)}`;
-      hilog.error(DOMAIN, 'ImmersiveLayout', this.statusText);
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayoutEnv]', this.statusText);
     }
   }
-  // [EndExclude ImmersiveLayoutEnv3_start]
+  // [EndExclude ImmersiveLayoutEnv_start]
+
   build() {
     Column() {
       Row() {
-        Text('Top Container')
+        Text($r('app.string.top_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#2786d9')
+      .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.avoidAreasVp.statusBar.topRect.height + 10,
-        bottom: 10,
+        top: this.avoidAreasVp.statusBar.topRect.height,
+        bottom: 0,
         left: this.avoidAreasVp.cutout.leftRect.width,
         right: this.avoidAreasVp.cutout.rightRect.width
       })
 
+      // [StartExclude ImmersiveLayoutEnv_start]
       Scroll() {
         Column({ space: 12 }) {
           Row() {
@@ -105,33 +105,33 @@ struct Index {
           Text(`rightAvoidWidth: ${this.rightAvoidWidth}`)
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
-            .fontColor('#666666')
+            .fontColor($r('app.color.secondary_text_color'))
 
           Row({ space: 8 }) {
-            Button('Auto Rotation')
+            Button($r('app.string.auto_rotation'))
               .layoutWeight(1)
               .onClick(() => {
                 void this.setOrientation(window.Orientation.AUTO_ROTATION, 'AUTO_ROTATION');
               })
 
-            Button('Portrait')
+            Button($r('app.string.portrait'))
               .layoutWeight(1)
-              .backgroundColor('#0A7A5A')
+              .backgroundColor($r('app.color.portrait_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.PORTRAIT, 'PORTRAIT');
               })
 
-            Button('Landscape')
+            Button($r('app.string.landscape'))
               .layoutWeight(1)
-              .backgroundColor('#AD5C00')
+              .backgroundColor($r('app.color.landscape_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.LANDSCAPE, 'LANDSCAPE');
               })
           }
           .width('100%')
 
-          Text('Cutout test: rotate the app and observe whether leftAvoidWidth / rightAvoidWidth change on a cutout device.')
-            .fontColor('#666666')
+          Text($r('app.string.cutout_test_hint'))
+            .fontColor($r('app.color.secondary_text_color'))
         }
         .width('100%')
       }
@@ -144,17 +144,18 @@ struct Index {
         right: this.avoidAreasVp.cutout.rightRect.width
       })
       .layoutWeight(1)
+      // [EndExclude ImmersiveLayoutEnv_start]
 
       Row() {
-        Text('Bottom Container')
+        Text($r('app.string.bottom_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#96dffa')
+      .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: 10,
-        bottom: this.avoidAreasVp.navigationIndicator.bottomRect.height + 10,
+        top: 0,
+        bottom: this.avoidAreasVp.navigationIndicator.bottomRect.height,
         left: this.avoidAreasVp.cutout.leftRect.width,
         right: this.avoidAreasVp.cutout.rightRect.width
       })
@@ -166,10 +167,8 @@ struct Index {
       right: this.avoidAreasVp.cutout.rightRect.width
     })
     .alignItems(HorizontalAlign.Center)
-    .backgroundColor('#d5d5d5')
+    .backgroundColor($r('app.color.page_background'))
     .justifyContent(FlexAlign.SpaceBetween)
   }
-  // [EndExclude ImmersiveLayoutEnv_start]
 }
 // [End ImmersiveLayoutEnv_start]
-// [End ImmersiveLayoutEnv3_start]

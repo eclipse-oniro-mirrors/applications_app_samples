@@ -13,90 +13,16 @@
  * limitations under the License.
  */
 
-/**
- * @file EntryAbility.ets
- * @brief 后台加载任务示例的主Ability入口
- *
- * 本文件演示了如何使用 @kit.BackgroundTasksKit 中的 backgroundLoader 模块：
- * 1. 通过 callee 监听 backgroundLoader.ON_START 和 backgroundLoader.ON_STOP 事件
- * 2. 在 ON_START 回调中处理后台加载任务启动逻辑
- * 3. 在 ON_STOP 回调中处理后台加载任务停止逻辑
- *
- * 同时定义了 TestCases 类，封装了以下API的调用示例：
- * - registerTask: 注册后台加载任务
- * - unregisterTask: 注销后台加载任务
- * - finishTask: 完成后台加载任务
- * - getTaskInfo: 查询后台加载任务信息
- */
-
-import { AbilityConstant, ConfigurationConstant, Context, UIAbility, Want } from '@kit.AbilityKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+// [Start backgroundLoader_import]
+import { backgroundLoader } from '@kit.BackgroundTasksKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+// [End backgroundLoader_import]
+import { funCallBack, onStopCallBack } from '../feature/BackgroundLoaderFeature';
+import Logger from '../util/Logger';
 import { window } from '@kit.ArkUI';
-import { rpc } from '@kit.IPCKit'
-import { backgroundLoader } from '@kit.BackgroundTasksKit'
-import { BusinessError } from '@kit.BasicServicesKit'
 
-const DOMAIN = 0x0000;
-
-let appContext: Context | null = null
-
-/**
- * MyMessageAble 自定义Parcelable对象
- * 用于在callee回调中进行IPC数据序列化与反序列化
- */
-class MyMessageAble implements rpc.Parcelable {
-  name: string
-  str: string
-  num: number = 1
-
-  constructor(name:string, str: string) {
-    this.name = name;
-    this.str = str;
-  }
-
-  marshalling(messageSequence: rpc.MessageSequence) {
-    messageSequence.writeString(this.str);
-    console.info(`MyMessageAble marshalling num[${this.num}] str[${this.str}]`);
-    return true;
-  }
-
-  unmarshalling(messageSequence: rpc.MessageSequence) {
-    this.str = messageSequence.readString();
-    console.info(`MyMessageAble marshalling num[${this.num}] str[${this.str}]`);
-    return true;
-  }
-}
-
-/**
- * funCallBack 后台加载任务启动回调
- * 当backgroundLoader触发ON_START事件时调用，执行后台加载任务逻辑
- *
- * @param pdata 从调用方传递的MessageSequence数据
- * @returns 返回MyMessageAble对象，包含任务运行状态信息
- */
-function funCallBack(pdata: rpc.MessageSequence): rpc.Parcelable {
-  hilog.info(DOMAIN, 'testTag', 'Task started [backgroundLoader.ON_START callback]');
-  return new MyMessageAble('test1', 'Running...');
-}
-
-/**
- * onStopCallBack 后台加载任务停止回调
- * 当backgroundLoader触发ON_STOP事件时调用，处理任务停止逻辑
- * 读取MessageSequence中的taskId、abilityName、stopCode和message信息
- *
- * @param pdata 从调用方传递的MessageSequence数据，包含taskId、abilityName、stopCode、message
- * @returns 返回MyMessageAble对象，包含停止原因信息
- */
-function onStopCallBack(pdata: rpc.MessageSequence): rpc.Parcelable {
-  hilog.info(DOMAIN, 'testTag', 'Task stopped');
-  const taskId: number = pdata.readInt();
-  const abilityName: string = pdata.readString();
-  const stopCode: number = pdata.readInt();
-  const message: string = pdata.readString();
-  hilog.info(DOMAIN, 'testTag', 'onStopCallBack: taskId=%{public}d, stopCode=%{public}d, message=%{public}s',
-    taskId, stopCode, message);
-  return new MyMessageAble('onStop', message);
-}
+const TAG: string = 'EntryAbility';
 
 /**
  * EntryAbility 主Ability
@@ -107,7 +33,7 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+      Logger.error(TAG, `Failed to set colorMode. Cause: ${JSON.stringify(err)}`);
     }
     // [Start backgroundLoader_register_callee]
     try {
@@ -116,149 +42,39 @@ export default class EntryAbility extends UIAbility {
       // 注册ON_STOP回调，当后台加载任务停止时触发onStopCallBack
       this.callee.on(backgroundLoader.ON_STOP, onStopCallBack);
     } catch (error) {
-      console.error(`Callee.on catch error, error.code: ${error.code}, error.message: ${error.message}`);
+      const businessError = error as BusinessError;
+      Logger.error(TAG, `Callee.on catch error, error.code: ${businessError.code},` +
+        ` error.message: ${businessError.message}`);
     }
     // [End backgroundLoader_register_callee]
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    Logger.info(TAG, 'Ability onCreate');
   }
 
   onDestroy(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
+    Logger.info(TAG, 'Ability onDestroy');
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
+    Logger.info(TAG, 'Ability onWindowStageCreate');
 
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
-        hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+        Logger.error(TAG, `Failed to load the content. Cause: ${JSON.stringify(err)}`);
         return;
       }
-      hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      Logger.info(TAG, 'Succeeded in loading the content.');
     });
   }
 
   onWindowStageDestroy(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageDestroy');
+    Logger.info(TAG, 'Ability onWindowStageDestroy');
   }
 
   onForeground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
+    Logger.info(TAG, 'Ability onForeground');
   }
 
   onBackground(): void {
-    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
+    Logger.info(TAG, 'Ability onBackground');
   }
 }
-
-/**
- * TestCases 测试用例封装类
- * 封装了backgroundLoader模块的核心API调用，供UI界面调用
- */
-export class TestCases {
-  /**
-   * registerTask 注册后台加载任务
-   * 调用backgroundLoader.registerTask接口注册指定abilityName和taskId的后台加载任务
-   *
-   * @param abilityname 目标Ability名称
-   * @param taskId 任务ID
-   * @returns Promise<string> 返回"Success"表示注册成功，返回错误信息表示注册失败
-   */
-  async registerTask(abilityname: string, taskId: number): Promise<string> {
-    hilog.info(DOMAIN, 'testTag', 'registerTask: abilityName=%{public}s, taskId=%{public}d', abilityname, taskId);
-    // [Start backgroundLoader_registerTask]
-    const taskInfo: backgroundLoader.TaskInfo = {
-      abilityname: abilityname,
-      taskId: taskId
-    };
-    try {
-      backgroundLoader.registerTask(taskInfo);
-      hilog.info(DOMAIN, 'testTag', 'registerTask successes');
-      return 'Success';
-    } catch (err) {
-      const errMsg = JSON.stringify(err);
-      hilog.error(DOMAIN, 'testTag', 'registerTask failed: %{public}s', errMsg);
-      return `Failed: ${(err as BusinessError).message ?? errMsg}`;
-    }
-    // [End backgroundLoader_registerTask]
-  }
-
-  /**
-   * unregisterTask 注销后台加载任务
-   * 调用backgroundLoader.unregisterTask接口注销指定abilityName和taskId的后台加载任务
-   *
-   * @param abilityname 目标Ability名称
-   * @param taskId 任务ID
-   * @returns Promise<string> 返回"Success"表示注销成功，返回错误信息表示注销失败
-   */
-  async unregisterTask(abilityname: string, taskId: number): Promise<string> {
-    hilog.info(DOMAIN, 'testTag', 'unregisterTask: abilityName=%{public}s, taskId=%{public}d', abilityname, taskId);
-    // [Start backgroundLoader_unregisterTask]
-    const taskInfo: backgroundLoader.TaskInfo = {
-      abilityname: abilityname,
-      taskId: taskId
-    };
-    try {
-      backgroundLoader.unregisterTask(taskInfo);
-      hilog.info(DOMAIN, 'testTag', 'unregisterTask successes');
-      return 'Success';
-    } catch (err) {
-      const errMsg = JSON.stringify(err);
-      hilog.error(DOMAIN, 'testTag', 'unregisterTask failed: %{public}s', errMsg);
-      return `Failed: ${(err as BusinessError).message ?? errMsg}`;
-    }
-    // [End backgroundLoader_unregisterTask]
-  }
-
-  /**
-   * finishTask 完成后台加载任务
-   * 调用backgroundLoader.finishTask接口完成指定abilityName和taskId的后台加载任务
-   *
-   * @param abilityname 目标Ability名称
-   * @param taskId 任务ID
-   * @returns Promise<string> 返回"Success"表示完成成功，返回错误信息表示完成失败
-   */
-  async finishTask(abilityname: string, taskId: number): Promise<string> {
-    hilog.info(DOMAIN, 'testTag', 'finishTask: abilityName=%{public}s, taskId=%{public}d', abilityname, taskId);
-    // [Start backgroundLoader_finishTask]
-    const taskInfo: backgroundLoader.TaskInfo = {
-      abilityname: abilityname,
-      taskId: taskId
-    };
-    try {
-      backgroundLoader.finishTask(taskInfo);
-      hilog.info(DOMAIN, 'testTag', 'finishTask successes');
-      return 'Success';
-    } catch (err) {
-      const errMsg = JSON.stringify(err);
-      hilog.error(DOMAIN, 'testTag', 'finishTask failed: %{public}s', errMsg);
-      return `Failed: ${(err as BusinessError).message ?? errMsg}`;
-    }
-    // [End backgroundLoader_finishTask]
-  }
-
-  /**
-   * getTaskInfo 查询后台加载任务信息
-   * 调用backgroundLoader.getTaskInfo接口查询指定taskId的后台加载任务信息
-   *
-   * @param taskId 任务ID
-   * @returns Promise<string> 返回任务信息字符串（taskId和abilityName），失败时返回错误信息
-   */
-  async getTaskInfo(taskId: number): Promise<string> {
-    hilog.info(DOMAIN, 'testTag', 'getTaskInfo: taskId=%{public}d', taskId);
-    // [Start backgroundLoader_getTaskInfo]
-    try {
-      const taskInfoData = backgroundLoader.getTaskInfo(taskId);
-      const result = `taskId=${taskInfoData.taskId}, abilityName=${taskInfoData.abilityName}`;
-      hilog.info(DOMAIN, 'testTag', 'getTaskInfo result: %{public}s', result);
-      return result;
-    } catch (err) {
-      const errMsg = JSON.stringify(err);
-      hilog.error(DOMAIN, 'testTag', 'getTaskInfo failed: %{public}s', errMsg);
-      return `Failed: ${(err as BusinessError).message ?? errMsg}`;
-    }
-    // [End backgroundLoader_getTaskInfo]
-  }
-}
-
-export const testCases: TestCases = new TestCases();

@@ -5,7 +5,7 @@
 
 本实例用到了自动化测试框架代码部件仓arkXtest，测试框架的详细介绍[arkXtest](https://docs.openharmony.cn/pages/v5.1/zh-cn/application-dev/application-test/arkxtest-guidelines.md)。   
 
-如需日志打印调试，需要引入日志打印接口[@ohos.hilog](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-performance-analysis-kit/js-apis-hilog.md) 。  
+如需日志打印调试，需要引入日志打印接口[@ohos.hilog](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-performance-analysis-kit/js-apis-hilog.md) 。
 
 单元测试用例相较于UI自动化测试用例而言更偏重于接口返回数据的校验及逻辑处理。
 
@@ -65,7 +65,7 @@ jsunit
 ```
 git init
 git config core.sparsecheckout true
-echo code/Project/Test > .git/info/sparse-checkout
-git remote add origin https://gitee.com/openharmony/applications_app_samples.git
+echo code/DocsSample/Test/jsunit > .git/info/sparse-checkout
+git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ```

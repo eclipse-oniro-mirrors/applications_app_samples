@@ -15,15 +15,6 @@
 
 // [Start specifying_object_literal_type_for_type_imports]
 import { image } from '@kit.ImageKit';
-// [StartExclude specifying_object_literal_type_for_type_imports]
-// [Start obtaining_the_type]
-// app.ets
-import test from './test';
-
-let option: test.I = { id: '', type: 0 };
-test.foo('', option);
-// [End obtaining_the_type]
-// [EndExclude specifying_object_literal_type_for_type_imports]
 const area: image.PositionArea = { // 写明具体类型
   pixels: new ArrayBuffer(8),
   offset: 0,

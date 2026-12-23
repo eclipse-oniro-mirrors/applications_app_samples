@@ -37,55 +37,99 @@ class SelectionAbilityStub extends rpc.RemoteObject {
 
 class SelectionExtAbility extends SelectionExtensionAbility {
   private panel_: selectionManager.Panel | undefined = undefined;
+  private selectionCompletedCallback: ((info: selectionManager.SelectionInfo) => void) | undefined = undefined;
+  private creatingPanel: Promise<void> | undefined = undefined;
 
   onConnect(want: Want): rpc.RemoteObject {
-    SelectionModel.getInstance().setContext(this.context);
-    selectionManager.on('selectionCompleted', async (info: selectionManager.SelectionInfo) => {
-      if (this.panel_ == undefined) {
-        await this.createSelectionPanel();
+    try {
+      SelectionModel.getInstance().setContext(this.context);
+      if (this.selectionCompletedCallback) {
+        selectionManager.off('selectionCompleted', this.selectionCompletedCallback);
       }
-      this.onSelected(info);
-    });
+      this.selectionCompletedCallback = async (info: selectionManager.SelectionInfo) => {
+        await this.ensureSelectionPanel();
+        this.onSelected(info);
+      };
+      selectionManager.on('selectionCompleted', this.selectionCompletedCallback);
+    } catch (error) {
+      hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to onConnect, error: ${JSON.stringify(error)}`);
+      throw new Error(`Failed to onConnect, error: ${JSON.stringify(error)}`);
+    }
     return new SelectionAbilityStub('remote');
   }
 
   onDisconnect(): void {
-    selectionManager.destroyPanel(this.panel_);
+    if (this.selectionCompletedCallback) {
+      selectionManager.off('selectionCompleted', this.selectionCompletedCallback);
+      this.selectionCompletedCallback = undefined;
+    }
+    if (this.panel_) {
+      try {
+        selectionManager.destroyPanel(this.panel_);
+      } catch (error) {
+        hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to destroyPanel, error: ${JSON.stringify(error)}`);
+      }
+      this.panel_ = undefined;
+      SelectionModel.getInstance().setSelectionPanel(undefined);
+    }
   }
 
-  async createSelectionPanel() {
-    let panelInfo: PanelInfo = {
+  private async ensureSelectionPanel(): Promise<void> {
+    if (this.panel_ !== undefined) {
+      return;
+    }
+    if (this.creatingPanel) {
+      await this.creatingPanel;
+      return;
+    }
+    this.creatingPanel = this.createSelectionPanel();
+    try {
+      await this.creatingPanel;
+    } finally {
+      this.creatingPanel = undefined;
+    }
+  }
+
+  private async createSelectionPanel(): Promise<void> {
+    const panelInfo: PanelInfo = {
       panelType: PanelType.MENU_PANEL,
       x: 0,
       y: 0,
       width: 500,
       height: 300
-    }
+    };
     try {
-      let panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);    // 创建菜单面板
-      this.panel_ = panel;
+      // 创建菜单面板
+      const panel: selectionManager.Panel = await selectionManager.createPanel(this.context, panelInfo);
       try {
         panel.on('hidden', () => {    // 监听弹窗隐藏（窗口失焦时会触发隐藏）
           hilog.info(0x0000, 'SelectionExtensionAbility', 'panel has hidden.');
-        })
+        });
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', 'Failed to listen panel hidden');
       }
       try {
-        await panel.setUiContent('pages/MenuPanel')   // 设置菜单面板样式
+        await panel.setUiContent('pages/MenuPanel');   // 设置菜单面板样式
+        this.panel_ = panel;
         hilog.info(0x0000, 'SelectionExtensionAbility', 'Succeed to setUiContent [pages/MenuPanel].');
       } catch (error) {
         hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to setUiContent, error: ${JSON.stringify(error)}`);
+        try {
+          selectionManager.destroyPanel(panel);
+        } catch (destroyError) {
+          hilog.error(0x0000, 'SelectionExtensionAbility',
+            `Failed to destroyPanel after setUiContent failure: ${JSON.stringify(destroyError)}`);
+        }
       }
-    } catch(error) {
+    } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to createPanel, error: ${JSON.stringify(error)}`);
     }
   }
 
-  async onSelected(info: selectionManager.SelectionInfo) {
+  private async onSelected(info: selectionManager.SelectionInfo): Promise<void> {
     SelectionModel.getInstance().setSelectionInfo(info);
     try {
-      let content = await selectionManager.getSelectionContent();   // 获取划词内容
+      const content = await selectionManager.getSelectionContent();   // 获取划词内容
       SelectionModel.getInstance().setSelectionContent(content);
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to get selection content: ${JSON.stringify(error)}`);
@@ -96,7 +140,8 @@ class SelectionExtAbility extends SelectionExtensionAbility {
       return;
     }
     try {
-      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY)    // 将弹窗移动到用户鼠标划词的起始点
+      // 将弹窗移动到用户鼠标划词的起始点
+      await this.panel_.moveToGlobalDisplay(info.startDisplayX, info.startDisplayY);
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Move succeed.');
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to move, error: ${JSON.stringify(error)}`);
@@ -104,7 +149,7 @@ class SelectionExtAbility extends SelectionExtensionAbility {
     }
 
     try {
-      await this.panel_.show()    // 显示弹窗
+      await this.panel_.show();    // 显示弹窗
       hilog.info(0x0000, 'SelectionExtensionAbility', 'Show succeed.');
     } catch (error) {
       hilog.error(0x0000, 'SelectionExtensionAbility', `Failed to show panel, error: ${JSON.stringify(error)}`);

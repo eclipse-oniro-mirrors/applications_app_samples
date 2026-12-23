@@ -22,3 +22,5 @@ let y = [10, 20] as const;
 // '{ readonly text: 'hello' }'类型
 let z = { text: 'hello' } as const;
 // [End no_asConst_ts]
+
+export {};

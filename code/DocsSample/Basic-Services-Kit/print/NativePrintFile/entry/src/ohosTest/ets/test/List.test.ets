@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import PrintTest from './print.test';
+import PrintTest from './Print.test';
 
 export default function testsuite() {
   PrintTest();

@@ -273,7 +273,7 @@ let last: string = indexText[indexText.length - 1];  // 'd'
 let second: string = indexText.charAt(1);   // 'e'
 
 // 越界访问
-let outOfBounds: string | undefined = indexText[100];  // undefined
+let outOfBounds: string = indexText[100];  // 运行时为 undefined，但静态类型为 string
 let outOfBounds2: string = indexText.charAt(100);      // ''（空字符串）
 // [End string_indexing]
 
@@ -337,6 +337,13 @@ let newString: string = sub + ' ArkTS';  // 'HELLO ArkTS'
 // 子字符串替换
 let replaced: string = original.replace('Hello', 'Hi');  // 'Hi World'
 // [End substring_operations]
+
+// ===== split_usage =====
+// [Start split_usage]
+// split：按分隔符分割为数组
+let splitParts: string[] = 'one,two,three'.split(',');
+console.info(`${splitParts.join(', ')}`); // 'one, two, three'
+// [End split_usage]
 
 // ===== string_comparison =====
 // [Start string_comparison]
@@ -439,45 +446,13 @@ console.info(`${isLowerCase('Hello')}`);  // false
 // [Start string_search_methods]
 let searchText2: string = 'Hello World';
 
-// indexOf：查找位置
-let pos: number = searchText2.indexOf('World');      // 6
-let lastPos: number = searchText2.lastIndexOf('o');  // 7
-
 // includes：是否包含
 let hasWorld: boolean = searchText2.includes('World'); // true
-
-// startsWith：是否以指定字符串开头
-let startsHello: boolean = searchText2.startsWith('Hello'); // true
-
-// endsWith：是否以指定字符串结尾
-let endsWorld: boolean = searchText2.endsWith('World'); // true
 // [End string_search_methods]
-
-// ===== string_slice_split =====
-// [Start string_slice_split]
-let sliceText: string = 'Hello World';
-
-// slice：截取
-let slice: string = sliceText.slice(0, 5);        // 'Hello'
-
-// substring：截取
-let substring: string = sliceText.substring(7);    // 'World'
-
-// split：分割为数组
-let split: string[] = sliceText.split(' ');
-console.info(`[${split.join(', ')}]`);  // '[Hello, World]'
-let splitAll: string[] = sliceText.split('');
-console.info(`[${splitAll.join(', ')}]`);  // '[H, e, l, l, o,  , W, o, r, l, d]'
-// [End string_slice_split]
 
 // ===== string_common_methods =====
 // [Start string_common_methods]
-let commonMethodsText: string = 'Hello World';
-
-// replace：替换
-let commonMethodsReplaced: string = commonMethodsText.replace('World', 'ArkTS');  // 'Hello ArkTS'
-
-// replaceAll：替换所有（ES2021，ArkTS支持）
+// replaceAll：替换所有
 let multiple: string = 'aa bb aa';
 let allReplaced: string = multiple.replaceAll('aa', 'xx');  // 'xx bb xx'
 
@@ -489,41 +464,32 @@ let trimStart: string = '  Hello ArkTS  '.trimStart();  // 'Hello ArkTS  '
 
 // trimEnd：去除结尾空格
 let trimEnd: string = '  Hello ArkTS  '.trimEnd();  // '  Hello ArkTS'
-
-// padStart：左侧填充
-let padded: string = '5'.padStart(3, '0');  // '005'
-
-// padEnd：右侧填充
-let paddedEnd: string = '5'.padEnd(3, '0'); // '500'
-
-// repeat：重复
-let repeated: string = 'ab'.repeat(3);      // 'ababab'
 // [End string_common_methods]
 
 // ===== string_utility_methods =====
 // [Start string_utility_methods]
 // localeCompare：按本地化规则比较两个字符串，返回负数、0或正数
-let comparison: number = 'a'.localeCompare('b');     // -1（a < b）
+let comparison: number = 'a'.localeCompare('b');     // 负数（a < b，具体值由实现决定）
 let sameComparison: number = 'a'.localeCompare('a');  // 0（相等）
 // [End string_utility_methods]
 
 // ===== string_regex =====
 // [Start string_regex]
-// match：匹配正则（/quick/表示匹配子串'quick'）
+// match：匹配正则（/quick/表示匹配子字符串'quick'）
 let regexText: string = 'The quick brown fox';
 let matches: RegExpMatchArray | null = regexText.match(/quick/);
 
-// search：查找匹配位置（/brown/表示查找子串'brown'首次出现的位置）
+// search：查找匹配位置（/brown/表示查找子字符串'brown'首次出现的位置）
 let regexPos: number = regexText.search(/brown/);  // 10
 
-// replace：正则替换（/fox/表示将被替换的子串'fox'）
+// replace：正则替换（/fox/表示将被替换的子字符串'fox'）
 let regexReplaced: string = regexText.replace(/fox/, 'cat');  // 'The quick brown cat'
 
 // split：正则分割（/\d/表示以单个数字为分隔符）
 let regexParts: string[] = 'a1b2c3d'.split(/\d/);
 console.info(`${regexParts}`);  // 'a,b,c,d'
 
-// matchAll：全局匹配（ES2020，ArkTS支持；/\w+/g表示全局匹配由单词字符组成的连续片段）
+// matchAll：全局匹配（/\w+/g表示全局匹配由单词字符组成的连续片段）
 let allMatches: IterableIterator<RegExpMatchArray> = regexText.matchAll(/\w+/g);
 for (const match of allMatches) {
   console.info(`${match[0]}`);  // 依次输出：The、quick、brown、fox
@@ -585,7 +551,7 @@ if (unicodeCode !== undefined) {
 let unicodeChar: string = String.fromCodePoint(128516);
 console.info(`${unicodeChar}`);  // '😄'
 
-// 按Unicode码点遍历（而非UTF-16编码单元）
+// 按Unicode码点遍历（而非UTF-16代码单元）
 let unicodeText2: string = 'a🎉b';
 for (let uc of unicodeText2) {
   console.info(`${uc}`);  // 依次输出: a, 🎉, b

@@ -22,7 +22,37 @@ struct GetFileSyncStates {
   @State lengthStr: string = '';
   private length: number = 0;
   @State inputItems: Array<FormItem> = [];
+  @State resultItems: Array<cloudDisk.ResultList> = [];
   private nextId: number = 1;
+
+  // CloudDisk_SyncState枚举值与展示文案的映射
+  private syncStateMap: Record<number, Resource> = {
+    0: $r('app.string.state_idle'),
+    1: $r('app.string.state_syncing'),
+    2: $r('app.string.state_success'),
+    3: $r('app.string.state_failed'),
+    4: $r('app.string.state_canceled'),
+    5: $r('app.string.state_conflict'),
+  };
+
+  // CloudDisk_ErrorReason枚举值与展示文案的映射
+  private errorReasonMap: Record<number, Resource> = {
+    0: $r('app.string.err_reason_0'),
+    1: $r('app.string.err_reason_1'),
+    2: $r('app.string.err_reason_2'),
+    3: $r('app.string.err_reason_3'),
+    4: $r('app.string.err_reason_4'),
+  };
+
+  // 结果列文案：查询成功显示同步状态，失败显示失败原因（未知枚举值回退为数字）
+  getResultText(item: cloudDisk.ResultList): ResourceStr {
+    if (item.isSuccess) {
+      const stateRes = this.syncStateMap[item.syncState ?? -1];
+      return stateRes ? stateRes : (item.syncState?.toString() ?? '');
+    }
+    const reasonRes = this.errorReasonMap[item.errorReason ?? -1];
+    return reasonRes ? reasonRes : (item.errorReason?.toString() ?? '');
+  }
 
   @Builder
   formItemBuilder(item: FormItem) {
@@ -97,7 +127,9 @@ struct GetFileSyncStates {
             .id('getSubmitBtn')
             .onClick(() => {
               let paths: string[] = this.inputItems.map((item: FormItem) => item.path);
-              cloudDisk.getFileSyncStates(this.syncFolderPath, this.length, paths);
+              let results: cloudDisk.ResultList[] | null =
+                cloudDisk.getFileSyncStates(this.syncFolderPath, this.length, paths);
+              this.resultItems = results ?? [];
             })
             .margin(10)
         }
@@ -110,7 +142,42 @@ struct GetFileSyncStates {
           })
         }
         .width('100%')
-        .height('80%')
+        .height('40%')
+        // 查询结果表格：每行展示文件路径、是否成功与同步状态/失败原因
+        Column() {
+          Row() {
+            Text($r('app.string.result_path_column')).width('50%').textAlign(TextAlign.Start)
+            Text($r('app.string.is_success_column')).width('15%').textAlign(TextAlign.Center)
+            Text($r('app.string.sync_result_column')).width('35%').textAlign(TextAlign.Center)
+          }
+          .padding(12)
+          .backgroundColor('#f5f5f5')
+          .border({ width: 1, color: '#ddd' })
+          if (this.resultItems.length > 0) {
+            List({ space: 0 }) {
+              ForEach(this.resultItems, (item: cloudDisk.ResultList) => {
+                ListItem() {
+                  Row() {
+                    Text(item.path).width('50%').textAlign(TextAlign.Start)
+                    Text(item.isSuccess ? $r('app.string.yes_label') : $r('app.string.no_label'))
+                      .width('15%').textAlign(TextAlign.Center)
+                    Text(this.getResultText(item)).width('35%').textAlign(TextAlign.Center)
+                  }
+                  .padding(12)
+                  .border({ width: 1, color: '#ddd' })
+                }
+              }, (item: cloudDisk.ResultList, index: number) => item.path + index.toString())
+            }
+            .width('100%')
+          } else {
+            Row() {
+              Text($r('app.string.query_failed')).width('100%').textAlign(TextAlign.Center).id('noResultText')
+            }
+            .padding(12)
+            .border({ width: 1, color: '#ddd' })
+          }
+        }
+        .id('getSyncStatesResultTable')
       }
     }
     .padding(20)

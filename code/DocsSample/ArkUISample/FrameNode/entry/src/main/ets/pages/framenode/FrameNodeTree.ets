@@ -80,9 +80,8 @@ class MyNodeController extends NodeController {
 
   operationFrameNodeWithFrameNode(frameNode: FrameNode | undefined | null) {
     if (frameNode) {
-      hilog.info(0x0000, `${TEST_TAG} get ArkTSNode success.`, 'success')
-      hilog.info(0x0000, `${TEST_TAG} check rootNode whether is modifiable ${frameNode.isModifiable()}`,
-        'isModifiable');
+      hilog.info(0x0000, TEST_TAG, 'get ArkTSNode success.')
+      hilog.info(0x0000, TEST_TAG, `check rootNode whether is modifiable ${frameNode.isModifiable()}`);
     }
     if (this.uiContext) {
       let frameNode1 = new FrameNode(this.uiContext);
@@ -95,34 +94,30 @@ class MyNodeController extends NodeController {
         .position({ x: 120, y: 60 })
       try {
         frameNode?.appendChild(frameNode1);
-        hilog.info(0x0000, `${TEST_TAG} appendChild success`, 'success');
+        hilog.info(0x0000, TEST_TAG, 'appendChild success');
       } catch (err) {
-        hilog.error(0x0000, `${TEST_TAG} appendChild fail :${(err as BusinessError).code}:
-        ${(err as BusinessError).message}`, 'appendChild error');
+        hilog.error(0x0000, TEST_TAG, `appendChild fail: ${(err as BusinessError).code}: ${(err as BusinessError).message}`);
       }
       try {
         frameNode?.insertChildAfter(frameNode2, null);
-        hilog.info(0x0000, `${TEST_TAG} insertChildAfter success `, 'success');
+        hilog.info(0x0000, TEST_TAG, 'insertChildAfter success');
       } catch (err) {
-        hilog.error(0x0000, `${TEST_TAG} insertChildAfter fail :${(err as BusinessError).code}:
-        ${(err as BusinessError).message}`, 'insertChildAfter error');
+        hilog.error(0x0000, TEST_TAG, `insertChildAfter fail: ${(err as BusinessError).code}: ${(err as BusinessError).message}`);
       }
       setTimeout(() => {
         try {
           frameNode?.removeChild(frameNode?.getChild(0))
-          hilog.info(0x0000, `${TEST_TAG} removeChild success`, 'success');
+          hilog.info(0x0000, TEST_TAG, 'removeChild success');
         } catch (err) {
-          hilog.error(0x0000, `${TEST_TAG} removeChild fail :${(err as BusinessError).code} :
-          ${(err as BusinessError).message}`, 'removeChild error');
+          hilog.error(0x0000, TEST_TAG, `removeChild fail: ${(err as BusinessError).code}: ${(err as BusinessError).message}`);
         }
       }, 2000)
       setTimeout(() => {
         try {
           frameNode?.clearChildren();
-          hilog.info(0x0000, `${TEST_TAG} clearChildren success `, 'success');
+          hilog.info(0x0000, TEST_TAG, 'clearChildren success');
         } catch (err) {
-          hilog.error(0x0000, `${TEST_TAG} clearChildren fail: ${(err as BusinessError).code}:
-          ${(err as BusinessError).message}`, 'clearChildren error');
+          hilog.error(0x0000, TEST_TAG, `clearChildren fail: ${(err as BusinessError).code}: ${(err as BusinessError).message}`);
         }
       }, 4000)
     }
@@ -146,7 +141,7 @@ class MyNodeController extends NodeController {
     try {
       if (parent && child) {
         parent.appendChild(child);
-        hilog.info(0x0000, `${TEST_TAG} appendChild success`, 'success');
+        hilog.info(0x0000, TEST_TAG, 'appendChild success');
       }
     } catch (err) {
       console.error(`${TEST_TAG} appendChild fail : ${(err as BusinessError).code} : ${(err as BusinessError).message}`);
@@ -181,13 +176,13 @@ struct Index {
               })
             /**
              * 请将$r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode')替换为实际资源文件，
-             * 在本示例中该资源文件的value值为"对BuilderNode中的代理节点进行操作"
+             * 在本示例中该资源文件的value值为"对BuilderNode的根节点进行操作"
              */
             Button($r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode'))
               .fontSize(16)
               .width(400)
               .onClick(() => {
-                // 对BuilderNode代理节点进行增、删、改操作，捕获异常信息。
+                // 对BuilderNode的根节点进行增、删、改操作，捕获异常信息。
                 this.myNodeController.operationFrameNodeWithFrameNode
                 (this.myNodeController?.buttonNode?.getFrameNode());
               })
@@ -212,7 +207,7 @@ struct Index {
              * 在本示例中该资源文件的value值为"验证FrameNode添加子节点的特殊场景"
              */
             Text($r('app.string.Verify_Special_Scenarios_Of_FrameNode_Adding_Child_Nodes'))
-            // 请将$r('app.string.Add_Proxy_Nodes_Of_BuilderNode')替换为实际资源文件，在本示例中该资源文件的value值为"新增BuilderNode的代理节点"
+            // 请将$r('app.string.Add_Proxy_Nodes_Of_BuilderNode')替换为实际资源文件，在本示例中该资源文件的value值为"新增BuilderNode的根节点"
             Button($r('app.string.Add_Proxy_Nodes_Of_BuilderNode'))
               .fontSize(16)
               .width(400)
@@ -258,13 +253,13 @@ struct Index {
               })
             /**
              * 请将$r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode_Again')替换为实际资源文件，
-             * 在本示例中该资源文件的value值为"对BuilderNode中的代理节点进行操作"
+             * 在本示例中该资源文件的value值为"对BuilderNode的根节点进行操作"
              */
             Button($r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode_Again'))
               .fontSize(16)
               .width(400)
               .onClick(() => {
-                // 对BuilderNode代理节点进行查询。当前节点为BuilderNode中的Column节点。
+                // 对BuilderNode的根节点进行查询。当前节点为BuilderNode中的Column节点。
                 this.result =
                   this.myNodeController.testInterfaceAboutSearch(this.myNodeController?.buttonNode?.getFrameNode());
               })

@@ -13,20 +13,26 @@
  * limitations under the License.
  */
 
-import { fileIo, picker } from '@kit.CoreFileKit';
+import { picker } from '@kit.CoreFileKit';
 import { MediaPendingSession, MediaSessionStore } from '../model/MediaSessionStore';
-import { MediaReports, MediaSessionReport } from '../model/MediaSessionReport';
+import { MediaInputIdentity, MediaReports, MediaSessionReport } from '../model/MediaSessionReport';
+import { MediaInputFingerprint } from '../model/MediaInputFingerprint';
+import { LocalizedText } from '../common/LocalizedText';
 import { MediaPerformanceBaseline } from '../model/MediaPerformanceBaseline';
 import { MediaStateFiles } from '../model/MediaStateFiles';
 import { MediaTaskCoordinator } from '../model/MediaTaskCoordinator';
-import { MediaFileWriter } from '../model/MediaFileWriter';
-import { MediaRecoveryFiles, MediaPartialFile } from '../model/MediaRecoveryFiles';
+import { MediaRecoveryFiles, MediaPartialCleanup, MediaPartialFile } from '../model/MediaRecoveryFiles';
+import { MediaFileActivity } from '../model/MediaFileActivity';
+import { MediaDocumentExport } from '../controller/MediaDocumentExport';
 
 @Component
 export struct MediaSessionsPanel {
   @State private pending: MediaPendingSession[] = [];
   @State private reports: MediaSessionReport[] = [];
   @State private baselines: MediaSessionReport[] = [];
+  @State private reportsAvailable: boolean = false;
+  @State private baselinesAvailable: boolean = false;
+  @State private refreshNotice: string = '';
   @State private notice: string = '';
   @State private working: boolean = false;
   @State private expandedId: string = '';
@@ -39,14 +45,38 @@ export struct MediaSessionsPanel {
     if (context === undefined || this.working) { return; }
     this.working = true;
     try {
-      this.pending = (await MediaSessionStore.pending(context)).filter((item: MediaPendingSession): boolean =>
-        item.id !== MediaTaskCoordinator.current()?.id);
-      this.reports = await MediaSessionStore.reports(context);
-      this.partials = MediaTaskCoordinator.busy() ? [] : await MediaRecoveryFiles.list(context);
-      this.baselines = MediaReports.parseList(await MediaStateFiles.read(context, 'baselines.json', '[]'))
-        .filter((item: MediaSessionReport): boolean => item.outcome === 'completed').slice(0, 20);
-    } catch (error) {
-      this.notice = JSON.stringify(error);
+      const failures: string[] = [];
+      try {
+        this.pending = (await MediaSessionStore.pending(context)).filter((item: MediaPendingSession): boolean =>
+          item.id !== MediaTaskCoordinator.current()?.id && item.recordingHistory === undefined);
+      } catch (_error) {
+        this.pending = [];
+        failures.push(LocalizedText.get($r('app.string.task_recovery_load_failed')));
+      }
+      try {
+        this.reports = await MediaSessionStore.reports(context);
+        this.reportsAvailable = true;
+      } catch (_error) {
+        this.reports = [];
+        this.reportsAvailable = false;
+        failures.push(LocalizedText.get($r('app.string.task_reports_load_failed')));
+      }
+      try {
+        this.partials = MediaTaskCoordinator.busy() ? [] : await MediaRecoveryFiles.list(context);
+      } catch (_error) {
+        this.partials = [];
+        failures.push(LocalizedText.get($r('app.string.task_partials_load_failed')));
+      }
+      try {
+        this.baselines = MediaReports.parseList(await MediaStateFiles.read(context, 'baselines.json', '[]'))
+          .filter((item: MediaSessionReport): boolean => item.outcome === 'completed').slice(0, 20);
+        this.baselinesAvailable = true;
+      } catch (_error) {
+        this.baselines = [];
+        this.baselinesAvailable = false;
+        failures.push(LocalizedText.get($r('app.string.task_baselines_load_failed')));
+      }
+      this.refreshNotice = failures.join('\n');
     } finally {
       this.working = false;
     }
@@ -58,9 +88,28 @@ export struct MediaSessionsPanel {
     return base === undefined ? '' : MediaPerformanceBaseline.compare(report, base);
   }
 
+  private async fingerprint(report: MediaSessionReport): Promise<void> {
+    const context = this.getUIContext().getHostContext();
+    if (context === undefined || this.working || report.input === undefined) { return; }
+    this.working = true;
+    this.notice = LocalizedText.get($r('app.string.task_checksum_running'));
+    try {
+      const input: MediaInputIdentity = await MediaInputFingerprint.calculate(context, report.input);
+      const updated: MediaSessionReport = MediaReports.parseList(JSON.stringify([report]))[0];
+      updated.input = input;
+      await MediaSessionStore.finish(context, report.id, updated);
+      this.reports = this.reports.map((item: MediaSessionReport): MediaSessionReport =>
+        item.id === report.id ? updated : item);
+      this.notice = '';
+    } catch (_error) {
+      this.notice = LocalizedText.get($r('app.string.task_checksum_failed'));
+    } finally { this.working = false; }
+  }
+
   private async baseline(report: MediaSessionReport): Promise<void> {
     const context = this.getUIContext().getHostContext();
-    if (context === undefined || this.working || report.outcome !== 'completed') { return; }
+    if (context === undefined || this.working || !this.baselinesAvailable ||
+      !MediaPerformanceBaseline.eligible(report)) { return; }
     this.working = true;
     try {
       const next: MediaSessionReport[] = [report].concat(this.baselines.filter((item: MediaSessionReport): boolean =>
@@ -79,13 +128,7 @@ export struct MediaSessionsPanel {
     if (context === undefined || this.working || MediaTaskCoordinator.busy()) { return; }
     this.working = true;
     try {
-      if (item.operation === 'recording') {
-        await MediaSessionStore.finish(context, item.id);
-      } else {
-        const report: MediaSessionReport = MediaReports.base(item.id, item.operation, 'interrupted');
-        report.error = MediaReports.error('process.interrupted', -1, 'Previous process ended before task completion');
-        await MediaSessionStore.finish(context, item.id, report);
-      }
+      await MediaSessionStore.acknowledge(context, item);
     } catch (error) {
       this.notice = JSON.stringify(error);
     } finally {
@@ -103,7 +146,11 @@ export struct MediaSessionsPanel {
         message: $r('app.string.task_partial_confirm'), buttons: [
           { text: $r('app.string.task_keep'), color: '#475467' },
           { text: $r('app.string.task_clear_partials'), color: '#B42318' } ] });
-      if (result.index === 1) { await MediaRecoveryFiles.clear(context); }
+      if (result.index === 1) {
+        const summary: MediaPartialCleanup = await MediaRecoveryFiles.clear(context);
+        this.notice = LocalizedText.format($r('app.string.task_partial_cleanup_summary'),
+          summary.removed.toString(), summary.failed.toString());
+      }
     } catch (error) {
       this.notice = JSON.stringify(error);
     } finally {
@@ -117,18 +164,24 @@ export struct MediaSessionsPanel {
     if (context === undefined || this.working) { return; }
     this.working = true;
     try {
-      const paths: string[] = await new picker.DocumentViewPicker(context).save({
-        newFileNames: ['avcodec-session-' + report.createdAt + (json ? '.json' : '.txt')] });
-      if (paths.length === 0) { return; }
-      const shared: MediaSessionReport = MediaReports.shareable(report);
-      const target: fileIo.File = await fileIo.open(paths[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      try {
-        await MediaFileWriter.writeAll(target.fd, json ? JSON.stringify(shared, null, 2) : MediaReports.text(shared));
-      } finally {
-        await fileIo.close(target);
+      if (MediaFileActivity.isCleanupUnconfirmed()) {
+        this.notice = LocalizedText.get($r('app.string.transcode_close_unconfirmed'));
+        return;
       }
+      const paths: string[] = await new picker.DocumentViewPicker(context).save({
+        newFileNames: [`avcodec-session-${report.createdAt}.${json ? 'json' : 'txt'}`] });
+      if (paths.length === 0) { return; }
+      if (MediaFileActivity.isCleanupUnconfirmed()) {
+        this.notice = LocalizedText.get($r('app.string.transcode_close_unconfirmed'));
+        return;
+      }
+      const shared: MediaSessionReport = MediaReports.shareable(report);
+      const content: string = json ? JSON.stringify(shared, null, 2) : MediaReports.text(shared);
+      const closed: boolean = await MediaDocumentExport.writeText(paths[0], content);
+      this.notice = closed ? '' : LocalizedText.get($r('app.string.transcode_close_unconfirmed'));
     } catch (error) {
-      this.notice = JSON.stringify(error);
+      const failure: Error = error as Error;
+      this.notice = failure?.message || LocalizedText.get($r('app.string.task_report_export_failed'));
     } finally {
       this.working = false;
     }
@@ -160,7 +213,7 @@ export struct MediaSessionsPanel {
           .onClick((): void => { void this.clearPartials(); })
       }
       Text($r('app.string.task_baseline_hint')).fontSize(12).fontColor('#667085')
-      if (this.reports.length === 0) { Text($r('app.string.task_no_reports')).fontSize(13) }
+      if (this.reportsAvailable && this.reports.length === 0) { Text($r('app.string.task_no_reports')).fontSize(13) }
       ForEach(this.reports, (report: MediaSessionReport) => {
         Column({ space: 8 }) {
           Text(report.operation + ' · ' + report.outcome + ' · ' + new Date(report.createdAt).toLocaleString())
@@ -169,10 +222,18 @@ export struct MediaSessionsPanel {
             })
           if (this.expandedId === report.id) {
             Text(MediaReports.text(MediaReports.shareable(report))).fontSize(11).copyOption(CopyOptions.InApp)
-            Text(this.comparison(report).length > 0 ? this.comparison(report) : $r('app.string.task_no_baseline'))
-              .fontSize(11).fontColor('#475467')
+            if (this.baselinesAvailable) {
+              Text(this.comparison(report).length > 0 ? this.comparison(report) : $r('app.string.task_no_baseline'))
+                .fontSize(11)
+                .fontColor('#475467')
+            }
+            if (report.input?.sourceUri && !report.input?.sha256) {
+              Button($r('app.string.task_checksum')).fontSize(12)
+                .enabled(!this.working && !MediaTaskCoordinator.busy())
+                .onClick((): void => { void this.fingerprint(report); })
+            }
             Button($r('app.string.task_save_baseline')).fontSize(12)
-              .enabled(!this.working && report.outcome === 'completed')
+              .enabled(!this.working && this.baselinesAvailable && MediaPerformanceBaseline.eligible(report))
               .onClick((): void => { void this.baseline(report); })
             Row({ space: 6 }) {
               Button($r('app.string.task_export_text')).fontSize(12).layoutWeight(1).enabled(!this.working)
@@ -183,6 +244,11 @@ export struct MediaSessionsPanel {
           }
         }.width('100%').alignItems(HorizontalAlign.Start).padding(10).backgroundColor('#F2F4F7').borderRadius(10)
       }, (report: MediaSessionReport): string => report.id)
+      if (this.refreshNotice.length > 0) {
+        Text(this.refreshNotice)
+          .fontSize(12)
+          .fontColor('#B42318')
+      }
       if (this.notice.length > 0) { Text(this.notice).fontSize(12).fontColor('#B42318') }
     }.width('100%').padding(14).alignItems(HorizontalAlign.Start).backgroundColor('#F8FAFC').borderRadius(16)
   }

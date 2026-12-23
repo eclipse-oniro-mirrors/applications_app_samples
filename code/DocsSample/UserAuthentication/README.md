@@ -59,15 +59,15 @@
 
 1.本示例仅支持标准系统上运行，支持设备：RK3568。
 
-2.本示例为Stage模型，支持API18版本SDK。
+2. 本示例为 Stage 模型，支持 API 26.0.1 版本 SDK，其中用户识别接口起始版本为 API 26.0.1；该接口仅在 Car 设备上可正常调用。
 
-3.本示例需要使用DevEco Studio Release（5.0.5.306）及以上版本才可编译运行。
+3. 本示例需要使用 DevEco Studio 26.0.1 Release 及以上版本才可编译运行。
 
 4.HH-SCDAYU200开发套件不支持生物特征识别，建议将认证方式更改为个人识别码（PIN），并确保在切换自定义功能时采用至少两种身份验证方法。
 
 5.自动化测试中非自动化的相关测试点需要手动输入密码或手动录入人脸或指纹。
 
-6.在运行测试前需要修改启动页面为`testPage`，具体修改方式为：将`src/main/ets/entryability/EntryAbility.ets`中的`windowStage.loadContent('pages/Index', ...)`修改为`windowStage.loadContent('pages/testPage', ...)` 。
+6. 运行 `ohosTest` 自动化测试前无需修改启动页面；测试套件会自动拉起 `pages/Index` 主页面并执行 UI 操作。可运行 `UserAuthTest` 套件或 `UserAuthTest#testRecognition0013` 用例验证用户识别功能。
 
 ### 下载
 
@@ -77,7 +77,7 @@
 git init
 git config core.sparsecheckout true
 echo code/DocsSample/UserAuthentication > .git/info/sparse-checkout
-git remote add origin https://gitee.com/openharmony/applications_app_samples.git
+git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ```
 

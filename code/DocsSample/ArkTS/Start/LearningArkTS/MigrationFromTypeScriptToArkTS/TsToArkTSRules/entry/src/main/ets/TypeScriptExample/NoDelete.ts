@@ -21,3 +21,5 @@ class Point {
 let p = new Point();
 delete p.y;
 // [End no_delete_ts]
+
+export {};

@@ -27,3 +27,5 @@ C.prototype.q = function (r: string) {
   return this.p == r;
 }
 // [End no_prototypeAssign_ts]
+
+export {};

@@ -26,3 +26,5 @@ let arr: number[] = [1, 2, 3];
 let iterator = arr[Symbol.iterator]();
 let result = iterator.next();
 // [End no_symbol_api]
+
+export {};

@@ -71,3 +71,5 @@ getPoint(p);
 // 可通过上下文推断出对象字面量的类型为Point
 getPoint({ x: 5, y: 10 });
 // [End no_untypedCaseSix_ts]
+
+export {};

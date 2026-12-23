@@ -16,3 +16,5 @@
 type X<T> = T extends number ? T : never;
 type Y<T> = T extends Array<infer Item> ? Item : never;
 // [End no_conditionalTypes_ts]
+
+export {};

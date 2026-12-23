@@ -20,3 +20,5 @@ class X {
 let myArray: X = new X();
 const secondItem = myArray.f[1];
 // [End no_indexedSignatures]
+
+export {};

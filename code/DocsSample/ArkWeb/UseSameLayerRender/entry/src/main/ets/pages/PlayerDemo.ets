@@ -70,7 +70,7 @@ export class AVPlayerDemo {
           break;
         case 'paused': // pause成功调用后触发该状态机上报。
           console.info('AVPlayer state paused called.');
-          avPlayer.play(); // 再次播放接口开始播放。
+          avPlayer.play(); // 再次调用播放接口开始播放。
           break;
         case 'completed': // 播放接口后触发该状态机上报。
           console.info('AVPlayer state completed called.');
@@ -100,7 +100,8 @@ export class AVPlayerDemo {
       // 使用时需要自行替换视频链接。
       avPlayer.url = 'xxx/demo.mp4';
     } catch (error) {
-      console.error('Failed to create or play video: ', error);
+      console.error(`Failed to create or play video. Code is ${(error as BusinessError).code}, `+
+        `message is ${(error as BusinessError).message}`);
     }
   }
 }

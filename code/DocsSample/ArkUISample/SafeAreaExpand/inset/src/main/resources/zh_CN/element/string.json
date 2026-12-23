@@ -1,0 +1,29 @@
+{
+  "string": [
+    {
+      "name": "hide_route_details",
+      "value": "隐藏路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "module_description",
+      "value": "动态边缘操作区",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_distance",
+      "value": "距离：3 公里",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "show_route_details",
+      "value": "显示路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "trail_number",
+      "value": "步道 %d",
+      "description": "示例显示文本"
+    }
+  ]
+}

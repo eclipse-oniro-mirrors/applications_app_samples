@@ -90,6 +90,9 @@
 
     { "name": "update_placeholder_metadata", "value": "更新占位符元数据" },
     { "name": "update_placeholder_btn", "value": "更新占位符" },
+    { "name": "update_on_cloud_size_change_btn", "value": "云侧大小变化修正占位符" },
+    { "name": "new_cloud_size_label", "value": "云侧最新大小：" },
+    { "name": "new_cloud_size_placeholder", "value": "云侧文件变化后的最新大小（字节）" },
     { "name": "update_success", "value": "更新成功" },
     { "name": "update_failed", "value": "更新失败" },
     { "name": "batch_update_50w", "value": "50w次批量更新" },
@@ -205,6 +208,17 @@
     { "name": "err_34400023", "value": "目标路径的父目录不是目录" },
     { "name": "err_34400024", "value": "目标路径不存在" },
     { "name": "err_34400033", "value": "占位符状态非法" },
-    { "name": "err_unknown", "value": "未知错误：" }
+    { "name": "err_unknown", "value": "未知错误：" },
+    { "name": "result_path_column", "value": "文件路径" },
+    { "name": "is_success_column", "value": "是否成功" },
+    { "name": "sync_result_column", "value": "同步状态/失败原因" },
+    { "name": "yes_label", "value": "是" },
+    { "name": "no_label", "value": "否" },
+    { "name": "err_reason_0", "value": "无效参数" },
+    { "name": "err_reason_1", "value": "文件不存在" },
+    { "name": "err_reason_2", "value": "设备空间不足" },
+    { "name": "err_reason_3", "value": "超出范围" },
+    { "name": "err_reason_4", "value": "未设置同步状态" },
+    { "name": "query_failed", "value": "查询失败或无结果" }
   ]
 }

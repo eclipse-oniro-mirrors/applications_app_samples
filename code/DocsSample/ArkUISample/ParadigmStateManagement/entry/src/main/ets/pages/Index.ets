@@ -24,6 +24,7 @@ import { MigrationDestination, MIGRATION_DATA } from './migrationDataObjectVaria
 import { localDestination, LOCAL } from './local/Index';
 import { paramDestination, PARMA } from './param/Index';
 import { persistenceV2Destination, PERSISTENCE_V2 } from './persistenceV2/Index';
+import { recoverableStorageDestination, RECOVERABLE_STORAGE } from './recoverableStorage/Index';
 import { MONITOR, monitorDestination } from './monitor/Index';
 import { provideAndConsumeDestination, PROVIDE_AND_CONSUME } from './provideAndConsume/Index';
 import { STATE, stateDestination } from './state/Index';
@@ -53,6 +54,10 @@ const routes: Route[] = [
   {
     title: resource.resourceToString($r('app.string.persistenceV2')),
     name: PERSISTENCE_V2
+  },
+  {
+    title: resource.resourceToString($r('app.string.recoverable_storage')),
+    name: RECOVERABLE_STORAGE
   },
   {
     title: resource.resourceToString($r('app.string.param')),
@@ -92,6 +97,8 @@ function destination(name: string) {
     paramDestination(name)
   } else if (name.startsWith(PERSISTENCE_V2)) {
     persistenceV2Destination(name)
+  } else if (name.startsWith(RECOVERABLE_STORAGE)) {
+    recoverableStorageDestination(name);
   } else if (name.startsWith(PROVIDE_AND_CONSUME)) {
     provideAndConsumeDestination(name)
   } else if (name.startsWith(MONITOR)) {

@@ -16,10 +16,11 @@
 #ifndef VIDEO_CODEC_PLAYER_H
 #define VIDEO_CODEC_PLAYER_H
 
-#include <bits/alltypes.h>
 #include <cstdint>
 #include <chrono>
+#include <functional>
 #include <mutex>
+#include "CleanupProgress.h"
 #include <memory>
 #include <atomic>
 #include <thread>
@@ -32,6 +33,7 @@
 #include "output/video/renderer/BufferRenderer.h"
 #include "AvSyncController.h"
 #include "PlaybackClock.h"
+#include "VideoFramePacer.h"
 #include "PlaybackDiagnostics.h"
 #include "DumpSession.h"
 #include "SeekController.h"
@@ -51,6 +53,8 @@ class AudioOutputPump;
 
 struct PlaybackInfo {
     OperationFailureInfo failure;
+    OperationFailureInfo cleanupFailure;
+    CleanupProgressInfo cleanupProgress;
     PlayerState state = PLAYER_STATE_IDLE;
     float speed = 1.0f;
     int64_t durationUs = 0;
@@ -74,6 +78,7 @@ struct PlaybackInfo {
 
 struct MediaInfo {
     bool available = false;
+    bool elementaryStream = false;
     int64_t fileSize = 0;
     int64_t durationUs = 0;
     int32_t trackCount = 0;
@@ -105,10 +110,16 @@ struct MediaInfo {
 
 class Player {
 public:
+    // 请求后由视频输出线程在下一帧可读时转换并保存一帧RGBA，页面通过TakeFrameCapture取走。
+    void RequestFrameCapture();
+    bool TakeFrameCapture(std::vector<uint8_t> &rgba, int32_t &width, int32_t &height);
     Player() = default;
+    // 传入的工厂在控制线程上执行，返回负责本次收尾的线程。
+    explicit Player(std::thread (*releaseThreadFactory)(std::function<void()>))
+        : releaseThreadFactory_(releaseThreadFactory) {}
     ~Player();
 
-    int32_t Init(SampleInfo &sampleInfo);
+    int32_t Init(SampleInfo &sampleInfo, bool *completionOwned = nullptr);
     int32_t Start();
     int32_t Stop();
     int32_t Pause();
@@ -119,6 +130,9 @@ public:
     PlaybackInfo GetPlaybackInfo() const;
     PlaybackInfo GetCompletedPlaybackInfo() const;
     MediaInfo GetMediaInfo() const;
+    // 为已选中的本地文件返回只读预览索引。fd由调用方持有。
+    std::shared_ptr<const ElementaryVideoStream> GetElementaryPreviewSource(int32_t fd, int64_t offset,
+        int64_t length) const;
     bool IsSmartFluencyAvailable() const;
     void SetSpeed(float multiplier);
     void SetVolume(float volume);
@@ -130,6 +144,7 @@ public:
     void SetAppBackground(bool background);
 
 private:
+    CleanupProgress cleanupProgress_;
     void VideoDecInputAsyncThread();
     void VideoDecOutputAsyncThread();
     void VideoDecInputSyncThread();
@@ -139,13 +154,18 @@ private:
     void AudioDecInputSyncThread();
     void AudioDecOutputSyncThread();
     void Release();
-    void StartRelease();
+    void RecordCleanup(const char *stage, int32_t result);
+    int32_t ReleaseAudioRenderer();
+    bool StartRelease();
+    void StartReleaseOrRun();
     void ReleaseWorker();
     void JoinReleaseThread();
-    void JoinWorkerThreads();
+    void JoinWorkerThreads(bool trackCleanup = false);
     bool HasWorkerThreads() const;
-    void ReleaseVideoDecoder();
-    void ReleaseAudioDecoder();
+    void ReleaseVideoDecoder(bool trackCleanup = false);
+    bool RecordVideoDecoderReclaim();
+    int32_t ReleaseAudioDecoderHandle();
+    int32_t ReleaseAudioDecoder(bool trackCleanup = false);
     void PrepareForInitialization(const SampleInfo &sampleInfo);
     void ResetPlaybackState();
     bool PrepareVideoSinkForPlayback();
@@ -156,6 +176,7 @@ private:
     void ConfigureAudioRendererCallbacks();
     PlaybackCompletionReason GetCompletionReason(bool &playbackSucceeded) const;
     void ReleasePlaybackResources();
+    void ReleaseVideoSink();
     int32_t CreateAudioDecoder();
     void InitializeAudioDecoderContext();
     int32_t ConfigureVideoDecoder(const SampleInfo &configureInfo, int32_t decoderType);
@@ -169,19 +190,26 @@ private:
     int32_t RestorePreviousAudioTrackAfterFailedSwitch(std::unique_lock<std::mutex>& lock,
         const SampleInfo& oldSampleInfo, int32_t oldTrackIndex, bool resumeRenderer, float speedSnapshot);
     void CleanupAudioTrackFailure(std::unique_lock<std::mutex>& lock);
-    void ReleaseAudioTrackResources();
+    int32_t ReleaseAudioTrackResources(bool rollback = false);
+    int32_t RecordTrackReleaseFailure(const char *stage, int32_t code, bool rollback);
+    int32_t FailAudioTrackSwitch();
     int32_t StartSelectedAudioTrack(bool resumeRenderer, float speedSnapshot);
     int32_t RestoreAudioTrack(int32_t oldTrackIndex, bool resumeRenderer, float speedSnapshot);
     int32_t CreateVideoDecoder();
+    int32_t TrySoftwareDecoderFallback(int32_t initialError);
+    bool CanUseSoftwareVideoDecoder() const;
+    void RecordSoftwareDecoderSelection();
     int32_t CreateVideoDecoderForType(int32_t decoderType);
     int64_t GetCurrentTime();
     void DumpOutput(CodecBufferInfo &bufferInfo);
+    void CaptureRequestedFrame(CodecBufferInfo &bufferInfo);
     bool CheckDumpLimit(uint64_t frameBytes);
     void WriteDumpLayout(OH_AVPixelFormat format);
     void WriteOutputFileWithStrideYUV420P(uint8_t *bufferAddr);
     void WriteOutputFileWithStrideYUV420SP(uint8_t *bufferAddr);
     void WriteOutputFileWithStrideRGBA(uint8_t *bufferAddr);
     bool PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp);
+    void RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs);
     void ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo);
     bool EnsureVideoSink();
     int32_t PresentVideoBuffer(const VideoPresentRequest &request, bool measureBufferPresent);
@@ -193,24 +221,23 @@ private:
     int32_t StartAudioDecoder();
     int32_t StartPlaybackDecoders(bool &videoStarted);
     void CleanupAfterStartFailure(bool videoStarted);
-    bool ProcessAudioOutput(CodecBufferInfo &bufferInfo);
+    void OnAudioOutputQueued(int32_t size, int64_t pts);
     void StartAudioAfterVideoSeek();
+    void CancelAudioStartAfterVideoSeek();
     AudioOutputPump CreateAudioOutputPump();
     void FinishAudioOutput(bool stopRenderer);
-    bool ProcessVideoWithoutAudio(CodecBufferInfo& bufferInfo,
-        std::chrono::time_point<std::chrono::system_clock>& lastPushTime);
-    bool ProcessVideoWithAudio(CodecBufferInfo& bufferInfo,
-        std::chrono::time_point<std::chrono::system_clock>& lastPushTime);
+    bool ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pacer);
+    bool WaitForVideoPresentation(int64_t ptsUs, VideoFramePacer &pacer);
+    bool ProcessVideoWithoutAudio(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
+    bool ProcessVideoWithAudio(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
     bool GetAudioTimestampForVideo(CodecBufferInfo& bufferInfo, int64_t& framePosition, int64_t& timestamp,
         int32_t& result);
-    bool ProcessVideoWithAudioWithoutTimestamp(CodecBufferInfo& bufferInfo,
-        std::chrono::time_point<std::chrono::system_clock>& lastPushTime);
-    bool ProcessVideoAfterSeek(CodecBufferInfo& bufferInfo,
-        std::chrono::time_point<std::chrono::system_clock>& lastPushTime);
-    bool ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo,
-        std::chrono::time_point<std::chrono::system_clock>& lastPushTime);
-    void InitSyncVideoOutputContext();
-    void FinishVideoOutput();
+    bool ProcessVideoWithAudioWithoutTimestamp(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
+    bool ProcessVideoAfterSeek(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
+    bool ProcessVideoDuringTrackSwitch(CodecBufferInfo& bufferInfo, VideoFramePacer &pacer);
+    void InitVideoOutputContext();
+    void UpdateVideoOutputLayout(OH_AVFormat *format, bool formatChanged);
+    void FinishVideoOutput(bool reachedEos);
     void CancelWorkerWaits();
     void WaitIfPaused(bool audioWorker = false);
     void StopWorkersForSeek();
@@ -229,20 +256,31 @@ private:
     int32_t RebuildPlaybackForSeek(bool hadVideo, bool hadAudio, float speedSnapshot, int64_t targetUs,
         bool forwardSeek);
     void ResetReleasedPlaybackState();
+    // 调用方持有mutex_，与初始化、起播及前后台状态变更串行。
     void PauseForBackground();
     void ResumeFromBackground();
+    bool ShouldPauseForBackground() const;
+    void NotifyBackgroundPolicyChanged();
+    void ApplyBackgroundPolicy();
     bool CalculateSyncParameters(CodecBufferInfo& bufferInfo, int64_t framePosition, AvSyncDecision& decision);
-    bool RenderAndRelease(CodecBufferInfo& bufferInfo, int64_t waitTimeUs, bool dropFrame);
+    bool RenderAndRelease(CodecBufferInfo& bufferInfo, int64_t waitTimeUs, bool dropFrame, VideoFramePacer &pacer);
 
     std::unique_ptr<std::ofstream> outputFile_ = nullptr;
     std::chrono::steady_clock::time_point dumpStarted_;
     DumpSession dumpSession_;
     uint64_t dumpLayoutKey_ = 0;
+    std::atomic<bool> frameCaptureRequested_ { false };
+    std::mutex frameCaptureMutex_;
+    std::vector<uint8_t> capturedRgba_;
+    int32_t capturedWidth_ = 0;
+    int32_t capturedHeight_ = 0;
+    bool frameCaptured_ = false;
     std::unique_ptr<VideoDecoder> videoDecoder_ = nullptr;
     std::shared_ptr<AudioDecoder> audioDecoder_ = nullptr;
     std::unique_ptr<Demuxer> demuxer_ = nullptr;
 
     OperationFailure failure_;
+    OperationFailure cleanupFailure_;
     mutable std::mutex mutex_;
     PlaybackInfo completedPlaybackInfo_;
     // 切换音轨会暂时释放mutex_ 并等待音频线程退出。
@@ -253,16 +291,12 @@ private:
     std::atomic<bool> isAudioDone { false };
     std::atomic<bool> isVideoDone { false };
     std::atomic<bool> playbackFailed_ { false };
-    std::atomic<bool> audioInterrupted_ { false };
-    std::atomic<bool> audioResumePending_ { false };
-    std::atomic<uint64_t> audioInterruptCount_ { 0 };
-    std::atomic<int32_t> audioInterruptHint_ { 0 };
-    std::atomic<float> audioVolume_ { 1.0f };
-    std::atomic<bool> audioDucked_ { false };
+    // 应用状态跨播放任务保留；原子写入先记录事件，持有mutex_后按最新状态执行策略。
     std::atomic<bool> appBackgrounded_ { false };
     std::atomic<bool> backgroundPlaybackEnabled_ { false };
     // 仅当后台播放关闭且播放器主动暂停时为true，用于区分用户暂停与后台暂停。
     std::atomic<bool> backgroundPausedPlayback_ { false };
+    bool backgroundPolicyChanged_ = false; // 由doneMutex保护。
     std::atomic<bool> hasDecodedOutput_ { false };
     std::atomic<bool> stopRequested_ { false };
     std::atomic<bool> seekInProgress_ { false };
@@ -279,12 +313,15 @@ private:
     std::atomic<bool> audioTrackSwitching_ { false };
     std::mutex pauseMutex_;
     std::condition_variable pauseCond_;
+    std::atomic<uint64_t> videoTimingRevision_{0};
+    void NotifyPlaybackTimingChanged();
     std::mutex audioStartMutex_;
     std::condition_variable audioStartCond_;
     bool resumeAfterSeek_ = true;
     PlayerStateMachine stateMachine_;
     VideoPipeline videoPipeline_;
     AudioPipeline audioPipeline_;
+    std::thread (*releaseThreadFactory_)(std::function<void()>) = nullptr;
     std::unique_ptr<std::thread> releaseThread_ = nullptr;
     std::condition_variable doneCond_;
     std::mutex doneMutex;
@@ -331,6 +368,8 @@ private:
     PlaybackDiagnostics diagnostics_;
     AvSyncController avSyncController_;
     SeekController seekController_;
+    AudioPlaybackCallbackContext audioCallbackContext_ { paused_, audioWorkerRunning_, pauseCond_,
+        diagnostics_.audioUnderruns, diagnostics_.audioQueueDurationUs, playbackPositionUs_ };
 };
 
 #endif // VIDEO_CODEC_PLAYER_H

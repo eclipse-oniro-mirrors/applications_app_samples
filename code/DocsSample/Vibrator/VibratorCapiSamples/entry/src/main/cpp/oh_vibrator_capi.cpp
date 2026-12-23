@@ -77,7 +77,7 @@ static napi_value PlayVibrationCustom(napi_env env, napi_callback_info info)
     }
     // 获取rawfile的描述符RawFileDescriptor {fd, offset, length}
     RawFileDescriptor descriptor;
-    OH_ResourceManager_GetRawFileDescriptor(rawFile, descriptor);
+    OH_ResourceManager_GetRawFileDescriptorData(rawFile, &descriptor);
     Vibrator_FileDescription fileDescription = {
         .fd = descriptor.fd,
         .offset = descriptor.start,

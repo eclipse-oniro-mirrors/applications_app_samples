@@ -101,6 +101,9 @@ static napi_value CreatePacketControllerNapi(napi_env env, napi_callback_info in
     if (argc > PACKET_CTRL_ARG_IDX_NFQUEUE_MAXLEN) {
         napi_get_value_uint32(env, args[PACKET_CTRL_ARG_IDX_NFQUEUE_MAXLEN], &nfqueueMaxlen);
     }
+    if (argc > PACKET_CTRL_ARG_IDX_NFQUEUE_FLAGS) {
+        napi_get_value_uint32(env, args[PACKET_CTRL_ARG_IDX_NFQUEUE_FLAGS], &nfqueueFlags);
+    }
     if (argc > PACKET_CTRL_ARG_IDX_PACKET_COPY_MODE) {
         napi_get_value_uint32(env, args[PACKET_CTRL_ARG_IDX_PACKET_COPY_MODE], &packetCopyMode);
     }

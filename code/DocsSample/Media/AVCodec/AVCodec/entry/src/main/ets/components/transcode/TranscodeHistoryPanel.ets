@@ -35,25 +35,41 @@ export struct TranscodeHistoryPanel {
   build() {
     Column({ space: 8 }) {
       Text($r('app.string.transcode_history')).fontSize(17).fontWeight(FontWeight.Medium)
-      Text(LocalizedText.format($r('app.string.transcode_storage_usage'),
-        (this.history.storageBytes / BYTES_PER_MIB).toFixed(1), this.history.orphanCount.toString()))
-        .fontSize(HINT_FONT_SIZE)
-        .fontColor('#667085')
+      this.storageSummary()
       ForEach(this.history.entries, (entry: TranscodeHistoryEntry) => {
         Row({ space: 8 }) {
           Column({ space: 4 }) {
             Text(entry.title)
               .fontSize(HISTORY_TITLE_FONT_SIZE)
               .maxLines(HISTORY_TITLE_MAX_LINES)
-            Text(`${new Date(entry.createdAt).toLocaleString()} · ${entry.configuration}`)
-              .fontSize(HINT_FONT_SIZE)
-            Text(`${(entry.status.elapsedMs / MS_PER_SECOND).toFixed(1)} s · ` +
-              `${(entry.status.fileBytes / BYTES_PER_MIB).toFixed(1)} MiB · ${entry.status.stage}`)
-              .fontSize(HINT_FONT_SIZE)
+            if (entry.reportUnavailable === true) {
+              Text($r('app.string.transcode_history_report_unavailable'))
+                .fontSize(HINT_FONT_SIZE)
+            } else if (entry.recovered === true) {
+              Text($r('app.string.transcode_recovered_output')).fontSize(HINT_FONT_SIZE)
+              Text(`${(entry.status.fileBytes / BYTES_PER_MIB).toFixed(1)} MiB`).fontSize(HINT_FONT_SIZE)
+            } else {
+              Text(`${new Date(entry.createdAt).toLocaleString()} · ${entry.configuration}`)
+                .fontSize(HINT_FONT_SIZE)
+              Text(`${(entry.status.elapsedMs / MS_PER_SECOND).toFixed(1)} s · ` +
+                `${(entry.status.fileBytes / BYTES_PER_MIB).toFixed(1)} MiB · ${entry.status.stage}`)
+                .fontSize(HINT_FONT_SIZE)
+            }
+            if (entry.publicationPending === true) {
+              Text($r('app.string.transcode_publication_pending'))
+                .fontSize(HINT_FONT_SIZE)
+            }
           }
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
             .onClick((): void => { void this.model.openHistory(this.getUIContext(), entry); })
+          if (entry.publicationPending === true) {
+            Button($r('app.string.transcode_retry_publication'))
+              .fontSize(HINT_FONT_SIZE)
+              .enabled(!this.model.busy && !this.model.queueRunning && !this.model.exporting && !this.model.picking &&
+                !this.model.inspecting)
+              .onClick((): void => { void this.model.retryPublication(this.getUIContext(), entry); })
+          }
           Button($r('app.string.transcode_delete_file'))
             .fontSize(HINT_FONT_SIZE)
             .enabled(!this.model.busy && !this.model.queueRunning && !this.model.exporting && !this.model.picking &&
@@ -64,7 +80,8 @@ export struct TranscodeHistoryPanel {
         .padding(HISTORY_CARD_PADDING)
         .backgroundColor('#F2F4F7')
         .borderRadius(HISTORY_CARD_RADIUS)
-      }, (entry: TranscodeHistoryEntry): string => entry.id)
+      }, (entry: TranscodeHistoryEntry): string => `${entry.id}:${entry.recovered === true}:${entry.hasFile}:` +
+        `${entry.publicationPending === true}:${entry.reportUnavailable === true}`)
       if (this.history.hasMore || this.history.loading) {
         Button(this.history.loading ? $r('app.string.transcode_history_loading') :
           $r('app.string.transcode_history_more'))
@@ -78,8 +95,25 @@ export struct TranscodeHistoryPanel {
         .width('100%')
         .fontSize(WARNING_FONT_SIZE)
         .enabled(!this.model.busy && !this.model.queueRunning && !this.model.exporting &&
-          !this.model.picking && !this.model.inspecting && this.history.orphanCount > 0)
+          !this.model.picking && !this.model.inspecting && !this.history.loading &&
+          this.history.storageState !== 'loading')
         .onClick((): void => { void this.model.cleanOrphanFiles(this.getUIContext()); })
     }.width('100%').padding(16).alignItems(HorizontalAlign.Start).backgroundColor(Color.White).borderRadius(16)
+  }
+
+  @Builder
+  private storageSummary(): void {
+    if (this.history.storageState === 'ready') {
+      Text(LocalizedText.format($r('app.string.transcode_storage_usage'),
+        (this.history.storageBytes / BYTES_PER_MIB).toFixed(1), this.history.orphanCount.toString(),
+        new Date(this.history.storageUpdatedAt).toLocaleString()))
+        .fontSize(HINT_FONT_SIZE)
+        .fontColor('#667085')
+    } else if (this.history.storageState === 'loading' || this.history.storageState === 'failed') {
+      Text(this.history.storageState === 'loading' ? $r('app.string.transcode_storage_loading') :
+        $r('app.string.transcode_storage_failed'))
+        .fontSize(HINT_FONT_SIZE)
+        .fontColor('#667085')
+    }
   }
 }

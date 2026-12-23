@@ -41,7 +41,7 @@ struct Unicode {
     this.ipResult = '';
     connection.getDefaultNet().then((netHandle: connection.NetHandle) => {
       if (netHandle.netId === 0) {
-        // 当前没有已连接的网络时，netHandler的netId为0，属于异常场景。可根据实际情况添加处理机制。
+        // 当前没有已连接的网络时，netHandle的netId为0，属于异常场景。可根据实际情况添加处理机制。
         return;
       }
       if (isChange) {
@@ -59,6 +59,8 @@ struct Unicode {
           this.ipResult = JSON.stringify(data);
           hilog.info(0x0000, 'testTag', `Succeeded to get data: ${JSON.stringify(data)}`);
         });
+    }).catch((error: BusinessError) => {
+      hilog.error(0x0000, 'testTag', `getDefaultNet error: ${JSON.stringify(error)}`);
     });
   }
 

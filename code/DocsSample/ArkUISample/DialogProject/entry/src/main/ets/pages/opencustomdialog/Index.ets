@@ -21,7 +21,8 @@ import { CustomDialogComponentWithTransition } from './customDialogComponentWith
 import { CustomDialogWithKeyboardAvoidDistance } from './customDialogWithKeyboardAvoidDistance';
 import { OpenDialogAndUpdate } from './OpenDialogAndUpdate';
 import { OpenCustomDialogWithSystemMaterial} from './openCustomDialogWithSystemMaterial';
-
+import { CustomDialogHoverModeExample } from './CustomDialogHoverModeExample';
+import { PromptActionAndPresenterSystemMaterial } from './PromtActionAndPresenterSystemMaterial';
 export const CustomDialog_ROUTE_PREFIX: string = 'CustomDialog_ROUTE_PREFIX';
 
 // $r('app.string.xxx')需要替换为开发者所需的资源文件
@@ -50,6 +51,16 @@ const routes: Route[] = [
     name: `${CustomDialog_ROUTE_PREFIX}/CustomdialogWithSystemMaterial`,
     title: resource.resourceToString($r('app.string.CustomdialogWithSystemMaterial_title')),
     description: $r('app.string.CustomdialogWithSystemMaterial_desc'),
+  },
+  {
+    name: `${CustomDialog_ROUTE_PREFIX}/CustomDialogHoverModeExample`,
+    title: resource.resourceToString($r('app.string.CustomDialogHoverModeExample_title')),
+    description: $r('app.string.CustomDialogHoverModeExample_desc'),
+  },
+  {
+    name: `${CustomDialog_ROUTE_PREFIX}/PromptActionAndPresenterSystemMaterial`,
+    title: resource.resourceToString($r('app.string.PromptActionAndPresenterSystemMaterial_title')),
+    description: $r('app.string.PromptActionAndPresenterSystemMaterial_desc'),
   }
 ]
 
@@ -67,6 +78,10 @@ export function CustomDialogDestination(name: string) {
     OpenDialogAndUpdate();
   } else if (name === routes[4].name) {
     OpenCustomDialogWithSystemMaterial();
+  } else if (name === routes[5].name) {
+    CustomDialogHoverModeExample();
+  } else if (name === routes[6].name) {
+    PromptActionAndPresenterSystemMaterial();
   }
 }
 

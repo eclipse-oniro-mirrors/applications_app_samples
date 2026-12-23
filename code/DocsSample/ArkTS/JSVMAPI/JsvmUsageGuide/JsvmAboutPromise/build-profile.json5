@@ -65,6 +65,18 @@
           ]
         }
       ]
+    },
+    {
+      "name": "promiseregisterhandler",
+      "srcPath": "./promiseregisterhandler",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }

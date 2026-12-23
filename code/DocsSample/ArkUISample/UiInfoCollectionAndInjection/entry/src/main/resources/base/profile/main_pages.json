@@ -1,0 +1,10 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/TreePage",
+    "pages/CommandPage",
+    "pages/ImagePage",
+    "pages/ChangeEventPage",
+    "pages/ChangeSubPage"
+  ]
+}

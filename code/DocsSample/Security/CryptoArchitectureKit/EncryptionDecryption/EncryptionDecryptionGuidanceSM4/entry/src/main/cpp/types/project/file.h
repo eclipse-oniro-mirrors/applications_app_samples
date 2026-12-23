@@ -15,7 +15,7 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestSm4Ecb();
-OH_Crypto_ErrCode doTestSm4Cbc();
-OH_Crypto_ErrCode doTestSm4Gcm();
-OH_Crypto_ErrCode doTestSm4GcmSeg();
+OH_Crypto_ErrCode DoTestSm4Ecb();
+OH_Crypto_ErrCode DoTestSm4Cbc();
+OH_Crypto_ErrCode DoTestSm4Gcm();
+OH_Crypto_ErrCode DoTestSm4GcmSeg();

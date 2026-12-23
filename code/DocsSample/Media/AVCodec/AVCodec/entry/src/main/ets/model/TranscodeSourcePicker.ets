@@ -28,12 +28,12 @@ export class TranscodeSourcePicker {
     if (context === undefined || limit <= 0) { return []; }
     if (fromGallery) {
       const selection: photoAccessHelper.PhotoSelectResult = await new photoAccessHelper.PhotoViewPicker().select({
-        MIMEType: photoAccessHelper.PhotoViewMIMETypes.VIDEO_TYPE, maxSelectNumber: Math.min(30, limit)
+        MIMEType: photoAccessHelper.PhotoViewMIMETypes.VIDEO_TYPE, maxSelectNumber: limit
       });
       return selection.photoUris;
     }
     const selection: string[] = await new picker.DocumentViewPicker(context).select({
-      maxSelectNumber: Math.min(30, limit), fileSuffixFilters: ['Video|.mp4,.mkv,.mov,.webm,.ts,.3gp']
+      maxSelectNumber: limit, fileSuffixFilters: ['Video|.mp4,.mkv,.mov,.webm,.ts,.3gp']
     });
     return selection;
   }

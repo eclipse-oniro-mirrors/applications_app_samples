@@ -68,13 +68,12 @@ class MyNodeController extends NodeController {
   // 打印节点的唯一ID
   printUniqueId(): void {
     if (this.rootNode !== null && this.builderNode !== null) {
-      hilog.info(0x0000, `${TEST_TAG} rootNode's uniqueId: ${this.rootNode.getUniqueId()}`, 'isClicked');
+      hilog.info(0x0000, TEST_TAG, `rootNode's uniqueId: ${this.rootNode.getUniqueId()}`);
       const frameNode = this.builderNode.getFrameNode();
       if (frameNode) {
-        hilog.info(0x0000, `${TEST_TAG} the uniqueId of builderNode's framenode: ${frameNode.getUniqueId()}`,
-          'isClicked');
+        hilog.info(0x0000, TEST_TAG, `the uniqueId of builderNode's framenode: ${frameNode.getUniqueId()}`);
       } else {
-        hilog.info(0x0000, `${TEST_TAG} builderNode's framenode is undefined`, 'isClicked');
+        hilog.info(0x0000, TEST_TAG, `builderNode's framenode is undefined`);
       }
     }
   }
@@ -82,7 +81,7 @@ class MyNodeController extends NodeController {
   // 销毁所有自定义节点
   disposeFrameNode(): void {
     if (this.rootNode !== null && this.builderNode !== null) {
-      hilog.info(0x0000, `${TEST_TAG} disposeFrameNode`, 'isCLicked');
+      hilog.info(0x0000, TEST_TAG, 'disposeFrameNode');
       this.rootNode.removeChild(this.builderNode.getFrameNode());
       this.builderNode.dispose();
 

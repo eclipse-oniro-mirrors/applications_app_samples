@@ -29,6 +29,8 @@ struct Index {
     { name: 'envBuilderLambda', path: 'pages/EnvBuilderNodeLambda' },
     { name: 'envWatch', path: 'pages/EnvWatch' },
     { name: 'envMonitor', path: 'pages/EnvMonitor' },
+    { name: 'envFontScaleInitialization', path: 'pages/EnvFontScaleInitialization' },
+    { name: 'envBreakpointReference', path: 'pages/EnvBreakpointReference' },
   ]
 
   build() {

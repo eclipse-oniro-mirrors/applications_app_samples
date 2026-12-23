@@ -50,7 +50,7 @@ static void RunJavaScriptCallback(const char *webTag, const char *result, void *
     }
 }
 
-// 示例代码 ，注册了1个对象，2个方法
+// 示例代码，注册了1个对象，2个方法
 static ArkWeb_JavaScriptValuePtr ProxyMethod1(
     const char *webTag, const ArkWeb_JavaScriptBridgeData *dataArray, size_t arraySize, void *userData)
 {
@@ -310,7 +310,7 @@ static napi_value RunJavaScript(napi_env env, napi_callback_info info)
     napi_get_value_string_utf8(env, args[0], webTagValue, webTagSize + 1, &webTagLength);
     OH_LOG_Print(
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
-        "Native Development Kit OH_NativeArkWeb_RunJavaScript webTag:%{public}s", webTagValue);
+        "Native Development Kit RunJavaScript webTag:%{public}s", webTagValue);
 
     // 获取第二个参数 jsCode
     size_t bufferSize = 0;
@@ -321,7 +321,7 @@ static napi_value RunJavaScript(napi_env env, napi_callback_info info)
 
     OH_LOG_Print(
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
-        "Native Development Kit OH_NativeArkWeb_RunJavaScript jsCode len:%{public}zu", strlen(jsCode));
+        "Native Development Kit RunJavaScript jsCode len:%{public}zu", strlen(jsCode));
 
     // 构造runJS执行的结构体
     ArkWeb_JavaScriptObject object = {(uint8_t *)jsCode, bufferSize, &JSBridgeObject::StaticRunJavaScriptCallback,

@@ -131,7 +131,7 @@ struct Index {
 
     try {
       const pixelMap = await this.currentWindow!.snapshot();
-      await this.updatePreview(pixelMap, 'window.snapshot');
+      this.updatePreview(pixelMap, 'window.snapshot');
     } catch (err) {
       this.statusText = `window.snapshot failed: ${JSON.stringify(err)}`;
       this.appendLog(this.statusText);
@@ -163,7 +163,7 @@ struct Index {
 
     try {
       const pixelMap = await this.currentWindow!.snapshotIgnorePrivacy();
-      await this.updatePreview(pixelMap, 'window.snapshotIgnorePrivacy');
+      this.updatePreview(pixelMap, 'window.snapshotIgnorePrivacy');
     } catch (err) {
       this.statusText = `window.snapshotIgnorePrivacy failed: ${JSON.stringify(err)}`;
       this.appendLog(this.statusText);
@@ -228,7 +228,7 @@ struct Index {
         return;
       }
 
-      await this.updatePreview(pixelMap, 'window.getMainWindowSnapshot');
+      this.updatePreview(pixelMap, 'window.getMainWindowSnapshot');
     } catch (err) {
       this.appendLog(`getMainWindowSnapshot failed: ${JSON.stringify(err)}`);
     }
@@ -239,7 +239,7 @@ struct Index {
     try {
       const result = await screenshot.pick();
       this.pickRectText = `left=${result.pickRect.left}, top=${result.pickRect.top}, width=${result.pickRect.width}, height=${result.pickRect.height}`;
-      await this.updatePreview(result.pixelMap, 'screenshot.pick');
+      this.updatePreview(result.pixelMap, 'screenshot.pick');
     } catch (err) {
       this.statusText = `screenshot.pick failed: ${JSON.stringify(err)}`;
       hilog.error(DOMAIN, 'screenshotSample', this.statusText);
@@ -261,7 +261,7 @@ struct Index {
       }
 
       const pixelMap = await screenshot.capture({ displayId });
-      await this.updatePreview(pixelMap, `screenshot.capture(displayId=${displayId})`);
+      this.updatePreview(pixelMap, `screenshot.capture(displayId=${displayId})`);
     } catch (err) {
       this.statusText = `screenshot.capture failed: ${JSON.stringify(err)}`;
       hilog.error(DOMAIN, 'screenshotSample', this.statusText);

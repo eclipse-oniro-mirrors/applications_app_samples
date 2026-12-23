@@ -103,5 +103,63 @@ export default function OpenCustomDialogTest() {
       await driver.pressBack();
       done()
     })
+
+    it('testCustomDialogHoverModeExample', 60000, async (done: Function) => {
+      let driver = Driver.create();
+      let button_list = await driver.findComponent(ON.text('openCustomDialog', MatchPattern.CONTAINS));
+      expect(button_list === null).assertFalse();
+      await button_list.click();
+      let button_hoverMode = await driver.findComponent(ON.text(resource.resourceToString($r('app.string.CustomDialogHoverModeExample_title')), MatchPattern.CONTAINS));
+      expect(button_hoverMode === null).assertFalse();
+      await button_hoverMode.click();
+      let button_click = await driver.findComponent(ON.text('click me', MatchPattern.CONTAINS));
+      expect(button_click === null).assertFalse();
+      await button_click.click();
+      await sleep(1000);
+      await driver.pressBack();
+      await sleep(1000);
+      await driver.pressBack();
+      await driver.pressBack();
+      done()
+    })
+
+    it('testPromptActionAndPresenterSystemMaterial', 60000, async (done: Function) => {
+      let driver = Driver.create();
+      let button_list = await driver.findComponent(ON.text('openCustomDialog', MatchPattern.CONTAINS));
+      expect(button_list === null).assertFalse();
+      await button_list.click();
+      let button_promptAction = await driver.findComponent(ON.text(resource.resourceToString($r('app.string.PromptActionAndPresenterSystemMaterial_title')), MatchPattern.CONTAINS));
+      expect(button_promptAction === null).assertFalse();
+      await button_promptAction.click();
+      await sleep(ONE_SECONDS_TIME);
+
+      let button_showToast = await driver.findComponent(ON.text('1. showToast (THIN)', MatchPattern.CONTAINS));
+      expect(button_showToast === null).assertFalse();
+      await button_showToast.click();
+      await sleep(ONE_SECONDS_TIME);
+
+      let button_showDialogCallback = await driver.findComponent(ON.text('2. showDialog callback (REGULAR)', MatchPattern.CONTAINS));
+      await button_showDialogCallback.click();
+      await sleep(ONE_SECONDS_TIME);
+      await driver.pressBack();
+
+      let button_openCustomDialog = await driver.findComponent(ON.text('6. openCustomDialog CustomDialogOptions (ULTRA_THIN)', MatchPattern.CONTAINS));
+      await button_openCustomDialog.click();
+      await sleep(ONE_SECONDS_TIME);
+      let button_cancel = await driver.findComponent(ON.text('取消', MatchPattern.CONTAINS));
+      await button_cancel.click();
+      await sleep(ONE_SECONDS_TIME);
+
+      let button_presenterCustom = await driver.findComponent(ON.text('9. DialogPresenter.present 自定义样式 (ULTRA_THIN)', MatchPattern.CONTAINS));
+      await button_presenterCustom.click();
+      await sleep(ONE_SECONDS_TIME);
+      let button_closeDialog = await driver.findComponent(ON.text('关闭弹窗', MatchPattern.CONTAINS));
+      await button_closeDialog.click();
+      await sleep(ONE_SECONDS_TIME);
+
+      await driver.pressBack();
+      await driver.pressBack();
+      done()
+    })
   })
 }

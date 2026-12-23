@@ -14,6 +14,7 @@
  */
 
 import { TranscodeModel } from '../model/TranscodeModel';
+import type { TranscodeQueueModel } from '../model/TranscodeQueueModel';
 import { LocalizedText } from '../common/LocalizedText';
 import { TranscodeMeasurement } from 'libtranscoder.so';
 import { TranscodeHistoryPanel } from '../components/transcode/TranscodeHistoryPanel';
@@ -27,6 +28,9 @@ const HINT_FONT_SIZE: number = 12;
 const WARNING_FONT_SIZE: number = 13;
 const BYTES_PER_MIB: number = 1048576;
 const MS_PER_SECOND: number = 1000;
+const WATERMARK_INPUT_WEIGHT: number = 2;
+const WATERMARK_MAX_LENGTH: number = 32;
+const AUDIO_GAIN_OPTIONS: number[] = [-12, -6, 0, 6, 12];
 
 @Component
 export struct TranscodePage {
@@ -37,6 +41,11 @@ export struct TranscodePage {
   aboutToAppear(): void {
     void this.model.loadHistory(this.getUIContext());
     void this.model.restoreQueue(this.getUIContext());
+  }
+
+  private rotationOptions(): SelectOption[] {
+    return [{ value: $r('app.string.transcode_rotation_none') }, { value: $r('app.string.transcode_rotation_90') },
+      { value: $r('app.string.transcode_rotation_180') }, { value: $r('app.string.transcode_rotation_270') }];
   }
 
   private categoryOptions(): SelectOption[] {
@@ -57,6 +66,16 @@ export struct TranscodePage {
     const options: SelectOption[] = [{ value: $r('app.string.transcode_first_audio') }];
     this.model.analysis.audioTracks.forEach((title: string): void => { options.push({ value: title }); });
     return options;
+  }
+
+  private gainOptions(): SelectOption[] {
+    return AUDIO_GAIN_OPTIONS.map((gain: number): SelectOption => {
+      return { value: gain === 0 ? '0 dB' : (gain > 0 ? '+' : '') + gain + ' dB' };
+    });
+  }
+
+  private gainIndex(): number {
+    return Math.max(0, AUDIO_GAIN_OPTIONS.indexOf(this.quality.audioGainDb));
   }
 
   private trackIndex(): number {
@@ -123,6 +142,7 @@ export struct TranscodePage {
         Row() {
           Text($r('app.string.transcode_deep_validation')).layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.quality.deepValidation })
+            .accessibilityText($r('app.string.transcode_deep_validation'))
             .onChange((checked: boolean): void => { this.quality.deepValidation = checked; })
         }
         Text($r('app.string.transcode_deep_validation_hint'))
@@ -183,8 +203,28 @@ export struct TranscodePage {
         Row() {
           Text($r('app.string.transcode_grayscale')).layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.model.grayscale })
+            .accessibilityText($r('app.string.transcode_grayscale'))
             .enabled(this.model.modeIndex !== 1)
             .onChange((checked: boolean): void => { this.model.grayscale = checked; this.model.clearPreview(); })
+        }
+        if (this.model.modeIndex === 2) {
+          Row() {
+            Text($r('app.string.transcode_rotation')).layoutWeight(1)
+            Select(this.rotationOptions()).selected(this.model.rotation)
+              .value(this.rotationOptions()[this.model.rotation].value)
+              .onSelect((index: number): void => {
+                this.model.rotation = index; this.model.clearPreview();
+              })
+          }
+          Row() {
+            Text($r('app.string.transcode_watermark_text')).layoutWeight(1)
+            TextInput({ text: this.model.watermarkText, placeholder: $r('app.string.transcode_watermark_hint') })
+              .layoutWeight(WATERMARK_INPUT_WEIGHT)
+              .maxLength(WATERMARK_MAX_LENGTH)
+              .onChange((value: string): void => {
+                this.model.watermarkText = value; this.model.clearPreview();
+              })
+          }
         }
         Row() {
           Text($r('app.string.transcode_audio')).layoutWeight(1)
@@ -193,14 +233,34 @@ export struct TranscodePage {
             .onSelect((index: number): void => {
               this.model.audioMode = index;
               if (index === TranscodeAudioMode.NONE) { this.quality.remuxAllAudioTracks = false; }
+              if (index !== TranscodeAudioMode.REENCODE) { this.quality.encodeAllAudioTracks = false; }
               void this.model.inspect(this.getUIContext());
             })
+        }
+        if (this.model.audioMode === TranscodeAudioMode.REENCODE) {
+          if (this.model.analysis.audioTracks.length > 1) {
+            Row() {
+              Text($r('app.string.transcode_encode_all_audio_tracks')).layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.quality.encodeAllAudioTracks })
+                .accessibilityText($r('app.string.transcode_encode_all_audio_tracks'))
+                .onChange((checked: boolean): void => { this.quality.encodeAllAudioTracks = checked; })
+            }
+          }
+          Row() {
+            Text($r('app.string.transcode_audio_gain')).layoutWeight(1)
+            Select(this.gainOptions()).selected(this.gainIndex())
+              .value(this.gainOptions()[this.gainIndex()].value)
+              .onSelect((index: number): void => {
+                this.quality.audioGainDb = AUDIO_GAIN_OPTIONS[index];
+              })
+          }
         }
       } else {
         Text($r('app.string.transcode_remux_hint')).fontSize(12).fontColor('#667085')
         Row() {
           Text($r('app.string.transcode_audio_copy')).layoutWeight(1)
           Toggle({ type: ToggleType.Switch, isOn: this.model.audioMode === 0 })
+            .accessibilityText($r('app.string.transcode_audio_copy'))
             .onChange((checked: boolean): void => {
               this.model.audioMode = checked ? TranscodeAudioMode.COPY : TranscodeAudioMode.NONE;
               if (!checked) { this.quality.remuxAllAudioTracks = false; }
@@ -211,6 +271,7 @@ export struct TranscodePage {
           Row() {
             Text($r('app.string.transcode_all_audio_tracks')).layoutWeight(1)
             Toggle({ type: ToggleType.Switch, isOn: this.quality.remuxAllAudioTracks })
+              .accessibilityText($r('app.string.transcode_all_audio_tracks'))
               .onChange((checked: boolean): void => {
                 this.quality.remuxAllAudioTracks = checked;
                 if (checked) { this.model.audioMode = 0; }
@@ -223,9 +284,11 @@ export struct TranscodePage {
           Text($r('app.string.transcode_audio_track')).layoutWeight(1)
           Select(this.trackOptions()).selected(this.trackIndex())
             .value(this.trackOptions()[this.trackIndex()].value)
-            .enabled(this.model.audioMode !== TranscodeAudioMode.NONE && !this.quality.remuxAllAudioTracks)
+            .enabled(this.model.audioMode !== TranscodeAudioMode.NONE && !this.quality.remuxAllAudioTracks &&
+              !this.quality.encodeAllAudioTracks)
             .onSelect((index: number): void => {
               this.model.audioTrack = index === 0 ? 0 : this.model.analysis.audioTrackIds[index - 1];
+              this.quality.audioSourceLayout = 0;
               void this.model.inspect(this.getUIContext());
             })
         }
@@ -247,6 +310,7 @@ export struct TranscodePage {
       Row() {
         Text($r('app.string.transcode_range')).layoutWeight(1).fontSize(16).fontWeight(FontWeight.Medium)
         Toggle({ type: ToggleType.Switch, isOn: this.model.rangeEnabled })
+          .accessibilityText($r('app.string.transcode_range'))
           .enabled(this.model.modeIndex !== 1 && (this.model.rangeEnabled || this.model.analysis.durationUs > 0) &&
             !this.model.inspecting)
           .onChange((checked: boolean): void => { this.model.setRangeEnabled(checked); })
@@ -342,8 +406,10 @@ export struct TranscodePage {
         Text(this.model.notice).fontSize(14).fontColor('#344054').width('100%')
       }
       if (this.model.busy) {
-        Button(this.model.cancelRequested ? $r('app.string.transcode_cancelling') : $r('app.string.transcode_cancel'))
-          .width('100%').enabled(!this.model.cancelRequested)
+        Button(this.model.finalizing && !this.model.previewing ? $r('app.string.transcode_finalizing') :
+          this.model.cancelRequested ? $r('app.string.transcode_cancelling') : $r('app.string.transcode_cancel'))
+          .width('100%')
+          .enabled(!this.model.cancelRequested && (!this.model.finalizing || this.model.previewing))
           .onClick((): void => this.model.cancel())
       } else {
         Button($r('app.string.transcode_start')).width('100%')
@@ -351,6 +417,15 @@ export struct TranscodePage {
             !this.model.inspecting && !this.model.queueRunning && this.model.analysis.state === 2 &&
             this.model.isRangeValid())
           .onClick((): void => { void this.model.start(this.getUIContext()); })
+      }
+      if (this.model.pendingPublication !== undefined) {
+        Button($r('app.string.transcode_retry_publication'))
+          .width('100%')
+          .enabled(!this.model.exporting && !this.model.busy && !this.model.queueRunning &&
+            !this.model.inspecting && !this.model.picking)
+          .onClick((): void => {
+            void this.model.retryPublication(this.getUIContext(), this.model.pendingPublication);
+          })
       }
       if (this.model.resultPath.length > 0) {
         Button($r('app.string.transcode_play_source')).width('100%')
@@ -430,6 +505,7 @@ export struct TranscodePage {
           TranscodeQualityPanel({ quality: this.quality, allowFilter: this.model.modeIndex !== 1,
             allowArea: this.model.modeIndex === 0,
             allowAudio: this.model.audioMode === 1,
+            sourceChannels: this.model.analysis.selectedAudioChannels,
             allowEditing: !this.model.busy && !this.model.queueRunning && !this.model.picking && !this.model.exporting,
             onChanged: (): void => {
               this.model.clearPreview(); void this.model.inspect(this.getUIContext());
@@ -442,16 +518,28 @@ export struct TranscodePage {
           queue: this.model.queue,
           exports: this.model.exports,
           running: this.model.queueRunning,
-          canBatch: !this.model.busy && !this.model.queueRunning && !this.model.picking && !this.model.exporting &&
+          queueReady: this.model.queueReady,
+          queueLoading: this.model.queueLoading,
+          additionNotice: this.model.queueAdditionNotice,
+          canBatch: this.model.queueReady && !this.model.busy && !this.model.queueRunning &&
+            !this.model.picking && !this.model.exporting &&
             !this.model.inspecting,
-          canAdd: !this.model.busy && !this.model.queueRunning && !this.model.picking && !this.model.exporting &&
+          canAdd: this.model.queueReady && !this.model.busy && !this.model.queueRunning &&
+            !this.model.picking && !this.model.exporting &&
             !this.model.inspecting && this.model.analysis.state === 2 && this.model.isRangeValid(),
           onAdd: (): void => { void this.model.enqueue(this.getUIContext()); },
           onRun: (): void => { void this.model.runQueue(this.getUIContext()); },
+          onPause: (): void => { this.model.pauseQueue(); },
           onBatch: (gallery: boolean): void => { void this.model.enqueueMany(this.getUIContext(), gallery); },
           onExport: (gallery: boolean): void => { void this.model.exportCompleted(this.getUIContext(), gallery); },
-          onChanged: (): void => { void this.model.persistQueue(this.getUIContext()); },
-          onRelink: (id: string): void => { void this.model.reassociateQueueItem(id, this.getUIContext()); }
+          onRestore: (): void => { void this.model.restoreQueue(this.getUIContext()); },
+          onChange: (change: (queue: TranscodeQueueModel) => void): void => {
+            void this.model.changeQueue(this.getUIContext(), change);
+          },
+          onRelink: (id: string): void => { void this.model.reassociateQueueItem(id, this.getUIContext()); },
+          onRetryPublication: (id: string): void => {
+            void this.model.retryQueuedPublication(this.getUIContext(), id);
+          }
         })
         this.resultCard()
         this.historyCard()

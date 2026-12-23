@@ -18,6 +18,6 @@
 #include "CryptoArchitectureKit/crypto_common.h"
 #include "CryptoArchitectureKit/crypto_sym_cipher.h"
 
-OH_Crypto_ErrCode doTestPbkdf2();
+OH_Crypto_ErrCode DoTestPbkdf2();
 
 #endif // FILE_H

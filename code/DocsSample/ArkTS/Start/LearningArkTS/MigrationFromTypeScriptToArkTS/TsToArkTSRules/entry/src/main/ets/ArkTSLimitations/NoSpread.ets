@@ -47,3 +47,5 @@ let arr2 = new Uint16Array([4, 5, 6]);
 let arr3 = new DerivedFromArray([7, 8, 9]);
 let arr4 = [...arr1, 10, ...arr2, 11, ...arr3];
 // [End no_spreadTwo]
+
+export {};

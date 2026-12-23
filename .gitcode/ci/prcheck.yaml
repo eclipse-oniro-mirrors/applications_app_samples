@@ -1,0 +1,15 @@
+# applications_app_samples 门禁声明
+#
+# 接入方式: 仓内声明制（dispatcher 运行时探测 .gitcode/ci/ 并执行）
+# 前置条件: samples 仓 CI 门禁已接入 oh-cicd 的 entry.py
+#
+# 迁移路径: mode: warn 灰度观察 → 确认无误报后改 mode: strict 正式拦截
+# 安全前提: .gitcode/ 变更受 CODEOWNERS 强制审批兜底
+version: 1
+checks:
+  - id: samples-gate-config                       # 检查标识，同仓唯一
+    paths: 
+    - "code/**"                             # 匹配所有文件（对所有 PR 生效）
+    command: python3 .gitcode/scripts/validate.py ${CHANGED_PATHS}
+    timeout: 120                              # 秒，可调小
+    mode: warn                                # warn=仅告警不拦截 / strict=计入门禁

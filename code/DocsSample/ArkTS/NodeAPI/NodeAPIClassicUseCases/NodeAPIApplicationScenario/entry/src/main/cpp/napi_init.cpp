@@ -335,4 +335,4 @@ static napi_module nativeModule = {
     .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterQueueWorkModule() { napi_module_register(&nativeModule); }
+extern "C" __attribute__((constructor)) void RegisterEntryModule() { napi_module_register(&nativeModule); }

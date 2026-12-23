@@ -42,7 +42,7 @@ struct ForEachSyncPage {
 
       // 第二步：点击该Button，@ObjectLink info的@Watch的函数被触发
       // 日志打印：this.infos[0] hashcode: 358024053
-      Button('change first item value')
+      Button('add first item value')
         .onClick(() => {
         this.infos[0].value += '1';
         hilog.info(DOMAIN, TAG, '%{public}s', `this.infos[0] hashcode: ${util.getHash(this.infos[0])}`);
@@ -65,7 +65,7 @@ struct InfoItemDisplay {
   aboutToAppear(): void {
     // 日志输出:
     // 首次创建： info is observed object, hashcode: 2026693567
-    // 点击Button('change first item value')，触发Child重建：info is observed object, hashcode: 358024053
+    // 点击Button('add first item value')，触发Child重建：info is observed object, hashcode: 358024053
     hilog.info(DOMAIN, TAG, '%{public}s', `info is ${UIUtils.getTarget(this.info) === this.info ? 'not observed object' :
       'observed object'}, hashcode: ${util.getHash(this.info)}`);
   }

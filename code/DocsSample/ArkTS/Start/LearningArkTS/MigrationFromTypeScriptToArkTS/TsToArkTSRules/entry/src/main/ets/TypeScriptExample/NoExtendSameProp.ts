@@ -36,3 +36,5 @@ class C implements MoverShaker {
   }
 }
 // [End no_extendSameProp_ts]
+
+export {};

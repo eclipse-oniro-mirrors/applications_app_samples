@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import PrintExtensionTest from './printExtension.test';
+import PrintExtensionTest from './PrintExtension.test';
 
 export default function testsuite() {
   PrintExtensionTest();

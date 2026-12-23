@@ -40,19 +40,25 @@ bool ContainsValue(const int32_t *values, uint32_t valueCount, int32_t value)
     return values != nullptr && std::find(values, values + valueCount, value) != values + valueCount;
 }
 
-bool ValidateVideoSizeAndFrameRate(OH_AVCapability *capability, const VideoSampleInfo &video)
+bool ValidateVideoSizeAndFrameRate(OH_AVCapability *capability, const VideoSampleInfo &video, bool isEncoder)
 {
     if (!OH_AVCapability_IsVideoSizeSupported(capability, video.videoWidth, video.videoHeight)) {
         AVCODEC_SAMPLE_LOGE("Unsupported video size: %{public}d x %{public}d", video.videoWidth, video.videoHeight);
         return false;
     }
-    if (video.frameRate <= 0.0 || video.frameRate > std::numeric_limits<int32_t>::max()) {
+    if (!std::isfinite(video.frameRate) || video.frameRate <= 0.0 ||
+        video.frameRate > std::numeric_limits<int32_t>::max()) {
         AVCODEC_SAMPLE_LOGW("Skip frame rate capability check for unavailable frame rate: %{public}f", video.frameRate);
         return true;
     }
     int32_t frameRate = static_cast<int32_t>(std::lround(video.frameRate));
     if (!OH_AVCapability_AreVideoSizeAndFrameRateSupported(capability, video.videoWidth,
         video.videoHeight, frameRate)) {
+        if (!isEncoder) {
+            // 容器可用轨道时基标记帧率，实际解码结果以Configure为准。
+            AVCODEC_SAMPLE_LOGW("Decoder frame rate hint out of range: %{public}.2f fps", video.frameRate);
+            return true;
+        }
         AVCODEC_SAMPLE_LOGE("Unsupported video size/frame rate: %{public}d x %{public}d at %{public}f fps",
             video.videoWidth, video.videoHeight, video.frameRate);
         return false;
@@ -149,7 +155,7 @@ bool ValidateVideoConfiguration(const SampleInfo &sampleInfo, bool isEncoder)
             isEncoder ? "encoder" : "decoder", sampleInfo.video.videoCodecMime.c_str(), sampleInfo.codec.codecType);
         return false;
     }
-    if (!ValidateVideoSizeAndFrameRate(capability, sampleInfo.video) ||
+    if (!ValidateVideoSizeAndFrameRate(capability, sampleInfo.video, isEncoder) ||
         !ValidateVideoPixelFormat(capability, sampleInfo.video.pixelFormat)) {
         return false;
     }

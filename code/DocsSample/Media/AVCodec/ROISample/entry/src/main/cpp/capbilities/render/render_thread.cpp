@@ -932,23 +932,23 @@ std::string RenderThread::ExtractRoiFromBuffer(OHNativeWindowBuffer *InBuffer)
     return "";
 }
 
+// [Start roi_buffer_roi_assembly]
 std::string RenderThread::AssembleRoiString(const std::string &currentRoiStr)
 {
-    // [Start roi_buffer_roi_assembly]
     if (currentRoiStr.empty()) {
-        return "";
+        return ";";
     }
     uint32_t roiCount = 0;
     OH_AVErrCode roiRet = OH_VideoMetadata_GetRoiCount(currentRoiStr.c_str(), &roiCount);
     if (roiRet != AV_ERR_OK || roiCount == 0) {
-        return "";
+        return ";";
     }
     std::vector<OH_AVFormat*> parsedFormats(roiCount, nullptr);
     uint32_t actualCount = 0;
     roiRet = OH_VideoMetadata_ParseRoiString(currentRoiStr.c_str(), parsedFormats.data(),
                                              roiCount, &actualCount);
     if (roiRet != AV_ERR_OK || actualCount == 0) {
-        return "";
+        return ";";
     }
     char *assembledStr = nullptr;
     for (uint32_t i = 0; i < actualCount; i++) {
@@ -960,14 +960,11 @@ std::string RenderThread::AssembleRoiString(const std::string &currentRoiStr)
             parsedFormats[i] = nullptr;
         }
     }
-    std::string result;
-    if (assembledStr != nullptr) {
-        result = std::string(assembledStr);
-        free(assembledStr);
-    }
-    // [End roi_buffer_roi_assembly]
+    std::string result = assembledStr != nullptr ? assembledStr : ";";
+    free(assembledStr);
     return result;
 }
+// [End roi_buffer_roi_assembly]
 
 void RenderThread::LogRoiData(const std::string &currentRoiStr, const std::string &assembledRoiStr)
 {
@@ -1315,8 +1312,7 @@ void RenderThread::DrawImage()
         PushFrameToBufferQueue(InBuffer, pts);
     }
     if (roiPathType_ == ROI_PATH_NATIVEBUFFER && isOpenROI_ && OutBufferEncoder != nullptr) {
-        const std::string &roiToWrite = assembledRoiStr.empty() ? ";" : assembledRoiStr;
-        WriteRoiToEncoderBuffer(OutBufferEncoder, roiToWrite);
+        WriteRoiToEncoderBuffer(OutBufferEncoder, assembledRoiStr);
     }
 
     FlushAndCleanup(InBuffer, fenceFd1, OutBuffer, OutBufferEncoder);

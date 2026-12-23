@@ -26,6 +26,8 @@ export struct NativeXComponentNDK {
   @State currentStatus: string = 'init';
   private nodeContent: NodeContent = new NodeContent();
 
+  @State lifecycleEnable: boolean = false;
+
   aboutToAppear(): void {
     nativeNode.createNativeNode(this.nodeContent, 'CreatNativeNode');
   }
@@ -85,7 +87,22 @@ export struct NativeXComponentNDK {
                 this.currentStatus = 'draw star';
               }
             })
-            .width('53.6%')
+            .width('30%')
+            .height(40)
+
+          Button('Enable SurfaceVisibilityLifecycle')
+            .fontSize('16fp')
+            .fontWeight(500)
+            .margin({ bottom: 24 })
+            .onClick(() => {
+              this.lifecycleEnable = !this.lifecycleEnable;
+              let ret = nativeNode.enableSurfaceLifecycle('CreatNativeNode', this.lifecycleEnable);
+              if (ret === 0) {
+                this.currentStatus =
+                  this.lifecycleEnable ? 'enable visibility lifecycle' : 'disable visibility lifecycle';
+              }
+            })
+            .width('30%')
             .height(40)
         }
         .width('100%')

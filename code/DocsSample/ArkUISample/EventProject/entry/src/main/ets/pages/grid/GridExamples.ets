@@ -14,7 +14,7 @@
  */
 //[Start gridExample_start]
 import { image } from '@kit.ImageKit';
-import { unifiedDataChannel as UDC } from '@kit.ArkData';
+import { unifiedDataChannel } from '@kit.ArkData';
 import { dragController } from '@kit.ArkUI';
 
 @Entry
@@ -80,11 +80,11 @@ struct GridEts {
             if (this.isSelectedGrid[i] === false) {
               this.numberBadge++;
               this.isSelectedGrid[i] = true;
-              let data: UDC.Image = new UDC.Image();
+              let data: unifiedDataChannel.Image = new unifiedDataChannel.Image();
               // '/resource/image.jpeg'需要替换为开发者所需的图像资源文件
               data.uri = '/resource/image.jpeg';
               if (!this.unifiedData) {
-                this.unifiedData = new UDC.UnifiedData(data);
+                this.unifiedData = new unifiedDataChannel.UnifiedData(data);
               }
               this.unifiedData.addRecord(data);
               let gridItemName = 'grid' + i;
@@ -122,11 +122,11 @@ struct GridEts {
           .onClick(() => {
             this.isSelectedGrid[idx] = !this.isSelectedGrid[idx];
             if (this.isSelectedGrid[idx]) {
-              let data: UDC.Image = new UDC.Image();
+              let data: unifiedDataChannel.Image = new unifiedDataChannel.Image();
               // '/resource/image.jpeg'需要替换为开发者所需的图像资源文件
               data.uri = '/resource/image.jpeg';
               if (!this.unifiedData) {
-                this.unifiedData = new UDC.UnifiedData(data);
+                this.unifiedData = new unifiedDataChannel.UnifiedData(data);
               }
               this.unifiedData.addRecord(data);
               this.numberBadge++;
@@ -142,11 +142,11 @@ struct GridEts {
               this.numberBadge--;
               for (let i = 0; i < this.isSelectedGrid.length; i++) {
                 if (this.isSelectedGrid[i] === true) {
-                  let data: UDC.Image = new UDC.Image();
+                  let data: unifiedDataChannel.Image = new unifiedDataChannel.Image();
                   // '/resource/image.jpeg'需要替换为开发者所需的图像资源文件
                   data.uri = '/resource/image.jpeg';
                   if (!this.unifiedData) {
-                    this.unifiedData = new UDC.UnifiedData(data);
+                    this.unifiedData = new unifiedDataChannel.UnifiedData(data);
                   }
                   this.unifiedData.addRecord(data);
                 }

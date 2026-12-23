@@ -16,6 +16,7 @@
 // entry/src/main/ets/entryformeditability/FormEditSecPageAbility.ets
 import { FormEditExtensionAbility } from '@kit.FormKit';
 import { UIExtensionContentSession, Want } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { ExtensionEvent } from '../model/ExtensionEvent';
 
 const TAG: string = 'FormEditSecPageAbility';
@@ -47,8 +48,10 @@ export default class FormEditSecPageAbility extends FormEditExtensionAbility {
     try {
       session.loadContent('pages/FormEditSecPage', this.storage);
       console.info(TAG, 'loadContent second edit page success');
-    } catch (e) {
-      console.error(TAG, `FormEditSecPageAbility loadContent err, want: ${e?.message}`);
+    } catch (error) {
+      console.error(TAG,
+        `FormEditSecPageAbility loadContent error, code: ${(error as BusinessError).code}, message: ${(error as
+          BusinessError).message}`);
     }
   }
 

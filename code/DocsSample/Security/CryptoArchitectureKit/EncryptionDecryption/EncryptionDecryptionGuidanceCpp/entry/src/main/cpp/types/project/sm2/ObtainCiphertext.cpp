@@ -17,7 +17,7 @@
 
 #include "CryptoArchitectureKit/crypto_architecture_kit.h"
 
-OH_Crypto_ErrCode doTestGetCipherTextSpec()
+OH_Crypto_ErrCode DoTestGetCipherTextSpec()
 {
     // 准备标准ASN.1格式密文。
     uint8_t cipherTextArray[] = {

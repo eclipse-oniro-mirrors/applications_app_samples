@@ -352,15 +352,14 @@ struct Index {
       };
       try {
         display.on('foldStatusChange', callback);
-        // 如果通过on注册多个callback，同时关闭所有callback监听
         hilog.info(DOMAIN, 'DisplayTest', `register foldStatusChange success`);
 
         // 关闭单个callback监听
         display.off('foldStatusChange', callback);
-        hilog.info(DOMAIN, 'DisplayTest', `unregister all foldStatusChange success`);
-        // 关闭所有callback监听
-        display.off('foldStatusChange');
         hilog.info(DOMAIN, 'DisplayTest', `unregister foldStatusChange success`);
+        // 如果通过on注册多个callback，同时关闭所有callback监听
+        display.off('foldStatusChange');
+        hilog.info(DOMAIN, 'DisplayTest', `unregister all foldStatusChange success`);
       } catch (exception) {
         hilog.error(DOMAIN, 'DisplayTest',
           `Failed to register/unregister callback. Code: ${exception.code}, message: ${exception.message}`);

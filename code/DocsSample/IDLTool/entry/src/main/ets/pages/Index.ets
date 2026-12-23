@@ -56,10 +56,10 @@ let onAbilityConnectDone: common.ConnectOptions = {
     testProxy.testArrayTransaction(['1', '2'], callbackTestArrayTransaction);
   },
   onDisconnect: (elementName) => {
-    hilog.info(DOMAIN, TAG, '%{public}s', 'onDisconnectService onDisconnect');
+    hilog.info(DOMAIN, TAG, '%{public}s', 'onAbilityConnectDone onDisconnect');
   },
   onFailed: (code) => {
-    hilog.error(DOMAIN, TAG, '%{public}s', 'onDisconnectService onFailed');
+    hilog.error(DOMAIN, TAG, '%{public}s', 'onAbilityConnectDone onFailed');
   }
 };
 

@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "page_title",
+      "value": "应用内通过接口调用CLI"
+    },
+    {
+      "name": "button_query_tools",
+      "value": "查询设备工具 (ohos-aa)"
+    },
+    {
+      "name": "button_start_target_app",
+      "value": "启动目标应用 (ohos-aa)"
+    }
+  ]
+}

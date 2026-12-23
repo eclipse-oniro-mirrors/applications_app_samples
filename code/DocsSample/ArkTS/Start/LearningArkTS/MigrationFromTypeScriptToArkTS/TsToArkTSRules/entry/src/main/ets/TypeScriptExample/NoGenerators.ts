@@ -23,3 +23,5 @@ for (let num of counter(1, 5)) {
   console.info(num.toString());
 }
 // [End no_generators_ts]
+
+export {};

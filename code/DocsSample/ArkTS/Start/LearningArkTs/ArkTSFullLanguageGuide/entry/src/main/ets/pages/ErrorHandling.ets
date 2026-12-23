@@ -64,7 +64,6 @@ try {
 // [Start built_in_error_types]
 // TypeError: 类型错误
 function typeErrorExample(): void {
-  let num: number = 10;
   throw new TypeError('期望字符串，但得到数字');
 }
 
@@ -341,7 +340,7 @@ function useResource(): void {
     resource = new DemoResource('数据库连接');
     resource.use();
   } catch (error) {
-    console.error('捕获错误:', (error as Error).message);
+    console.error(`捕获错误: ${(error as Error).message}`);
   } finally {
     // 确保资源被清理
     if (resource) {
@@ -497,7 +496,7 @@ function parseJSONSafe(jsonStr: string): Result<Object> {
 let parseResult: Result<Object> = parseJSONSafe('{"name": "Alice"}');
 
 if (parseResult.error !== null) {
-  console.error('解析失败:', parseResult.error.message);
+  console.error(`解析失败: ${parseResult.error.message}`);
 } else {
   console.info(`解析成功: ${parseResult.data}`);
 }
@@ -518,7 +517,7 @@ function patternDivideNumbers(a: number, b: number): Result<number> {
 
 let divideResult: Result<number> = patternDivideNumbers(10, 2);
 if (divideResult.error !== null) {
-  console.error('计算失败:', divideResult.error.message);
+  console.error(`计算失败: ${divideResult.error.message}`);
 } else {
   console.info(`计算结果: ${divideResult.data}`);
 }
@@ -584,7 +583,7 @@ async function handleAsyncOperation(): Promise<void> {
     let result = await asyncOperation();
     console.info(`结果: ${result}`);
   } catch (error) {
-    console.error('捕获异步错误:', (error as Error).message);
+    console.error(`捕获异步错误: ${(error as Error).message}`);
   }
 }
 
@@ -1021,7 +1020,7 @@ class ApiClient {
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       try {
-        let result: string = await this.mockRequest(url);
+        let result: string = await this.requestWithTimeout(url);
         return result;
       } catch (error) {
         lastError = error as Error;
@@ -1034,6 +1033,20 @@ class ApiClient {
     }
 
     throw new Error(`请求失败: ${lastError?.message}`);
+  }
+
+  // 超时控制：请求在timeout毫秒内未完成则抛出超时错误，超时按请求失败处理并参与重试
+  private requestWithTimeout(url: string): Promise<string> {
+    return new Promise<string>((resolve: (value: string) => void, reject: (reason: Error) => void): void => {
+      let timerId: number = setTimeout(() => reject(new Error(`请求超时（${this.timeout}ms）`)), this.timeout);
+      this.mockRequest(url).then((result: string): void => {
+        clearTimeout(timerId);
+        resolve(result);
+      }, (error: Error): void => {
+        clearTimeout(timerId);
+        reject(error);
+      });
+    });
   }
 
   private delay(ms: number): Promise<void> {

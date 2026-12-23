@@ -22,10 +22,13 @@ export enum TranscodeAudioMode {
 export interface TranscodeQualitySnapshot {
   operation: number; filter: number; frameRate: number; bitrateMode: number; keyFrame: number;
   audioRate: number; audioChannels: number; audioBitrate: number;
+  audioSourceLayout?: number;
   codecMode?: number;
   audioResampler?: number;
   deepValidation?: boolean;
   remuxAllAudioTracks?: boolean;
+  encodeAllAudioTracks?: boolean;
+  audioGainDb?: number;
 }
 
 @Observed
@@ -38,10 +41,13 @@ export class TranscodeQualityModel {
   public audioRate: number = 0;
   public audioChannels: number = 0;
   public audioBitrate: number = 1;
+  public audioSourceLayout: number = 0;
   public codecMode: number = 0;
   public audioResampler: number = 0;
   public deepValidation: boolean = false;
   public remuxAllAudioTracks: boolean = false;
+  public encodeAllAudioTracks: boolean = false;
+  public audioGainDb: number = 0;
 
   static valid(snapshot: TranscodeQualitySnapshot | undefined): boolean {
     if (snapshot === undefined) { return true; }
@@ -54,6 +60,13 @@ export class TranscodeQualityModel {
     if (snapshot.remuxAllAudioTracks !== undefined && typeof snapshot.remuxAllAudioTracks !== 'boolean') {
       return false;
     }
+    if (snapshot.encodeAllAudioTracks !== undefined && typeof snapshot.encodeAllAudioTracks !== 'boolean') {
+      return false;
+    }
+    if (snapshot.audioGainDb !== undefined && (!Number.isInteger(snapshot.audioGainDb) ||
+      Math.abs(snapshot.audioGainDb) > 24)) { return false; }
+    if (snapshot.audioSourceLayout !== undefined && (!Number.isInteger(snapshot.audioSourceLayout) ||
+      snapshot.audioSourceLayout < 0 || snapshot.audioSourceLayout > 2)) { return false; }
     const values: number[] = [snapshot.operation, snapshot.filter, snapshot.frameRate, snapshot.bitrateMode,
       snapshot.keyFrame, snapshot.audioRate, snapshot.audioChannels, snapshot.audioBitrate];
     const limits: number[] = [1, 2, 4, 1, 3, 2, 2, 2];
@@ -65,9 +78,12 @@ export class TranscodeQualityModel {
     return { operation: this.operation, filter: this.filter, frameRate: this.frameRate,
       bitrateMode: this.bitrateMode, keyFrame: this.keyFrame, audioRate: this.audioRate,
       audioChannels: this.audioChannels, audioBitrate: this.audioBitrate, codecMode: this.codecMode,
+      audioSourceLayout: this.audioSourceLayout,
       audioResampler: this.audioResampler,
       deepValidation: this.deepValidation,
-      remuxAllAudioTracks: this.remuxAllAudioTracks };
+      remuxAllAudioTracks: this.remuxAllAudioTracks,
+      encodeAllAudioTracks: this.encodeAllAudioTracks,
+      audioGainDb: this.audioGainDb };
   }
 
   restore(snapshot: TranscodeQualitySnapshot | undefined): void {
@@ -75,9 +91,12 @@ export class TranscodeQualityModel {
     this.frameRate = snapshot?.frameRate ?? 0; this.bitrateMode = snapshot?.bitrateMode ?? 0;
     this.keyFrame = snapshot?.keyFrame ?? 1; this.audioRate = snapshot?.audioRate ?? 0;
     this.audioChannels = snapshot?.audioChannels ?? 0; this.audioBitrate = snapshot?.audioBitrate ?? 1;
+    this.audioSourceLayout = snapshot?.audioSourceLayout ?? 0;
     this.codecMode = snapshot?.codecMode ?? 0;
     this.audioResampler = snapshot?.audioResampler ?? 0;
     this.deepValidation = snapshot?.deepValidation ?? false;
     this.remuxAllAudioTracks = snapshot?.remuxAllAudioTracks ?? false;
+    this.encodeAllAudioTracks = snapshot?.encodeAllAudioTracks ?? false;
+    this.audioGainDb = snapshot?.audioGainDb ?? 0;
   }
 }

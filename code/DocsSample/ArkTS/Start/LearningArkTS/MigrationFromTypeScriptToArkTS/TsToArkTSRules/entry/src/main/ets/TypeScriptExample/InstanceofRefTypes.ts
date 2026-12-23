@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 // [Start instanceof_ref_ts]
 let num: number = 42;
 let result = num instanceof Number;

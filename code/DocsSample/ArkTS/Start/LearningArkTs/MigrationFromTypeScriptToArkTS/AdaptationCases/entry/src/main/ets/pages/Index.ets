@@ -14,6 +14,22 @@
 */
 
 import { Router } from '@ohos.arkui.UIContext';
+import '../tsPages/BasicAdaptation';
+import './file1';
+import './file2';
+import './GlobalContext';
+import './main';
+import './ArkTsNoUntypedObjLiterals';
+import './StrictModeCheck';
+import './module1';
+import './module2';
+import '../tsPages/file1';
+import '../tsPages/file2';
+import '../tsPages/main1';
+import '../tsPages/module1';
+import '../tsPages/module2';
+import '../tsPages/testa';
+import './testa';
 
 const router = new Router();
 

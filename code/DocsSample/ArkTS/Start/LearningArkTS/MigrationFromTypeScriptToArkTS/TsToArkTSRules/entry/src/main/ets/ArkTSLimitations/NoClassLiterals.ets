@@ -25,3 +25,5 @@ class TestRectangle {
 
 const rectangle = new TestRectangle(0.0, 0.0);
 // [End no_classLiterals]
+
+export {};

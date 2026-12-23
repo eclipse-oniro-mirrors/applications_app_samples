@@ -15,6 +15,7 @@
 
 import recorder, { RecorderDiagnostics } from 'librecorder.so';
 import { LocalizedText } from '../common/LocalizedText';
+import { RecordingClock } from '../model/RecordingClock';
 import { RecorderLiveDiagnosticsModel } from '../model/RecorderLiveDiagnosticsModel';
 
 export interface RecorderStorageEstimate {
@@ -69,7 +70,7 @@ export class RecorderDiagnosticsController {
     this.timer = setInterval((): void => {
       try {
         const diagnostics = recorder.getDiagnostics();
-        const estimate = this.estimate(diagnostics, dual, protect, Date.now());
+        const estimate = this.estimate(diagnostics, dual, protect, RecordingClock.now());
         const lines: string[] = [RecorderLiveDiagnosticsModel.compact(diagnostics.primary,
           LocalizedText.get($r('app.string.recorder_primary')), diagnostics.active)];
         if (dual) {

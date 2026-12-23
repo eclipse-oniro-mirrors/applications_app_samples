@@ -19,3 +19,5 @@ namespace MyNamespace {
 
 MyNamespace.x = 2;
 // [End no_nsAsObj]
+
+export {};

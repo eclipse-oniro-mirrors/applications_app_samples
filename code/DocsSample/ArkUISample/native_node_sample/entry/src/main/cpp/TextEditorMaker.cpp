@@ -474,12 +474,14 @@ void SetTypingStyle(OH_ArkUI_TextEditorStyledStringController* controller)
 
 void GetShadows(OH_ArkUI_TextEditorTextStyle* textStyle)
 {
-    OH_ArkUI_ShadowOptions* shadow = OH_ArkUI_ShadowOptions_Create();
-    OH_ArkUI_ShadowOptions* shadowGet[] = {shadow, shadow};
+    OH_ArkUI_ShadowOptions* shadowGet[SHADOW_NUM];
+    for (int32_t i = 0; i < SHADOW_NUM; i++) {
+        shadowGet[i] = OH_ArkUI_ShadowOptions_Create();
+    }
     OH_ArkUI_ShadowOptions** shadowsGet = shadowGet;
     uint32_t length;
     OH_ArkUI_TextEditorTextStyle_GetTextShadows(textStyle, shadowsGet, SHADOW_NUM, &length);
-    for (int32_t i = 0; i < length; i++) {
+    for (int32_t i = 0; i < length && i < SHADOW_NUM; i++) {
         OH_ArkUI_ShadowOptions* tempShadow = shadowsGet[i];
         if (!tempShadow) {
             OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "TextEditorMaker", "Shadow is empty");
@@ -503,6 +505,9 @@ void GetShadows(OH_ArkUI_TextEditorTextStyle* textStyle)
                      "offsetX=%{public}f offsetY=%{public}f isFill=%{public}d",
                      radius, shadowType, shadowColor, offsetX, offsetY, isFill);
     }
+    for (int32_t i = 0; i < SHADOW_NUM; i++) {
+        OH_ArkUI_ShadowOptions_Destroy(shadowGet[i]);
+    }
 }
 
 void GetFontStyle(OH_ArkUI_TextEditorTextStyle* textStyle)
@@ -515,16 +520,16 @@ void GetFontStyle(OH_ArkUI_TextEditorTextStyle* textStyle)
     OH_ArkUI_TextEditorTextStyle_GetFontStyle(textStyle, &fontStyle);
     uint32_t fontWeight;
     OH_ArkUI_TextEditorTextStyle_GetFontWeight(textStyle, &fontWeight);
-    char* buffer = new char[FONT_FAMILY_LENGTH];
+    char buffer[FONT_FAMILY_LENGTH] = {0};
     int32_t writeLength = 0;
     OH_ArkUI_TextEditorTextStyle_GetFontFamily(textStyle, buffer, FONT_FAMILY_LENGTH, &writeLength);
-    char* fontFeatureBuffer = new char[FONT_FEATURE_LENGTH];
+    char fontFeatureBuffer[FONT_FEATURE_LENGTH] = {0};
     int32_t fontFeatureWriteLength = 0;
     OH_ArkUI_TextEditorTextStyle_GetFontFeature(textStyle, fontFeatureBuffer, FONT_FEATURE_LENGTH,
                                                 &fontFeatureWriteLength);
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "TextEditorMaker",
-                 "getTypingStyle font fontColor=%{public}d fontSize=%{public}f fontStyle=%{public}d"
-                 "fontWeight=%{public}d buffer=%{public}s writeLength=%{public}d fontFeatureWriteLength=${public}d"
+                 "getTypingStyle font fontColor=%{public}d fontSize=%{public}f fontStyle=%{public}d "
+                 "fontWeight=%{public}d buffer=%{public}s writeLength=%{public}d fontFeatureWriteLength=%{public}d "
                  "fontFeatureBuffer=%{public}s",
                  fontColor, fontSize, fontStyle, fontWeight, buffer, writeLength, fontFeatureWriteLength,
                  fontFeatureBuffer);
@@ -568,6 +573,8 @@ void GetTypingStyle(OH_ArkUI_TextEditorStyledStringController* controller)
                  "topRight=%{public}f bottomLeft=%{public}f bottomRight=%{public}f",
                  lineHeight, letterSpacing, halfLeading, bgColor, topLeft, topRight, bottomLeft, bottomRight);
     GetShadows(textStyle);
+    OH_ArkUI_DecorationStyleOptions_Destroy(decorationGet);
+    OH_ArkUI_TextEditorTextStyle_Destroy(textStyle);
 }
 
 void BuildPixelMap(OH_ArkUI_TextEditorParagraphStyle* style, uint32_t& width, uint32_t& height)
@@ -896,9 +903,9 @@ void SetTextEditorCancelButton()
     }
     cancelButtonEditor = textEditor;
     // 添加交互按钮
-    AddButton("SetCancelButton", BTN_SET_CANCEL_BUTTON, nullptr);
-    AddButton("GetCancelButton", BTN_GET_CANCEL_BUTTON, nullptr);
-    AddButton("ResetCancelButton", BTN_RESET_CANCEL_BUTTON, nullptr);
+    AddButton("SetCancelButton", BTN_SET_CANCEL_BUTTON, textEditor);
+    AddButton("GetCancelButton", BTN_GET_CANCEL_BUTTON, textEditor);
+    AddButton("ResetCancelButton", BTN_RESET_CANCEL_BUTTON, textEditor);
 }
 
 void DoLayoutManager(ArkUI_NodeEvent* event)
@@ -1440,13 +1447,13 @@ void AutoFill()
     ArkUI_AttributeItem controllerItem = {.object = controller};
     Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_EDITOR_STYLED_STRING_CONTROLLER, &controllerItem);
     ArkUI_NumberValue enableAutoFill = {.i32 = false};
-    ArkUI_AttributeItem enableAutoFillItem = {&enableAutoFill, VALUE_1};
-    Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &enableAutoFillItem);
+    ArkUI_AttributeItem enableAutoFillItem = {&enableAutoFill, 1};
+    Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_EDITOR_ENABLE_AUTO_FILL, &enableAutoFillItem);
     ArkUI_NumberValue enableFillAnimation = {.i32 = false};
-    ArkUI_AttributeItem enableFillAnimationItem = {&enableFillAnimation, VALUE_1};
-    Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_EDITOR_ENABLE_AUTO_FILL, &enableFillAnimationItem);
+    ArkUI_AttributeItem enableFillAnimationItem = {&enableFillAnimation, 1};
+    Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_EDITOR_ENABLE_FILL_ANIMATION, &enableFillAnimationItem);
     ArkUI_NumberValue inputContentType = {.i32 = ARKUI_TEXTINPUT_CONTENT_TYPE_PASSWORD};
-    ArkUI_AttributeItem inputContentTypeItem = {&inputContentType, VALUE_1};
+    ArkUI_AttributeItem inputContentTypeItem = {&inputContentType, 1};
     Manager::nodeAPI_->setAttribute(textEditor, NODE_TEXT_EDITOR_CONTENT_TYPE, &inputContentTypeItem);
     const char *passwordRulesVal = "begin:[upper],special:[yes],len:[maxlen:32,minlen:12]";
     ArkUI_AttributeItem passwordRulesItem = {.string = passwordRulesVal};

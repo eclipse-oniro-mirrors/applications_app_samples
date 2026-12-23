@@ -47,14 +47,14 @@ struct MyImage1 {
       Button($r('app.string.EntryAbility_label'))
         .margin(10)
         .onClick(() => {
-          hilog.info(DOMAIN, 'testTag', 'Modifier', 'onClick');
+          hilog.info(DOMAIN, 'testTag', 'Modifier %{public}s', 'onClick');
           this.index++;
           if (this.index % 2 === 1) {
             (this.modifier as MyModifier).setGroup1();
-            hilog.info(DOMAIN, 'testTag', 'Modifier', 'setGroup1');
+            hilog.info(DOMAIN, 'testTag', 'Modifier %{public}s', 'setGroup1');
           } else {
             (this.modifier as MyModifier).setGroup2();
-            hilog.info(DOMAIN, 'testTag', 'Modifier', 'setGroup2');
+            hilog.info(DOMAIN, 'testTag', 'Modifier %{public}s', 'setGroup2');
           }
         })
     }

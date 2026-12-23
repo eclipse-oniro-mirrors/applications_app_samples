@@ -86,9 +86,9 @@ static void OutputFreezeEventExtraParams(Json::Value params, Json::FastWriter wr
     OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.memory=%{public}s", memory.c_str());
     OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.external_log=%{public}s", externalLog.c_str());
     OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.log_over_limit=%{public}d", logOverLimit);
-    OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.event_handler_3s.size=%{public}s",
+    OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.event_handler_size_3s=%{public}s",
         handleSize3s.c_str());
-    OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.event_handler_6s.size=%{public}s",
+    OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.event_handler_size_6s=%{public}s",
         handleSize6s.c_str());
     OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.external_callback_log=%{public}s",
         externalCallbackLog.c_str());
@@ -427,7 +427,7 @@ static void OnAppFreezeWarningEventOutPut(std::string domain, std::string name, 
         auto peerBindSize = eventInfo["peer_binder"].size();
         auto threadSize = eventInfo["threads"].size();
         auto memory = writer.write(eventInfo["memory"]);
-        auto process_life_time = eventInfo["process_life_time"].asString();
+        auto process_life_time = eventInfo["process_life_time"].asInt();
         OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.time=%{public}lld", time);
         OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.foreground=%{public}d", foreground);
         OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.app_running_unique_id=%{public}s",
@@ -453,8 +453,8 @@ static void OnAppFreezeWarningEventOutPut(std::string domain, std::string name, 
             threadSize);
         OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.memory=%{public}s",
             memory.c_str());
-        OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.process_life_time=%{public}s",
-            process_life_time.c_str());
+        OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.process_life_time=%{public}d",
+            process_life_time);
     }
 }
 
@@ -1245,7 +1245,7 @@ static napi_value RegisterSanitizerTriggerWatcher(napi_env env, napi_callback_in
 
 // [Start MainThreadJank_OnReceive]
 // 定义一个变量，用来缓存创建的观察者的指针。
-static HiAppEvent_Watcher *systeMainThreadJankEventWatcher;
+static HiAppEvent_Watcher *systemMainThreadJankEventWatcher;
 
 static void HandleMainThreadJankEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
 {
@@ -1298,15 +1298,15 @@ static napi_value RegisterMainThreadJankWatcher(napi_env env, napi_callback_info
 {
     OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent MainThreadJank RegisterMainThreadJankWatcher");
     // 开发者自定义观察者名称，系统根据不同的名称来识别不同的观察者。
-    systeMainThreadJankEventWatcher = OH_HiAppEvent_CreateWatcher("MainThreadJankReceiverWatcher");
+    systemMainThreadJankEventWatcher = OH_HiAppEvent_CreateWatcher("MainThreadJankReceiverWatcher");
     // 设置订阅的事件为EVENT_MAIN_THREAD_JANK。
     const char *names[] = {EVENT_MAIN_THREAD_JANK};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
-    OH_HiAppEvent_SetAppEventFilter(systeMainThreadJankEventWatcher, DOMAIN_OS, 0, names, 1);
+    OH_HiAppEvent_SetAppEventFilter(systemMainThreadJankEventWatcher, DOMAIN_OS, 0, names, 1);
     // 开发者设置已实现的回调函数，观察者接收到事件后会立即触发OnMainThreadJankReceive回调。
-    OH_HiAppEvent_SetWatcherOnReceive(systeMainThreadJankEventWatcher, OnMainThreadJankReceive);
+    OH_HiAppEvent_SetWatcherOnReceive(systemMainThreadJankEventWatcher, OnMainThreadJankReceive);
     // 使观察者开始监听订阅的事件。
-    OH_HiAppEvent_AddWatcher(systeMainThreadJankEventWatcher);
+    OH_HiAppEvent_AddWatcher(systemMainThreadJankEventWatcher);
     return {};
 }
 // [End MainThreadJank_OnReceive]
@@ -1374,7 +1374,6 @@ static napi_value RegisterWatcher(napi_env env, napi_callback_info info)
 // [Start AsanEvent_RemoveWatcher]
 // [Start PssLeakEvent_RemoveWatcher]
 // [Start AppKillEvent_RemoveWatcher]
-// [Start MainThreadJankEvent_RemoveWatcher]
 static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
 {
     // 使观察者停止监听事件
@@ -1383,7 +1382,6 @@ static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
     // [StartExclude AsanEvent_RemoveWatcher]
     // [StartExclude APP_Hicollie_RemoveWatcher]
     // [StartExclude AppEvent_C++_RemoveWatcher]
-    // [StartExclude MainThreadJankEvent_RemoveWatcher]
     OH_HiAppEvent_RemoveWatcher(eventWatcherT);
     OH_HiAppEvent_RemoveWatcher(eventWatcherR);
     // [EndExclude AppEvent_C++_RemoveWatcher]
@@ -1402,9 +1400,7 @@ static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
     // [EndExclude AppKillEvent_RemoveWatcher]
     // [StartExclude PssLeakEvent_RemoveWatcher]
     OH_HiAppEvent_RemoveWatcher(appKillWatcherR);
-    // [EndExclude MainThreadJankEvent_RemoveWatcher]
     // [StartExclude AppKillEvent_RemoveWatcher]
-    OH_HiAppEvent_RemoveWatcher(systeMainThreadJankEventWatcher);
     // [EndExclude AppKillEvent_RemoveWatcher]
     // [EndExclude AppEvent_C++_RemoveWatcher]
     // [EndExclude AsanEvent_RemoveWatcher]
@@ -1412,7 +1408,6 @@ static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
     // [EndExclude APP_Hicollie_RemoveWatcher]
     return {};
 }
-// [End MainThreadJankEvent_RemoveWatcher]
 // [End AppKillEvent_RemoveWatcher]
 // [End PssLeakEvent_RemoveWatcher]
 // [End AsanEvent_RemoveWatcher]
@@ -1446,7 +1441,6 @@ static napi_value RemoveWatcherCrash(napi_env env, napi_callback_info info)
 // [Start AsanEvent_DestroyWatcher]
 // [Start PssLeakEvent_DestroyWatcher]
 // [Start AppKillEvent_DestroyWatcher]
-// [Start MainThreadJankEvent_DestroyWatcher]
 static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
 {
     // 销毁创建的观察者，并置eventWatcher为nullptr。
@@ -1455,7 +1449,6 @@ static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
     // [StartExclude AsanEvent_DestroyWatcher]
     // [StartExclude APP_Hicollie_DestroyWatcher]
     // [StartExclude AppEvent_C++_DestroyWatcher]
-    // [StartExclude MainThreadJankEvent_DestroyWatcher]
     OH_HiAppEvent_DestroyWatcher(eventWatcherT);
     OH_HiAppEvent_DestroyWatcher(eventWatcherR);
     eventWatcherT = nullptr;
@@ -1483,10 +1476,7 @@ static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
     // [StartExclude PssLeakEvent_DestroyWatcher]
     OH_HiAppEvent_DestroyWatcher(appKillWatcherR);
     appKillWatcherR = nullptr;
-    // [EndExclude MainThreadJankEvent_DestroyWatcher]
     // [StartExclude AppKillEvent_DestroyWatcher]
-    OH_HiAppEvent_DestroyWatcher(systeMainThreadJankEventWatcher);
-    systeMainThreadJankEventWatcher = nullptr;
     // [EndExclude AppKillEvent_DestroyWatcher]
     // [EndExclude APP_Hicollie_DestroyWatcher]
     // [EndExclude AppEvent_C++_DestroyWatcher]
@@ -1494,7 +1484,6 @@ static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
     // [EndExclude PssLeakEvent_DestroyWatcher]
     return {};
 }
-// [End MainThreadJankEvent_DestroyWatcher]
 // [End AppKillEvent_DestroyWatcher]
 // [End PssLeakEvent_DestroyWatcher]
 // [End AsanEvent_DestroyWatcher]
@@ -1527,7 +1516,7 @@ static napi_value RemoveAppFreezeWarningWatcher(napi_env env, napi_callback_info
 // [Start AppFreezeWarning_DestroyWatcher]
 static napi_value DestroyAppFreezeWarningWatcher(napi_env env, napi_callback_info info)
 {
-    // 销毁创建的观察者，并置systemEventWatcher为nullptr。
+    // 销毁创建的观察者，并置appFreezeWarningWatcherR和appFreezeWarningWatcherT为nullptr。
     OH_HiAppEvent_DestroyWatcher(appFreezeWarningWatcherR);
     OH_HiAppEvent_DestroyWatcher(appFreezeWarningWatcherT);
     appFreezeWarningWatcherR = nullptr;
@@ -1535,6 +1524,25 @@ static napi_value DestroyAppFreezeWarningWatcher(napi_env env, napi_callback_inf
     return {};
 }
 // [End AppFreezeWarning_DestroyWatcher]
+
+// [Start MainThreadJankEvent_RemoveWatcher]
+static napi_value RemoveMainThreadJankWatcher(napi_env env, napi_callback_info info)
+{
+    // 使观察者停止监听事件
+    OH_HiAppEvent_RemoveWatcher(systemMainThreadJankEventWatcher);
+    return {};
+}
+// [End MainThreadJankEvent_RemoveWatcher]
+
+// [Start MainThreadJankEvent_DestroyWatcher]
+static napi_value DestroyMainThreadJankWatcher(napi_env env, napi_callback_info info)
+{
+    // 销毁创建的观察者，并置systemMainThreadJankEventWatcher为nullptr。
+    OH_HiAppEvent_DestroyWatcher(systemMainThreadJankEventWatcher);
+    systemMainThreadJankEventWatcher = nullptr;
+    return {};
+}
+// [End MainThreadJankEvent_DestroyWatcher]
 
 // [Start Sys_Crash_Event_C++_DestroyWatcher]
 static napi_value DestroyWatcherCrash(napi_env env, napi_callback_info info)
@@ -1928,8 +1936,8 @@ void OnExternalLogCapacityReached(OH_HiAppEvent_ExternalLog* externalLogArr, uin
     OH_LOG_INFO(LogType::LOG_APP, "[ExternalLogMgr_c] onCapacityReached triggered, log count: %{public}u", arrLen);
     for (uint32_t i = 0; i < arrLen; i++) {
         OH_HiAppEvent_ExternalLog* log = &externalLogArr[i];
-        OH_LOG_INFO(LogType::LOG_APP, "[ExternalLogMgr_c] filePath: %{public}s, %{public}lld, %{public}ld,"
-            "kb event: %{public}d", log->filePath, log->generationTs, log->fileSize, log->event);
+        OH_LOG_INFO(LogType::LOG_APP, "[ExternalLogMgr_c] filePath: %{public}s, %{public}lld, %{public}ld"
+            "kb, event: %{public}d", log->filePath, log->generationTs, log->fileSize, log->event);
         // 应用自行决定删除故障文件 删除返回的前5个文件
         if (i < 5) {
             remove(log->filePath);
@@ -2012,6 +2020,7 @@ static napi_value MainThreadJankConfigV2Type0(napi_env env, napi_callback_info e
     HiAppEvent_Config* config = OH_HiAppEvent_CreateConfig();
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_LOG_TYPE, "0");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_AUTO_STOP_SAMPLING, "true");
+    OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_ENABLE_EVENT_HANDLER_DUMP, "true"); // 从API版本26.1.0开始支持
     int ret = OH_HiAppEvent_SetEventConfig(EVENT_MAIN_THREAD_JANK_V2, config);
     if (ret == HIAPPEVENT_SUCCESS) {
         OH_LOG_INFO(LogType::LOG_APP, "Setting default value successfully.");
@@ -2033,6 +2042,7 @@ static napi_value MainThreadJankConfigV2Type1(napi_env env, napi_callback_info e
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_SAMPLE_COUNT, "21");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_REPORT_TIMES_PER_APP, "3");
     OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_AUTO_STOP_SAMPLING, "true");
+    OH_HiAppEvent_SetConfigItem(config, MAIN_THREAD_JANK_PARAM_ENABLE_EVENT_HANDLER_DUMP, "true"); // 从API版本26.1.0开始支持
 
     int ret = OH_HiAppEvent_SetEventConfig(EVENT_MAIN_THREAD_JANK_V2, config);
     if (ret == HIAPPEVENT_SUCCESS) {

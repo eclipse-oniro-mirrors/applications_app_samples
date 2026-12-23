@@ -12,33 +12,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
 // [Start ts_mutable_and_readonly_collections]
 // 可变集合
 let mutableArray: number[] = [1, 2, 3];
-mutableArray.push(4);  // 可以添加
+mutableArray.push(4); // 可以添加
 
 let mutableSet: Set<number> = new Set([1, 2]);
-mutableSet.add(3);     // 可以添加
+mutableSet.add(3); // 可以添加
 
 let mutableMap: Map<string, number> = new Map();
-mutableMap.set('key', 10);  // 可以添加
+mutableMap.set('key', 10); // 可以添加
 
 // 只读集合（使用ReadonlyArray）
 let readonlyArray: ReadonlyArray<number> = [1, 2, 3];
-readonlyArray.push(4);  // 编译错误：不可修改
+readonlyArray.push(4); // 编译错误：不可修改
 // [End ts_mutable_and_readonly_collections]
 
 // [Start ts_readonly_tuple]
 // TypeScript中的只读元组
 let readonlyTuple: readonly [number, string] = [1, 'hello'];
-readonlyTuple[0] = 2;  // 编译错误
+readonlyTuple[0] = 2; // 编译错误
 
 // ArkTS中使用ReadonlyArray模拟
 let readonlyPair: ReadonlyArray<number> = [1, 2];
-readonlyPair[0] = 3;  // 编译错误
+readonlyPair[0] = 3; // 编译错误
 // [End ts_readonly_tuple]
 
 // [Start ts_map_safe_access]

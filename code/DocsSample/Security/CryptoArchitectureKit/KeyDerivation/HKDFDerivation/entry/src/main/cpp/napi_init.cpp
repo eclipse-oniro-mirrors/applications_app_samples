@@ -20,7 +20,7 @@
 static napi_value NAPI_Global_doTestHkdf(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestHkdf(), &ret);
+    napi_create_int32(env, DoTestHkdf(), &ret);
     return ret;
 }
 

@@ -28,11 +28,11 @@ public:
     ~AudioCapturer();
 
     // 根据录制参数创建采集器，并把采集回调写入audioEncContext的缓存队列。
-    // 回调上下文audioEncContext必须在AudioCapturerRelease前保持有效。
-    void AudioCapturerInit(SampleInfo& sampleInfo, CodecUserData *audioEncContext);
+    // 回调上下文audioEncContext由调用方持有，采集器释放成功前必须保持有效。
+    int32_t AudioCapturerInit(const SampleInfo &sampleInfo, CodecUserData *audioEncContext);
     bool AudioCapturerStart();
-    // 先停止并释放采集器，再销毁构建器；销毁后不会再触发采集回调。
-    void AudioCapturerRelease();
+    // 返回采集器释放结果；失败时保留句柄及构建器。
+    int32_t AudioCapturerRelease();
 
 private:
     // 两个句柄遵循“先释放采集器、后销毁构建器”的生命周期顺序。

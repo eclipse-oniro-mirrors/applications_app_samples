@@ -2,7 +2,7 @@
 
 ## 介绍
 
-本示例基于AudioRender和AudioCapturer能力，实现了查询和监听音频输入设备、查询和监听音频输出设备、实现音频输入设备路由切换、实现音频输出设备路由切换、响应输出设备变更时合理暂停、音量管理等功能，包含了功能调用接口的完整链路。
+本示例基于AudioRender和AudioCapturer能力，实现了查询和监听音频输入设备、查询和监听音频输出设备、实现音频输入设备路由切换、实现音频输出设备路由切换、响应输出设备变更时合理暂停、音量管理等功能，并新增基于OHAudio Native API的“测试voip投播”页面用于验证VoIP流的AudioPrivacyType（PRIVACY_TYPE_SHARED）设置能力，包含了功能调用接口的完整链路。
 
 ## 效果图预览
 
@@ -34,6 +34,18 @@
 
   <img src='screenShots/VolumeManagement.jpg' width=320>
 
+**图8**：测试voip投播页VoipPlaybackTest
+
+  <img src='screenShots/VoipPlaybackTest.jpg' width=320>
+
+**图9**：share播放（AudioPrivacyType=PRIVACY_TYPE_SHARED）
+
+  <img src='screenShots/VoipPlaybackShare.jpg' width=320>
+
+**图10**：检查能力弹窗
+
+  <img src='screenShots/VoipPlaybackCheckCapability.jpg' width=320>
+
 ## 工程结构&模块类型
 
 ```
@@ -46,6 +58,11 @@
 │   │   └───AudioOutputDeviceManagement.ets       // 查询和监听音频输出设备页面。
 │   │   └───AudioOutputDeviceSwitcher.ets         // 音频输出设备路由切换页面。
 │   │   └───VolumeManagement.ets                  // 播放音量管理页面。
+│   │   └───VoipPlaybackTest.ets                  // 测试voip投播页面。
+├───entry/src/main/cpp                            // Native模块目录。
+│   ├───voip_playback.cpp                         // OHAudio VoIP播放及AudioPrivacyType设置实现。
+│   ├───CMakeLists.txt                            // Native编译脚本。
+│   └───types/libentry                            // NAPI接口声明。
 └───entry/src/main/resources                      // 资源目录。         
 ```
 ### 具体实现
@@ -124,7 +141,21 @@
   - 点击'设置应用的音量'按钮，调用`audioVolumeManager.setAppVolumePercentage`设置应用的音量。
   - 点击'查询音频流音量'按钮，调用`audioRenderer.getVolume`查询音频流音量。
   - 点击'设置音频流音量'按钮，调用`audioRenderer.setVolume`监听输出设备变化。
+  - 点击'获取系统为当前应用设置的音量'按钮，调用`audioVolumeManager.getAppVolumePercentageSetByUser`获取系统为当前应用设置的音量。
   - 点击'停止播放'按钮，调用`audioRenderer.stop`停止播放。
+
+### 测试voip投播
+- 源码参考：[VoipPlaybackTest.ets](entry/src/main/ets/pages/VoipPlaybackTest.ets)、[voip_playback.cpp](entry/src/main/cpp/voip_playback.cpp)
+- 使用流程：
+  - 本页面使用OHAudio Native API（`libohaudio.so`）实现，ArkTS通过NAPI调用`libentry.so`完成播放控制。
+  - 点击'通常播放'按钮，Native侧创建`AUDIOSTREAM_USAGE_VOICE_COMMUNICATION`类型的音频渲染流，重复播放1kHz蜂鸣声（响200ms、停300ms循环）。
+  - 点击'share播放'按钮，尝试通过`OH_AudioStreamBuilder_SetRendererPrivacy(builder, AUDIO_STREAM_PRIVACY_TYPE_SHARED)`设置投播隐私；当系统能力缺失或API版本21之前不支持SHARED时，忽略该设置并按默认隐私策略播放，运行结果中提示“shared设置失败”。
+  - 点击'释放播放'按钮，调用`OH_AudioRenderer_Stop`与`OH_AudioRenderer_Release`释放播放资源。
+  - 点击'检查能力'按钮，弹窗显示当前版本是否支持`SystemCapability.Multimedia.Audio.PlaybackCapture`，以及`AudioPrivacyType`（`PRIVACY_TYPE_SHARED`）设置是否成功。
+
+> 说明：`AUDIO_STREAM_PRIVACY_TYPE_SHARED`自API版本21开始支持；API版本21之前设置该隐私类型会返回`AUDIOSTREAM_ERROR_INVALID_PARAM`，本示例将按默认隐私策略播放。
+
+> 说明：本示例仅演示VoIP投播（播放）流程；实际VoIP业务还包含音频录制（采集），示例中未包含。
 
 ## 相关权限
 
@@ -140,9 +171,9 @@
 
 1. 本示例仅支持标准系统上运行，支持设备：RK3568；
 
-2. 本示例支持API21版本SDK，版本号：6.0.1.246；
+2. 本示例使用compileSdkVersion 26.0.0、compatibleSdkVersion 23，SDK版本号：26.0.0.105；
 
-3. 本示例需要使用DevEco Studio 6.0.1 Beta1及以上版本才可编译运行；
+3. 本示例需要使用DevEco Studio 26.0.0及以上版本才可编译运行；
 
 4. 高等级APL特殊签名说明：无。
 

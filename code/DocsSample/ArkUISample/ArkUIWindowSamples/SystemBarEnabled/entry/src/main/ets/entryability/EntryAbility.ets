@@ -46,7 +46,7 @@ export default class EntryAbility extends UIAbility {
         await mainWindow.setWindowLayoutFullScreen(true);  // 设置窗口进入沉浸式
         await mainWindow.setSpecificSystemBarEnabled('status', false);  // 设置状态栏隐藏
       } catch (e) {
-        console.error(`Failed to set status bar to invisible`);
+        hilog.error(DOMAIN, 'testTag', '%{public}s', 'Failed to set status bar to invisible');
       }
     });
   }
@@ -65,6 +65,6 @@ export default class EntryAbility extends UIAbility {
     // Ability has back to background
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }
-}
 // [EndExclude SystemBarEnabled_start]
+}
 // [End SystemBarEnabled_start]

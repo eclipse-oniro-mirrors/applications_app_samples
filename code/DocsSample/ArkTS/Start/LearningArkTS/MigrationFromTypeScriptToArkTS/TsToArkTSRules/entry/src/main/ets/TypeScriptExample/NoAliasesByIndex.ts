@@ -20,3 +20,5 @@ class Point {
 // 通过索引访问类型
 type PointXType = Point['x'];
 // [End no_aliases_by_index_ts]
+
+export {};

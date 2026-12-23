@@ -17,3 +17,5 @@ let f = function (s: string) {
   console.info(s);
 }
 // [End no_funcExpressions_ts]
+
+export {};

@@ -18,5 +18,6 @@ import { resourceManager } from '@kit.LocalizationKit';
 export const getFileList: (resMgr: resourceManager.ResourceManager, path: string) => Array<String>;
 export const getRawFileContent: (resMgr: resourceManager.ResourceManager, path: string) => Uint8Array;
 export const getRawFileDescriptor: (resMgr: resourceManager.ResourceManager, path: string) => resourceManager.RawFileDescriptor;
+export const releaseRawFileDescriptor: (descriptor: resourceManager.RawFileDescriptor) => boolean;
 export const isRawDir: (resMgr: resourceManager.ResourceManager, path: string) => boolean;
 // [End declare_interface]

@@ -17,3 +17,5 @@ class C {
   #foo: number = 42
 }
 // [End no_symbol_ts]
+
+export {};

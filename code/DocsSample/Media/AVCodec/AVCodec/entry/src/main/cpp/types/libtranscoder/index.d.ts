@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+/** 文字水印位图，宽高以像素计。 */
+export interface TranscodeWatermark {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
 export interface TranscodeRequest {
   inputFd: number;
   outputFd: number;
@@ -22,6 +29,10 @@ export interface TranscodeRequest {
   useSurfaceInput: boolean;
   gpuProcessing?: boolean;
   grayscale: boolean;
+  /** 顺时针旋转的四分之一圈数，0到3。仅OpenGL处理路径可用。 */
+  rotation?: number;
+  /** 页面绘制的文字位图，Native只使用透明度通道。 */
+  watermark?: TranscodeWatermark;
   resizeMode?: number;
   encoderCategory: number;
   audioMode: number;
@@ -37,11 +48,17 @@ export interface TranscodeRequest {
   keyFrameIntervalMs?: number;
   audioSampleRate?: number;
   audioChannels?: number;
+  /** Source order declaration for six-channel AAC conversion: 0 unspecified, 1 5.1 side, 2 5.1 back. */
+  audioSourceLayout?: number;
   audioBitrate?: number;
   audioResampler?: number;
   previewTimeMs?: number;
   deepValidation?: boolean;
   remuxAllAudioTracks?: boolean;
+  /** AAC重编码时把全部音轨各编码为一条MP4音轨。 */
+  encodeAllAudioTracks?: boolean;
+  /** AAC编码前的音频增益，单位dB，范围[-24,24]。 */
+  audioGainDb?: number;
 }
 
 export interface TranscodeMeasurement {
@@ -54,6 +71,10 @@ export interface TranscodeMeasurement {
 }
 
 export interface TranscodeStatus {
+  cleanupStage?: string;
+  recoverableOutput?: boolean;
+  cleanupUnconfirmed?: boolean;
+  cleanupCode?: number;
   state: number;
   stage: string;
   detail: string;
@@ -86,6 +107,7 @@ export interface TranscodeStatus {
   sourceMime: string;
   audioTracks: string[];
   audioTrackIds: number[];
+  selectedAudioChannels: number;
   subtitleTracks?: string[];
   minBitrate: number;
   maxBitrate: number;
@@ -96,6 +118,7 @@ export interface TranscodeStatus {
   sampleValidation?: string;
   expectedDurationUs?: number;
   validationNotes?: string[];
+  samplePoints?: string[];
   previewWidth?: number;
   previewHeight?: number;
   previewRgba?: ArrayBuffer;
@@ -110,4 +133,15 @@ export const start: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const inspect: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const preview: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const getStatus: () => TranscodeStatus;
-export const cancel: () => void;
+export const cancel: () => boolean;
+
+export interface MediaInspectionResult {
+  text: string;
+  code: number;
+  cleanupUnconfirmed: boolean;
+  limited: boolean;
+}
+
+export const inspectCompressedSamples: (fd: number, track: number, startUs: number,
+  endUs: number) => Promise<MediaInspectionResult>;
+export const inspectRecordingFrames: (fd: number) => Promise<MediaInspectionResult>;

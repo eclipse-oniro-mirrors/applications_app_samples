@@ -81,46 +81,6 @@ foo1((value?: string) => {}, '');
   }
   // [End function_return_type_mismatch]
 }
-// [Start null_is_not_assignable_to_type1]
-class A1 {
-  value: number
-  constructor(value: number) {
-    this.value = value;
-  }
-}
-
-function foo(v: number): A1 | null {
-  if (v > 0) {
-    return new A1(v);
-  }
-  return null;
-}
-
-let a: A1 | null = foo(123);
-
-if (a != null) {
-  // 非空分支
-} else {
-  // 处理null
-}
-// [End null_is_not_assignable_to_type1]
-// [Start null_is_not_assignable_to_type2]
-class A2 {
-  value: number
-  constructor(value: number) {
-    this.value = value;
-  }
-}
-
-function foo(v: number): A2 | null {
-  if (v > 0) {
-    return new A2(v);
-  }
-  return null;
-}
-
-let a: A2 = foo(123)!;
-// [End null_is_not_assignable_to_type2]
 {
   // [Start cannot_invoke_an_object_one]
   interface A {

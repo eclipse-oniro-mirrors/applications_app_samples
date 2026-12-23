@@ -226,7 +226,7 @@ enum Color01 {
   BLUE01
 }
 
-// 保留枚举名指定的枚举成员名
+// 保留枚举名和指定的枚举成员名
 enum Color02 {
   RED02,
   // @KeepSymbol
@@ -310,8 +310,8 @@ export { alias };
 
 // 直接导出MyClass08
 export class MyClass08 {
-  exampleName: 'jack'
-  exampleAge: 100
+  exampleName = 'jack';
+  exampleAge = 100;
 }
 // [End optionExample_keepPropertyName2]
 

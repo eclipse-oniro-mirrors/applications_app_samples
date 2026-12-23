@@ -105,6 +105,10 @@
       "value": "@Extend使用版本隔离"
     },
     {
+      "name": "extend_nested",
+      "value": "@Extend同类嵌套"
+    },
+    {
       "name": "local",
       "value": "@Local装饰器：组件内部状态"
     },
@@ -219,6 +223,54 @@
     {
       "name": "persistence_v2_connect_migration2",
       "value": "connect向globalConnect迁移实现--模块2"
+    },
+    {
+      "name": "persistence_v2_computed",
+      "value": "PersistenceV2：globalConnect配合@Computed使用"
+    },
+    {
+      "name": "recoverable_storage",
+      "value": "RecoverableStorage：自动恢复UI状态"
+    },
+    {
+      "name": "recoverable_storage_plain_object",
+      "value": "RecoverableStorage:保存普通对象"
+    },
+    {
+      "name": "recoverable_storage_observed_object",
+      "value": "RecoverableStorage:保存@Observed装饰的对象"
+    },
+    {
+      "name": "recoverable_storage_observed_v2_object",
+      "value": "RecoverableStorage:保存@ObservedV2装饰的对象"
+    },
+    {
+      "name": "recoverable_storage_container",
+      "value": "RecoverableStorage:保存容器类数据"
+    },
+    {
+      "name": "recoverable_storage_notify_on_error",
+      "value": "RecoverableStorage:通过notifyOnError获取错误信息"
+    },
+    {
+      "name": "recoverable_storage_plain_object_desc",
+      "value": "连接普通类对象，修改草稿内容后可恢复"
+    },
+    {
+      "name": "recoverable_storage_observed_object_desc",
+      "value": "连接@Observed装饰的类对象，点击文本使count加1"
+    },
+    {
+      "name": "recoverable_storage_observed_v2_object_desc",
+      "value": "连接@ObservedV2装饰的类对象，嵌套成员由@Type标注"
+    },
+    {
+      "name": "recoverable_storage_container_desc",
+      "value": "连接数组容器，点击add item添加元素"
+    },
+    {
+      "name": "recoverable_storage_notify_on_error_desc",
+      "value": "注册notifyOnError回调，保存失败时上报错误信息"
     },
     {
       "name": "param",

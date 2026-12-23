@@ -27,10 +27,18 @@ struct Index {
         .onClick(() => {
 // [EndExclude SmsService_SendSMS]
           let sendCallback: AsyncCallback<sms.ISendShortMessageCallback> = (err: BusinessError, data: sms.ISendShortMessageCallback) => {
-              console.log(`sendCallback: err->${JSON.stringify(err)}, data->${JSON.stringify(data)}`); 
+            if (err) {
+              console.error(`sendCallback: err->${JSON.stringify(err)}`);
+            } else {
+              console.info(`sendCallback: data->${JSON.stringify(data)}`);
+            }
           }
           let deliveryCallback: AsyncCallback<sms.IDeliveryShortMessageCallback> = (err: BusinessError, data: sms.IDeliveryShortMessageCallback) => {
-              console.log(`deliveryCallback: err->${JSON.stringify(err)}, data->${JSON.stringify(data)}`); 
+            if (err) {
+              console.error(`deliveryCallback: err->${JSON.stringify(err)}`);
+            } else {
+              console.info(`deliveryCallback: data->${JSON.stringify(data)}`);
+            }
           }
           let slotId: number = 0;
           let content: string = '短信内容';

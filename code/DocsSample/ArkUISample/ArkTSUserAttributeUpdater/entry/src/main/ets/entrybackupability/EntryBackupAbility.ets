@@ -14,10 +14,11 @@
  */
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BackupExtensionAbility, BundleVersion } from '@kit.CoreFileKit';
+import logger from '../common/Logger';
 
 export default class EntryBackupAbility extends BackupExtensionAbility {
   async onBackup() {
-    hilog.info(0x0000, 'testTag', 'onBackup ok');
+    logger.info('onBackup ok');
   }
 
   async onRestore(bundleVersion: BundleVersion) {

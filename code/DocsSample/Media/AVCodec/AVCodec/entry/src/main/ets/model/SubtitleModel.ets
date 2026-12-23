@@ -42,18 +42,25 @@ function normalizeCueText(value: string): string {
     .replace(/&nbsp;/g, ' ');
 }
 
-function parseSubtitleBlocks(content: string): SubtitleCue[] {
+function webVttTimingIndex(lines: string[]): number {
+  const first: string = lines[0].trim();
+  if (/^NOTE(?:[ \t]|$)/.test(first) || first === 'STYLE' || first === 'REGION') {
+    return -1;
+  }
+  if (first.includes('-->')) { return 0; }
+  return lines.length > 1 && lines[1].includes('-->') ? 1 : -1;
+}
+
+function parseSubtitleBlocks(blocks: string[], webVtt: boolean): SubtitleCue[] {
   const cues: SubtitleCue[] = [];
-  const normalizedContent = content.replace(/^\uFEFF/, '').replace(/\r/g, '');
-  const blocks = normalizedContent.split(/\n\s*\n/);
   for (const block of blocks) {
     const lines = block.split('\n');
-    const timeLine = lines.find((line: string) => line.includes('-->') &&
-      !line.trim().startsWith('WEBVTT'));
-    if (timeLine === undefined) {
+    const timingIndex: number = webVtt ? webVttTimingIndex(lines) :
+      lines.findIndex((line: string): boolean => line.includes('-->') && !line.trim().startsWith('WEBVTT'));
+    if (timingIndex < 0) {
       continue;
     }
-    const times = timeLine.split('-->');
+    const times = lines[timingIndex].split('-->');
     if (times.length !== 2) {
       continue;
     }
@@ -61,7 +68,7 @@ function parseSubtitleBlocks(content: string): SubtitleCue[] {
     const endTime = times[1].trim().split(/\s+/)[0];
     const startUs = parseSubtitleTime(startTime);
     const endUs = parseSubtitleTime(endTime);
-    const text = normalizeCueText(lines.slice(lines.indexOf(timeLine) + 1).join('\n').trim());
+    const text = normalizeCueText(lines.slice(timingIndex + 1).join('\n').trim());
     if (startUs >= 0 && endUs > startUs && text.length > 0) {
       cues.push({ startUs, endUs, text });
     }
@@ -70,14 +77,17 @@ function parseSubtitleBlocks(content: string): SubtitleCue[] {
 }
 
 export function parseSrt(content: string): SubtitleCue[] {
-  return parseSubtitleBlocks(content);
+  const normalized: string = content.replace(/^\uFEFF/, '').replace(/\r/g, '');
+  return parseSubtitleBlocks(normalized.split(/\n\s*\n/), false);
 }
 
 export function parseWebVtt(content: string): SubtitleCue[] {
-  if (!content.replace(/^\uFEFF/, '').trimStart().startsWith('WEBVTT')) {
+  const normalized: string = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimStart();
+  if (!/^WEBVTT(?:[ \t][^\n]*)?(?:\n|$)/.test(normalized)) {
     return [];
   }
-  return parseSubtitleBlocks(content);
+  // 文件头和附加元数据占用第一个块，字幕从空行之后开始。
+  return parseSubtitleBlocks(normalized.split(/\n\s*\n/).slice(1), true);
 }
 
 export function parseSubtitle(content: string, fileName: string): SubtitleCue[] {

@@ -61,22 +61,18 @@ static napi_value Add(napi_env env, napi_callback_info info)
 
 static napi_value SyncFenceWait(napi_env env, napi_callback_info info)
 {
-    // [EndExclude wait_fence]
     bool result = OH_NativeFence_Wait(INVALID_FD, TIMEOUT_MS);
-    // [End wait_fence]
-    // [Start check_fence_invalid]
     bool isValid = OH_NativeFence_IsValid(INVALID_FD);
     if (!isValid) {
         DRAWING_LOGW("fenceFd is invalid");
     }
-    // [End check_fence_invalid]
 
     std::atomic<bool> signaled(false);
     // [Start create_fencefd]
     sigset_t mask;
     sigemptyset(&mask);
-    sigaddset(&mask, SIGINT); // Monitor SIGINT signal (Ctrl C)
-    sigaddset(&mask, SIGURG); // Generated when urgent data or out of band data arrives at the socket
+    sigaddset(&mask, SIGINT); // 将 SIGINT 信号（Ctrl+C 产生的中断信号）加入监听集合
+    sigaddset(&mask, SIGURG); // 将 SIGURG 信号加入监听集合（当套接字收到紧急数据/带外数据时产生）
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, 0);
     // [End create_fencefd]
@@ -84,12 +80,18 @@ static napi_value SyncFenceWait(napi_env env, napi_callback_info info)
         perror("SyncFenceWait signalfd failed");
         exit(1);
     }
+    // [Start check_fence_invalid]
     isValid = OH_NativeFence_IsValid(sfd);
+    if (!isValid) {
+        DRAWING_LOGW("fenceFd is invalid");
+    }
+    // [End check_fence_invalid]
     std::thread waitThread([&]() {
-        // [EndExclude wait_fence]
         bool result2 = false;
         auto startTime = std::chrono::steady_clock::now();
+        // [EndExclude wait_fence]
         result2 = OH_NativeFence_Wait(sfd, TIMEOUT_MS);
+        // [End wait_fence]
         auto endTime = std::chrono::steady_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
         if (result2) {
@@ -99,7 +101,6 @@ static napi_value SyncFenceWait(napi_env env, napi_callback_info info)
             DRAWING_LOGI("SyncFenceWait timeout with no event occurrence result2 %{public}d, cost_time: %{public}d",
                 result2, duration);
         }
-        // [End wait_fence]
         signaled.store(true);
     });
     std::this_thread::sleep_for(std::chrono::seconds(3)); // 3 means main thread sleep 3 seconds.
@@ -124,8 +125,8 @@ static napi_value SyncFenceWaitForever(napi_env env, napi_callback_info info)
     std::atomic<bool> signaled(false);
     sigset_t mask;
     sigemptyset(&mask);
-    sigaddset(&mask, SIGINT); // Monitor SIGINT signal (Ctrl C)
-    sigaddset(&mask, SIGURG); // Generated when urgent data or out of band data arrives at the socket
+    sigaddset(&mask, SIGINT); //将SIGINT信号（Ctrl+C产生的中断信号）加入监听集合
+    sigaddset(&mask, SIGURG); //将SIGURG信号加入监听集合（当套接字收到紧急数据/带外数据时产生)
     sigprocmask(SIG_BLOCK, &mask, NULL);
     int sfd = signalfd(-1, &mask, 0);
     if (sfd == -1) {
@@ -155,7 +156,7 @@ static napi_value SyncFenceWaitForever(napi_env env, napi_callback_info info)
     if (ret < 0) {
         DRAWING_LOGI("SyncFenceWaitForever kill failed: %{public}d", strerror(errno));
     }
-    // Waiting for waitThread to complete
+    // 等待 waitThread 线程执行完成
     waitThread.join();
     // [Start close_fence]
     OH_NativeFence_Close(sfd);

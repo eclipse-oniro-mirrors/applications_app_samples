@@ -38,3 +38,5 @@ c2.foo(); // foo
 let c3 = new Derived();
 c3.foo(); // Extra foo
 // [End no_reassignMethod]
+
+export {};

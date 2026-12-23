@@ -21,3 +21,5 @@ let value2: unknown
 value2 = true;
 value2 = 42;
 // [End no_any_unknown_ts]
+
+export {};

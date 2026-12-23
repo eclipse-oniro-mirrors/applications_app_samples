@@ -23,7 +23,7 @@
 #include "sample_xcomponent.h"
 
 // [Start display_soloist_napi_register_and_unregister]
-static std::unordered_map<std::string, OH_DisplaySoloist *> g_displaySync;
+static std::unordered_map<std::string, OH_DisplaySoloist *> g_displaySoloist;
 
 // [StartExclude display_soloist_napi_register_and_unregister]
 static void OnSurfaceCreatedCB(OH_NativeXComponent *component, void *window)
@@ -252,10 +252,10 @@ void ExecuteDisplaySoloist(std::string id, DisplaySoloist_ExpectedRateRange rang
                            OH_NativeXComponent *nativeXComponent)
 {
     OH_DisplaySoloist *nativeDisplaySoloist = nullptr;
-    if (g_displaySync.find(id) == g_displaySync.end()) {
-        g_displaySync[id] = OH_DisplaySoloist_Create(useExclusiveThread);
+    if (g_displaySoloist.find(id) == g_displaySoloist.end()) {
+        g_displaySoloist[id] = OH_DisplaySoloist_Create(useExclusiveThread);
     }
-    nativeDisplaySoloist = g_displaySync[id];
+    nativeDisplaySoloist = g_displaySoloist[id];
     OH_DisplaySoloist_SetExpectedFrameRateRange(nativeDisplaySoloist, &range);
     OH_DisplaySoloist_Start(nativeDisplaySoloist, TestCallback, nativeXComponent);
 }
@@ -350,7 +350,7 @@ napi_value SampleXComponent::NapiUnregister(napi_env env, napi_callback_info inf
     SampleXComponent *render = SampleXComponent::GetInstance(id);
     if (render != nullptr) {
         // [EndExclude display_soloist_napi_register_and_unregister]
-        OH_DisplaySoloist_Stop(g_displaySync[id]);
+        OH_DisplaySoloist_Stop(g_displaySoloist[id]);
         // [StartExclude display_soloist_napi_register_and_unregister]
         SAMPLE_LOGI("NapiUnregister executed");
     } else {
@@ -398,8 +398,8 @@ napi_value SampleXComponent::NapiDestroy(napi_env env, napi_callback_info info)
     SampleXComponent *render = SampleXComponent::GetInstance(id);
     if (render != nullptr) {
         // [EndExclude display_soloist_napi_register_and_unregister]
-        OH_DisplaySoloist_Destroy(g_displaySync[id]);
-        g_displaySync.erase(id);
+        OH_DisplaySoloist_Destroy(g_displaySoloist[id]);
+        g_displaySoloist.erase(id);
         // [StartExclude display_soloist_napi_register_and_unregister]
         SAMPLE_LOGI("NapiUnregister executed");
     } else {

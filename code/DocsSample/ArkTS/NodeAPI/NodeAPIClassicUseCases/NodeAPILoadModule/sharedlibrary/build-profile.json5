@@ -16,6 +16,13 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      "runtimeOnly": {
+        "sources": [
+          "./src/main/ets/utils/Calc.ets"
+        ]
+      }
+    },
   },
   "buildOptionSet": [
     {

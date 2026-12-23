@@ -13,25 +13,57 @@
  * limitations under the License.
  */
 
+import recorder from 'librecorder.so';
+import type { RecorderDiagnostics, RecorderTimelineEvent } from 'librecorder.so';
 import { RecordingResultInfo } from '../../controller/RecordingSessionController';
 import { LocalizedText } from '../../common/LocalizedText';
 import { RecordingMetadataReader } from '../../controller/RecordingMetadataReader';
 import { RecordingSegmentInfo } from '../../model/RecordingHistoryModel';
+import { RecordingAcceptanceController } from '../../controller/RecordingAcceptanceController';
+
+const CAMERA_RELEASE_REFRESH_MS: number = 1000;
+const SEGMENTS_PER_PAGE: number = 20;
 
 @Entry
 @Component
 struct RecordingResult {
   @State private result: RecordingResultInfo | undefined = undefined;
   @State private fileMetadata: string = '';
+  @State private segmentPage: number = 0;
+  @State private cameraReleaseState: 'waiting' | 'released' | 'failed' = 'released';
+  @State private accepting: boolean = false;
+  @State private acceptance: string[] = [];
+  private cancelAcceptance: boolean = false;
   private alive: boolean = true;
+  private releaseTimer: number = -1;
 
-  aboutToAppear(): void { void this.load(); }
-  aboutToDisappear(): void { this.alive = false; }
+  aboutToAppear(): void {
+    this.alive = true;
+    void this.load();
+  }
+
+  aboutToDisappear(): void {
+    this.alive = false;
+    this.cancelAcceptance = true;
+    this.stopCameraReleaseRefresh();
+  }
 
   private async load(): Promise<void> {
     const params = this.getUIContext().getRouter().getParams() as RecordingResultInfo;
     const context = this.getUIContext().getHostContext();
+    this.segmentPage = 0;
     this.result = params;
+    this.cameraReleaseState = params.cameraCleanupPending === true ? 'failed' : 'released';
+    if (params.cameraReleaseSessionId !== undefined) {
+      this.cameraReleaseState = 'waiting';
+      const sessionId: string = params.cameraReleaseSessionId;
+      this.releaseTimer = setInterval((): void => this.refreshCameraRelease(sessionId), CAMERA_RELEASE_REFRESH_MS);
+      this.refreshCameraRelease(sessionId);
+    }
+    if (params.validation !== undefined) {
+      this.fileMetadata = RecordingMetadataReader.describe(params.validation);
+      return;
+    }
     if (context === undefined) { return; }
     const metadata: string[] = await Promise.all([
       RecordingMetadataReader.read(params.primaryUri, LocalizedText.get($r('app.string.recorder_primary'))),
@@ -42,10 +74,103 @@ struct RecordingResult {
     }
   }
 
+  private stopCameraReleaseRefresh(): void {
+    if (this.releaseTimer >= 0) {
+      clearInterval(this.releaseTimer);
+      this.releaseTimer = -1;
+    }
+  }
+
+  private refreshCameraRelease(sessionId: string): void {
+    const diagnostics: RecorderDiagnostics = recorder.getDiagnostics();
+    if (diagnostics.sessionId !== sessionId ||
+      diagnostics.timeline.some((event: RecorderTimelineEvent): boolean => event.stage === 'camera.released')) {
+      this.cameraReleaseState = 'released';
+    } else if (diagnostics.timeline.some((event: RecorderTimelineEvent): boolean =>
+      event.stage === 'camera.release_unconfirmed')) {
+      this.cameraReleaseState = 'failed';
+    }
+    if (this.cameraReleaseState !== 'waiting') { this.stopCameraReleaseRefresh(); }
+  }
+
+  private async acceptFiles(): Promise<void> {
+    const context = this.getUIContext().getHostContext();
+    const result: RecordingResultInfo | undefined = this.result;
+    if (context === undefined || result === undefined || this.accepting || result.cleanupPending === true ||
+      this.cameraReleaseState !== 'released') {
+      return;
+    }
+    this.accepting = true;
+    this.cancelAcceptance = false;
+    this.acceptance = [];
+    try {
+      await RecordingAcceptanceController.run(context, result, (): boolean => this.cancelAcceptance,
+        (text: string): void => { this.acceptance.push(text); });
+    } finally {
+      this.accepting = false;
+    }
+  }
+
   private play(uri: string): void {
-    if (uri.length === 0) { return; }
+    if (uri.length === 0 || this.cameraReleaseState !== 'released') { return; }
     AppStorage.setOrCreate('recordingResultPlayback', uri);
     this.getUIContext().getRouter().back({ url: 'pages/Index' });
+  }
+
+  private segmentPageCount(): number {
+    return Math.ceil((this.result?.segments?.length ?? 0) / SEGMENTS_PER_PAGE);
+  }
+
+  @Builder
+  private segmentList(): void {
+    Text($r('app.string.rec_segments_group')).fontSize(16)
+    if (this.segmentPageCount() > 1) {
+      Row({ space: 8 }) {
+        Button($r('app.string.rec_segments_previous_page')).fontSize(12)
+          .enabled(this.segmentPage > 0)
+          .onClick((): void => { this.segmentPage--; })
+        Text(LocalizedText.format($r('app.string.rec_segments_page_number'),
+          (this.segmentPage + 1).toString(), this.segmentPageCount().toString())).fontSize(12)
+        Button($r('app.string.rec_segments_next_page')).fontSize(12)
+          .enabled(this.segmentPage + 1 < this.segmentPageCount())
+          .onClick((): void => { this.segmentPage++; })
+      }
+      .width('100%')
+      .justifyContent(FlexAlign.SpaceBetween)
+    }
+    ForEach(this.result?.segments?.slice(this.segmentPage * SEGMENTS_PER_PAGE,
+      (this.segmentPage + 1) * SEGMENTS_PER_PAGE) ?? [],
+      (segment: RecordingSegmentInfo, index: number): void => {
+        this.segmentRow(segment, this.segmentPage * SEGMENTS_PER_PAGE + index + 1)
+      }, (segment: RecordingSegmentInfo): string => segment.sessionId)
+  }
+
+  @Builder
+  private segmentRow(segment: RecordingSegmentInfo, numberInGroup: number): void {
+    Column({ space: 4 }) {
+      Text(LocalizedText.get($r('app.string.rec_segments_number')) + ' ' + numberInGroup +
+        ' · ' + segment.durationSeconds.toFixed(1) + ' s').fontSize(13)
+      Text(segment.title).fontSize(12).width('100%')
+      Text(segment.complete ? $r('app.string.rec_result_complete') :
+        $r('app.string.rec_result_partial')).fontSize(12)
+      if (segment.validation !== undefined) {
+        Text(RecordingMetadataReader.describe(segment.validation)).fontSize(12).width('100%')
+      }
+      Row({ space: 8 }) {
+        Button($r('app.string.rec_result_primary')).fontSize(12)
+          .enabled(segment.uri.length > 0 && this.cameraReleaseState === 'released')
+          .onClick((): void => this.play(segment.uri))
+        if (segment.secondaryUri.length > 0) {
+          Button($r('app.string.rec_result_secondary')).fontSize(12)
+            .enabled(this.cameraReleaseState === 'released')
+            .onClick((): void => this.play(segment.secondaryUri))
+        }
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(8)
+    .backgroundColor(Color.White)
   }
 
   build() {
@@ -59,34 +184,51 @@ struct RecordingResult {
               .fontSize(12).width('100%')
             Text(this.result.complete === false ? $r('app.string.rec_result_partial') :
               $r('app.string.rec_result_complete')).width('100%')
+            if (this.result.historySaved === false) {
+              Text($r('app.string.recorder_history_unsaved')).fontSize(13).fontColor('#B54708').width('100%')
+            }
+            if (this.result.cleanupPending === true) {
+              Text($r('app.string.recorder_close_unconfirmed')).fontSize(13).fontColor('#B42318').width('100%')
+            }
+            if (this.cameraReleaseState === 'waiting') {
+              Text($r('app.string.recorder_waiting_camera_release')).fontSize(13).fontColor('#B54708').width('100%')
+            } else if (this.cameraReleaseState === 'failed') {
+              Text($r('app.string.recorder_camera_release_unconfirmed'))
+                .fontSize(13)
+                .fontColor('#B42318')
+                .width('100%')
+            }
             Text(this.fileMetadata || LocalizedText.get($r('app.string.rec_result_metadata_unavailable')))
               .fontSize(13).width('100%')
             Text($r('app.string.rec_result_metadata_note')).fontSize(12).fontColor('#667085').width('100%')
-            if ((this.result.segments?.length ?? 0) > 1) {
-              Text($r('app.string.rec_segments_group')).fontSize(16)
-              ForEach(this.result.segments ?? [], (segment: RecordingSegmentInfo, index: number) => {
-                Column({ space: 4 }) {
-                  Text(LocalizedText.get($r('app.string.rec_segments_number')) + ' ' + (index + 1) +
-                    ' · ' + segment.durationSeconds.toFixed(1) + ' s').fontSize(13)
-                  Text(segment.title).fontSize(12).width('100%')
-                  Text(segment.complete ? $r('app.string.rec_result_complete') :
-                    $r('app.string.rec_result_partial')).fontSize(12)
-                  Row({ space: 8 }) {
-                    Button($r('app.string.rec_result_primary')).fontSize(12).enabled(segment.uri.length > 0)
-                      .onClick((): void => this.play(segment.uri))
-                    if (segment.secondaryUri.length > 0) {
-                      Button($r('app.string.rec_result_secondary')).fontSize(12)
-                        .onClick((): void => this.play(segment.secondaryUri))
-                    }
+            if (this.result.primaryUri.length > 0 || this.result.secondaryUri.length > 0 ||
+              (this.result.segments?.length ?? 0) > 0) {
+              Button(this.accepting ? $r('app.string.recording_acceptance_cancel') :
+                $r('app.string.recording_acceptance_run'))
+                .enabled(this.result.cleanupPending !== true && this.cameraReleaseState === 'released')
+                .onClick((): void => {
+                  if (this.accepting) {
+                    this.cancelAcceptance = true;
+                  } else {
+                    void this.acceptFiles();
                   }
-                }.width('100%').alignItems(HorizontalAlign.Start).padding(8).backgroundColor(Color.White)
-              }, (segment: RecordingSegmentInfo): string => segment.sessionId)
+                })
+              if (this.acceptance.length > 0) {
+                Text(this.acceptance.join('\n'))
+                  .fontSize(12)
+                  .width('100%')
+              }
+            }
+            if ((this.result.segments?.length ?? 0) > 1) {
+              this.segmentList()
             }
             Flex({ wrap: FlexWrap.Wrap }) {
               Button($r('app.string.rec_result_primary')).margin(4).fontSize(13)
-                .enabled(this.result.primaryUri.length > 0).onClick((): void => this.play(this.result?.primaryUri ?? ''))
+                .enabled(this.result.primaryUri.length > 0 && this.cameraReleaseState === 'released')
+                .onClick((): void => this.play(this.result?.primaryUri ?? ''))
               if (this.result.secondaryUri.length > 0) {
                 Button($r('app.string.rec_result_secondary')).margin(4).fontSize(13)
+                  .enabled(this.cameraReleaseState === 'released')
                   .onClick((): void => this.play(this.result?.secondaryUri ?? ''))
               }
             }.width('100%')

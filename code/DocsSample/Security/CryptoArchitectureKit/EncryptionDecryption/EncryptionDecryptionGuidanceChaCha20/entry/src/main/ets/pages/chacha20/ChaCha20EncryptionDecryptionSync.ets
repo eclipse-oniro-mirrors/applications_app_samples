@@ -17,6 +17,7 @@
 
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { buffer } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 function generateRandom(len: number) {
   let rand = cryptoFramework.createRandom();
@@ -39,16 +40,26 @@ let ivSpec = genIvParamsSpec();
 function encryptMessage(symKey: cryptoFramework.SymKey, plainText: cryptoFramework.DataBlob) {
   let cipher = cryptoFramework.createCipher('ChaCha20');
   cipher.initSync(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, ivSpec);
-  let encryptData = cipher.doFinalSync(plainText);
-  return encryptData;
+  let encryptUpdate = cipher.updateSync(plainText);
+  // ChaCha20加密时已通过update传入数据，此处doFinal传入null。
+  let encryptData = cipher.doFinalSync(null);
+  if (encryptData === null) {
+    console.info('ChaCha20 encrypt result: success, encryptData is null.');
+  }
+  return encryptUpdate;
 }
 
 // 解密消息。
 function decryptMessage(symKey: cryptoFramework.SymKey, cipherText: cryptoFramework.DataBlob) {
   let decoder = cryptoFramework.createCipher('ChaCha20');
   decoder.initSync(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, ivSpec);
-  let decryptData = decoder.doFinalSync(cipherText);
-  return decryptData;
+  let decryptUpdate = decoder.updateSync(cipherText);
+  // ChaCha20解密时已通过update传入数据，此处doFinal传入null。
+  let decryptData = decoder.doFinalSync(null);
+  if (decryptData === null) {
+    console.info('ChaCha20 decrypt result: success, decryptData is null.');
+  }
+  return decryptUpdate;
 }
 
 function genSymKeyByData(symKeyData: Uint8Array) {
@@ -73,9 +84,16 @@ function main() {
       console.info('decrypt plainText: ' + buffer.from(decryptText.data).toString('utf-8'));
     } else {
       console.error('decrypt failed.');
+      // [StartExclude encrypt_decrypt_chacha20_sync]
+      throw new Error('decrypt failed.');
+      // [EndExclude encrypt_decrypt_chacha20_sync]
     }
   } catch (error) {
-    console.error(`decrypt failed: errCode: ${error.code}, message: ${error.message}`);
+    let e: BusinessError = error as BusinessError;
+    console.error(`decrypt failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude encrypt_decrypt_chacha20_sync]
+    throw new Error(`decrypt failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude encrypt_decrypt_chacha20_sync]
   }
 }
 

@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doTestX963Kdf(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestX963Kdf(), &ret);
+    napi_create_int32(env, DoTestX963Kdf(), &ret);
     return ret;
 }
 

@@ -26,9 +26,12 @@ export interface RecorderVideoOptions {
   hdrVivid: boolean;
   synchronous: boolean;
   bufferInput: boolean;
+  grayscale?: boolean;
+  watermark?: boolean;
 }
 
 export interface RecorderAudioOptions {
+  enabled?: boolean;
   sampleRate: number;
   channelCount: number;
   bitrate: number;
@@ -83,6 +86,16 @@ export const setPaused: (sessionId: string, paused: boolean) => Promise<Response
 export const stopBeginNative: () => Promise<Response>;
 
 export const stopEndNative: () => Promise<Response>;
+export const bindCameraInput: (sessionId: string) => boolean;
+
+/** Buffer输入录制中抓拍：返回由NV12转换的不透明RGBA像素，宽度与高度取自当前录制配置。 */
+export interface RecorderFrameCapture {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+export const captureFrame: () => Promise<RecorderFrameCapture>;
 
 export interface RecorderStageTiming {
   count: number;
@@ -137,6 +150,7 @@ export interface RecorderFailure {
 }
 
 export interface RecorderDiagnostics {
+  cleanupProgress?: { stage: string; elapsedMs: number; totalMs: number; revision: number; active: boolean; };
   audio: RecorderAudioStats;
   timeline: RecorderTimelineEvent[];
   endReason: string;
@@ -153,6 +167,11 @@ export interface RecorderDiagnostics {
 export interface RecorderAudioStats {
   capturedFrames: number;
   pendingPcmMs: number;
+  peakPendingPcmBytes: number;
+  captureCapacityBytes: number;
+  captureOverflows: number;
+  capturePeak: number;
+  captureCallback: RecorderStageTiming;
   outputFrames: number;
   outputBytes: number;
   recentBitrate: number;

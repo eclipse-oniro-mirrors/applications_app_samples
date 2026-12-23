@@ -20,10 +20,7 @@ import common from '@ohos.app.ability.common';
 import { dlpPermission } from '@kit.DataProtectionKit';
 // [End dlp_include_dlpPermission]
 
-// [Start dlp_include_identifySensitiveContent]
-import { identifySensitiveContent } from '@kit.DataProtectionKit';
-// [End dlp_include_identifySensitiveContent]
-
+import { identifySensitiveContent } from './IdentifySensitiveContent';
 
 import { fileIo } from '@kit.CoreFileKit';
 import { FileInfoType } from '../feature/FileManager';
@@ -613,8 +610,8 @@ struct FilePicker {
           hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'res.want' + JSON.stringify(res.want));
         }); // 打开DLP权限管理应用
       } catch (err) {
-        this.result = 'startDLPManagerForResult error' + err.code + err.message;
-        console.error('error', err.code, err.message); // 失败报错
+        this.result = 'startDLPManagerForResult error' + (err as BusinessError).code + (err as BusinessError).message;
+        console.error('error', (err as BusinessError).code, (err as BusinessError).message); // 失败报错
         hilog.error(HILOG_DLP_DOMAIN, HILOG_TAG,
           'error' + (err as BusinessError).code + (err as BusinessError).message);
       }
@@ -707,7 +704,7 @@ struct FilePicker {
 
   // 18. 加密文件
   // [Start dlp_generateDlpFileForEnterprise]
-  async generateDlpFileForEnterprise() {
+  async generateDlpFileForEnterpriseExample() {
     let fileName: string = 'test.txt';
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -739,6 +736,8 @@ struct FilePicker {
         let ciphertextFd =
           fileIo.openSync(fileDir + '/' + fileName + '.dlp', fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE).fd;
         await dlpPermission.generateDlpFileForEnterprise(plaintextFd, ciphertextFd, property, customProperty);
+        fileIo.closeSync(plaintextFd);
+        fileIo.closeSync(ciphertextFd);
         this.result = 'generate DLP file for enterprise successful'
         console.info('generate DLP file for enterprise successful');
         hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'generate DLP file for enterprise successful');
@@ -753,8 +752,8 @@ struct FilePicker {
 
   // 19. 加密文件
   // [Start dlp_decryptDlpFile]
-  async decryptDlpFile() {
-    let fileName = 'test.pptx.dlp';
+  async decryptDlpFileExample() {
+    let fileName = 'test.txt.dlp';
 
     try {
       if (canIUse('SystemCapability.Security.DataLossPrevention')) {
@@ -765,10 +764,12 @@ struct FilePicker {
           fileIo.openSync(fileDir + '/' + oriFileName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE).fd;
         let ciphertextFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
         await dlpPermission.decryptDlpFile(ciphertextFd, plaintextFd);
+        fileIo.closeSync(plaintextFd);
+        fileIo.closeSync(ciphertextFd);
+        this.result = 'decrypt DLP file for enterprise successful'
+        console.info('decrypt DLP file for enterprise successful');
+        hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'decrypt DLP file for enterprise successful');
       }
-      this.result = 'decrypt DLP file for enterprise successful'
-      console.info('decrypt DLP file for enterprise successful');
-      hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'decrypt DLP file for enterprise successful');
     } catch (err) {
       console.error('error message', err.message);
       this.result = 'error message' + err.message;
@@ -959,8 +960,9 @@ struct FilePicker {
       try {
         let context = this.context as common.UIAbilityContext;
         let fileDir = context.getApplicationContext().filesDir;
-        let ciphertextFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
-        this.result = await dlpPermission.queryDlpPolicy(ciphertextFd);
+        let dlpFd = fileIo.openSync(fileDir + '/' + fileName, fileIo.OpenMode.READ_ONLY).fd;
+        this.result = await dlpPermission.queryDlpPolicy(dlpFd);
+        fileIo.closeSync(dlpFd);
         console.info('res', this.result);
         hilog.info(HILOG_DLP_DOMAIN, HILOG_TAG, 'queryDlpPolicy result: ' + this.result);
       } catch (err) {

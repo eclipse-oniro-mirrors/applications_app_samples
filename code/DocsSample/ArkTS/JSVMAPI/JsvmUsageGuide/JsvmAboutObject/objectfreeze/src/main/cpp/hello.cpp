@@ -80,7 +80,7 @@ static JSVM_Value ObjectFreeze(JSVM_Env env, JSVM_CallbackInfo info)
     JSVM_Value value = nullptr;
     OH_JSVM_CreateInt32(env, FREEZE_TEST_VALUE, &value);
     OH_JSVM_SetNamedProperty(env, argv[0], "data", value);
-    // 将冻结后修改过的属性返回JavaScript侧
+    // 将冻结后的属性返回JavaScript侧
     return argv[0];
 }
 // ObjectFreeze注册回调

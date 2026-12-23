@@ -58,10 +58,10 @@ class MyNodeController extends NodeController {
     }
     if (!this.rootNode) {// rootNode 为undefined时。
       this.rootNode = new BuilderNode(uiContext, { surfaceId: this.surfaceId_, type: this.renderType_ });
-      if(this.rootNode) {
+      if (this.rootNode) {
         this.rootNode.build(wrapBuilder(imageBuilder), {  textOne: 'myImage', width: this.width_, height: this.height_  })
         return this.rootNode.getFrameNode();
-      }else{
+      } else {
         return null;
       }
     }
@@ -89,7 +89,7 @@ class MyNodeController extends NodeController {
 }
 @Component
 struct ImageComponent {
-  @Prop params: Params
+  @Prop params: Params;
   private imageOne: Resource = $rawfile('demo.PNG');
   @State src: Resource = this.imageOne
   build() {
@@ -126,7 +126,7 @@ struct Page{
               .width(this.widthMap.get(componentId))
               .height(this.heightMap.get(componentId))
           }, (embedId: string) => embedId)
-          // Web组件加载本地text.html页面。
+          // Web组件加载本地test.html页面。
           Web({src: $rawfile('test.html'), controller: this.browserTabController})
             // 配置同层渲染开关开启。
             .enableNativeEmbedMode(true)
@@ -153,7 +153,7 @@ struct Page{
                 this.widthMap.set(componentId, this.uiContext.px2vp(embed.info?.width));
                 this.heightMap.set(componentId, this.uiContext.px2vp(embed.info?.height));
                 this.positionMap.set(componentId, this.edges);
-                // 将Web传入的embed的id属性存入@State状态数组变量中，用于动态创建nodeContainer节点容器,需要将push动作放在set之后。
+                // 将Web传入的embed的id属性存入@State状态数组变量中，用于动态创建nodeContainer节点容器，需要将push动作放在set之后。
                 this.componentIdArr.push(componentId)
               } else if (embed.status == NativeEmbedStatus.UPDATE) {
                 let nodeController = this.nodeControllerMap.get(componentId);

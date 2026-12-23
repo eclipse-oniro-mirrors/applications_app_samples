@@ -15,7 +15,7 @@
 
 {
   "app": {
-    "bundleName": "com.example.PrintExtensionAbilityGuide",
+    "bundleName": "com.example.printextensionabilityguide",
     "vendor": "example",
     "versionCode": 1000000,
     "versionName": "1.0.0",

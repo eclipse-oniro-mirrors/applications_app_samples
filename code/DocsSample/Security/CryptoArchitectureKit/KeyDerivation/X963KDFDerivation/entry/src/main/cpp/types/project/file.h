@@ -18,6 +18,6 @@
 #include "CryptoArchitectureKit/crypto_common.h"
 #include "CryptoArchitectureKit/crypto_sym_cipher.h"
 
-OH_Crypto_ErrCode doTestX963Kdf();
+OH_Crypto_ErrCode DoTestX963Kdf();
 
 #endif // FILE_H

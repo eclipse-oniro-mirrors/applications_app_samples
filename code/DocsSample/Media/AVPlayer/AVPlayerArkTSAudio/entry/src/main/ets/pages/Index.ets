@@ -113,7 +113,7 @@ struct Index {
       await this.msleepAsync(1500);
     }
     // [EndExclude createAVPlayer]
-    // 创建avPlayer实例对象
+    // 创建avPlayer实例对象。
     this.avPlayer = await media.createAVPlayer();
     // [End createAVPlayer]
 
@@ -138,12 +138,13 @@ struct Index {
     let fdPath = 'fd://'; // 此处仅为示意，请替换为真实资源文件URL。
     let path : string = `${this.context?.filesDir}/${this.fileName}`; // 此处仅为示意，请替换为真实的应用沙箱文件路径。
     let file = await fs.open(path);
-    try {
-      fdPath = fdPath + file.fd;
-      this.avPlayer = await media.createAVPlayer();
-      this.avPlayer.url = fdPath;
-    } finally {
-      fs.closeSync(file);
+    if (this.avPlayer) {
+      try {
+        fdPath = fdPath + file.fd;
+        this.avPlayer.url = fdPath;
+      } finally {
+        fs.closeSync(file);
+      }
     }
     // [End setFdPath]
   }
@@ -249,7 +250,6 @@ struct Index {
 
   changeUrl() {
     // [Start changeUrl]
-    // 更换url。
     let url = '';
     if (this.avPlayer == null) {
       return;
@@ -301,7 +301,7 @@ struct Index {
       console.info(`${this.tag}: setAVPlayerCallback AVPlayer volumeChange, vol is ${vol}`);
     });
     this.avPlayer.on('bufferingUpdate', (infoType: media.BufferingInfoType, value: number) => {
-      console.info(`${this.tag}: setAVPlayerCallback AVPlayer bufferingUpdate, vol is ${infoType}, value is ${value}`);
+      console.info(`${this.tag}: setAVPlayerCallback AVPlayer bufferingUpdate, infoType is ${infoType}, value is ${value}`);
     });
     this.avPlayer.on('audioInterrupt', (info: audio.InterruptEvent) => {
       console.info(`${this.tag}: setAVPlayerCallback AVPlayer audioInterrupt, info is ${info}`);
@@ -325,7 +325,7 @@ struct Index {
         case 'idle': // 成功调用reset接口后触发该状态机上报。
           console.info(`${this.tag}: setAVPlayerCallback AVPlayer state idle called.`);
           break;
-        case 'initialized': // avplayer 设置播放源后触发该状态上报。
+        case 'initialized': // avplayer设置播放源后触发该状态上报。
           console.info(`${this.tag}: setAVPlayerCallback AVPlayer state initialized called.`);
           if (this.surfaceId) {
             this.avPlayer.surfaceId = this.surfaceId; // 设置显示画面，当播放的资源为纯音频时无需设置。
@@ -336,7 +336,7 @@ struct Index {
         case 'prepared': // prepare调用成功后上报该状态机。
           console.info(`${this.tag}: setAVPlayerCallback AVPlayer state prepared called.`);
           this.avPlayer.on('bufferingUpdate', (infoType: media.BufferingInfoType, value: number) => {
-            console.info(`${this.tag}: bufferingUpdate called, infoType value: ${infoType}, value:${value}}`);
+            console.info(`${this.tag}: bufferingUpdate called, infoType value: ${infoType}, value:${value}`);
           })
           this.durationTime = this.avPlayer.duration;
           this.currentTime = this.avPlayer.currentTime;

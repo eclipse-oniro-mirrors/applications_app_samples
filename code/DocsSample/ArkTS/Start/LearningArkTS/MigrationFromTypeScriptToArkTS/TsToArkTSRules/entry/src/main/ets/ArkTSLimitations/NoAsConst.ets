@@ -28,3 +28,5 @@ let z: Label = {
   text: 'hello'
 }
 // [End no_asConst]
+
+export {};

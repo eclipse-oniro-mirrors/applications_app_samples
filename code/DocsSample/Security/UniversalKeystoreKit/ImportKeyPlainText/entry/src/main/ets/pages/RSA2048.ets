@@ -14,7 +14,7 @@
  */
 
 // [Start import_keys_in_plaintext_RSA2048]
-/* 以下以导入RSA2048密钥的Callback操作使用为例。 */
+/* 以下以导入RSA2048密钥的Promise操作使用为例。 */
 import { huks } from '@kit.UniversalKeystoreKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 

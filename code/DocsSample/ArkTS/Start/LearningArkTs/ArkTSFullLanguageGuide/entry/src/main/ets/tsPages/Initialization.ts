@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -29,7 +30,7 @@ class Car extends Vehicle {
   public model: string;
 
   constructor(brand: string, model: string) {
-    super(brand);  // 必须先调用super()
+    super(brand); // 必须先调用super()
     this.model = model;
     console.info(`Car constructor`);
   }
@@ -51,11 +52,11 @@ class InvalidChild extends Vehicle {
   public model: string;
 
   constructor(brand: string, model: string) {
-    this.model = model;  // 编译错误：super() 未调用
+    this.model = model; // 编译错误：super() 未调用
 
-    super(brand);  // 必须在访问this之前
+    super(brand); // 必须在访问this之前
 
-    this.model = model;  // 正确
+    this.model = model; // 正确
   }
 }
 // [End ts_super_call_rules]
@@ -76,7 +77,7 @@ class RequiredChild extends RequiredParent {
   public age: number;
 
   constructor(name: string, age: number) {
-    super(name);  // 必须
+    super(name); // 必须
     this.age = age;
   }
 }
@@ -91,7 +92,7 @@ class ImplicitChild extends ImplicitParent {
   public extra: number = 20;
 
   constructor() {
-    super();  // 自动调用（可省略）
+    super(); // 自动调用（可省略）
   }
 }
 
@@ -104,12 +105,12 @@ class TimingChild extends TimingParent {
   public value: number;
 
   constructor() {
-    console.info(`${this.value}`);  // 编译错误
+    console.info(`${this.value}`); // 编译错误
 
-    super();  // 必须先调用
+    super(); // 必须先调用
 
-    this.value = 10;  // 正确
-    console.info(`${this.value}`);  // 正确
+    this.value = 10; // 正确
+    console.info(`${this.value}`); // 正确
   }
 }
 // [End ts_super_call_scenarios]
@@ -126,20 +127,20 @@ class ReadOnlyProperties {
   public readonly optionalConstant?: number;
 
   constructor(value: number) {
-    this.constant2 = value;  // 构造函数中可赋值
+    this.constant2 = value; // 构造函数中可赋值
     this.optionalConstant = value * 2;
   }
 
   // 方法中不能修改readonly属性
   modifyConstant(): void {
-    this.constant2 = 200;  // 编译错误
+    this.constant2 = 200; // 编译错误
   }
 }
 
 let readOnly: ReadOnlyProperties = new ReadOnlyProperties(50);
-console.info(`${readOnly.constant1}`);         // 100
-console.info(`${readOnly.constant2}`);         // 50
-console.info(`${readOnly.optionalConstant}`);  // 100
+console.info(`${readOnly.constant1}`); // 100
+console.info(`${readOnly.constant2}`); // 50
+console.info(`${readOnly.optionalConstant}`); // 100
 // [End ts_readonly_initialization_rules]
 
 // [Start ts_immutable_config_readonly]
@@ -157,7 +158,7 @@ class ImmutableConfig {
 
   // readonly属性不可修改
   updateUrl(url: string): void {
-    this.apiUrl = url;  // 编译错误
+    this.apiUrl = url; // 编译错误
   }
 
   // 创建新实例而非修改
@@ -171,8 +172,8 @@ class ImmutableConfig {
 // [Start ts_required_properties_initialization]
 class StrictInitialization {
   // 必需属性：必须初始化
-  public name: string;  // 编译错误：未初始化
-  public age: number;   // 编译错误：未初始化
+  public name: string; // 编译错误：未初始化
+  public age: number; // 编译错误：未初始化
   
   constructor() {
     // 未初始化name和age

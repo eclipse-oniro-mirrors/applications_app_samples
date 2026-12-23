@@ -35,6 +35,7 @@ export struct PlayerViewport {
   @Prop diagnosticsVisible: boolean = false;
   @Prop audioOnlyText: string = '';
   @Prop subtitleText: string = '';
+  @Prop controlsVisible: boolean = false;
   textForResource: (resource: Resource) => string = (_resource: Resource): string => '';
   onAreaChanged: (_oldArea: Area, newArea: Area) => void = (_oldArea: Area, _newArea: Area): void => {};
 
@@ -58,7 +59,8 @@ export struct PlayerViewport {
         subtitleFontSize: this.subtitleStyle.fontSize(),
         subtitleFontColor: this.subtitleStyle.fontColor(),
         subtitleBackgroundColor: this.subtitleStyle.backgroundColor(),
-        subtitleAtBottom: this.subtitleStyle.positionIndex === 0
+        subtitleAtBottom: this.subtitleStyle.positionIndex === 0,
+        subtitleControlsVisible: this.controlsVisible
       })
       if (this.failureText.length > 0) {
         Text(this.failureText).fontSize(12).fontColor('#FDA29B')

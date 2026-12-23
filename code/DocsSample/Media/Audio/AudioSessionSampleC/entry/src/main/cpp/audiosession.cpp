@@ -269,6 +269,37 @@ napi_value SetAudioSessionBehavior(napi_env env, napi_callback_info info)
     return retVal;
 }
 
+napi_value SetSystemFade(napi_env env, napi_callback_info info)
+{
+    // 创建音频会话管理器。
+    OH_AudioCommon_Result resultManager = OH_AudioManager_GetAudioSessionManager(&audioSessionManager);
+    
+    OH_AudioCommon_Result result = OH_AudioSessionManager_RegisterStateChangeCallback(audioSessionManager,
+        AudioSessionStateChangedCallback);
+    if (resultManager == 0) {
+        OH_LOG_Print(LOG_APP, LOG_INFO, g_audioSessionVariable->globalResmgr, SESSION_TAG,
+                     " OH_AudioManager_GetAudioSessionManager success! ");
+    }
+    // [Start cset_system_fade]
+    // 会话级设置：必须在激活AudioSession之前调用。
+    // 禁用本应用作为被打断方恢复播放时的淡入效果。
+    OH_AudioSessionManager_SetSystemFadeInEnabled(audioSessionManager, false);
+    // 禁用本应用作为打断方时被打断方的淡出效果。
+    OH_AudioSessionManager_SetSystemFadeOutEnabled(audioSessionManager, false);
+
+    // CONCURRENCY_PAUSE_OTHERS 是示例，实际使用时请根据情况修改。
+    OH_AudioSession_Strategy strategy = {CONCURRENCY_PAUSE_OTHERS};
+    // 设置音频并发模式并激活音频会话。
+    OH_AudioSessionManager_ActivateAudioSession(audioSessionManager, &strategy);
+    // [End cset_system_fade]
+    
+    OH_AudioCommon_Result resultRegister = OH_AudioSessionManager_RegisterSessionDeactivatedCallback(
+        audioSessionManager, MyAudioSessionDeactivatedCallback);
+    napi_value retVal;
+    napi_create_int32(env, 0, &retVal);
+    return retVal;
+}
+
 napi_value SetAudioSessionCapturerMuteHint(napi_env env, napi_callback_info info)
 {
     std::stringstream ss;
@@ -366,6 +397,7 @@ static napi_value Init(napi_env env, napi_value exports)
         {"AudioSessionActive", nullptr, AudioSessionActive, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"AudioSessionDeactive", nullptr, AudioSessionDeactive, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"SetAudioSessionBehavior", nullptr, SetAudioSessionBehavior, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"SetSystemFade", nullptr, SetSystemFade, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"SetAudioSessionCapturerMuteHint", nullptr, SetAudioSessionCapturerMuteHint, nullptr, nullptr, nullptr,
          napi_default, nullptr},
         {"printAudioSessionInfo", nullptr, printAudioSessionInfo, nullptr, nullptr, nullptr, napi_default, nullptr},

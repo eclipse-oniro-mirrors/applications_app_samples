@@ -16,6 +16,7 @@
 import { common, Want, StartOptions, AbilityConstant } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { window } from '@kit.ArkUI';
 
 const TAG: string = '[StartAbility]';
 const DOMAIN_NUMBER: number = 0xFF00;
@@ -35,15 +36,16 @@ struct SetSplitRatioAbility {
             let want: Want = {
               deviceId: '', // deviceId为空表示本设备
               bundleName: 'com.example.startoptions',
-              abilityName: 'EntryAbility',
+              abilityName: 'SecondAbility',
               parameters: {
                 // 自定义信息
-                info: '从EntryAbility启动'
+                info: '从SetSplitRatioAbility启动SecondAbility'
               }
             };
 
             let options: StartOptions = {
               windowMode: AbilityConstant.WindowMode.WINDOW_MODE_SPLIT_SECONDARY, // 以分屏模式拉起
+              splitRatio: window.SplitRatioPreference.SECONDARY_DOMINANT // 次分屏分配较大比例，主分屏分配较小比例
             };
 
             context.startAbility(want, options).then(() => {

@@ -13,9 +13,20 @@
 * limitations under the License.
 */
 
-import { AbilityStage, Want } from '@kit.AbilityKit';
+import { AbilityStage, appRecovery, Want } from '@kit.AbilityKit';
 
 export default class MyAbilityStage extends AbilityStage {
+  // [Start recoverable_storage_enable_app_recovery]
+  onCreate(): void {
+    // 必须在AbilityStage.onCreate调用，写在UIAbility.onCreate会因晚于配置固化而无效
+    appRecovery.enableAppRecovery(
+      appRecovery.RestartFlag.ALWAYS_RESTART,
+      appRecovery.SaveOccasionFlag.SAVE_WHEN_ERROR | appRecovery.SaveOccasionFlag.SAVE_WHEN_BACKGROUND,
+      appRecovery.SaveModeFlag.SAVE_WITH_FILE
+    );
+  }
+  // [End recoverable_storage_enable_app_recovery]
+
   onAcceptWant(want: Want): string {
     // 在被调用方的AbilityStage中，针对启动模式为specified的UIAbility返回一个UIAbility实例对应的一个Key值
     if (want.abilityName === 'PdfEntryAbility') {

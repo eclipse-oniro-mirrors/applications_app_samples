@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
@@ -20,18 +21,18 @@ export {};
 let strictA: number = 5;
 let strictB: string = '5';
 
-console.info(`${strictA === 5}`);    // true
-console.info(`${strictA === strictB}`);    // 编译错误：number和string类型不同
-console.info(`${strictA === '5'}`);  // 编译错误：number和string类型不同
+console.info(`${strictA === 5}`); // true
+console.info(`${strictA === strictB}`); // 编译错误：number和string类型不同
+console.info(`${strictA === '5'}`); // 编译错误：number和string类型不同
 
 // 非严格相等 (==) 会进行类型转换后比较，不建议使用
-console.info(`${strictA == strictB}`);  // true（隐式转换，不建议）
+console.info(`${strictA == strictB}`); // true（隐式转换，不建议）
 
 // 严格不等 (!==)
-console.info(`${strictA !== strictB}`);    // 编译错误：number和string类型不同
+console.info(`${strictA !== strictB}`); // 编译错误：number和string类型不同
 
 // 反例：非严格不等 (!=)
-console.info(`${strictA != strictB}`);  // TypeScript对照写法
+console.info(`${strictA != strictB}`); // TypeScript对照写法
 
 // 推荐实践：始终使用严格相等
 function compareValues(x: number | string, y: number | string): boolean {
@@ -51,8 +52,8 @@ let result: string = score >= 60 ? 'pass' : 'fail';
 
 // 返回值类型必须一致
 let value: number = 10;
-let output: string = value > 5 ? 'greater' : 'less';  // 正确
-let wrong: string = value > 5 ? 10 : 'less';  // 编译错误
+let output: string = value > 5 ? 'greater' : 'less'; // 正确
+let wrong: string = value > 5 ? 10 : 'less'; // 编译错误
 
 // 函数调用
 function getName(): string {
@@ -67,23 +68,6 @@ let user: string | null = null;
 let displayName: string = user !== null ? user : getDefaultName();
 // [End ts_ternary_operator_basics]
 
-// [Start ts_operator_overloading_not_supported]
-// 不支持运算符重载
-class Vector {
-  public x: number = 0;
-  public y: number = 0;
-
-  constructor(x: number = 0, y: number = 0) {
-    this.x = x;
-    this.y = y;
-  }
-
-  // 不支持operator+（编译错误：TS不支持运算符重载）
-  operator+(other: Vector): Vector {
-    return new Vector(this.x + other.x, this.y + other.y);
-  }
-}
-// [End ts_operator_overloading_not_supported]
 
 // [Start ts_destructuring_not_supported]
 interface Point {
@@ -121,17 +105,17 @@ if (equalityValue !== null) { }
 
 // [Start ts_type_safe_operations]
 let num: number = 5;
-num = 'text';  // 编译错误
+num = 'text'; // 编译错误
 
 // 运算符操作数类型必须兼容
 let typeSafeA: number = 5;
 let typeSafeB: string = '5';
-let typeSafeResult: boolean = typeSafeA > typeSafeB;  // 编译错误
+let typeSafeResult: boolean = typeSafeA > typeSafeB; // 编译错误
 // [End ts_type_safe_operations]
 
 // [Start ts_comparison_operators]
 // 比较运算符返回布尔值
-let cmpResult: boolean = 5 > 3;  // true
+let cmpResult: boolean = 5 > 3; // true
 
 // 可用于条件表达式
 let cmpA: number = 10;
@@ -149,7 +133,7 @@ if (1 < cmpX && cmpX < 10) {
 // 比较不同类型
 let cmpNum: number = 5;
 let str: string = '5';
-cmpNum > str;  // 编译错误，类型不匹配
+cmpNum > str; // 编译错误，类型不匹配
 // [End ts_comparison_operators]
 
 // [Start ts_as_const]
@@ -174,7 +158,7 @@ let tsReadonlyConfig: TsReadonlyConfig = {
   method: 'GET'
 };
 
-tsReadonlyConfig.method = 'POST';  // 编译错误：Cannot assign to 'method' because it is a read-only property
+tsReadonlyConfig.method = 'POST'; // 编译错误：Cannot assign to 'method' because it is a read-only property
 // [End ts_as_const_readonly_error]
 
 // [Start ts_satisfies]

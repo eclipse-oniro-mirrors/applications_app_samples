@@ -23,3 +23,5 @@ function fn(ctor: SomeConstructor) {
   return new ctor('hello');
 }
 // [End no_ctorSignatures_ts]
+
+export {};

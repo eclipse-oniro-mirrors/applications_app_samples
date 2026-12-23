@@ -23,7 +23,9 @@
 // [Start define_const]
 #define AUTO 0
 #define SDR 1
+// [Start define_max_size]
 const int MAX_SIZE = 1024;
+// [End define_max_size]
 const int MAX_FORMAT_LENGTH = 20;
 // [End define_const]
 #include <imageKits.h>
@@ -162,11 +164,11 @@ napi_value CreatePictureByImageSource(napi_env env, napi_callback_info info)
     }
     
     if (g_thisPicture->errorCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "ImageSourceNative_CreatePicture failed, errCode: %{public}d.",
+        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceNative_CreatePicture failed, errCode: %{public}d.",
                      g_thisPicture->errorCode);
         return GetJsResult(env, g_thisPicture->errorCode);
     } else {
-        OH_LOG_DEBUG(LOG_APP, "ImageSourceNative_CreatePicture success !");
+        OH_LOG_DEBUG(LOG_APP, "OH_ImageSourceNative_CreatePicture success !");
     }
     
     return GetJsResult(env, g_thisPicture->errorCode);
@@ -285,7 +287,7 @@ napi_value PackToFileFromPicture(napi_env env, napi_callback_info info)
     SetPackOptions(g_thisPicture->packerOptions, format, quality, needsPackProperties, desiredDynamicRange);
     // 确保picture对象已被创建。
     g_thisPicture->errorCode = OH_ImagePackerNative_PackToFileFromPicture(
-        g_thisPicture->imagePacker, g_thisPicture->packerOptions, g_thisPicture->picture, fd);
+        g_thisPicture->imagePacker, g_thisPicture->packerOptions, g_thisPicture->picture, static_cast<int32_t>(fd));
     
     // 释放imagePacker和packerOptions。
     OH_PackingOptions_Release(g_thisPicture->packerOptions);

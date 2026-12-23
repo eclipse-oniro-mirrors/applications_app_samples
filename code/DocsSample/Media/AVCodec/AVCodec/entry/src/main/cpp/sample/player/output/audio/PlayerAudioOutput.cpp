@@ -68,15 +68,18 @@ void Player::AudioDecInputSyncThread()
         WaitIfPaused(true);
         CHECK_AND_BREAK_LOG(isStarted_ && audioWorkerRunning_, "Decoder input thread out");
         CodecBufferInfo bufferInfo;
-        auto buffer = audioDecoder_->GetInputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
-        CHECK_AND_CONTINUE_LOG(buffer != nullptr, "Get input buffer timeout, retry");
+        const int32_t inputRet = audioDecoder_->GetInputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
         CHECK_AND_BREAK_LOG(isStarted_ && audioWorkerRunning_, "Work done, thread out");
-        bufferInfo.buffer = buffer;
-        // [StartExclude Player::AudioDecInputSyncThread]
-        AVCODEC_SAMPLE_LOGW("bufferInfo.attr.size:%{public}d", bufferInfo.attr.size);
-        // [EndExclude Player::AudioDecInputSyncThread]
+        if (inputRet == AVCODEC_SAMPLE_ERR_AGAIN) {
+            continue;
+        }
+        if (inputRet != AVCODEC_SAMPLE_ERR_OK) {
+            playbackFailed_ = true;
+            isStarted_ = false;
+            break;
+        }
         audioDecContext_->inputFrameCount++;
-        int32_t ret = demuxer_->ReadSample(demuxer_->GetAudioTrackId(), buffer, bufferInfo.attr);
+        int32_t ret = demuxer_->ReadSample(demuxer_->GetAudioTrackId(), bufferInfo.buffer, bufferInfo.attr);
         if (ret != AVCODEC_SAMPLE_ERR_OK) {
             AVCODEC_SAMPLE_LOGE("Read audio sample failed");
             playbackFailed_ = true;
@@ -108,31 +111,22 @@ void Player::AudioDecInputSyncThread()
 }
 // [End Player::AudioDecInputSyncThread]
 
-bool Player::ProcessAudioOutput(CodecBufferInfo &bufferInfo)
+void Player::OnAudioOutputQueued(int32_t size, int64_t pts)
 {
     if (!hasVideoTrack_.load()) {
         diagnostics_.RecordSeekOutput();
     }
     audioOutputBuffers_.fetch_add(1);
-    const int32_t ret = audioDecoder_->FreeOutputBuffer(bufferInfo.bufferIndex, true);
-    if (ret != AVCODEC_SAMPLE_ERR_OK) {
-        AVCODEC_SAMPLE_LOGW("FreeOutputBuffer failed: %{public}d", ret);
-        playbackFailed_ = true;
-        isStarted_ = false;
-        return false;
+    const int32_t channels = sampleInfo_.audio.audioChannelCount;
+    if (channels > 0) {
+        playbackClock_.AddWrittenSamples(size / channels / BYTES_PER_SAMPLE_2);
     }
-    playbackClock_.AddWrittenSamples(bufferInfo.attr.size / sampleInfo_.audio.audioChannelCount / BYTES_PER_SAMPLE_2);
-    AVCODEC_SAMPLE_LOGI("writtenSampleCnt_: %{public}" PRId64 ", bufferInfo.attr.size: %{public}d, "
-        "sampleInfo_.audioChannelCount: %{public}d", playbackClock_.GetWrittenSamples(), bufferInfo.attr.size,
-        sampleInfo_.audio.audioChannelCount);
-    playbackClock_.SetAudioBufferPts(bufferInfo.attr.pts);
-    audioDecContext_->endPosAudioBufferPts = playbackClock_.GetAudioBufferPts();
+    playbackClock_.SetAudioBufferPts(pts);
     hasDecodedOutput_ = true;
     std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
-    audioDecContext_->renderCond.wait_for(lockRender, 20ms, [this, bufferInfo]() {
-        return audioDecContext_->renderQueue.size() < BALANCE_VALUE * bufferInfo.attr.size;
+    audioDecContext_->renderCond.wait_for(lockRender, 20ms, [this, size]() {
+        return audioDecContext_->renderQueue.Size() < BALANCE_VALUE * static_cast<size_t>(size);
     });
-    return true;
 }
 
 AudioOutputPump Player::CreateAudioOutputPump()
@@ -159,7 +153,7 @@ AudioOutputPump Player::CreateAudioOutputPump()
         audioWorkerRunning_,
         playbackFailed_,
         [this](CodecBufferInfo &bufferInfo) { return PrepareAudioOutputAfterSeek(bufferInfo); },
-        [this](CodecBufferInfo &bufferInfo) { return ProcessAudioOutput(bufferInfo); },
+        [this](int32_t size, int64_t pts) { OnAudioOutputQueued(size, pts); },
         std::move(dumpCallback),
     });
 }
@@ -174,15 +168,18 @@ void Player::FinishAudioOutput(bool stopRenderer)
         audioTrackSwitching_ = false;
         discardAudioUntilSeekTarget_ = false;
     }
-    std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
-    audioDecContext_->renderCond.wait_for(lockRender, 500ms,
-        [this]() { return audioDecContext_->renderQueue.empty(); });
+    {
+        std::unique_lock<std::mutex> lockRender(audioDecContext_->outputMutex);
+        audioDecContext_->renderCond.wait_for(lockRender, 500ms,
+            [this]() { return audioDecContext_->renderQueue.Empty(); });
+    }
     if (seekInProgress_.load()) {
         AVCODEC_SAMPLE_LOGI("Audio output paused for seek after draining wait");
         return;
     }
     AVCODEC_SAMPLE_LOGI("Out buffer end");
     if (stopRenderer) {
+        // Stop可能等待写入回调，回调需要取得PCM队列锁。
         std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
         if (audioRenderer_ != nullptr) {
             OH_AudioRenderer_Stop(audioRenderer_);
@@ -193,6 +190,9 @@ void Player::FinishAudioOutput(bool stopRenderer)
         return;
     }
     isAudioDone = true;
+    // 唤醒正在等待音频时钟的视频帧，尾部改按自身PTS连续送显。
+    NotifyPlaybackTimingChanged();
+    AVCODEC_SAMPLE_LOGI("Audio output drained, switch remaining video to monotonic clock");
     doneCond_.notify_all();
 }
 

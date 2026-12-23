@@ -147,7 +147,7 @@ struct Index {
     let mediaSource : media.MediaSource = media.createMediaSourceWithUrl(url,  {'aa' : 'bb', 'cc' : 'dd'});
     // 设置播放策略，设置缓冲区数据量为20s。
     let playbackStrategy : media.PlaybackStrategy =
-      {preferredWidth: 1, preferredHeight: 2, preferredBufferDuration: 3, preferredHdr: false};
+      {preferredWidth: 1, preferredHeight: 2, preferredBufferDuration: 20, preferredHdr: false};
     // 为avPlayer设置媒体来源和播放策略。
     this.avPlayer.setMediaSource(mediaSource, playbackStrategy);
     // [End HTTP-Head]

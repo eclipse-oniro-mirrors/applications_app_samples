@@ -17,8 +17,8 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestEccGenKeyPairBySpec();
-OH_Crypto_ErrCode doTestRsaGenKeyPairBySpec();
-OH_Crypto_ErrCode doTestSm2GenKeyPairBySpec();
+OH_Crypto_ErrCode DoTestEccGenKeyPairBySpec();
+OH_Crypto_ErrCode DoTestRsaGenKeyPairBySpec();
+OH_Crypto_ErrCode DoTestSm2GenKeyPairBySpec();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCEKDF_FILE_H

@@ -14,11 +14,13 @@
  */
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BackupExtensionAbility, BundleVersion } from '@kit.CoreFileKit';
+import P2PManager from '../common/Resource';
 
 const DOMAIN = 0x0000;
 
 export default class EntryBackupAbility extends BackupExtensionAbility {
   async onBackup() {
+    const label = P2PManager.resourceToString($r('app.string.EntryAbility_label'));
     hilog.info(DOMAIN, 'testTag', 'onBackup ok');
     await Promise.resolve();
   }

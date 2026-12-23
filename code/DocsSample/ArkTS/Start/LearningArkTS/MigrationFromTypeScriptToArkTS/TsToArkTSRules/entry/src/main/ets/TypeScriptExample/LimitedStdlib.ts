@@ -28,3 +28,5 @@ const source: Source = { b: 4, c: 5 };
 // 使用Object.assign合并对象
 const returnedTarget = Object.assign(target, source);
 // [End limited_stdlib_ts]
+
+export {};

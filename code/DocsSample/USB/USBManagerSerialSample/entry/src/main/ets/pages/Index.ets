@@ -28,7 +28,7 @@ struct Index {
 
   private getPortList() {
     // [Start getPortList]
-    // 获取连接主设备的USB设备列表
+    // 获取连接主设备的串口设备列表
     let portList: serialManager.SerialPort[] = serialManager.getPortList();
     console.info(`usbSerial portList: ${portList}`);
     this.logInfo_ += '\n[INFO] usbSerial portList: ' + JSON.stringify(portList);
@@ -55,8 +55,8 @@ struct Index {
         console.info('serial device request right result: ' + result);
         this.logInfo_ += '\n[INFO] serial device request right result: ' + JSON.stringify(result);
       }).catch((error: BusinessError) => {
-        console.error(`usb device request right failed : code=${error.code}, message=${error.message}`);
-        this.logInfo_ += '\n[ERROR] usb device request right failed: code=' + error.code + ', message=' + error.message;
+        console.error(`serial device request right failed : code=${error.code}, message=${error.message}`);
+        this.logInfo_ += '\n[ERROR] serial device request right failed: code=' + error.code + ', message=' + error.message;
       });
     } else {
       console.info('serial device already request right');

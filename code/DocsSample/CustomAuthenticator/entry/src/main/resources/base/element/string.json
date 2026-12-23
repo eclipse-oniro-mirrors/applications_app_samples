@@ -1,0 +1,66 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "CustomAuthenticator Service", "description": "Module description" },
+    {
+      "name": "permission_access_custom_auth_label",
+      "value": "Access Custom Authenticator",
+      "description": "Permission label"
+    },
+    {
+      "name": "permission_access_custom_auth_desc",
+      "value": "Allows access to Custom Authenticator ServiceExtension",
+      "description": "Permission description"
+    },
+    { "name": "service_ready", "value": "Service Ready", "description": "Service ready status" },
+    {
+      "name": "status_summary",
+      "value": "· %d template(s) · present: %s",
+      "description": "Template count and present UKey"
+    },
+    { "name": "ukey_pin", "value": "UKey PIN", "description": "UKey PIN section title" },
+    {
+      "name": "passcode_prompt",
+      "value": "Passcode Prompt (send onPrompt)",
+      "description": "Passcode prompt toggle title"
+    },
+    {
+      "name": "passcode_on_desc",
+      "value": "ON · send onPrompt, verify UKey passcode (Model B, default)",
+      "description": "Passcode prompt on description"
+    },
+    {
+      "name": "passcode_off_desc",
+      "value": "OFF · no onPrompt, beginAuthenticate completes inline (Model A, skips passcode verification)",
+      "description": "Passcode prompt off description"
+    },
+    { "name": "enrolled_bindings", "value": "Enrolled Bindings", "description": "Enrolled bindings section title" },
+    { "name": "refresh", "value": "Refresh", "description": "Refresh button" },
+    { "name": "no_templates", "value": "  (no templates)", "description": "Empty template list hint" },
+    {
+      "name": "rotation_hint",
+      "value": "  Rotation: mark/unmark \"next auth uses a new UKey\" to trigger secret rotation (bound != present)",
+      "description": "Rotation operation hint"
+    },
+    {
+      "name": "delete_hint",
+      "value": "  Delete: remove template key record",
+      "description": "Delete operation hint"
+    },
+    { "name": "template_title", "value": "Template %s", "description": "Template card title" },
+    { "name": "cancel_rotation", "value": "↩ Cancel", "description": "Cancel rotation button" },
+    { "name": "rotate", "value": "⟳ Rotate", "description": "Mark rotation button" },
+    { "name": "delete", "value": "Delete", "description": "Delete button" },
+    { "name": "binding_seq", "value": "seq=%s", "description": "Binding sequence number" },
+    { "name": "binding_shared_key_len", "value": "sharedKey %dB", "description": "Shared key length" },
+    { "name": "pending_rotation", "value": "⟳ pending rotation", "description": "Pending rotation status" },
+    { "name": "matches_present", "value": "✓ matches present", "description": "Binding matches present UKey" },
+    { "name": "bound_ukey", "value": "bound %s", "description": "Bound UKey identifier" },
+    {
+      "name": "record_unreadable",
+      "value": "⚠ record unreadable / corrupt — loadKeys failed",
+      "description": "Corrupted record hint"
+    },
+    { "name": "event_log", "value": "Event Log", "description": "Event log section title" },
+    { "name": "clear", "value": "Clear", "description": "Clear log button" }
+  ]
+}

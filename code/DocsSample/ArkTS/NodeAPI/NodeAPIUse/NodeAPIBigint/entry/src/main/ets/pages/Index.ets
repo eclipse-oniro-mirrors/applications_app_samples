@@ -75,7 +75,7 @@ struct Index {
                     this.result = 'napiCreateBigintWordsSuccess';
                     // [EndExclude ark_napi_create_bigint_words]
                   } catch (error) {
-                    hilog.error(0x0000, 'testTag', 'Test Node-API NapiCreateValueBigint: %{public}s', error.message);
+                    hilog.error(0x0000, 'testTag', 'Test Node-API napi_create_bigint_words error: %{public}s', error.message);
                     // [StartExclude ark_napi_create_bigint_words]
                     this.result = 'napiCreateBigintWordsFail';
                     // [EndExclude ark_napi_create_bigint_words]
@@ -92,7 +92,7 @@ struct Index {
                     this.result = 'napiGetValueBigintInt64Success';
                     // [EndExclude ark_napi_get_value_bigint_int64]
                   } catch (error) {
-                    hilog.error(0x0000, 'testTag', 'Test Node-API NapiGetValueBigint: %{public}s', error.message);
+                    hilog.error(0x0000, 'testTag', 'Test Node-API napi_get_value_bigint_int64 error: %{public}s', error.message);
                     // [StartExclude ark_napi_get_value_bigint_int64]
                     this.result = 'napiGetValueBigintInt64Fail';
                     // [EndExclude ark_napi_get_value_bigint_int64]
@@ -109,7 +109,7 @@ struct Index {
                     this.result = 'napiGetValueBigintUint64Success';
                     // [EndExclude ark_napi_get_value_bigint_uint64]
                   } catch (error) {
-                    hilog.error(0x0000, 'testTag', 'Test Node-API NapiGetValueBigint: %{public}s', error.message);
+                    hilog.error(0x0000, 'testTag', 'Test Node-API napi_get_value_bigint_uint64 error: %{public}s', error.message);
                     // [StartExclude ark_napi_get_value_bigint_uint64]
                     this.result = 'napiGetValueBigintUint64Fail';
                     // [EndExclude ark_napi_get_value_bigint_uint64]
@@ -129,7 +129,7 @@ struct Index {
                     this.result = 'napiGetValueBigintWordsSuccess';
                     // [EndExclude ark_napi_get_value_bigint_words]
                   } catch (error) {
-                    hilog.error(0x0000, 'testTag', 'Test Node-API NapiGetValueBigint: %{public}s', error.message);
+                    hilog.error(0x0000, 'testTag', 'Test Node-API napi_get_value_bigint_words error: %{public}s', error.message);
                     // [StartExclude ark_napi_get_value_bigint_words]
                     this.result = 'napiGetValueBigintWordsFail';
                     // [EndExclude ark_napi_get_value_bigint_words]

@@ -1,0 +1,36 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#F4F7FB"
+    },
+    {
+      "name": "recorder_page",
+      "value": "#F4F7FB"
+    },
+    {
+      "name": "recorder_card",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "recorder_text",
+      "value": "#172B46"
+    },
+    {
+      "name": "recorder_secondary_text",
+      "value": "#4F6179"
+    },
+    {
+      "name": "recorder_accent",
+      "value": "#2757A4"
+    },
+    {
+      "name": "recorder_on_accent",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "recorder_outline",
+      "value": "#D8E2F0"
+    }
+  ]
+}

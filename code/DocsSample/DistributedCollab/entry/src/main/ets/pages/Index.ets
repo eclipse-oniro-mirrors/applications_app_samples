@@ -37,7 +37,6 @@ const TAG: string = "IndexPage_DemoTest";
 let dmClass: distributedDeviceManager.DeviceManager;
 
 function initDmClass(): void {
-  // 其中createDeviceManager接口为系统API
   try {
     dmClass = distributedDeviceManager.createDeviceManager('com.example.remotephotodemo');
   } catch (err) {
@@ -124,17 +123,17 @@ struct Index {
     let context = this.getUIContext().getHostContext();
     try {
       this.sessionId = abilityConnectionManager.createAbilityConnectionSession('collabTest', context, peerInfo, connectOption);
-      hilog.info(0x0000, 'testTag', 'createSession sessionId is', this.sessionId);
+      hilog.info(0x0000, 'testTag', 'createSession sessionId is %{public}s', `${this.sessionId}`);
       abilityConnectionManager.connect(this.sessionId).then((connectResult) => {
         if (!connectResult.isConnected) {
-          hilog.info(0x0000, 'testTag', 'connect failed');
+          hilog.error(0x0000, 'testTag', 'connect failed');
           return;
         }
       }).catch(() => {
         hilog.error(0x0000, 'testTag', 'connect failed');
       })
     } catch (error) {
-      hilog.error(0x0000, 'testTag', error);
+      hilog.error(0x0000, 'testTag', 'createSession failed: %{public}s', JSON.stringify(error));
     }
   }
   // [End source_2]
@@ -204,7 +203,7 @@ struct Index {
     this.receiveMessage = 'send data';
     let textEncoder = util.TextEncoder.create('utf-8');
     const arrayBuffer  = textEncoder.encodeInto('data send success');
-    hilog.info(0x0000, 'testTag', 'sendMessage success');
+    hilog.info(0x0000, 'testTag', 'sendData begin');
     // [Start senddata]
     abilityConnectionManager.sendData(this.sessionId, arrayBuffer.buffer).then(() => {
       hilog.info(0x0000, 'testTag', 'sendData success');
@@ -232,8 +231,8 @@ struct Index {
       abilityConnectionManager.destroyAbilityConnectionSession(this.sessionId);
       this.receiveMessage = 'destroy';
     } catch (err) {
-      console.log(TAG, 'createDeviceManager err: ' + JSON.stringify(err));
-      hilog.error(0x0000, 'testTag', 'connect failed');
+      console.error(TAG, 'destroyAbilityConnectionSession err: ' + JSON.stringify(err));
+      hilog.error(0x0000, 'testTag', 'destroy failed');
     }
   }
 

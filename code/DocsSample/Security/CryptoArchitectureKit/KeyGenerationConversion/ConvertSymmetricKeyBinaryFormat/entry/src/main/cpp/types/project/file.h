@@ -17,7 +17,7 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestDataConvertSymKey();
-OH_Crypto_ErrCode testConvertHmacKey();
+OH_Crypto_ErrCode DoTestDataConvertSymKey();
+OH_Crypto_ErrCode TestConvertHmacKey();
 
 #endif // FILE_H

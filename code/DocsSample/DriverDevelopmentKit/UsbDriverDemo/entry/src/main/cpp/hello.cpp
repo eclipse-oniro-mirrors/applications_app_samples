@@ -152,7 +152,6 @@ static auto g_getKeyboardExecute = [](napi_env env, void *data) {
     AsyncContext *asyncContext = reinterpret_cast<AsyncContext *>(data);
     uint32_t bufferLen = g_maxPktSize;
     // [Start driver_usb_step5_1]
-    // 占用接口，同时也会卸载内核键盘驱动
     // 创建用于存放数据的缓冲区
     int32_t ret = OH_Usb_CreateDeviceMemMap(g_devHandle, bufferLen, &devMmap);
     // [End driver_usb_step5_1]

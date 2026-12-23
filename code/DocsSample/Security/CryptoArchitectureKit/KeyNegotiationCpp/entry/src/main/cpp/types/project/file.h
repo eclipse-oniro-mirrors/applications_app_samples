@@ -17,8 +17,8 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestDHKeyAgreement();
-OH_Crypto_ErrCode doTestEcdhKeyAgreement();
-OH_Crypto_ErrCode doTestX25519KeyAgreement();
+OH_Crypto_ErrCode DoTestDHKeyAgreement();
+OH_Crypto_ErrCode DoTestEcdhKeyAgreement();
+OH_Crypto_ErrCode DoTestX25519KeyAgreement();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCEKDF_FILE_H

@@ -1155,7 +1155,7 @@ export default function abilityTest(): void {
     /**
      * @tc.number VolumeManagement_Test_012
      * @tc.name VolumeManagement_Test_012
-     * @tc.desc Stop audioRenderer
+     * @tc.desc Get app volume percentage set by user
      * @tc.size MediumTest
      * @tc.type Function
      * @tc.level Level 1
@@ -1163,6 +1163,24 @@ export default function abilityTest(): void {
     it('VolumeManagement_Test_012', Level.LEVEL1, async (done: Function) => {
       await runTest(
         'VolumeManagement_Test_012',
+        'volume_getAppVolumePercentageSetByUser',
+        3000,
+        'Succeeded in getting app volume percentage set by user.',
+        done
+      );
+    });
+
+    /**
+     * @tc.number VolumeManagement_Test_013
+     * @tc.name VolumeManagement_Test_013
+     * @tc.desc Stop audioRenderer
+     * @tc.size MediumTest
+     * @tc.type Function
+     * @tc.level Level 1
+     */
+    it('VolumeManagement_Test_013', Level.LEVEL1, async (done: Function) => {
+      await runTest(
+        'VolumeManagement_Test_013',
         'volume_stop',
         3000,
         'Succeeded in stopping audio renderer.',

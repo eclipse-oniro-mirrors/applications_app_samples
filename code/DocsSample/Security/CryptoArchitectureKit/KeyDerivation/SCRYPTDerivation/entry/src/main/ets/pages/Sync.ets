@@ -15,7 +15,6 @@
 // [Start use_scrypt_for_key_derivation_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { buffer } from '@kit.ArkTS';
 
 function kdfSync() {
   try {
@@ -23,18 +22,21 @@ function kdfSync() {
       algName: 'SCRYPT',
       passphrase: '123456',
       salt: new Uint8Array(16),
-      n:1024,
-      p:16,
-      r:8,
-      maxMemory:1024 * 16 * 8 * 10, //n * p * r * 10
+      n: 1024,
+      p: 16,
+      r: 8,
+      maxMemory: 1024 * 16 * 8 * 10, //n * p * r * 10
       keySize: 64
     };
     let kdf = cryptoFramework.createKdf('SCRYPT');
     let secret = kdf.generateSecretSync(spec);
     console.info('[Sync]key derivation output: ' + secret.data);
-  } catch(error) {
+  } catch (error) {
     let e: BusinessError = error as BusinessError;
     console.error('key derivation failed, errCode: ' + e.code + ', errMsg: ' + e.message);
+    // [StartExclude use_scrypt_for_key_derivation_sync]
+    throw new Error('key derivation failed, errCode: ' + e.code + ', errMsg: ' + e.message);
+    // [EndExclude use_scrypt_for_key_derivation_sync]
   }
 }
 

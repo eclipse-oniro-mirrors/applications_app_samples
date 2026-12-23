@@ -66,22 +66,28 @@ void Player::WaitIfPaused(bool audioWorker)
             return true;
         }
         if (audioWorker) {
-            return !audioWorkerRunning_.load() || (!paused_.load() && !audioInterrupted_.load());
+            return !audioWorkerRunning_.load() || (!paused_.load() && !audioCallbackContext_.interrupted.load());
         }
-        return (!paused_.load() && !audioInterrupted_.load()) || renderSingleFrameAfterSeek_.load();
+        return (!paused_.load() && !audioCallbackContext_.interrupted.load()) || renderSingleFrameAfterSeek_.load();
     });
 }
 
 void Player::StartAudioAfterVideoSeek()
 {
-    if (!audioStartPendingAfterVideoSeek_.exchange(false)) {
+    if (!audioStartPendingAfterVideoSeek_.load()) {
         return;
+    }
+    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
+    {
+        std::lock_guard<std::mutex> startLock(audioStartMutex_);
+        if (!audioStartPendingAfterVideoSeek_.exchange(false)) {
+            return;
+        }
     }
     audioStartCond_.notify_all();
     if (!isStarted_.load() || paused_.load()) {
         return;
     }
-    std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
     if (audioRenderer_ == nullptr) {
         return;
     }
@@ -102,18 +108,26 @@ void Player::StartAudioAfterVideoSeek()
             CancelWorkerWaits();
         }
     }
-    AVCODEC_SAMPLE_LOGI("Audio renderer started after first video frame reached seek target");
+    AVCODEC_SAMPLE_LOGI("Audio renderer started after video seek");
+}
+
+void Player::CancelAudioStartAfterVideoSeek()
+{
+    {
+        std::lock_guard<std::mutex> lock(audioStartMutex_);
+        audioStartPendingAfterVideoSeek_ = false;
+    }
+    audioStartCond_.notify_all();
 }
 
 void Player::StopWorkersForSeek()
 {
     isStarted_ = false;
-    pauseCond_.notify_all();
+    NotifyPlaybackTimingChanged();
     // 唤醒可能正在等待首个视频帧的音频输出线程。
-    audioStartPendingAfterVideoSeek_ = false;
     audioWorkerRunning_ = false;
     audioTrackSwitching_ = false;
-    audioStartCond_.notify_all();
+    CancelAudioStartAfterVideoSeek();
     if (audioRenderer_ != nullptr) {
         int32_t ret = OH_AudioRenderer_Pause(audioRenderer_);
         if (ret != AUDIOSTREAM_SUCCESS) {
@@ -152,12 +166,10 @@ int32_t Player::ReleaseCodecResourcesForSeek(bool retainVideoDecoder)
     if (audioDecContext_ != nullptr) {
         audioDecContext_->isDestroyed = true;
     }
-    {
-        std::lock_guard<std::mutex> rendererLock(audioRendererMutex_);
-        if (audioRenderer_ != nullptr) {
-            OH_AudioRenderer_Release(audioRenderer_);
-            audioRenderer_ = nullptr;
-        }
+    const int32_t rendererRet = ReleaseAudioRenderer();
+    if (rendererRet != AUDIOSTREAM_SUCCESS) {
+        failure_.Record("seek.audio.renderer.release", rendererRet, "跳转时释放音频渲染器失败");
+        return AVCODEC_SAMPLE_ERR_ERROR;
     }
     if (builder_ != nullptr) {
         OH_AudioStreamBuilder_Destroy(builder_);
@@ -166,8 +178,11 @@ int32_t Player::ReleaseCodecResourcesForSeek(bool retainVideoDecoder)
     if (!retainVideoDecoder) {
         ReleaseVideoDecoder();
     }
-    ReleaseAudioDecoder();
-    return AVCODEC_SAMPLE_ERR_OK;
+    const int32_t decoderRet = ReleaseAudioDecoder();
+    if (decoderRet != AVCODEC_SAMPLE_ERR_OK) {
+        failure_.Record("seek.audio.decoder.release", decoderRet, "跳转时释放音频解码器失败");
+    }
+    return decoderRet;
 }
 
 void Player::ResetPlaybackClockForSeek(int64_t positionUs)
@@ -178,8 +193,7 @@ void Player::ResetPlaybackClockForSeek(int64_t positionUs)
         return;
     }
     std::lock_guard<std::mutex> lock(audioDecContext_->outputMutex);
-    std::queue<unsigned char> emptyQueue;
-    audioDecContext_->renderQueue.swap(emptyQueue);
+    audioDecContext_->renderQueue.Clear();
     audioDecContext_->audioFramesWritten = 0;
     audioDecContext_->currentPosAudioBufferPts = positionUs;
     audioDecContext_->endPosAudioBufferPts = positionUs;
@@ -219,7 +233,7 @@ bool Player::DiscardVideoOutputBeforeSeekTarget(CodecBufferInfo &bufferInfo, boo
 
 bool Player::PrepareAudioOutputAfterSeek(CodecBufferInfo &bufferInfo)
 {
-    if (audioStartPendingAfterVideoSeek_.load()) {
+    {
         std::unique_lock<std::mutex> lock(audioStartMutex_);
         audioStartCond_.wait(lock, [this]() {
             return !audioStartPendingAfterVideoSeek_.load() || !isStarted_.load();
@@ -298,7 +312,8 @@ void Player::PreparePlaybackStateAfterSeek(bool hadVideo, bool hadAudio, int64_t
         seekInProgress_ = false;
     }
     isStarted_ = true;
-    paused_ = !resumeAfterSeek_;
+    backgroundPausedPlayback_ = resumeAfterSeek_ && ShouldPauseForBackground();
+    paused_ = !resumeAfterSeek_ || backgroundPausedPlayback_.load();
     // 暂停状态跳转时保持音频暂停，但允许视频流水线送显目标位置的首帧。
     // 逐帧功能也复用此逻辑：它本质上是一次精确的暂停跳转。
     renderSingleFrameAfterSeek_ = hadVideo && !resumeAfterSeek_;
@@ -310,8 +325,7 @@ int32_t Player::RestartAudioAfterSeek(float speedSnapshot)
     int32_t ret = StartAudioDecoder();
     CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, ret,
         "Restart audio decoder after seek failed");
-    if (audioStartPendingAfterVideoSeek_.load()) {
-        AVCODEC_SAMPLE_LOGI("Delay audio renderer start until first video frame after seek");
+    if (audioStartPendingAfterVideoSeek_.load() || backgroundPausedPlayback_.load()) {
         return AVCODEC_SAMPLE_ERR_OK;
     }
     ret = OH_AudioRenderer_Start(audioRenderer_);
@@ -360,7 +374,7 @@ int32_t Player::RecreateCodecResourcesAfterSeek(bool hadVideo, bool hadAudio, bo
         CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, ret,
             "Restart audio after seek failed");
     }
-    if (!resumeAfterSeek_) {
+    if (paused_.load() && !backgroundPausedPlayback_.load()) {
         if (audioRenderer_ != nullptr) {
             OH_AudioRenderer_Pause(audioRenderer_);
         }
@@ -375,9 +389,8 @@ int32_t Player::HandleSeekFailure()
     isStarted_ = false;
     paused_ = false;
     renderSingleFrameAfterSeek_ = false;
-    pauseCond_.notify_all();
-    audioStartPendingAfterVideoSeek_ = false;
-    audioStartCond_.notify_all();
+    NotifyPlaybackTimingChanged();
+    CancelAudioStartAfterVideoSeek();
     stateMachine_.BeginStop();
     discardVideoUntilSeekTarget_ = false;
     discardAudioUntilSeekTarget_ = false;
@@ -410,10 +423,12 @@ int32_t Player::SeekTo(int64_t positionUs)
     const bool hadAudio = audioDecContext_ != nullptr;
     {
         std::lock_guard<std::mutex> doneLock(doneMutex);
-        if ((hadVideo && isVideoDone.load()) || (hadAudio && isAudioDone.load())) {
-            AVCODEC_SAMPLE_LOGW("Seek rejected because an active output track has completed");
+        // 单轨先结束时，另一轨仍可播放。只有两轨都结束才把会话交给释放线程。
+        if (isVideoDone.load() && isAudioDone.load()) {
+            AVCODEC_SAMPLE_LOGW("Seek rejected because playback output has completed");
             return AVCODEC_SAMPLE_ERR_ERROR;
         }
+        CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginSeek(), AVCODEC_SAMPLE_ERR_ERROR, "Failed to enter seeking state");
         seekInProgress_ = true;
     }
 
@@ -421,8 +436,7 @@ int32_t Player::SeekTo(int64_t positionUs)
     const int64_t targetUs = std::clamp(positionUs, int64_t { 0 }, durationUs);
     const bool forwardSeek = targetUs > currentPositionUs;
     const float speedSnapshot = speed.load();
-    resumeAfterSeek_ = currentState == PLAYER_STATE_PLAYING;
-    CHECK_AND_RETURN_RET_LOG(stateMachine_.BeginSeek(), AVCODEC_SAMPLE_ERR_ERROR, "Failed to enter seeking state");
+    resumeAfterSeek_ = currentState == PLAYER_STATE_PLAYING || backgroundPausedPlayback_.load();
     playbackPositionUs_.store(targetUs);
     AVCODEC_SAMPLE_LOGI("Seek started, target: %{public}" PRId64 " us", targetUs);
     return RebuildPlaybackForSeek(hadVideo, hadAudio, speedSnapshot, targetUs, forwardSeek);
@@ -435,6 +449,9 @@ int32_t Player::RebuildPlaybackForSeek(bool hadVideo, bool hadAudio, float speed
     diagnostics_.BeginSeek(seekStartedAt, targetUs);
     StopWorkersForSeek();
     diagnostics_.RecordEvent("seek.workers.stopped", targetUs);
+    if (RecordVideoDecoderReclaim()) {
+        return HandleSeekFailure();
+    }
     const bool retainVideoDecoder = ShouldRetainVideoDecoderForSeek();
     int32_t ret = ReleaseCodecResourcesForSeek(retainVideoDecoder);
     if (ret != AVCODEC_SAMPLE_ERR_OK) {
@@ -466,9 +483,11 @@ int32_t Player::RebuildPlaybackForSeek(bool hadVideo, bool hadAudio, float speed
     if (!stateMachine_.CompleteSeek()) {
         return HandleSeekFailure();
     }
-    if (!resumeAfterSeek_) {
+    if (paused_.load()) {
         stateMachine_.BeginPause();
+        diagnostics_.SetBackgroundPaused(backgroundPausedPlayback_.load());
     }
+    ApplyBackgroundPolicy();
     AVCODEC_SAMPLE_LOGI("Seek completed, target: %{public}" PRId64 " us", targetUs);
     diagnostics_.EndSeek(true);
     return AVCODEC_SAMPLE_ERR_OK;

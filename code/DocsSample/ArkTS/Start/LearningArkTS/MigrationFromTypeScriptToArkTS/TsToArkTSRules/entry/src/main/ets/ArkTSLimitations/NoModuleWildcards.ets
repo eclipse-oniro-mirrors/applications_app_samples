@@ -17,3 +17,5 @@
 import * as m from './ExportMod'
 console.info('N.foo called: ' + m.N.foo(42));
 // [End no_moduleWildCards]
+
+export {};

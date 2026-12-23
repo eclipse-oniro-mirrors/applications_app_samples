@@ -19,35 +19,35 @@
 static napi_value NAPI_Global_doTestSm2EncMessage(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestSm2EncMessage(), &ret);
+    napi_create_int32(env, DoTestSm2EncMessage(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestGetCipherTextSpec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestGetCipherTextSpec(), &ret);
+    napi_create_int32(env, DoTestGetCipherTextSpec(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestGenCipherTextBySpec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestGenCipherTextBySpec(), &ret);
+    napi_create_int32(env, DoTestGenCipherTextBySpec(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestRsaEncDec(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestRsaEncDec(), &ret);
+    napi_create_int32(env, DoTestRsaEncDec(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestRsaEncLongMessage(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestRsaEncLongMessage(), &ret);
+    napi_create_int32(env, DoTestRsaEncLongMessage(), &ret);
     return ret;
 }
 

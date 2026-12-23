@@ -36,7 +36,7 @@ LoggerT *LoggerCreate(const char *filename)
         return nullptr;
     }
 
-    // 打开日志文件
+    // 日志输出到标准输出（示例未实际写文件，filename仅用于日志打印）
     logger->logFile = stdout;
     if (!logger->logFile) {
         OH_LOG_ERROR(LOG_APP, "Failed to open log file");

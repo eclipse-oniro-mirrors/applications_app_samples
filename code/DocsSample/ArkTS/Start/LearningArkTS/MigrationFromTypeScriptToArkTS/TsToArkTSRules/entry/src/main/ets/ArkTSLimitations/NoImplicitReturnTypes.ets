@@ -34,3 +34,5 @@ function doOperation(x: number, y: number) {
 f(10);
 doOperation(2, 3);
 // [End no_implicitReturnTypes]
+
+export {};

@@ -87,6 +87,9 @@ async function createX509Cert(certData: string): Promise<cert.X509Cert> {
   } catch (error) {
     let e: BusinessError = error as BusinessError;
     console.error(`createX509Cert failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude certificate_chain_validation_for_sm2]
+    throw new Error(`createX509Cert failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude certificate_chain_validation_for_sm2]
   }
   return x509Cert;
 }
@@ -121,13 +124,13 @@ async function validateSm2CertChain(): Promise<void> {
     for (let i = 0; i < result.certChain.length; i++) {
       let subject = result.certChain[i].getSubjectX500DistinguishedName().getName(cert.EncodingType.ENCODING_UTF8);
       console.info(`Cert ${i} subject: ${subject}`);
-      let alg = result.certChain[i].getSignatureAlgName()
+      let alg = result.certChain[i].getSignatureAlgName();
       console.info(`Cert ${i} Signature Algorithm: ${alg}`);
     }
   } catch (err) {
     let error = err as BusinessError;
     console.error('validate failed, errCode: ' + error.code + ', errMsg: ' + error.message);
-    throw new Error(error.message)
+    throw new Error(error.message);
   }
 }
 

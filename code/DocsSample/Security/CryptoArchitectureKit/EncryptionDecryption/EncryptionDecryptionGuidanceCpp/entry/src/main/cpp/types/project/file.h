@@ -17,11 +17,11 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestGenCipherTextBySpec();
-OH_Crypto_ErrCode doTestGetCipherTextSpec();
-OH_Crypto_ErrCode doTestSm2EncMessage();
+OH_Crypto_ErrCode DoTestGenCipherTextBySpec();
+OH_Crypto_ErrCode DoTestGetCipherTextSpec();
+OH_Crypto_ErrCode DoTestSm2EncMessage();
 
-OH_Crypto_ErrCode doTestRsaEncDec();
-OH_Crypto_ErrCode doTestRsaEncLongMessage();
+OH_Crypto_ErrCode DoTestRsaEncDec();
+OH_Crypto_ErrCode DoTestRsaEncLongMessage();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCESM2_FILE_H

@@ -75,12 +75,13 @@ struct Index {
                   // [End ark_napi_get_last_error_info]
                 } else if (item === '2.napiCreateTypeError') {
                   // [Start ark_napi_create_type_error]
+                  // napi_create_type_error
                   try {
                     // [StartExclude ark_napi_create_type_error]
                     this.result = 'napiCreateTypeErrorSuccess';
                     // [EndExclude ark_napi_create_type_error]
                     throw testNapi.createTypeError();
-                  } catch (error) { // napi_create_type_error
+                  } catch (error) {
                     hilog.error(0x0000, 'testTag',
                       'Test Node-API napi_create_type_error errorCode: %{public}s, errorMessage %{public}s', error.code,
                       error.message);

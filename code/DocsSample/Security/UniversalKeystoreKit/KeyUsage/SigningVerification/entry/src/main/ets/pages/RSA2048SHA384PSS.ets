@@ -15,7 +15,7 @@
 
 // [Start key_algorithm_RSA2048SHA384PSS]
 /*
- * 密钥算法为RSA2048、摘要算法为SHA384、填充模式为PSS
+ * 密钥算法为RSA、摘要算法为SHA384、填充模式为PSS
  */
 import { huks } from '@kit.UniversalKeystoreKit';
 

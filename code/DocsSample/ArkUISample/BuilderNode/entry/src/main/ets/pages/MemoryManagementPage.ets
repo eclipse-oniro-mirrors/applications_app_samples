@@ -61,11 +61,11 @@ struct NavigationExample {
   @Builder
   pageMap(name: string) {
     if (name === 'NavDestinationTitle1') {
-      pageOneTmp();
+      PageOneTmp();
     } else if (name === 'NavDestinationTitle2') {
-      pageTwoTmp();
+      PageTwoTmp();
     } else if (name === 'NavDestinationTitle3') {
-      pageThreeTmp();
+      PageThreeTmp();
     }
   }
 
@@ -117,13 +117,13 @@ struct NavigationExample {
 }
 
 @Component
-export struct pageOneTmp {
+export struct PageOneTmp {
   @Consume('pageInfos') pageInfos: NavPathStack;
   private builderNode: BuilderNode<[]> = new BuilderNode(this.getUIContext());
   private content: NodeContent = new NodeContent();
 
   aboutToAppear(): void {
-    console.info('pageOneTmp', 'aboutToAppear')
+    console.info('PageOneTmp', 'aboutToAppear')
     this.builderNode.build(wrapBuilder(builderNodeBuilder));
     if (this.builderNode.getFrameNode()) {
       this.content.addFrameNode(this.builderNode.getFrameNode());
@@ -133,13 +133,13 @@ export struct pageOneTmp {
   }
 
   aboutToDisappear(): void {
-    console.info('pageOneTmp', 'aboutToDisappear')
+    console.info('PageOneTmp', 'aboutToDisappear')
   }
 
   build() {
     NavDestination() {
       Column() {
-        Text('pageOneTmp')
+        Text('PageOneTmp')
         ContentSlot(this.content)
       }.width('100%').height('100%')
     }.title('NavDestinationTitle1')
@@ -152,13 +152,13 @@ export struct pageOneTmp {
 }
 
 @Component
-export struct pageTwoTmp {
+export struct PageTwoTmp {
   @Consume('pageInfos') pageInfos: NavPathStack;
   private builderNode: BuilderNode<[]> = new BuilderNode(this.getUIContext());
   private content: NodeContent = new NodeContent();
 
   aboutToAppear(): void {
-    console.info('pageTwoTmp', 'aboutToAppear')
+    console.info('PageTwoTmp', 'aboutToAppear')
     this.builderNode!.build(wrapBuilder(builderNodeBuilder));
     if (this.builderNode!.getFrameNode()) {
       // 将BuilderNode的根节点挂载至NodeContent对象中。
@@ -169,7 +169,7 @@ export struct pageTwoTmp {
   }
 
   aboutToDisappear(): void {
-    console.info('pageTwoTmp', 'aboutToDisappear')
+    console.info('PageTwoTmp', 'aboutToDisappear')
     if (this.builderNode?.getFrameNode()) {
       // 将BuilderNode的根节点从NodeContent对象中移除。
       // 需要在BuilderNode的dispose操作之前执行，否则无法获得该BuilderNode的根节点。
@@ -181,7 +181,7 @@ export struct pageTwoTmp {
   build() {
     NavDestination() {
       Column() {
-        Text('pageTwoTmp')
+        Text('PageTwoTmp')
         ContentSlot(this.content)
       }.width('100%').height('100%')
     }.title('NavDestinationTitle2')
@@ -194,14 +194,14 @@ export struct pageTwoTmp {
 }
 
 @Component
-export struct pageThreeTmp {
+export struct PageThreeTmp {
   @Consume('pageInfos') pageInfos: NavPathStack;
   private builderNode: BuilderNode<[]> = new BuilderNode(this.getUIContext());
   private content: NodeContent = new NodeContent();
   private rootNode: FrameNode = new FrameNode(this.getUIContext());
 
   aboutToAppear(): void {
-    console.info('pageThreeTmp', 'aboutToAppear');
+    console.info('PageThreeTmp', 'aboutToAppear');
     this.builderNode!.build(wrapBuilder(builderNodeBuilder));
     if (this.builderNode!.getFrameNode()) {
       this.content.addFrameNode(this.rootNode);
@@ -213,7 +213,7 @@ export struct pageThreeTmp {
   }
 
   aboutToDisappear(): void {
-    console.info('pageThreeTmp', 'aboutToDisappear');
+    console.info('PageThreeTmp', 'aboutToDisappear');
     if (this.builderNode?.getFrameNode()) {
       // 将BuilderNode的根节点从FrameNode对象对应的节点中移除。
       // 需要在BuilderNode的dispose操作以及FrameNode对象dispose之前执行，否则无法获得他们对应的节点。
@@ -225,7 +225,7 @@ export struct pageThreeTmp {
   build() {
     NavDestination() {
       Column() {
-        Text('pageThreeTmp')
+        Text('PageThreeTmp')
         ContentSlot(this.content)
       }.width('100%').height('100%')
     }.title('NavDestinationTitle3')

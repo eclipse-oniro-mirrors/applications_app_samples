@@ -22,3 +22,5 @@ let o: O = {x: 2, y: 3};
 
 type S = Set<O>;
 // [End no_objLiteralsAsTypes]
+
+export {};

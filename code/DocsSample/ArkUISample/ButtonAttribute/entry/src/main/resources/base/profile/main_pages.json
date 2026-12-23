@@ -6,6 +6,7 @@
     "pages/Button4",
     "pages/ButtonModifierFAQ",
     "pages/ButtonTypeFAQ",
+    "pages/RatingStarsFAQ",
     "pages/Index"
   ]
 }

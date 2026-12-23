@@ -17,6 +17,7 @@
 
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { buffer } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 function generateRandom(len: number) {
   let rand = cryptoFramework.createRandom();
@@ -38,16 +39,26 @@ let ivSpec = genIvParamsSpec();
 async function encryptMessagePromise(symKey: cryptoFramework.SymKey, plainText: cryptoFramework.DataBlob) {
   let cipher = cryptoFramework.createCipher('ChaCha20');
   await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, ivSpec);
-  let encryptData = await cipher.doFinal(plainText);
-  return encryptData;
+  let encryptUpdate = await cipher.update(plainText);
+  // ChaCha20加密时已通过update传入数据，此处doFinal传入null。
+  let encryptData = await cipher.doFinal(null);
+  if (encryptData === null) {
+    console.info('ChaCha20 encrypt result: success, encryptData is null.');
+  }
+  return encryptUpdate;
 }
 
 // 解密消息。
 async function decryptMessagePromise(symKey: cryptoFramework.SymKey, cipherText: cryptoFramework.DataBlob) {
   let decoder = cryptoFramework.createCipher('ChaCha20');
   await decoder.init(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, ivSpec);
-  let decryptData = await decoder.doFinal(cipherText);
-  return decryptData;
+  let decryptUpdate = await decoder.update(cipherText);
+  // ChaCha20解密时已通过update传入数据，此处doFinal传入null。
+  let decryptData = await decoder.doFinal(null);
+  if (decryptData === null) {
+    console.info('ChaCha20 decrypt result: success, decryptData is null.');
+  }
+  return decryptUpdate;
 }
 
 async function genSymKeyByData(symKeyData: Uint8Array) {
@@ -72,9 +83,16 @@ async function main() {
       console.info('decrypt plainText: ' + buffer.from(decryptText.data).toString('utf-8'));
     } else {
       console.error('decrypt failed.');
+      // [StartExclude encrypt_decrypt_chacha20_async]
+      throw new Error('decrypt failed.');
+      // [EndExclude encrypt_decrypt_chacha20_async]
     }
   } catch (error) {
-    console.error(`decrypt failed: errCode: ${error.code}, message: ${error.message}`);
+    let e: BusinessError = error as BusinessError;
+    console.error(`decrypt failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude encrypt_decrypt_chacha20_async]
+    throw new Error(`decrypt failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude encrypt_decrypt_chacha20_async]
   }
 }
 
@@ -90,9 +108,9 @@ struct Index {
       Text(this.message).fontSize(20).fontWeight(FontWeight.Bold)
       Button($r('app.string.call_chacha20_async'))
         .width('70%')
-        .onClick(() => {
+        .onClick(async () => {
           try {
-            main();
+            await main();
             this.message = 'ChaCha20 Async Success';
           } catch {
             this.message = 'ChaCha20 Async Fail';

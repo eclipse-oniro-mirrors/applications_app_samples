@@ -1,0 +1,716 @@
+# CODEOWNERS for openharmony/applications_app_samples
+# 依据 openharmony/docs 各指南头部责任矩阵（Owner / Designer / Tester）生成
+# 映射来源：docs 仓 code_sync_config.json 中的同源 sample 引用
+# 覆盖范围：docs 指南引用到的 sample 工程，按工程根目录去重
+# 生成日期：2026-12-09
+code/BasicFeature/Media/AVCodec/ @baotianhao @cyakee @dpy2650- @mr-chencxy @rchdlee @yang-xiaoyu5
+code/BasicFeature/Media/AVRecorder/ @chris2981 @gcw_dyOv3Sds @xdlinc
+code/BasicFeature/Media/AVRecorderNDK/ @chris2981 @gcw_dyOv3Sds @xdlinc
+code/BasicFeature/Media/AudioMusicPlayer/ @Filger @boxwall @magekkkk
+code/BasicFeature/Media/AudioNoiseReduction/ @Filger @weixin_41398971 @zyy0412
+code/DocsSample/Ability/AbilityStage/ @li-weifeng2024 @liangchengguang @zexin_c
+code/DocsSample/Ability/AgentExtensionAbility/ @ccllee1 @liangchengguang @littlejerry1
+code/DocsSample/Ability/AppLinking/ @ccllee1 @hanchen45 @liangchengguang
+code/DocsSample/Ability/AppServiceExtensionAbility/ @jsjzju @liangchengguang @zhang_hao_zheng
+code/DocsSample/Ability/AppStartup/ @liangchengguang @yzkp
+code/DocsSample/Ability/AppStartupModule/ @liangchengguang @yzkp
+code/DocsSample/Ability/ApplicationContextDemo/ @li-weifeng2024 @liangchengguang @wendel @xuzhihao666
+code/DocsSample/Ability/ArkTsChildProcess/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/ConnectAgentExtension/ @ccllee1 @liangchengguang @littlejerry1
+code/DocsSample/Ability/DynamicIsolationProcess/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/EmbeddedUIExtensionAbility/ @liangchengguang @xhz-sz @zexin_c
+code/DocsSample/Ability/EnvConfig/ @li-weifeng2024 @liangchengguang @wkljy @xuzhihao666
+code/DocsSample/Ability/GuideForAppExit/ @ccllee1 @lixueqing513
+code/DocsSample/Ability/InsightIntentConfigDevelopment/ @li-weifeng2024 @liangchengguang @linjunjie6
+code/DocsSample/Ability/KillChildProcess/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/ModularObjectExtensionAbilityIDL/ @liangchengguang @yzkp
+code/DocsSample/Ability/ModularObjectExtensionClient/ @liangchengguang @yzkp
+code/DocsSample/Ability/ModularObjectExtensionDispatcherClient/ @liangchengguang @yzkp
+code/DocsSample/Ability/ModularObjectExtensionService/ @liangchengguang @yzkp
+code/DocsSample/Ability/ModuleIsolationProcess/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/NativeChildProcessExit/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/NativeChildProcessIpc/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/NativeChildProcessParams/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/ObtainingTargetAppUrlInfo/ @Luobniz21 @ccllee1 @hanchen45 @liangchengguang
+code/DocsSample/Ability/OrnamentIntent/ @li-weifeng2024 @liangchengguang @linjunjie6
+code/DocsSample/Ability/PullLinking/ @Luobniz21 @ccllee1 @hanchen45 @liangchengguang @liusu23 @lusq @xukeke
+code/DocsSample/Ability/StartOptions/ @ccllee1 @liangchengguang
+code/DocsSample/Ability/StaticIsolationProcess/ @SKY2001 @jsjzju @liangchengguang
+code/DocsSample/Ability/UIAbilityDataSync/ @liangchengguang @wendel
+code/DocsSample/Ability/UIAbilityInteraction/ @liangchengguang @wendel
+code/DocsSample/Ability/UIAbilityLaunchType/ @Luobniz21 @liangchengguang @wendel
+code/DocsSample/Ability/UIAbilityLifecycle/ @Luobniz21 @liangchengguang @wendel
+code/DocsSample/Ability/UIAbilityRecover/ @Luobniz21 @liangchengguang @wendel @zhang_hao_zheng
+code/DocsSample/Ability/UIAbilityUsage/ @liangchengguang @wendel
+code/DocsSample/Ability/UIServiceExtensionAbility/ @li-weifeng2024 @liangchengguang @zexin_c
+code/DocsSample/Ability/UnexpExit/ @ccllee1 @hanchen45 @liangchengguang
+code/DocsSample/Ability/WantOverview/ @li-weifeng2024 @liangchengguang
+code/DocsSample/Ability/restartapp/ @liangchengguang @wendel
+code/DocsSample/Account/ManagerApplicationAccount/ @JiDong-CS1 @steven-q @zhaimengchao
+code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/ArkData/Aip/ @AnruiWang @cuile44 @fysun17 @logic42 @my-2024 @yippo
+code/DocsSample/ArkData/DataObject/CrossDeviceCollaboration/ @hanjiawei @logic42 @lvcong_oh
+code/DocsSample/ArkData/DataObject/CrossDeviceMigration/ @hanjiawei @logic42 @lvcong_oh
+code/DocsSample/ArkData/DataShare/ShareConfig/ @hanjiawei @logic42 @lvcong_oh
+code/DocsSample/ArkData/KvStore/ECStoreSamples/ @baijidong @ding_dong_dong @htt1997 @logic42 @yippo
+code/DocsSample/ArkData/KvStore/KvStoreSamples/ @baijidong @dboy190 @ding_dong_dong @htt1997 @logic42 @widecode @yippo
+code/DocsSample/ArkData/Preferences/PreferencesNDKSample/ @cuile44 @logic42 @yippo
+code/DocsSample/ArkData/Preferences/PreferencesSamples/ @cuile44 @logic42 @yippo
+code/DocsSample/ArkData/RelationalStore/DataSyncAndPersistence/ @baijidong @htt1997 @logic42
+code/DocsSample/ArkData/RelationalStore/NativeDataEncryption/ @baijidong @dboy190 @htt1997 @logic42 @widecode @yippo
+code/DocsSample/ArkData/RelationalStore/RdbStore/ @baijidong @ding_dong_dong @htt1997 @logic42 @yippo
+code/DocsSample/ArkData/Udmf/ContentForm/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UdmfNdkSample/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UnifiedDataChannels/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UnifiedDataChannels_C/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UniformDataStructure/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UniformDataStructure_C/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UniformDataTypeDescriptors/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/UniformDataTypeDescriptors_C/ @jcwen @lj_liujing @logic42 @xuexuexuehc @yippo
+code/DocsSample/ArkData/Udmf/VirtualFileDrag/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkData/Udmf/VirtualFileDrag_C/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkData/VectorStore/ @baijidong @htt1997 @logic42 @widecode
+code/DocsSample/ArkGraphics2D/DisplaySoloist/ @wh_qwe @yhl0101
+code/DocsSample/ArkGraphics2D/DisplaySync/ @wh_qwe @yhl0101
+code/DocsSample/ArkGraphics2D/Drawing/ArkTSGraphicsDraw/ @hangmengxin @nobuggers @wanyanglan
+code/DocsSample/ArkGraphics2D/Drawing/NDKGraphicsDraw/ @hangmengxin @nobuggers @wanyanglan
+code/DocsSample/ArkGraphics2D/NdkNativeFence/ @Felix-fangyang @conan13234 @nobuggers
+code/DocsSample/ArkGraphics2D/NdkNativeImage/ @Felix-fangyang @conan13234 @nobuggers @opasser @zlGiteelz
+code/DocsSample/ArkGraphics2D/NdkNativeWindow/ @Felix-fangyang @conan13234 @nobuggers
+code/DocsSample/ArkGraphics2D/TextEngine/ComplexTextDrawing/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/CustomFont/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/NDKComplexText1/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/NDKDrawingSimpleText/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/NDKTextMeasurement/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/NDKThemFontAndCustomFontText/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/SimpleTextDrawing/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/SystemFontInfoGet/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/TextMetrics/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngine/ThemeFont/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics3D/ @dongchao01 @jason_stark @zdustc
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkBytecode/FundamentalsAndNamingConventions/ @huyunhui1 @jokerxd-liu @oatuwwutao @zmw1 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForBytecodeObfuscation/ArkGuardBytecodeObfuscation/ @Graceunderpressure @oatuwwutao @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForBytecodeObfuscation/BytecodeObfuscationIssues/ @oatuwwutao @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/ArkGuardObfuscationAbility/ @oatuwwutao @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/CodeObfuscationIssues/ @oatuwwutao @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkoptionsGuide/ @huyunhui1 @jokerxd-liu @liyancheng @zmw1 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/ArkModuleSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPath/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPathSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSGC/ @dwhuawei @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/ArktsImportNativeModule/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/DynamicImport/ @huyunhui1 @jokerxd-liu @zmw1 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/JsApisLoadNativeModule/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/LazyImport/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArktsRuntimeFag/ @xiongluo96 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/LinearContainers/ @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/NonlinearContainers/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/JsonExtensionLibrary/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/XmlGenerationParsingAndConversion/XMLGeneration/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/XmlGenerationParsingAndConversion/XmlConversion/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsCommonLibrary/XmlGenerationParsingAndConversion/XmlParsing/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ @dwhuawei @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/ApplicationMultithreading/ @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/NativeInterthreadShared/ @huanghello @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/PracticalCaseSendable/ @huanghello @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/PracticalCaseTransferable/ @huanghello @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/PracticalCases/ @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ApplicationMultithreadingDevelopment/PracticalCasesSecond/ @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/AsyncConcurrencyOverview/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrencyFaq/ @huanghello @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/AsynchronousWaiting/ @dwhuawei @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/CommunicationObjects/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/InterThreadCommunicationScenario/ @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/RulesAndRestrictions/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/SendableObjectIntroduction/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/SendableObjectRelated/ @dwhuawei @huanghello @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/ConcurrentThreadCommunication/SendableScenarios/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/MultithreadedConcurrency/MultiThreadConcurrencyOverview/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/MultithreadedConcurrency/TaskPoolIntroduction/ @huanghello @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/MultithreadedConcurrency/WorkerIntroduction/ @huanghello @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/MultithreadedConcurrency/WorkerPostAtFront/ @huanghello @wang_zhaoyong @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTsConcurrent/TurboTrans/ @wang_zhaoyong @weng-changcheng @zsw_zhushiwei
+code/DocsSample/ArkTS/JSVMAPI/JsvmDebug/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmProcess/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutArray/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutArraybuffer/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutBigint/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutClass/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutDate/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutExternalArraybuffer/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutObject/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutPrimitive/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutPromise/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutProperty/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutRawheap/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmAboutString/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmBasicDataTypes/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmError/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmLifeCycle/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsOne/ @lijin1039
+code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsTwo/ @lijin1039
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArray/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArraybuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBasicDataTypes/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBigint/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIClass/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICleanuphook/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICustomAsynchronousOperations/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIDate/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIEnvironmentalLifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIError/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIExtendCapabilities/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIFunction/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPILifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIObject/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPrimitive/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPromise/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIProperty/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIString/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/Start/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
+code/DocsSample/ArkTS/Start/LearningArkTS/ArkTSMigration/MigrationBackground/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
+code/DocsSample/ArkTS/Start/LearningArkTS/CodingStyleGuide/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
+code/DocsSample/ArkTS/Start/LearningArkTS/MigrationFromTypeScriptToArkTS/TsToArkTSRules/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
+code/DocsSample/ArkTS/Start/LearningArkTS/PerformantPractices/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
+code/DocsSample/ArkUISample/AccessibilityCapi/ @dutie123 @fredyuan0912 @wangyinhua
+code/DocsSample/ArkUISample/AccessibilityCustomCapi/ @dutie123 @fredyuan0912 @wangyinhua
+code/DocsSample/ArkUISample/AddMonitorClearMonitorSample/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/Animation/ @CCFFWW @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/AnimationNDK/ @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/AppStorage/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/AppStorageV2/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ArkTSUserAttributeUpdater/ @sally__ @sunbees
+code/DocsSample/ArkUISample/ArkTSUserPlaceHolder/ @sally__ @sunbees
+code/DocsSample/ArkUISample/ArkTSXComponent/ @dutie123 @liuli0427 @pengzhiwen3
+code/DocsSample/ArkUISample/ArkUIHandedness/ @fenglinbailu @l30014443
+code/DocsSample/ArkUISample/ArkUIWindowSamples/AdjustLayout/ @jingbotao @yyuehao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/AppTransitionAnimationSample/ @gcw_bkPrirku @jingbotao @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/AuxiliaryWindowSample/ @betafringe007 @fei_1007 @gcw_sPCsris4 @jingbotao @taoweihua
+code/DocsSample/ArkUISample/ArkUIWindowSamples/ConvertOrientationAndRotationSample/ @jingbotao @lizihao_73 @zhoulin_
+code/DocsSample/ArkUISample/ArkUIWindowSamples/CreateFloatWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/CreateMainWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/CreateSubWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/CreateSubWindow2/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/DeviceDifferentiationSample/ @jingbotao @lizihao_73 @zhoulin_
+code/DocsSample/ArkUISample/ArkUIWindowSamples/EventDistribution/setWindowMask/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/HideDecorationBar/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/ImmersiveLayout/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/ImmersiveLayoutEnv/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/ImmersiveLayoutInsets/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/ListenWindowStage/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/SetWindowSystemBarEnable/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/StartAbilityBelowLockScreenSample/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/StartAbilityWithFadeinoutSample/ @gcw_bkPrirku @jingbotao @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/SystemBarEnabled/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowAnimationSample/ @gcw_bkPrirku @jingbotao @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowBlurSample/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowCornerRadiusSample/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowDensitySample/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowRestoreSample/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowShadowRadiusSample/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/WindowShadowSample/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/backgroundColor/ @jingbotao @liu_hongxian @shinmy
+code/DocsSample/ArkUISample/ArkUIWindowSamples/snapshot/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUIWindowSamples/windowBrightness/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/ArkUI_Binding/ @BIYynNe @TerryTsao @BlYynNe
+code/DocsSample/ArkUISample/ArktsMvvmSample/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ArktsNewComputed/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/ArktsNewOnce/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ArkuiDialogMigrationSample/ @houguobiao @lxl007
+code/DocsSample/ArkUISample/BindSheet/ @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/BuilderComponent/ @TerryTsao @zhangboren
+code/DocsSample/ArkUISample/BuilderNode/ @khq @sally__ @sunbees
+code/DocsSample/ArkUISample/ButtonAttribute/ @liyi0309 @lxl007 @sally__ @sunbees
+code/DocsSample/ArkUISample/ButtonComponent/ @liyi0309 @lxl007
+code/DocsSample/ArkUISample/ButtonList/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/ChooseComponent/ @houguobiao @liyi0309 @lxl007
+code/DocsSample/ArkUISample/ClipShape/ @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/ColorAdaptionApp/ @fangzhiyuan1 @gouyuanyuan
+code/DocsSample/ArkUISample/ColorAdaptionSys/ @fangzhiyuan1 @gouyuanyuan
+code/DocsSample/ArkUISample/ComponentExtension/ @BlYynNe @TerryTsao @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/ComponentSnapshot/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/ComponentStateManagement/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ComponentsLayout/ @fenglinbailu @liuli0427 @song-song-song
+code/DocsSample/ArkUISample/ContainerReader/ @fenglinbailu @song-song-song @weixin_45530366
+code/DocsSample/ArkUISample/CrownEventsProject/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/CustomCanvas/ @camlostshi @fenglinbailu @liuli0427
+code/DocsSample/ArkUISample/CustomComponentsFreeze/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/CustomComponentsMixingUse/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/CustomEnvSample/ @liwenzhen3 @s10021109 @songyanhong
+code/DocsSample/ArkUISample/CustomLifecycle/ @TerryTsao @jiyujia926 @xin11112 @zhangboren
+code/DocsSample/ArkUISample/CustomLifecycleNew/ @TerryTsao @xin11112 @zhangboren
+code/DocsSample/ArkUISample/DeclarativeUIDescription/ @sally__ @sunfei2021
+code/DocsSample/ArkUISample/DepthComponentSample/ @houguobiao @lxl007
+code/DocsSample/ArkUISample/DialogProject/ @H-xinwei @houguobiao @liyi0309 @lxl007 @zhanghaibo0
+code/DocsSample/ArkUISample/DisplayBasicSample/ @LiTongguan2026 @oh_wangxk @wulong158
+code/DocsSample/ArkUISample/DisposeNodeCrash/ @liuli0427 @sd-wu @sunbees
+code/DocsSample/ArkUISample/DrawModifier/ @sally__ @sunbees
+code/DocsSample/ArkUISample/DynamicLayout/ @fenglinbailu @liuli0427 @zju_ljz
+code/DocsSample/ArkUISample/EnableCustomComponentCrossAbility/ @TerryTsao @jiyujia926 @xin11112 @zhangboren
+code/DocsSample/ArkUISample/EnvSample/ @liwenzhen3 @s10021109 @zhangwenhan
+code/DocsSample/ArkUISample/EnvironmentProject/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/EventDecorator/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/EventProject/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/FrameNode/ @sally__ @sunbees
+code/DocsSample/ArkUISample/FreezeV2/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/GestureBinding/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/GestureConflict/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/GestureGroup/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/GlobalReuse/ @TerryTsao @zhangboren
+code/DocsSample/ArkUISample/GradientEffect/ @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/ImageCAPIGuide/ @liyujie43 @wu-yinxiao
+code/DocsSample/ArkUISample/ImageComponent/ @hehongyang3 @liyujie43 @lxl007 @weixin_52725220 @xiong0104
+code/DocsSample/ArkUISample/ImmersiveLightSense/ @H-xinwei @lxl007 @tsj_20201 @zhanghaibo0
+code/DocsSample/ArkUISample/InfoComponent/ProgressProject/ @Zhang-Dong-hui @jiaoaozihao @xiangyuan6
+code/DocsSample/ArkUISample/InterAction/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/LocalStorage/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/MakeObserved/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/MediaQuerySample/ @fenglinbailu @liuli0427 @zju_ljz
+code/DocsSample/ArkUISample/Modifier/ @liyi0309 @lxl007
+code/DocsSample/ArkUISample/MultilevelGestureEvents/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/MultipleLayoutProject/ @camlostshi @fenglinbailu @liuli0427 @zju_ljz
+code/DocsSample/ArkUISample/NDKArcSwiperSample/ @Hu_ZeQi @gouyuanyuan
+code/DocsSample/ArkUISample/NDKFlexSample/ @camlostshi @weixin_45530366
+code/DocsSample/ArkUISample/NDKGridSample/ @guozejun @leiyuqian
+code/DocsSample/ArkUISample/NDKLayoutSample/ @camlostshi @weixin_45530366
+code/DocsSample/ArkUISample/NDKNavigation/ @Giacinta @fangzhiyuan1 @tsj_20201
+code/DocsSample/ArkUISample/NDKSwiperSample/ @Giacinta @Hu_ZeQi @fangzhiyuan1
+code/DocsSample/ArkUISample/NDKWaterFlowSample/ @guozejun @leiyuqian @rongShao-Z
+code/DocsSample/ArkUISample/NativeDialogSample/ @liyi0309 @lxl007
+code/DocsSample/ArkUISample/NativeDisplayBasicSample/ @LiTongguan2026 @oh_wangxk @wulong158
+code/DocsSample/ArkUISample/NativeDragDrop/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/NativeFormExample/ @liyi0309 @lxl007
+code/DocsSample/ArkUISample/NativeRenderNodeSample/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/CustomContainerSample/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/CustomDrawIrregularSample/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/CustomDrawSample/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/CustomRenderNode/ @khq @sunbees
+code/DocsSample/ArkUISample/NativeType/NativeDrawPageSample/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/NativeNodeUtilsSample/ @piggyguy @sally__ @songyanhong @wangyang2022 @zhou-chaobo
+code/DocsSample/ArkUISample/NativeType/NdkCreateList/ @leiyuqian @rongShao-Z @wind_ @yangcan18
+code/DocsSample/ArkUISample/NativeType/NdkEmbedArktsComponents/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NativeType/native_type_sample/ @luoying_ace_admin @weixin_52725220 @xiong0104
+code/DocsSample/ArkUISample/NativeXComponent/ @dutie123 @liuli0427 @pengzhiwen3
+code/DocsSample/ArkUISample/NativeXComponentSample/ @dutie123 @liuli0427 @pengzhiwen3
+code/DocsSample/ArkUISample/Navigation/ @Giacinta @fangzhiyuan1 @gouyuanyuan @huangxiaolinabc @tsj_20201
+code/DocsSample/ArkUISample/NavigationSample/ @Giacinta @fangzhiyuan1 @huangxiaolinabc
+code/DocsSample/ArkUISample/NdkAddInteractionEvent/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/NdkBindInputEvent/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/NdkBuildOnMultiThread/ @liujiang077 @wangyang2022
+code/DocsSample/ArkUISample/NdkEventDistribution/InjectTouchEvent/ @CheryHome @JUGaaab @jingbotao
+code/DocsSample/ArkUISample/NdkEventDistribution/KeyEventFilter/ @CheryHome @JUGaaab @jingbotao
+code/DocsSample/ArkUISample/NdkEventGestureIntercept/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/NdkNodeQueryOperate/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NdkScopeTask/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/NewGettarget/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/NewType/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ParadigmStateManagement/ @BIYynNe @BlYynNe @TerryTsao @jiyujia926 @liwenzhen3 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/ParadigmStateRestock/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/PersistenceV2/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/PersistentStorage/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/Prop/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ProviderConsumer/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/RenderingControl/ @TerryTsao @keerecles @khq @maorh
+code/DocsSample/ArkUISample/RenderingControlContentslotNDK/ @liuli0427 @sd-wu @sunbees
+code/DocsSample/ArkUISample/RequireDemo/ @TerryTsao @BlYynNe
+code/DocsSample/ArkUISample/ResolvedUIContext/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/Restrictions/ @BlYynNe @TerryTsao
+code/DocsSample/ArkUISample/ReusableComponent/ @keerecles @khq @maorh
+code/DocsSample/ArkUISample/ReusableV2/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/ScrollableComponent/ @Hu_ZeQi @gouyuanyuan @guozejun @leiyuqian @rongShao-Z @wind_ @yangcan18
+code/DocsSample/ArkUISample/Shadow/ @hehongyang3 @lxl007
+code/DocsSample/ArkUISample/ShapeDrawing/ @camlostshi @fenglinbailu @liuli0427
+code/DocsSample/ArkUISample/SmartGesture/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/StartWindow/EnhancedStartingWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/StartWindow/sampleForStartWindow/ @fei_1007 @gcw_sPCsris4 @jingbotao
+code/DocsSample/ArkUISample/StateManagement/ @jiyujia926 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/StateManagementFAQApplication/ @jiyujia926 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/StateMgmtV2MVVM/ @TerryTsao @jiyujia926 @katabanga @zhangboren
+code/DocsSample/ArkUISample/StateMigrationProject/ @TerryTsao @jiyujia926 @liwenzhen3 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/StateStyle/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/StateTrack/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/StyledStringNDK/ @hddgzw @jiaoaozihao @xiangyuan6
+code/DocsSample/ArkUISample/StyledStringSample/ @hddgzw @jiaoaozihao @xiangyuan6
+code/DocsSample/ArkUISample/SupportingAgingFriendly/ @fredyuan912 @liyi0309
+code/DocsSample/ArkUISample/SyncMonitor/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/TextAreaEventNDK/ @jiaoaozihao @jiaxiaguang @xiangyuan6
+code/DocsSample/ArkUISample/TextComponent/ @hddgzw @jiaoaozihao @jiaxiaguang @tzcurtain @xiangyuan6
+code/DocsSample/ArkUISample/ToolBarContainer/ @song-song-song @l30014443
+code/DocsSample/ArkUISample/TroubleshootingStateManage/ @liwenzhen3 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/UIAgentGetPageText/ @lushi871202 @sally__
+code/DocsSample/ArkUISample/UIContext/ @sally__ @wangyang2022
+code/DocsSample/ArkUISample/UIExtensionAndAccessibility/ @dutie123 @fredyuan0912 @wangyinhua
+code/DocsSample/ArkUISample/UIUtilsCanBeObserved/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/UiInfoCollectionAndInjection/ @lushi871202 @sally__
+code/DocsSample/ArkUISample/UpdateDirtySync/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/VideoPlayer/ @dutie123 @fenglinbailu @liuli0427 @pengzhiwen3 @qianpinyi
+code/DocsSample/ArkUISample/Watch/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/WindowAdaptive/ @ALTNAT @jingbotao @wxcHello
+code/DocsSample/ArkUISample/WindowFreeformResize/ @ALTNAT @jingbotao @wxcHello
+code/DocsSample/ArkUISample/arktsImmersiveLightSense/ @H-xinwei @lxl007 @zhanghaibo0
+code/DocsSample/ArkUISample/arktsobservedandobjectlink/ @TerryTsao @liwenzhen3 @zhangboren
+code/DocsSample/ArkUISample/arktsobservedv2andtrace/ @TerryTsao @jiyujia926 @zhangboren
+code/DocsSample/ArkUISample/checkpage/ @dutie123 @fredyuan0912 @pengzhiwen3
+code/DocsSample/ArkUISample/createCustomComponents/ @TerryTsao @jiyujia926 @liwenzhen3 @lushi871202 @sally__ @xin11112 @zhangboren
+code/DocsSample/ArkUISample/internationalization/ @camlostshi @fenglinbailu @liuli0427
+code/DocsSample/ArkUISample/mutableBuilder/ @zhangboren @zhangwenhan
+code/DocsSample/ArkUISample/native_node_sample/ @hddgzw @jiaoaozihao @xiangyuan6
+code/DocsSample/ArkUISample/statemanagementproject/ @jiyujia926 @zhangboren @zhangwenhan12
+code/DocsSample/ArkUISample/wrapbuilder/ @TerryTsao @jiyujia926 @xin11112 @zhangboren
+code/DocsSample/ArkWeb/ArkWebClipboard/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/ArkWebCreatePdf/ @ghiker @handyohos @zhang-yinglie
+code/DocsSample/ArkWeb/ArkWebDataDetector/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/ArkWebDebuggingWithDevtools/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ArkWebGetDmpFiles/ @ghiker @gzweioh @zwpless1
+code/DocsSample/ArkWeb/ArkWebJsBridge/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ArkWebJsInteraction/NdkJsBridge/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ArkWebJsInteraction/NdkJsBridgeEX/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ArkWebMenu/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/ArkWebPageHeight/ @dzichou @ghiker @sinat_22543221
+code/DocsSample/ArkWeb/ArkWebPictureInPicture/ @ghiker @gzweioh @zhangyao75477
+code/DocsSample/ArkWeb/ArkWebSchemeHandler/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/LifecycleWebComp/ @ghiker @spruceovo @xingyihang
+code/DocsSample/ArkWeb/ManageWebCompSecPriv/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageFileIO/ @aohui @ghiker @runlei @shulssins @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageInteracts/ @ghiker @runlei @shulssins @spruceovo @xingyihang
+code/DocsSample/ArkWeb/ManageWebPageLoadBrowse/AcceleratePageAccess/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageLoadBrowse/CustomizePageResp/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageLoadBrowse/LoadPages/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageLoadBrowse/ManagePageRedirectNav/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/ManageWebPageLoadBrowse/NetReqInterceptCacheWinOps/ @aohui @ghiker @spruceovo @xingyihang @xuefuzhang
+code/DocsSample/ArkWeb/ProcessWeb/ @defeng20201 @ghiker @wangxinbao01
+code/DocsSample/ArkWeb/ProcessWebPageCont/ @dzichou @ghiker @handyohos @shulssins @sinat_22543221 @zhang-yinglie
+code/DocsSample/ArkWeb/SetBasicAttrsEvts/SetBasicAttrsEvtsOne/ @aohui @csliutt-private @dzichou @ghiker @handyohos @ohxianzhi @ringking0 @xuefuzhang @zhang-yinglie
+code/DocsSample/ArkWeb/SetBasicAttrsEvts/SetBasicAttrsEvtsTwo/ @aohui @ghiker @handyohos @xuefuzhang @zhang-yinglie
+code/DocsSample/ArkWeb/ShowWebPageDialog/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/UseFrontendJSApp/ @aohui @ghiker @xuefuzhang
+code/DocsSample/ArkWeb/UseOfflineWebComp/ @ghiker @lollipopolive @qianlf
+code/DocsSample/ArkWeb/UseSameLayerRender/ @dzichou @ghiker @zhanghaozhi1
+code/DocsSample/ArkWeb/UsingWebMultimedia/ @ghiker @gzweioh @qq_42700029 @zhangyao75477
+code/DocsSample/ArkWeb/WebDragInteraction/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/WebFocusManagement/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/WebGestureInteraction/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/WebManagementZooming/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/WebNativeMessaging/ @ghiker @spruceovo @xingyihang
+code/DocsSample/ArkWeb/WebRenderLayout/ @dzichou @ghiker @pxlstrong @sinat_22543221
+code/DocsSample/ArkWeb/WebScrollDemo/ @ghiker @runlei @shulssins
+code/DocsSample/ArkWeb/WebWriteScreenIssue/ @aohui @dzichou @ghiker @hwt00888022 @kurli1 @pxlstrong @xuefuzhang
+code/DocsSample/AutomaticSceneConfigurationKit/Assessment/ @weredust
+code/DocsSample/BackGroundTasksKit/BackgroundLoader/ @leetestnady @loleo @yangjia
+code/DocsSample/BackGroundTasksKit/ContinuousTask/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/BackGroundTasksKit/NativeTransientTask/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/BackGroundTasksKit/ReminderAgentManager/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/BackGroundTasksKit/TransientTask/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/BackGroundTasksKit/WorkScheduler/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/Basic-Services-Kit/common_event/CommonEvent/ @HuYueRong @wanghong1997 @wangsen1994
+code/DocsSample/Basic-Services-Kit/common_event/Emitter/ @HuYueRong @wanghong1997 @wangsen1994
+code/DocsSample/Basic-Services-Kit/common_event/NativeCommonEvent/ @HuYueRong @wanghong1997 @wangsen1994
+code/DocsSample/Basic-Services-Kit/powermgr/RunningLock/ @alien0208 @volcano_wang @wangyantian0 @zhang-yinglie
+code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/NativePrintFile/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/request/CacheDownload/ @hu-kai45 @huaxin05 @murphy1984
+code/DocsSample/Basic-Services-Kit/request/UploadDownloadGuide/ @hu-kai45 @huaxin05 @murphy1984
+code/DocsSample/Calendar/CalendarEvent/ @qq_42718467 @z30055209
+code/DocsSample/Calendar/CalendarManager/ @qq_42718467 @z30055209
+code/DocsSample/ConnectivityKit/NearLink/ @CCCZKing @lilong32 @zhangjiaji111
+code/DocsSample/ConnectivityKit/Wlan/ @furryfurry123 @qq_43802146
+code/DocsSample/Contacts/ContactsKit/ @librahCode @shangzhijie @yanghaoqian
+code/DocsSample/ContentEmbedKit/OEClientDemo/ @gcw_nDnzjzHO @qq_41146650 @sd_yinjian @wei-guoning
+code/DocsSample/ContentEmbedKit/OEServerDemo/ @gcw_nDnzjzHO @qq_41146650 @sd_yinjian @wei-guoning
+code/DocsSample/CoreFile/AppFileBackup/ @fuwei @rainlost @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/AppFsSpcaeStatisticsSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/CloudDisk/ @lcm_kiku @wangyanyue @zsyztt
+code/DocsSample/CoreFile/DistributedFileSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/EnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/FileApiFileSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/FileBackupExtension/ @fuwei @rainlost @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/NDKAppFileSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/NDKCompressSample/ @RainbowLLL @rl123567 @selina_jiang @zheng1368
+code/DocsSample/CoreFile/NDKEnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/PersistPermission/ @leiyuqian @rainlost @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/UserFile/FileShareDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/UserFile/FileUriDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/UserFile/SelectingUserFiles/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/UserFile/UserFileURI/ @fuwei @rainlost @yue-ye2 @zsyztt
+code/DocsSample/DistributedAppDev/DistributedAuthentication/ @hwzhangchuang @zhaodengqi
+code/DocsSample/DistributedCollab/ @gsxiaowen @hanjiawei @hobbycao
+code/DocsSample/DriverDevelopmentKit/DriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/HidDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/ScsiPeripheralDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/UsbDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/DriverDevelopmentKit/UsbSerialDriverDemo/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/EnterpriseAdminExtensionAbility/EnterpriseAdminExtensionAbility/ @hp_guo @huanleima @lpw_work @weizai16
+code/DocsSample/Form/ArkTSCardDocsSample/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/CustomFontWidgetCards/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormEditDemo/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormEditUIAbility/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormHost/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormLiveDemo/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormManagerDemo/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormStandaloneDemo/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/FormUpdateDemo/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/JSForm/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/Form/ReloadFormsDoc/ @Qian-Win @cx983299475 @mahailong123456
+code/DocsSample/FreeWindow/AvoidWindowTitleButton/ @chengyiyi @hanxuebing1 @jingbotao
+code/DocsSample/FreeWindow/SetWindowLimits/ @chengyiyi @hanxuebing1 @jingbotao
+code/DocsSample/FreeWindow/SetWindowLimitsByModuleJson5/ @chengyiyi @hanxuebing1 @jingbotao
+code/DocsSample/FreeWindow/SetWindowLimitsByStartOptions/ @chengyiyi @hanxuebing1 @jingbotao
+code/DocsSample/FunctionFlowRuntime/ConcurrentQueue/ @chuchihtung @lotsof @zhanglu161
+code/DocsSample/FunctionFlowRuntime/SerialQueue/ @chuchihtung @lotsof @zhanglu161
+code/DocsSample/FunctionFlowRuntime/TaskGraph/ @chuchihtung @lotsof @zhanglu161
+code/DocsSample/GameControllerKit/ @weixin_42784160 @fei_0805
+code/DocsSample/GameControllerKit/NdkGameControllerDemo/ @fei_0805 @weixin_42784160 @wudejun2025
+code/DocsSample/IDLTool/ @alien0208 @c_bing_b
+code/DocsSample/IPC/IPC_sendMessage/IPC_Client/ @Lyuxin @luodonghui0157 @xdx19211 @zhaopeng_gitee
+code/DocsSample/IPC/IPC_sendMessage/IPC_Stub/ @Lyuxin @luodonghui0157 @xdx19211 @zhaopeng_gitee
+code/DocsSample/IPC/RPC_sendMessage/RPC_Client/ @Lyuxin @luodonghui0157 @xdx19211 @hwzhangchuang
+code/DocsSample/InputKit/ArkTSInputConsumer/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputKit/ArkTSInputDevice/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputKit/ArkTsPointer/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputKit/NDKInputEventHook/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputKit/NDKInputEventInterceptor/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputKit/NDKInputEventMonitor/ @Lyuxin @hanruofei @zhaoxueyuan
+code/DocsSample/InputMethod/DetachedKeyboard/ @codexu62 @murphy84 @zhaolinglan
+code/DocsSample/InputMethod/InAppCustomKeyboard/ @codexu62 @murphy84 @zhaolinglan
+code/DocsSample/InputMethod/KikaInputMethod/ @codexu62 @murphy84 @zhaolinglan
+code/DocsSample/InputMethod/PreviewTextStyleJS/ @codexu62 @murphy84 @zhaolinglan
+code/DocsSample/International/Internationalization/ @lpw_work @yliupy @zw_feifei
+code/DocsSample/KernelEnhanceKit/GewuService/ @gatieme @panny060 @tanyihua
+code/DocsSample/LocationKit/ @gcw_MslijYkf @liu-binjun @xxthadsl
+code/DocsSample/MDMKit/UsbKeyAuth/ @hp_guo @huanleima @lpw_work @weizai16
+code/DocsSample/MechanicKit/MechanicManagerSample/ @Aullar @peter_1024 @qxqxqxqxqx
+code/DocsSample/Media/AVCodec/AVCodec/ @baotianhao @cyakee @dpy2650- @hanzhengshi @mr-chencxy @rchdlee @yang-xiaoyu5 @yangjunhui10
+code/DocsSample/Media/AVCodec/CodecCapabilitySample/ @cyakee @dpy2650 @dpy2650- @fanghuameng @jiangfan56 @rchdlee @yang-xiaoyu5
+code/DocsSample/Media/AVCodec/ROISample/ @cyakee @dpy2650- @yang-xiaoyu5
+code/DocsSample/Media/AVImageGenerator/AVImageGeneratorArkTS/ @chris2981 @hanzhengshi @xchaosioda
+code/DocsSample/Media/AVImageGenerator/AVImageGeneratorNDK/ @chris2981 @hanzhengshi @xchaosioda
+code/DocsSample/Media/AVMetadataExtractor/AVMetadataExtractorArkTS/ @chris2981 @hanzhengshi @xchaosioda
+code/DocsSample/Media/AVMetadataExtractor/AVMetadataExtractorNDK/ @chris2981 @hanzhengshi @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerArkTSAudio/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerArkTSStreamingMedia/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerArkTSSubtitle/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerArkTSURL/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerArkTSVideo/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVPlayer/AVPlayerNDKStreamingMedia/ @chennotfound @xchaosioda
+code/DocsSample/Media/AVRecorder/AVRecorder/ @chris2981 @gcw_dyOv3Sds @xdlinc
+code/DocsSample/Media/AVSession/ @chen-gong1 @gcw_7KSyM10J @gcw_gyH0B0hP
+code/DocsSample/Media/AVSession/LocalAVSession/AVSessionController/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/LocalAVSession/AVSessionProvider/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/LocalAVSession/AVSessionProviderNative/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/LocalAVSession/AccessingAVSession/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/LocalAVSession/LocalAVSessionOverview/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/SwitchCallDevices/ @chenmingxi1_huawei @devil_red @gcw_7KSyM10J
+code/DocsSample/Media/AVSession/TemplateProvider/ @chen-gong1 @gcw_7KSyM10J @gcw_gyH0B0hP
+code/DocsSample/Media/AVTranscoder/AsyncTranscoder/ @hanzhengshi @xchaosioda @yangde_dy
+code/DocsSample/Media/Audio/AudioCaptureSampleJS/ @Filger @hao-liangfei @owen_creeper @songshenke @tom_guo @weixin_41398971 @zyy0412
+code/DocsSample/Media/Audio/AudioCapturerSampleC/ @Filger @boxwall @magekkkk @owen_creeper @tom_guo @weixin_41398971 @zyy0412
+code/DocsSample/Media/Audio/AudioEnhanceDeviceSampleC/ @Filger @songshenke @zhanganxiang1
+code/DocsSample/Media/Audio/AudioEnhanceDeviceSampleJS/ @Filger @songshenke @zhanganxiang1
+code/DocsSample/Media/Audio/AudioIntraAppFocusSample/ @Filger @LauJianghu @hao-liangfei
+code/DocsSample/Media/Audio/AudioKeyboardSoundSample/ @Filger @LauJianghu @hao-liangfei
+code/DocsSample/Media/Audio/AudioRendererSampleC/ @Filger @boxwall @boxwell @magekkkk
+code/DocsSample/Media/Audio/AudioRendererSampleJS/ @Filger @boxwall @hao-liangfei @huyue57 @magekkkk @owen_creeper @songshenke @tom_guo
+code/DocsSample/Media/Audio/AudioRoutingAndVolumeSample/ @Filger @hao-liangfei @songshenke @zhanganxiang1
+code/DocsSample/Media/Audio/AudioRoutingManagerSampleJS/ @Filger @songshenke @zhanganxiang1
+code/DocsSample/Media/Audio/AudioSessionSampleC/ @Filger @LauJianghu @boxwall @hao-liangfei @magekkkk
+code/DocsSample/Media/Audio/AudioSessionSampleJS/ @Filger @LauJianghu @boxwall @hao-liangfei @magekkkk @songshenke @zhanganxiang1
+code/DocsSample/Media/Audio/AudioSnapshot/ @Filger @boxwall @magekkkk
+code/DocsSample/Media/Audio/AudioSuiteSample/ @Filger @boxwall @jay-liusong @magekkkk @xxngwang
+code/DocsSample/Media/Audio/AudioVoIPCallSampleC/ @Filger @ZhengYong21 @weixin_41398971
+code/DocsSample/Media/Audio/Midi/ @Filger @owen_creeper @tom_guo
+code/DocsSample/Media/Audio/SystemSoundPlayer/ @Filger @boxwall @huyue57
+code/DocsSample/Media/Audio/VoipCallSampleJS/ @Filger @magekkkk @zyy0412
+code/DocsSample/Media/Camera/CameraPicker/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/DualPreview/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/NDKDeferredCaptureSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/NDKPhotoVideoSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/NDKPreviewImageSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/NDKYUVPhotoSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/PhotoAndVideoCamera/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/PhotoSameSource/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/YUVPhotoSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Camera/cameraAnimSample/ @leo_ysl @qano @xchaosioda
+code/DocsSample/Media/Drm/ @chris2981 @hanzhengshi @xdlinc
+code/DocsSample/Media/Drm/DrmAVPlayer/ @chris2981 @hanzhengshi @xdlinc
+code/DocsSample/Media/Drm/DrmArkTS/ @chris2981 @hanzhengshi @xdlinc
+code/DocsSample/Media/Drm/DrmNDK/ @chris2981 @hanzhengshi @xdlinc
+code/DocsSample/Media/Image/ImageArkTSSample/ @XiaoYao555 @aulight02 @xchaosioda
+code/DocsSample/Media/Image/ImageEffect/ @gengfei @wangshoucheng @zyj208
+code/DocsSample/Media/Image/ImageNativeSample/ @XiaoYao555 @aulight02 @xchaosioda
+code/DocsSample/Media/Image/NdkPixelMap/ @yaozhupeng @yhl0101
+code/DocsSample/Media/Image/NdkPixelMap_js/ @yaozhupeng @yhl0101
+code/DocsSample/Media/Image/PixelMap/ @yaozhupeng @yhl0101
+code/DocsSample/Media/LowPowerAVSInk/lowPowerAVSinkSample/ @hanzhengshi @xchaosioda @yangde_dy
+code/DocsSample/Media/Picker/PickerMediaLibrarySample/ @AnakinJiang @TristanMVP @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/Media/ScreenCapture/ScreenCaptureSample/ @chenkun613227 @chris2981 @xdlinc @yxc2 @zengxi_3007
+code/DocsSample/Media/SoundPool/SoundPoolArkTS/ @chris2981 @hanzhengshi @xchaosioda
+code/DocsSample/MediaLibraryKit/MediaResourceChangeNotificationsSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/MovingPhotoSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/MovingPhotoViewSample/ @YanSanzo @tangye123456 @tinygreyy
+code/DocsSample/MediaLibraryKit/RequestMediaAssetsCppSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/ResourceUsageSample/ @liweilu1 @xchaosioda @yixiaoff @zhaochang14
+code/DocsSample/MediaLibraryKit/SaveButtonSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/SingleFileMovingPhotoSample/ @liweilu1 @zhaochang14 @yixiaoff @FileStream
+code/DocsSample/MediaLibraryKit/SystemAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MediaLibraryKit/UserAlbumUsageSample/ @liweilu1 @xchaosioda @yixiaoff
+code/DocsSample/MindSporeLiteKit/MindSporeLiteArkTSDemo/ @jjfeing @principal87 @zhuguodong8
+code/DocsSample/MindSporeLiteKit/MindSporeLiteCDemo/ @jjfeing @principal87 @zhuguodong8
+code/DocsSample/MindSporeLiteKit/MindSporeLiteCDemoASR/ @jjfeing @principal87 @zhuguodong8
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/DNS_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/HTTP_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/HTTP_interceptor_C/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/HTTP_interceptor_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/MDNS_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/Socket/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/WebSocket_C/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/WebSocket_Server_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_Datatransmission/WebSocket_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/FlowManagement_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/NetConnection_Exploitation_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/NetConnection_Manage_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/NetEap_case/ @WIFIroam-test @foredward @h00918518
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/NetFireWall_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/TrafficFilter_Packet_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/TrafficFilter_Redirect_case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/NetWork_Kit/NetWorkKit_NetManager/VPNControl_Case/ @guo-min_net @tongxilin @wmyao_mm
+code/DocsSample/Notification-Kit/Notification/ @HuYueRong @wanghong1997 @wangsen1994
+code/DocsSample/Notification-Kit/ThirdpartyWearableDemo/ @HuYueRong @wanghong1997 @wangsen1994
+code/DocsSample/PerformanceAnalysisKit/AppRecovery/ @Chenyufan466765692 @gcw_KuLfPSbe @peterhuangyu
+code/DocsSample/PerformanceAnalysisKit/ErrorManage/ErrorManage/ @Chenyufan466765692 @gcw_KuLfPSbe @peterhuangyu
+code/DocsSample/PerformanceAnalysisKit/Faultlogger/FaultLogExtensionAbilityDyn/ @Maplestory91 @chenshi51 @gcw_KuLfPSbe
+code/DocsSample/PerformanceAnalysisKit/HiAppEvent/EventEsc/ @gcw_KuLfPSbe @jiangwenhao @liujiaxing2024
+code/DocsSample/PerformanceAnalysisKit/HiAppEvent/EventSub/ @Chenyufan466765692 @Maplestory91 @chenshi51 @gcw_KuLfPSbe @jiangwenhao @liujiaxing2024 @peterhuangyu @pxlstrong @xuxinao
+code/DocsSample/PerformanceAnalysisKit/HiDebugTool/ @gcw_KuLfPSbe @leiguangyu @mgce1
+code/DocsSample/PerformanceAnalysisKit/HiRetrieval/ @buzhenwang @gcw_KuLfPSbe @jiangwenhao
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceChain_ArkTS/ @MontSaintMichel @gcw_KuLfPSbe @mcai_wu
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceChain_ArkTS_Sample_A/ @MontSaintMichel @gcw_KuLfPSbe @mcai_wu
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceChain_ArkTS_Sample_B/ @MontSaintMichel @gcw_KuLfPSbe @mcai_wu
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceChain_NDK/ @MontSaintMichel @gcw_KuLfPSbe @yu_haoqiaida
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceMeter_ArkTS/ @MontSaintMichel @gcw_KuLfPSbe @yu_haoqiaida
+code/DocsSample/PerformanceAnalysisKit/HiTrace/HitraceMeter_NDK/ @MontSaintMichel @gcw_KuLfPSbe @yu_haoqiaida
+code/DocsSample/PerformanceAnalysisKit/Hicollie/ @Chenyufan466765692 @gcw_KuLfPSbe @peterhuangyu
+code/DocsSample/PerformanceAnalysisKit/Hilog/ @milkbread123 @suxunquan @yufeifei
+code/DocsSample/PerformanceAnalysisKit/PerformanceAnalysisTool/ @Lutao98 @gcw_KuLfPSbe @martin_duan
+code/DocsSample/PerformanceAnalysisKit/Tools/ @Chenyufan466765692 @gcw_KuLfPSbe @lipengpeng97 @peterhuangyu
+code/DocsSample/ResourceManagement/RawFile/ @buda_wy @liule_123 @lpw_work
+code/DocsSample/ResourceManagement/ResourceCategoriesAndAccess/ @buda_wy @liule_123 @lpw_work
+code/DocsSample/Security/AssetStoreKit/AssetStoreArkTS/ @HarMonkey @gcw_3MIoLA9y @nacyli @wkr321_ent
+code/DocsSample/Security/AssetStoreKit/AssetStoreNdk/ @HarMonkey @nacyli @wkr321_ent
+code/DocsSample/Security/CryptoArchitectureKit/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidance3DES/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceAes/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceAesArkTs/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceAesWrap/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceArkTs/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceChaCha20/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceCpp/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceDES/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceECIES/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceRSA/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceSM2/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceSM4/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/EncryptionDecryption/EncryptionDecryptionGuidanceSM4ArkTs/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KemEncapsulateDecapsulate/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyDerivation/HKDFDerivation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyDerivation/PBKDF2Derivation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyDerivation/SCRYPTDerivation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyDerivation/X963KDFDerivation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/BinaryDataConvertAsymmetricKeyPair/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/BinaryDataConvertAsymmetricKeyPairArkTS/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/ConvertSpecifiedPEMAsymmetricKeyPair/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/ConvertSymmetricKeyBinaryFormat/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/ConvertSymmetricKeyBinaryFormatArkTS/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/ECCCompressPublicKeyFormatConversion/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/PrikeyOperation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/RandomlyGenerateAsymmetricKeyPair/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/RandomlyGenerateAsymmetricKeyPairArkTS/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/RandomlyGenerateSymmetricKey/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyGenerationConversion/RandomlyGenerateSymmetricKeyArkTS/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyNegotiation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/KeyNegotiationCpp/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/MessageAuthenticationCode/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/MessageDigestComputation/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/SecureHardWareRandomNumberGeneration/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/SecureRandomNumberGeneration/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/SignatureVerification/SigningSignatureVerification/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/SignatureVerification/SigningSignatureVerificationArkTs/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/CryptoArchitectureKit/SpecifiedParametersGenerateAsymmetricKeyPair/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/DataProtectionKit/DLP/ @QRF @Yuan_bys @nacyli @winnieHuYu @zhengdu_628
+code/DocsSample/Security/DataProtectionKit/DlpCApiTest/ @QRF @nacyli @winnieHuYu @ooblack123
+code/DocsSample/Security/DataProtectionKit/PrivacyComputation/ @Pawn_loading @nacyli @xling_feng_qing
+code/DocsSample/Security/DeviceCertificateKit/CertificateAlgorithmLibrary/ @PAFT @lanming @zxz--3
+code/DocsSample/Security/DeviceCertificateKit/CertificateManagement/ @chaceli @chande @zhangzhi1995
+code/DocsSample/Security/RequestUserAuthorization/ @hehehe-li @leiyuqian @linshuqing @xia-bubai
+code/DocsSample/Security/SecurityComponent/ @harylee @hehehe-li @leiyuqian @linshuqing
+code/DocsSample/Security/SecurityPrivacyCenter/MenuUECDemo/ @feibuzhide @gcw_AzEdve8G @weixin_48873925
+code/DocsSample/Security/SecurityPrivacyCenter/MenuUIAbilityDemo/ @feibuzhide @gcw_AzEdve8G @weixin_48873925
+code/DocsSample/Security/UniversalKeystoreKit/AnonymousKeyProof/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/GenerateKey/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/ImportEncryptedKey/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/ImportKeyPlainText/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyDeletion/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/AccessControl/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/EncryptionDecryption/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/HMAC/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/KeyDerivation/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/KeyExchange/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/KeyUsage/SigningVerification/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/NonanonymousKeyProof/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/OtherOperations/CheckKeyExists/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/OtherOperations/GetKeyAttributes/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/OtherOperations/KeyExport/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/OtherOperations/QueryKeyAliasSet/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/Security/UniversalKeystoreKit/UkeyExtension/ @HighLowWorld @wutiantian-gitee @wxy1234564846
+code/DocsSample/SelectionService/SelectionAppSample/ @dong-dongzhen @zl_startup
+code/DocsSample/Sensor/SensorCapiSamples/ @butterls @dilligencer @zhaofangyuan
+code/DocsSample/Sensor/SensorJsSamples/ @butterls @dilligencer @zhaofangyuan
+code/DocsSample/Serial/SerialManagerSample/ @dong-dongzhen @hwymlgitcode
+code/DocsSample/Stationary/CarAwareness/ @charlie3wx @fhzs @ultimate_lin
+code/DocsSample/Stationary/DeviceStatus/ @dilligencer @judan @osmanthusblossom
+code/DocsSample/Stationary/MetadataBinding/ @codexu62 @yuxiaoyang @zhaodengqi
+code/DocsSample/Stationary/Motion/ @dilligencer @judan @osmanthusblossom
+code/DocsSample/Stationary/Stationary/ @dilligencer @judan @osmanthusblossom
+code/DocsSample/Telephony_Kit/MakeCall/MakeCall/ @jiang_99 @shao-yikai @wnazgul
+code/DocsSample/Telephony_Kit/SmsService/SmsService_App/ @jiang_99 @shao-yikai @wnazgul
+code/DocsSample/Telephony_Kit/SmsService/SmsService_SendSMS/ @jiang_99 @shao-yikai @wnazgul
+code/DocsSample/Telephony_Kit/SmsService/SmsService_Web/ @jiang_99 @shao-yikai @wnazgul
+code/DocsSample/Test/jsunit/ @inter515 @laonie666
+code/DocsSample/Test/perftest/ @inter515 @laonie666
+code/DocsSample/Test/uitest/ @inter515 @laonie666
+code/DocsSample/USB/USBManagerCApiSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/USB/USBManagerSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/USB/USBManagerSerialSample/ @dong-dongzhen @hwymlgitcode @liuchunyu20
+code/DocsSample/UserAuthentication/ @WALL_EYE @lichangting518 @tianshiliu25 @wangxu43 @HelloMiracle123
+code/DocsSample/Vibrator/VibratorCapiSamples/ @butterls @dilligencer @zhaofangyuan
+code/DocsSample/Vibrator/VibratorJsSamples/ @butterls @dilligencer @zhaofangyuan
+code/DocsSample/bmsSample/AppConfigurationFile/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/ArktsSkillDevelopmentGuide/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/DeflateAndInflate/ @jsjzju @lixueqing
+code/DocsSample/bmsSample/HapToHar/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/HarPackage/ @hanfeng6 @kirl75 @memghaiyang @wang_zhaoyong @wanghang904 @weng-changcheng @zsw_zhushiwei
+code/DocsSample/bmsSample/InAppHsp1/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/InAppHsp2/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/IntegratedHsp/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/LayeredImage2/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/LayeredImage3/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/ModuleConfigurationFile01/ @aimeechen728 @alone1985 @dzsam520 @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/ModuleConfigurationFile03/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/ModuleConfigurationFile04/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/ModuleConfigurationFile05/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/Multiinstance/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/NativeBundleGuidelines/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/bmsSample/TypicalScenarioConfiguration/ @hanfeng6 @memghaiyang @wanghang904
+code/DocsSample/graphic/NDKGraphics2D/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/pasteboard/pasteboard_NDK_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
+code/DocsSample/pasteboard/pasteboard_arkts_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
+code/Solutions/InputMethod/KikaInputMethod/ @codexu62 @murphy84 @zhaolinglan
+code/SystemFeature/Security/DLP/ @QRF @nacyli @winnieHuYu
+code/DocsSample/ArkGraphics3D/ @jason_stark @zdustc @dongchao01
+code/DocsSample/Form/ @finnick-zsp @wutouxu @allenlee6
+code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu @allenlee6
+code/DocsSample/Stationary/LiveAssistant/ @baiddkk @lixiangpeng221366

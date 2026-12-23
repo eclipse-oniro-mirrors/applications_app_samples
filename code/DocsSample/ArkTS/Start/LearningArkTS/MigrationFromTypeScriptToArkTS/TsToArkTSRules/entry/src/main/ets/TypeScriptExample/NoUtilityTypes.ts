@@ -34,3 +34,5 @@ const todoInfo: TodoInfo = {
   title: 'Pick up kids',
 };
 // [End no_utility_types_ts]
+
+export {};

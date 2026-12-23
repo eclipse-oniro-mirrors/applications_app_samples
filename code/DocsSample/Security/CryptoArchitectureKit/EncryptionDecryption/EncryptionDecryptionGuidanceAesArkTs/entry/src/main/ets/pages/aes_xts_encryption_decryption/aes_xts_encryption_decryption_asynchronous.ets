@@ -16,6 +16,7 @@
 // [Start xts_encrypt_decrypt_aes_symkey_asynchronous]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { buffer } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 function generateRandom(len: number) {
   let rand = cryptoFramework.createRandom();
@@ -52,8 +53,8 @@ async function decryptMessagePromise(symKey: cryptoFramework.SymKey, cipherText:
 
 export async function aesXTS() : Promise<string> {
   try {
-    let symGenerator = cryptoFramework.createSymKeyGenerator('AES256')
-    let symKey = await symGenerator.generateSymKey()
+    let symGenerator = cryptoFramework.createSymKeyGenerator('AES256');
+    let symKey = await symGenerator.generateSymKey();
     let message = 'This is a xts encrypt decrypt test';
     let plainText: cryptoFramework.DataBlob = { data: new Uint8Array(buffer.from(message, 'utf-8').buffer) };
     let encryptText = await encryptMessagePromise(symKey, plainText);
@@ -61,12 +62,14 @@ export async function aesXTS() : Promise<string> {
     if (plainText.data.toString() === decryptText.data.toString()) {
       console.info('decrypt ok');
       console.info('decrypt plainText: ' + buffer.from(decryptText.data).toString('utf-8'));
+      return 'success';
     } else {
       console.error('decrypt failed');
+      return 'fail';
     }
-    return 'success';
   } catch (error) {
-    console.error('xts decrypt failed. error: ' + error);
+    let e: BusinessError = error as BusinessError;
+    console.error(`AES XTS failed: errCode: ${e.code}, message: ${e.message}`);
     return 'fail';
   }
 }

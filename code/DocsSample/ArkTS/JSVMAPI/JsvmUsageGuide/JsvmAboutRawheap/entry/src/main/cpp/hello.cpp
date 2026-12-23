@@ -27,8 +27,6 @@
 #define LOG_DOMAIN 0x3200
 #define LOG_TAG "APP"
 
-static int g_aa = 0;
-
 static bool g_heapThresholdCalled = false;
 static uint64_t g_triggeredThreshold = 0;
 static void* g_callbackUserData = nullptr;
@@ -168,6 +166,10 @@ static JSVM_Value HeapMgmtTest(JSVM_Env env, JSVM_CallbackInfo info)
         "/data/storage/el2/base/temp/take.rawheap", "wb");
     JSVM_Status snapshotStatus = OH_JSVM_TakeRawHeapSnapshot(
         vm, SnapshotStreamCallback, file);
+    if (file != nullptr) {
+        std::fflush(file);
+        fclose(file);
+    }
     if (snapshotStatus == JSVM_INVALID_ARG) {
         OH_LOG_ERROR(LOG_APP, "Take raw heap snapshot failed (invalid arg)");
     }
@@ -199,6 +201,8 @@ static JSVM_PropertyDescriptor descriptor[] = {
 
 const char* SRC_CALL_NATIVE = R"JS(heapMgmtTest();)JS";
 // [End oh_jsvm_take_raw_heap_snapshot]
+
+static int g_aa = 0;
 
 static int32_t InitJSVM(JSVM_VM* vm, JSVM_Env* env)
 {

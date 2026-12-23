@@ -16,7 +16,7 @@
 // [Start Computed_Sync_Access]
 @Entry
 @ComponentV2
-struct ComputedSyncAccess {
+struct Page {
   @Local count: number = 1;
 
   // 使用@Computed缓存计算数据
@@ -57,7 +57,7 @@ struct ComputedSyncAccess {
 @Builder
 export function ComputedSyncAccessFunc() {
   NavDestination() {
-    ComputedSyncAccess()
+    Page()
   }
   .backgroundColor('#f1f2f3')
   // 请将$r('app.string.computed_title_4')替换为实际资源文件，在本示例中该资源文件的value值为"去除@Computed同步获取计算值"

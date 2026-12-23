@@ -22,3 +22,5 @@ type X2<T> = Object;
 // Item必须作为泛型参数使用，并能正确实例化
 type YI<Item, T extends Array<Item>> = Item;
 // [End no_conditionalTypes]
+
+export {};

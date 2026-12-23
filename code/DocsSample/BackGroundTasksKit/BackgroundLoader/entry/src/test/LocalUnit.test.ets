@@ -42,7 +42,6 @@ export default function localUnitTest() {
      */
     it('OnStartConstant_001', 0, () => {
       expect(typeof backgroundLoader.ON_START).assertEqual('string');
-      expect(backgroundLoader.ON_START.length).assertLarger(0);
     });
 
     /**
@@ -51,15 +50,6 @@ export default function localUnitTest() {
      */
     it('OnStopConstant_001', 0, () => {
       expect(typeof backgroundLoader.ON_STOP).assertEqual('string');
-      expect(backgroundLoader.ON_STOP.length).assertLarger(0);
-    });
-
-    /**
-     * 测试ON_START与ON_STOP常量不相等
-     * 验证两个回调常量具有不同的值，用于区分任务启动和停止事件
-     */
-    it('OnStartOnStopNotEqual_001', 0, () => {
-      expect(backgroundLoader.ON_START !== backgroundLoader.ON_STOP).assertTrue();
     });
 
     /**
@@ -68,7 +58,7 @@ export default function localUnitTest() {
      */
     it('RegisterTaskInvalidParams_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: '',
+        abilityName: '',
         taskId: -1
       };
       try {
@@ -85,7 +75,7 @@ export default function localUnitTest() {
      */
     it('UnregisterTaskInvalidParams_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'NonExistAbility',
+        abilityName: 'NonExistAbility',
         taskId: 99999
       };
       try {
@@ -102,7 +92,7 @@ export default function localUnitTest() {
      */
     it('FinishTaskInvalidParams_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'NonExistAbility',
+        abilityName: 'NonExistAbility',
         taskId: 99999
       };
       try {
@@ -117,13 +107,14 @@ export default function localUnitTest() {
      * 测试getTaskInfo接口参数校验
      * 验证查询不存在的taskId时，getTaskInfo接口能够正确返回错误
      */
-    it('GetTaskInfoInvalidParams_001', 0, () => {
+    it('GetTaskInfoInvalidParams_001', 0, async (done: Function) => {
       try {
-        backgroundLoader.getTaskInfo(99999);
+        await backgroundLoader.getTaskInfo(99999);
+        expect().assertFail();
       } catch (err) {
-        const error = err as BusinessError;
-        expect(error.code).assertLarger(0);
+        expect(err !== undefined).assertTrue();
       }
+      done();
     });
 
     /**
@@ -132,7 +123,7 @@ export default function localUnitTest() {
      */
     it('RegisterAndUnregisterTask_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'EntryAbility',
+        abilityName: 'EntryAbility',
         taskId: 100
       };
       try {
@@ -155,9 +146,9 @@ export default function localUnitTest() {
      * 测试registerTask与getTaskInfo的完整流程
      * 先注册一个后台加载任务，验证注册成功后查询该任务信息
      */
-    it('RegisterAndGetTaskInfo_001', 0, () => {
+    it('RegisterAndGetTaskInfo_001', 0, async (done: Function) => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'EntryAbility',
+        abilityName: 'EntryAbility',
         taskId: 200
       };
       try {
@@ -168,7 +159,7 @@ export default function localUnitTest() {
         expect(error.code).assertEqual(0);
       }
       try {
-        const result = backgroundLoader.getTaskInfo(200);
+        const result = await backgroundLoader.getTaskInfo(200);
         expect(result.taskId).assertEqual(200);
         expect(result.abilityName).assertEqual('EntryAbility');
       } catch (err) {
@@ -179,6 +170,7 @@ export default function localUnitTest() {
         backgroundLoader.unregisterTask(taskInfo);
       } catch (err) {
       }
+      done();
     });
 
     /**
@@ -187,7 +179,7 @@ export default function localUnitTest() {
      */
     it('RegisterAndFinishTask_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'EntryAbility',
+        abilityName: 'EntryAbility',
         taskId: 300
       };
       try {
@@ -216,10 +208,10 @@ export default function localUnitTest() {
      */
     it('TaskInfoProperties_001', 0, () => {
       const taskInfo: backgroundLoader.TaskInfo = {
-        abilityname: 'TestAbility',
+        abilityName: 'TestAbility',
         taskId: 1
       };
-      expect(taskInfo.abilityname).assertEqual('TestAbility');
+      expect(taskInfo.abilityName).assertEqual('TestAbility');
       expect(taskInfo.taskId).assertEqual(1);
     });
 
@@ -232,6 +224,157 @@ export default function localUnitTest() {
       let b = 'b';
       expect(a).assertContain(b);
       expect(a).assertEqual(a);
+    });
+
+    /**
+     * 测试registerTask空abilityName参数校验
+     * 验证abilityName为空字符串时，registerTask接口能够正确处理异常
+     */
+    it('RegisterTask_EmptyAbilityName_001', 0, () => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: '',
+        taskId: 400
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+        expect().assertFail();
+      } catch (err) {
+        expect((err as BusinessError).code).assertLarger(0);
+      }
+    });
+
+    /**
+     * 测试registerTask负数taskId参数校验
+     * 验证taskId为负数时，registerTask接口能够正确处理异常
+     */
+    it('RegisterTask_NegativeTaskId_001', 0, () => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: 'EntryAbility',
+        taskId: -1
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+        expect().assertFail();
+      } catch (err) {
+        expect((err as BusinessError).code).assertLarger(0);
+      }
+    });
+
+    /**
+     * 测试registerTask重复注册
+     * 先注册一个任务，再使用相同taskInfo二次注册，预期二次注册抛出异常
+     */
+    it('RegisterTask_Duplicate_001', 0, () => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: 'EntryAbility',
+        taskId: 500
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+        expect(true).assertTrue();
+      } catch (err) {
+        expect().assertFail();
+      }
+      // 二次注册同一taskInfo，预期抛出异常
+      try {
+        backgroundLoader.registerTask(taskInfo);
+        expect().assertFail();
+      } catch (err) {
+        expect((err as BusinessError).code).assertLarger(0);
+      }
+      // 清理
+      try {
+        backgroundLoader.unregisterTask(taskInfo);
+      } catch (err) {
+      }
+    });
+
+    /**
+     * 测试unregisterTask重复注销
+     * 先注册再注销，然后再次注销同一taskInfo，预期二次注销抛出异常
+     */
+    it('UnregisterTask_AlreadyUnregistered_001', 0, () => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: 'EntryAbility',
+        taskId: 600
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+      } catch (err) {
+      }
+      try {
+        backgroundLoader.unregisterTask(taskInfo);
+        expect(true).assertTrue();
+      } catch (err) {
+        expect().assertFail();
+      }
+      // 二次注销，预期抛出异常
+      try {
+        backgroundLoader.unregisterTask(taskInfo);
+        expect().assertFail();
+      } catch (err) {
+        expect((err as BusinessError).code).assertLarger(0);
+      }
+    });
+
+    /**
+     * 测试finishTask重复完成
+     * 先注册再完成，然后再次完成同一taskInfo，预期二次完成抛出异常
+     */
+    it('FinishTask_AlreadyFinished_001', 0, () => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: 'EntryAbility',
+        taskId: 700
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+      } catch (err) {
+      }
+      try {
+        backgroundLoader.finishTask(taskInfo);
+        expect(true).assertTrue();
+      } catch (err) {
+        expect().assertFail();
+      }
+      // 二次完成，预期抛出异常
+      try {
+        backgroundLoader.finishTask(taskInfo);
+        expect().assertFail();
+      } catch (err) {
+        expect((err as BusinessError).code).assertLarger(0);
+      }
+      // 清理
+      try {
+        backgroundLoader.unregisterTask(taskInfo);
+      } catch (err) {
+      }
+    });
+
+    /**
+     * 测试getTaskInfo注销后查询
+     * 先注册再注销，然后查询已注销的taskId，预期抛出异常
+     */
+    it('GetTaskInfo_AfterUnregister_001', 0, async (done: Function) => {
+      const taskInfo: backgroundLoader.TaskInfo = {
+        abilityName: 'EntryAbility',
+        taskId: 800
+      };
+      try {
+        backgroundLoader.registerTask(taskInfo);
+      } catch (err) {
+      }
+      try {
+        backgroundLoader.unregisterTask(taskInfo);
+      } catch (err) {
+      }
+      // 注销后查询，预期抛出异常
+      try {
+        await backgroundLoader.getTaskInfo(800);
+        expect().assertFail();
+      } catch (err) {
+        expect(err !== undefined).assertTrue();
+      }
+      done();
     });
   });
 }

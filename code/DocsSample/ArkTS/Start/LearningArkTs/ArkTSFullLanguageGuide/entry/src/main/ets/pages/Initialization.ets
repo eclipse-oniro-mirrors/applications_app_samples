@@ -322,7 +322,7 @@ console.info(`${point1.x} ${point1.y}`);  // 0 0
 console.info(`${point2.x} ${point2.y}`);  // 10 0
 console.info(`${point3.x} ${point3.y}`);  // 10 20
 
-class Color {
+class RGBColor {
   public red: number;
   public green: number;
   public blue: number;
@@ -343,8 +343,8 @@ class Color {
   }
 }
 
-let color1: Color = new Color('#FF0000');
-let color2: Color = new Color(255, 128, 0);
+let color1: RGBColor = new RGBColor('#FF0000');
+let color2: RGBColor = new RGBColor(255, 128, 0);
 // [End constructor_overloading]
 
 // ===== overload_call_selection =====

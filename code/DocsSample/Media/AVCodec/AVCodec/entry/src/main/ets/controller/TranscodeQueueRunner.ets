@@ -14,13 +14,15 @@
  */
 
 import { TranscodeQueueModel, TranscodeQueueItem } from '../model/TranscodeQueueModel';
+import { MediaFileActivity } from '../model/MediaFileActivity';
 
-export interface TranscodeQueueResult { state: number; progress: number; path: string; }
+export interface TranscodeQueueResult { state: number; progress: number; path: string; publicationPending?: boolean; }
 export interface TranscodeQueueHost {
   available: () => boolean;
   disposed: () => boolean;
   execute: (item: TranscodeQueueItem) => Promise<TranscodeQueueResult | undefined>;
   persist: () => Promise<boolean>;
+  onExecutionError?: (error: Error) => void;
 }
 export class TranscodeQueueRunner {
   async run(queue: TranscodeQueueModel, host: TranscodeQueueHost): Promise<void> {
@@ -37,18 +39,45 @@ export class TranscodeQueueRunner {
           if (persisted) { await host.persist(); }
           break;
         }
-        const result: TranscodeQueueResult | undefined = await host.execute(item);
-        if (result === undefined) {
-          queue.update(item.id, 'waiting', 0); queue.paused = true;
-        } else {
-          queue.update(item.id, result.state === 2 ? 'completed' : result.state === 3 ? 'cancelled' : 'failed',
-            result.progress, result.path);
-          if (result.state === 3 || (result.state !== 2 && queue.stopOnFailure)) { queue.paused = true; }
-        }
+        await this.executeItem(queue, host, item);
         queue.activeId = '';
+        if (MediaFileActivity.isCleanupUnconfirmed()) {
+          queue.paused = true;
+          break;
+        }
         if (!await host.persist()) { queue.paused = true; }
         item = queue.next();
       }
     } finally { queue.activeId = ''; }
+  }
+
+  private async executeItem(queue: TranscodeQueueModel, host: TranscodeQueueHost,
+    item: TranscodeQueueItem): Promise<void> {
+    let result: TranscodeQueueResult | undefined;
+    try {
+      result = await host.execute(item);
+    } catch (error) {
+      const interrupted: boolean = MediaFileActivity.isCleanupUnconfirmed();
+      queue.update(item.id, interrupted ? 'interrupted' : 'failed', 0);
+      if (interrupted || queue.stopOnFailure) {
+        queue.paused = true;
+      }
+      host.onExecutionError?.(error as Error);
+      return;
+    }
+    if (result === undefined) {
+      queue.update(item.id, 'waiting', 0);
+      queue.paused = true;
+      return;
+    }
+    if (result.publicationPending === true) {
+      queue.update(item.id, 'publication_pending', result.progress, result.path);
+    } else {
+      queue.update(item.id, result.state === 2 ? 'completed' : result.state === 3 ? 'cancelled' : 'failed',
+        result.progress, result.path);
+    }
+    if (result.state === 3 || (result.state !== 2 && queue.stopOnFailure)) {
+      queue.paused = true;
+    }
   }
 }

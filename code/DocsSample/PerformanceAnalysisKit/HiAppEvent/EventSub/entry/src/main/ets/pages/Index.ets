@@ -141,7 +141,8 @@ struct Index {
     let policy: hiAppEvent.EventPolicy = {
       'mainThreadJankPolicy' : {
         'logType': 0, // 采集日志类型
-        'autoStopSampling': true // 超时结束，停止采集堆栈
+        'autoStopSampling': true, // 超时结束，停止采集堆栈
+        'enableEventHandlerDump': true // 从API版本26.1.0开始支持，使能采集EventHandler任务队列信息
       }
     };
     hiAppEvent.configEventPolicy(policy).then(() => {
@@ -161,7 +162,8 @@ struct Index {
         'ignoreStartupTime': 11, // 应用启动期间忽略主线程超时检测的时间
         'sampleCount': 20, // 主线程超时采样次数
         'reportTimesPerApp': 3, // 主线程超时采样上报次数
-        'autoStopSampling': true // 超时结束，停止采集堆栈
+        'autoStopSampling': true, // 超时结束，停止采集堆栈
+        'enableEventHandlerDump': true // 从API版本26.1.0开始支持，使能采集EventHandler任务队列信息
       }
     };
     hiAppEvent.configEventPolicy(policy).then(() => {

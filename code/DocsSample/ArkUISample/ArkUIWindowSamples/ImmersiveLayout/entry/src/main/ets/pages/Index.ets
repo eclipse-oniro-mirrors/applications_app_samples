@@ -16,38 +16,57 @@
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const DOMAIN = 0x0000;
+const DOMAIN = 0xF811;
+const EMPTY_RECT: window.Rect = { left: 0, top: 0, width: 0, height: 0 };
+const EMPTY_AVOID_AREA: window.AvoidArea = {
+  visible: false, topRect: EMPTY_RECT, bottomRect: EMPTY_RECT, leftRect: EMPTY_RECT, rightRect: EMPTY_RECT
+};
+
+// 精确避让方案：从完整AvoidArea提取四方向padding，利用Rect的位置字段精确计算
+// 窗口边缘到避让区内边缘的距离，区别于避让区边衬方案直接返回四方向距离
+const extractPadding = (area: window.AvoidArea, winWidth: number, winHeight: number): window.AvoidAreaInsets => {
+  return {
+    top: area.topRect.height > 0 ? area.topRect.height + area.topRect.top : 0,
+    bottom: area.bottomRect.height > 0 ? winHeight - area.bottomRect.top : 0,
+    left: area.leftRect.width > 0 ? area.leftRect.left + area.leftRect.width : 0,
+    right: area.rightRect.width > 0 ? winWidth - area.rightRect.left : 0,
+  };
+};
 
 @Entry
 @Component
 struct Index {
-  // [StartExclude ImmersiveLayout_start]
-  @StorageProp('topAvoidHeight')
-  topAvoidHeight: number = 0;
-  @StorageProp('bottomAvoidHeight')
-  bottomAvoidHeight: number = 0;
-  @StorageProp('leftAvoidWidth')
-  leftAvoidWidth: number = 0;
-  @StorageProp('rightAvoidWidth')
-  rightAvoidWidth: number = 0;
-  @StorageLink('mainWindow')
+  @StorageProp('cutoutAvoidArea') @Watch('updatePadding')
+  cutoutAvoidArea: window.AvoidArea = EMPTY_AVOID_AREA;
+  @StorageLink('mainWindow') @Watch('updatePadding')
   mainWindow: window.Window | undefined = undefined;
 
-  @State orientationText: string = 'Unknown';
-  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas and cutout handling.';
+  @State private avoidPadding: window.AvoidAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
 
-  private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
+  // 从挖孔避让区按方位精确计算padding
+  private winWidth(): number {
+    return this.mainWindow?.getWindowProperties().windowRect.width ?? 0;
+  }
+  private winHeight(): number {
+    return this.mainWindow?.getWindowProperties().windowRect.height ?? 0;
+  }
+  private updatePadding(): void {
+    this.avoidPadding = extractPadding(this.cutoutAvoidArea, this.winWidth(), this.winHeight());
+  }
 
   aboutToAppear(): void {
-    this.refreshOrientationText();
+    this.updatePadding();
   }
+  // [StartExclude ImmersiveLayout_start]
+  @State orientationText: string = 'Unknown';
+  @State statusText: string = 'Rotate the device or use the buttons below to test avoid areas.';
+  private text: string = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(10);
 
   private refreshOrientationText(): void {
     if (!this.mainWindow) {
       this.orientationText = 'Window unavailable';
       return;
     }
-
     try {
       this.orientationText = `${this.mainWindow.getPreferredOrientation()}`;
     } catch (err) {
@@ -60,36 +79,31 @@ struct Index {
       this.statusText = 'Main window is unavailable.';
       return;
     }
-
     try {
       await this.mainWindow.setPreferredOrientation(orientation);
       this.statusText = `setPreferredOrientation(${label}) success`;
-      hilog.info(DOMAIN, 'ImmersiveLayout', this.statusText);
+      hilog.info(DOMAIN, '[Sample_ImmersiveLayout]', this.statusText);
       this.refreshOrientationText();
     } catch (err) {
       this.statusText = `setPreferredOrientation(${label}) failed: ${JSON.stringify(err)}`;
-      hilog.error(DOMAIN, 'ImmersiveLayout', this.statusText);
+      hilog.error(DOMAIN, '[Sample_ImmersiveLayout]', this.statusText);
     }
   }
   // [EndExclude ImmersiveLayout_start]
   build() {
     Column() {
-      // 避让顶部和挖孔区域
       Row() {
-        Text('Top Container')
+        Text($r('app.string.top_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#2786d9')
+      .backgroundColor($r('app.color.top_container_background'))
       .padding({
-        top: this.getUIContext().px2vp(this.topAvoidHeight) + 10,
-        bottom: 10,
-        // 避让挖孔区域
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
+        top: this.getUIContext().px2vp(this.avoidPadding.top)
       })
 
+      // [StartExclude ImmersiveLayout_start]
       Scroll() {
         Column({ space: 12 }) {
           Row() {
@@ -99,39 +113,42 @@ struct Index {
 
           Divider()
 
-          Text(`topAvoidHeight: ${this.topAvoidHeight}`)
-          Text(`bottomAvoidHeight: ${this.bottomAvoidHeight}`)
-          Text(`leftAvoidWidth: ${this.leftAvoidWidth}`)
-          Text(`rightAvoidWidth: ${this.rightAvoidWidth}`)
+          // 精确感知挖孔区域的位置与尺寸
+          Text(`CUTOUT leftRect: left=${this.cutoutAvoidArea.leftRect.left}, ` +
+            `top=${this.cutoutAvoidArea.leftRect.top}, ` +
+            `width=${this.cutoutAvoidArea.leftRect.width}, ` +
+            `height=${this.cutoutAvoidArea.leftRect.height}`)
+          Text(`CUTOUT rightRect: left=${this.cutoutAvoidArea.rightRect.left}, ` +
+            `top=${this.cutoutAvoidArea.rightRect.top}, ` +
+            `width=${this.cutoutAvoidArea.rightRect.width}, ` +
+            `height=${this.cutoutAvoidArea.rightRect.height}`)
+
           Text(`preferredOrientation: ${this.orientationText}`)
           Text(this.statusText)
-            .fontColor('#666666')
+            .fontColor($r('app.color.secondary_text_color'))
 
           Row({ space: 8 }) {
-            Button('Auto Rotation')
+            Button($r('app.string.auto_rotation'))
               .layoutWeight(1)
               .onClick(() => {
                 void this.setOrientation(window.Orientation.AUTO_ROTATION, 'AUTO_ROTATION');
               })
 
-            Button('Portrait')
+            Button($r('app.string.portrait'))
               .layoutWeight(1)
-              .backgroundColor('#0A7A5A')
+              .backgroundColor($r('app.color.portrait_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.PORTRAIT, 'PORTRAIT');
               })
 
-            Button('Landscape')
+            Button($r('app.string.landscape'))
               .layoutWeight(1)
-              .backgroundColor('#AD5C00')
+              .backgroundColor($r('app.color.landscape_button_background'))
               .onClick(() => {
                 void this.setOrientation(window.Orientation.LANDSCAPE, 'LANDSCAPE');
               })
           }
           .width('100%')
-
-          Text('Cutout test: rotate the app and observe whether leftAvoidWidth / rightAvoidWidth change on a cutout device.')
-            .fontColor('#666666')
         }
         .width('100%')
       }
@@ -139,35 +156,28 @@ struct Index {
       .padding(20)
       .borderRadius(15)
       .width('80%')
-      .margin({
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
-      })
       .layoutWeight(1)
-      // 避让底部和挖孔区域
+      // [EndExclude ImmersiveLayout_start]
+
       Row() {
-        Text('Bottom Container')
+        Text($r('app.string.bottom_container'))
           .fontSize(40)
           .textAlign(TextAlign.Center)
           .width('100%')
       }
-      .backgroundColor('#96dffa')
+      .backgroundColor($r('app.color.bottom_container_background'))
       .padding({
-        top: 10,
-        bottom: this.getUIContext().px2vp(this.bottomAvoidHeight) + 10,
-        // 避让挖孔区域
-        left: this.getUIContext().px2vp(this.leftAvoidWidth),
-        right: this.getUIContext().px2vp(this.rightAvoidWidth)
+        bottom: this.getUIContext().px2vp(this.avoidPadding.bottom)
       })
     }
     .width('100%')
     .height('100%')
     .padding({
-      left: this.getUIContext().px2vp(this.leftAvoidWidth),
-      right: this.getUIContext().px2vp(this.rightAvoidWidth)
+      left: this.getUIContext().px2vp(this.avoidPadding.left),
+      right: this.getUIContext().px2vp(this.avoidPadding.right)
     })
     .alignItems(HorizontalAlign.Center)
-    .backgroundColor('#d5d5d5')
+    .backgroundColor($r('app.color.page_background'))
     .justifyContent(FlexAlign.SpaceBetween)
   }
 }

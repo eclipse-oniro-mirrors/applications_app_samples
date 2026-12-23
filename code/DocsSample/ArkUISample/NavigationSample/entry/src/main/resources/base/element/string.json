@@ -216,8 +216,56 @@
       "name": "navigationAnimation",
       "value": "导航动画示例"
     }, {
+      "name": "navigationCustomAnimation",
+      "value": "Navigation自定义动画"
+    }, {
+      "name": "navDestinationCustomAnimation",
+      "value": "NavDestination自定义动画"
+    }, {
+      "name": "navigationInteractiveAnimation",
+      "value": "Navigation交互动画"
+    }, {
       "name": "splitNavigation",
       "value": "分栏导航"
+    }, {
+      "name": "navigationSplitLayout",
+      "value": "Navigation分栏布局"
+    }, {
+      "name": "navigationHomeDestination",
+      "value": "Navigation主页NavDestination示例"
+    }, {
+      "name": "navigationPlaceholder",
+      "value": "Navigation默认占位页示例"
+    }, {
+      "name": "navigationFullscreenPage",
+      "value": "Navigation全屏页示例"
+    }, {
+      "name": "navigationClearStack",
+      "value": "Navigation左起右清栈示例"
+    }, {
+      "name": "navigationOnSaveState",
+      "value": "Navigation页面保存恢复功能示例"
+    }, {
+      "name": "navigationLowMemory",
+      "value": "Navigation低内存回收示例"
+    }, {
+      "name": "navigationStackSizeLimit",
+      "value": "Navigation限制页面实例数量示例"
+    }, {
+      "name": "navigationSystemBarStyle",
+      "value": "Navigation控制状态栏样式示例"
+    }, {
+      "name": "navigationStatusBar",
+      "value": "Navigation控制状态栏显隐示例"
+    }, {
+      "name": "navigationBarStyle",
+      "value": "Navigation设置BarStyle样式"
+    }, {
+      "name": "navigationOrientation",
+      "value": "Navigation页面级方向示例"
+    }, {
+      "name": "navigationVideoDemo",
+      "value": "Navigation全屏视频示例"
     }
   ]
 }

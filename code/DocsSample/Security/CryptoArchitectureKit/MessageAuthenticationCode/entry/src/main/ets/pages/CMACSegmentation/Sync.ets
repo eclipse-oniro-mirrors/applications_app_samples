@@ -21,7 +21,7 @@ function genSymKeyByData(symKeyData: Uint8Array) {
   let symKeyBlob: cryptoFramework.DataBlob = { data: symKeyData };
   let aesGenerator = cryptoFramework.createSymKeyGenerator('AES128');
   let symKey = aesGenerator.convertKeySync(symKeyBlob);
-  console.info('[Sync]convertKey result: success.');
+  console.info('[Sync]convertKeySync result: success.');
   return symKey;
 }
 function doLoopCmacBySync() {
@@ -34,7 +34,7 @@ function doLoopCmacBySync() {
       cipherName: 'AES128',
     };
     let mac = cryptoFramework.createMac(spec);
-    // 假设信息共43字节，utf-8解码后仍为43字节。
+    // 假设信息共43字节，utf-8编码后仍为43字节。
     let messageText = 'aaaaa.....bbbbb.....ccccc.....ddddd.....eee';
     let messageData = new Uint8Array(buffer.from(messageText, 'utf-8').buffer);
     let updateLength = 20; // 假设以20字节为单位进行分段update，实际没有具体要求。
@@ -51,6 +51,9 @@ function doLoopCmacBySync() {
   } catch (err) {
     let e: BusinessError = err as BusinessError;
     console.error(`call failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [StartExclude message_authentication_code_calculation_cmac_segmentation_sync]
+    throw new Error(`call failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [EndExclude message_authentication_code_calculation_cmac_segmentation_sync]
   }
 }
 

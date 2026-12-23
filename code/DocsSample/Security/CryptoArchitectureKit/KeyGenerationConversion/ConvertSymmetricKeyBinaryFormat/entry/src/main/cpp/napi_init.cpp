@@ -19,14 +19,14 @@
 static napi_value NAPI_Global_doTestDataConvertSymKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestDataConvertSymKey(), &ret);
+    napi_create_int32(env, DoTestDataConvertSymKey(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_testConvertHmacKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, testConvertHmacKey(), &ret);
+    napi_create_int32(env, TestConvertHmacKey(), &ret);
     return ret;
 }
 

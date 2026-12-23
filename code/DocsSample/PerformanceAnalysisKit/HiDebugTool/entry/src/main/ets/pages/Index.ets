@@ -41,7 +41,7 @@ function testBackTraceJsFrame(i : number) : void {
   return testNapi.testBackTrace();
 }
 
-function testBackTrace() : void {
+function testHiDebugBackTrace() : void {
   testBackTraceJsFrame(3);
 }
 
@@ -94,7 +94,7 @@ struct Index {
           .width('60%')
           .height('5%')
           // 添加点击事件
-          .onClick(testBackTrace);
+          .onClick(testHiDebugBackTrace);
 
         Button('testAsyncContext')
           .type(ButtonType.Capsule)

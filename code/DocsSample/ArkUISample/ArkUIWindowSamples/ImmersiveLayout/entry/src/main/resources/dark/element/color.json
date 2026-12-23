@@ -3,6 +3,30 @@
     {
       "name": "start_window_background",
       "value": "#000000"
+    },
+    {
+      "name": "page_background",
+      "value": "#d5d5d5"
+    },
+    {
+      "name": "top_container_background",
+      "value": "#2786d9"
+    },
+    {
+      "name": "bottom_container_background",
+      "value": "#96dffa"
+    },
+    {
+      "name": "secondary_text_color",
+      "value": "#666666"
+    },
+    {
+      "name": "portrait_button_background",
+      "value": "#0A7A5A"
+    },
+    {
+      "name": "landscape_button_background",
+      "value": "#AD5C00"
     }
   ]
 }

@@ -73,7 +73,7 @@ struct ListItemView {
 
   // 首次创建时回调
   aboutToAppear(): void {
-    // 点击update，首次进入，上下滑动，由于Repeat全量加载属性，无法复用
+    // 点击update，首次进入，上下滑动，由于Repeat全量加载模式，无法复用
     console.info('=====aboutToAppear=====ListItemView==创建了==');
   }
 

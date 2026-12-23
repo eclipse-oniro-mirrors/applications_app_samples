@@ -27,3 +27,5 @@ console.info(a.count); // 打印a
 a.m('b');
 console.info(a.count); // 打印b
 // [End no_standaloneThis_ts]
+
+export {};

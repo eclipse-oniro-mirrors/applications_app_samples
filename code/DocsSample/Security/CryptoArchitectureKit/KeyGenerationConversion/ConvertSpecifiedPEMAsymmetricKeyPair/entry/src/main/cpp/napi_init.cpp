@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doTestPemDataConvertAsymKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestPemDataConvertAsymKey(), &ret);
+    napi_create_int32(env, DoTestPemDataConvertAsymKey(), &ret);
     return ret;
 }
 EXTERN_C_START

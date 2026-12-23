@@ -13,30 +13,26 @@
  * limitations under the License.
  */
 
-import { LocalizedText } from '../common/LocalizedText';
-import { fileIo } from '@kit.CoreFileKit';
+import { common } from '@kit.AbilityKit';
+import { UIContext } from '@kit.ArkUI';
+import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
 import recorder from 'librecorder.so';
-import { CameraDataModel } from '../model/CameraDataModel';
-import { RecorderOutputController } from './RecorderOutputController';
+import { LocalizedText } from '../common/LocalizedText';
 import Logger from '../common/utils/Logger';
-import { deviceInfo } from '@kit.BasicServicesKit';
+import { CameraDataModel } from '../model/CameraDataModel';
 import { ConfigurationFeedback } from '../model/ConfigurationFeedback';
 import { MediaFileActivity } from '../model/MediaFileActivity';
 import { MediaTaskCoordinator, MediaTaskLease } from '../model/MediaTaskCoordinator';
 import { MediaSessionStore } from '../model/MediaSessionStore';
+import { RecorderOutputController } from './RecorderOutputController';
+import { RecordingFileCloser } from './RecordingFileCloser';
 
 export class RecorderLaunchController {
   private launching: boolean = false;
+  private revision: number = 0;
 
-  private async closeFileSafely(fd: number, label: string): Promise<void> {
-    if (fd < 0) {
-      return;
-    }
-    try {
-      await fileIo.close(fd);
-    } catch (error) {
-      Logger.error('RecorderLaunch', 'Failed to close ' + label + ': ' + JSON.stringify(error));
-    }
+  cancel(): void {
+    ++this.revision;
   }
 
   async launch(ui: UIContext, data: CameraDataModel, route: boolean = true): Promise<boolean> {
@@ -49,47 +45,84 @@ export class RecorderLaunchController {
       return false;
     }
     this.launching = true;
+    const request: number = ++this.revision;
     const lease: MediaTaskLease | undefined = MediaTaskCoordinator.acquire('recording');
     if (lease === undefined) { this.launching = false; MediaFileActivity.endLaunch(); return false; }
     if (route) { data.recordingGroupId = lease.id; data.segmentIndex = 1; }
     let initialized: boolean = false;
+    let outputsRequested: boolean = false;
     let transferred: boolean = false;
     try {
       await MediaSessionStore.begin(context, { id: lease.id, operation: 'recording', startedAt: lease.startedAt });
+      if (request !== this.revision) { return false; }
       const constraint: string = ConfigurationFeedback.recordingConstraint(data, deviceInfo.sdkApiVersion);
       if (constraint.length > 0) {
         throw new Error(constraint);
       }
-      await RecorderOutputController.open(context, data);
+      data.outputUri = '';
+      data.secondaryOutputUri = '';
+      data.outputfd = -1;
+      data.secondaryOutputfd = -1;
+      outputsRequested = true;
+      await RecorderOutputController.open(context, data, route);
       initialized = true;
+      if (request !== this.revision) { return false; }
+      // 路由发出后由其结果决定资源归属；页面隐藏不能撤销成功交接。
       if (route) { await ui.getRouter().pushUrl({ url: 'recorder/pages/Recorder', params: data }); }
       // 路由成功后，Recorder页面负责在Native完成收尾后关闭这两个fd。
       transferred = true;
     } catch (error) {
-      Logger.error('RecorderLaunch', JSON.stringify(error));
-      ui.getPromptAction().showToast({ message: String(error), duration: 5000 });
-    } finally {
-      if (!transferred) {
-        if (initialized || recorder.getDiagnostics().active) {
-          try {
-            await recorder.stopEndNative();
-          } catch (error) {
-            Logger.error('RecorderLaunch', 'Failed to release native recorder: ' + JSON.stringify(error));
-          }
-        }
-        if (!recorder.getDiagnostics().active) {
-          await this.closeFileSafely(data.outputfd, 'primary output');
-          await this.closeFileSafely(data.secondaryOutputfd, 'secondary output');
-          data.outputfd = -1;
-          data.secondaryOutputfd = -1;
-          MediaTaskCoordinator.release(lease);
-          await MediaSessionStore.finish(context, lease.id)
-            .catch((error: Error): void => Logger.warn('RecorderLaunch', error.message));
-        }
+      const failure = error as BusinessError;
+      Logger.error('RecorderLaunch', `Recording launch failed, code=${failure?.code ?? 'unknown'}`);
+      if (request === this.revision) {
+        ui.getPromptAction().showToast({ message: String(error), duration: 5000 });
       }
-      this.launching = false;
-      MediaFileActivity.endLaunch();
+    } finally {
+      try {
+        if (!transferred) {
+          await this.discardLaunch(ui, context, data, lease, outputsRequested, initialized, request);
+        }
+      } finally {
+        this.launching = false;
+        MediaFileActivity.endLaunch();
+      }
     }
     return transferred;
+  }
+
+  private async discardLaunch(ui: UIContext, context: common.Context, data: CameraDataModel, lease: MediaTaskLease,
+    outputsRequested: boolean, initialized: boolean, request: number): Promise<void> {
+    if (outputsRequested && !await this.closeUnstartedOutputs(data, initialized)) {
+      MediaTaskCoordinator.cancelling(lease);
+      if (request === this.revision) {
+        ui.getPromptAction().showToast({ message: $r('app.string.recorder_close_unconfirmed'), duration: 5000 });
+      }
+      return;
+    }
+    const galleryCleaned: boolean = !outputsRequested || await RecorderOutputController.discardUnstarted(context, data);
+    MediaTaskCoordinator.release(lease);
+    await MediaSessionStore.finish(context, lease.id)
+      .catch((error: Error): void => Logger.warn('RecorderLaunch', error.message));
+    if (!galleryCleaned) {
+      ui.getPromptAction().showToast({ message: $r('app.string.recorder_gallery_cleanup_failed'), duration: 5000 });
+    }
+  }
+
+  private async closeUnstartedOutputs(data: CameraDataModel, initialized: boolean): Promise<boolean> {
+    if (initialized || recorder.getDiagnostics().active) {
+      try {
+        await recorder.stopEndNative();
+      } catch (error) {
+        Logger.error('RecorderLaunch', `Failed to release native recorder: ${JSON.stringify(error)}`);
+      }
+    }
+    if (recorder.getDiagnostics().active) {
+      return false;
+    }
+    const primaryClosed: boolean = await RecordingFileCloser.close(data.outputfd);
+    const secondaryClosed: boolean = await RecordingFileCloser.close(data.secondaryOutputfd);
+    if (primaryClosed) { data.outputfd = -1; }
+    if (secondaryClosed) { data.secondaryOutputfd = -1; }
+    return primaryClosed && secondaryClosed;
   }
 }

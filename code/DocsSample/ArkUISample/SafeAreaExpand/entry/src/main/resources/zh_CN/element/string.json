@@ -1,0 +1,369 @@
+{
+  "string": [
+    {
+      "name": "add_gap",
+      "value": "加入 24 vp 间隔",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "adjacent_title",
+      "value": "向顶部延伸",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "avatar_initial",
+      "value": "M",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "background_color",
+      "value": "纯色背景",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "background_picture",
+      "value": "图片背景",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "boardwalk_routes",
+      "value": "木栈道和观景台路线",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_01",
+      "value": "这周六去走海岸步道吗？",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_02",
+      "value": "好，北线不错。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_03",
+      "value": "坐公交过去方便吗？",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_04",
+      "value": "坐 8:15 的车到游客中心。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_05",
+      "value": "我可以带咖啡和早餐。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_06",
+      "value": "好！我把路线下载下来。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_07",
+      "value": "一共多远？",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_08",
+      "value": "从游客中心到观景台是 3.2 公里。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_09",
+      "value": "路上可以去木栈道看看。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_10",
+      "value": "大约 9:30 是低潮。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_11",
+      "value": "北边到时应该很安静。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_12",
+      "value": "我也带件防风外套。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_13",
+      "value": "我们需要预约吗？",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_14",
+      "value": "步道开放，无需预约。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_15",
+      "value": "太好了，车站见。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "chat_message_16",
+      "value": "8:10 见！",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "clip_default",
+      "value": "裁剪：默认",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "clip_extended",
+      "value": "裁剪：已延伸",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "coastal_reserve",
+      "value": "海岸保护区",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "column_route_intro",
+      "value": "从游客中心沿木栈道前往海岸观景台。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "column_route_stats",
+      "value": "3.2 公里  ·  55 分钟  ·  简单",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "contact_name",
+      "value": "米娜",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "conversation_title",
+      "value": "周末徒步",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "explore",
+      "value": "探索",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "explore_coast",
+      "value": "探索海岸",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "explore_routes",
+      "value": "探索路线",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "hide_route_details",
+      "value": "隐藏路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "map_extended",
+      "value": "地图：已延伸",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "map_safe",
+      "value": "地图：保持避让",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "message_hint",
+      "value": "发消息给米娜",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "module_description",
+      "value": "公开安全区域示例",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "north_lookout",
+      "value": "北部观景台",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "remove_gap",
+      "value": "移除间隔",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_details",
+      "value": "路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_distance",
+      "value": "距离：3 公里",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_intro",
+      "value": "从游客中心沿木栈道前往海岸观景台。",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_saved",
+      "value": "路线已收藏",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "route_stats",
+      "value": "3.2 公里 · 55 分钟 · 简单",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "save_route",
+      "value": "收藏路线",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "saved",
+      "value": "已收藏",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "saved_lookout",
+      "value": "北部观景台 · 3.2 公里",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "saved_routes",
+      "value": "收藏路线",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_adjacent_area",
+      "value": "避让区域邻接",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_background",
+      "value": "纯色和图片背景",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_columns",
+      "value": "分栏布局",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_custom_tabs",
+      "value": "自定义底部页签",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_dynamic_bar",
+      "value": "动态边缘操作区",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_navigation_bars",
+      "value": "Navigation 栏位",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_rolling",
+      "value": "滚动与裁剪",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_rotation",
+      "value": "窗口旋转",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_system_area",
+      "value": "系统避让区域",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_tabs_area",
+      "value": "底部 Tabs",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "scene_video_area",
+      "value": "视频延伸",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "send_message",
+      "value": "发送",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "show_route_details",
+      "value": "显示路线详情",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "strategy_title",
+      "value": "列表默认策略",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "strategy_restart_on",
+      "value": "重启并启用安全区域裁剪",
+      "description": "启用列表默认裁剪策略"
+    },
+    {
+      "name": "strategy_restart_off",
+      "value": "重启并恢复默认裁剪",
+      "description": "恢复列表默认裁剪行为"
+    },
+    {
+      "name": "strategy_restart_failed",
+      "value": "重启失败，请稍后重试",
+      "description": "提示用户再次尝试重启"
+    },
+    {
+      "name": "system_default",
+      "value": "默认布局",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "system_extended",
+      "value": "延伸布局",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "trail_number",
+      "value": "步道 %d",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "video_pause",
+      "value": "暂停",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "video_play",
+      "value": "播放",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "video_time",
+      "value": "海岸步道 · %d 秒",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "window_content",
+      "value": "内容区域  %d × %d vp",
+      "description": "示例显示文本"
+    },
+    {
+      "name": "your_saved_routes",
+      "value": "已收藏的路线",
+      "description": "示例显示文本"
+    }
+  ]
+}

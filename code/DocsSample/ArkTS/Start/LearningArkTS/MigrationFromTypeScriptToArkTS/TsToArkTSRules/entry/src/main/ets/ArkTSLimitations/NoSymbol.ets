@@ -17,3 +17,5 @@ class C {
   private foo: number = 42;
 }
 // [End no_symbol]
+
+export {};

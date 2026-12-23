@@ -12,14 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
-// [Start ts_double_assertion]
-// TypeScript允许双重断言，ArkTS禁止双重断言
-let value: string = '123';
-let unsafeNum: number = value as unknown as number;
-// [End ts_double_assertion]
+{
+  // [Start ts_double_assertion]
+  // TypeScript允许双重断言，ArkTS禁止双重断言
+  let value: string = '123';
+  let unsafeNum: number = value as unknown as number;
+  // [End ts_double_assertion]
+}
 
 // [Start ts_typescript_angle_bracket_assertion_not_used]
 // TypeScript对照写法，ArkTS不使用：
@@ -198,8 +201,8 @@ class Circle implements IShape {
 let rectangle: Rectangle = new Rectangle(3, 4);
 let shape: IShape = rectangle; // 隐式转换
 
-console.info(`面积: ${shape.getArea()}`);         // 12
-console.info(`周长: ${shape.getPerimeter()}`);    // 14
+console.info(`面积: ${shape.getArea()}`); // 12
+console.info(`周长: ${shape.getPerimeter()}`); // 14
 
 // 不能调用实现类特有的方法
 shape.getDiagonal(); // 编译错误
@@ -358,25 +361,3 @@ let ecN: number = ecC; // 数值枚举可与number兼容
 console.info(`${ecN}`); // 0
 // [End ts_enum_compatibility]
 
-// [Start ts_assertion_runtime_type]
-let runtimeTypeValue: Object = 123;
-
-// 类型断言不会将数字转换为字符串
-let assertedString: string = runtimeTypeValue as string;
-
-console.info(`${typeof assertedString}`); // "number"（运行时类型仍然是number）
-assertedString.toUpperCase(); // 运行时错误：toUpperCase is not a function
-// [End ts_assertion_runtime_type]
-
-// ===== assertion_runtime_check =====
-// [Start assertion_runtime_check]
-let checkValue: Object = 'hello';
-
-// 运行时抛出ClassCastException：实际类型string与断言类型number不匹配
-// let wrong: number = checkValue as number;
-
-// 正确做法：先确认实际类型
-if (typeof checkValue === 'string') {
-  console.info(`${checkValue.length}`); // 5
-}
-// [End assertion_runtime_check]

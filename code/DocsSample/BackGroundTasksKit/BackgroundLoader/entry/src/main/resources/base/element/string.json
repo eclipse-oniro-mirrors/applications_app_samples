@@ -11,6 +11,42 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "title_test",
+      "value": "Test"
+    },
+    {
+      "name": "label_ability_name",
+      "value": "abilityName"
+    },
+    {
+      "name": "label_task_id",
+      "value": "taskId"
+    },
+    {
+      "name": "button_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "button_ok",
+      "value": "OK"
+    },
+    {
+      "name": "button_register_task",
+      "value": "Register Task"
+    },
+    {
+      "name": "button_get_task_info",
+      "value": "Get Task Info"
+    },
+    {
+      "name": "button_unregister_task",
+      "value": "Unregister Task"
+    },
+    {
+      "name": "label_skip_finish",
+      "value": "Skip finishTask"
     }
   ]
 }

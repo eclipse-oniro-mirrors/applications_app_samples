@@ -51,18 +51,18 @@ struct StopVpn {
   private vpnConnection: vpnExtension.VpnConnection = vpnExtension.createVpnConnection(this.context);
 
   Destroy() {
-    hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Destroy');
+    hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Destroy');
     // [StartExclude stop_vpn_extension_ability_on_destroy]
     vpn_client.stopVpn(g_tunnelFd);
     // [EndExclude stop_vpn_extension_ability_on_destroy]
     this.vpnConnection.destroy().then(() => {
-      hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Destroy Success');
+      hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Destroy Success');
       // [StartExclude stop_vpn_extension_ability_on_destroy]
       showToast('vpn Destroy Success', TOAST_DURATION);
       this.flag = 'Pass';
       // [EndExclude stop_vpn_extension_ability_on_destroy]
     }).catch((err: Error) => {
-       hilog.error(0x0000, 'testTag', 'developTag', 'vpn Destroy Failed: %{public}s', JSON.stringify(err) ?? '');
+       hilog.error(0x0000, 'testTag', 'vpn Destroy Failed: %{public}s', JSON.stringify(err) ?? '');
       // [StartExclude stop_vpn_extension_ability_on_destroy]
       showToast('vpn Destroy Failed: ' + JSON.stringify(err), TOAST_DURATION);
       this.flag = 'Error';
@@ -82,7 +82,7 @@ struct StopVpn {
           .fontSize(TITLE_FONT_SIZE)
           .fontWeight(FontWeight.Bold)
           .onClick(() => {
-            hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Client');
+            hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Client');
           })
         // [StartExclude stop_vpn_extension_ability]
         Button($r('app.string.stop_vpn'))
@@ -105,7 +105,7 @@ struct StopVpn {
               // [StartExclude stop_vpn_extension_ability]
                 .then(() => {
                   showToast('stop vpnExt Success', TOAST_DURATION);
-                  hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'stop vpnExt Success');
+                  hilog.info(0x0000, 'testTag', '%{public}s', 'stop vpnExt Success');
                   this.flag = 'Pass';
                 });
               // [EndExclude stop_vpn_extension_ability]
@@ -114,7 +114,7 @@ struct StopVpn {
               showToast('stop vpnExt Fail: ' + JSON.stringify(err), TOAST_DURATION);
               this.flag = 'Error';
               // [EndExclude stop_vpn_extension_ability]
-              hilog.error(0x0000, 'testTag', 'developTag', 'stop vpnExt Fail %{public}s', JSON.stringify(err) ?? '');
+              hilog.error(0x0000, 'testTag', 'stop vpnExt Fail %{public}s', JSON.stringify(err) ?? '');
             }
 
           })

@@ -9,6 +9,8 @@
     "pages/EnvBuilderNodeLambda",
     "pages/EnvBuilderNodeLambdaSubWindow",
     "pages/EnvWatch",
-    "pages/EnvMonitor"
+    "pages/EnvMonitor",
+    "pages/EnvFontScaleInitialization",
+    "pages/EnvBreakpointReference"
   ]
 }

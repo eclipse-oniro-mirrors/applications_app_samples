@@ -17,10 +17,10 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestAesGcm();
-OH_Crypto_ErrCode doTestAesCcm();
-OH_Crypto_ErrCode doTestAesCbc();
-OH_Crypto_ErrCode doTestAesEcb();
-OH_Crypto_ErrCode doTestAesGcmSeg();
+OH_Crypto_ErrCode DoTestAesGcm();
+OH_Crypto_ErrCode DoTestAesCcm();
+OH_Crypto_ErrCode DoTestAesCbc();
+OH_Crypto_ErrCode DoTestAesEcb();
+OH_Crypto_ErrCode DoTestAesGcmSeg();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCEAES_FILE_H

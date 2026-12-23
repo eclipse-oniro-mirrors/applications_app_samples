@@ -21,3 +21,5 @@ let x: number = initialize();
 
 console.info('x = ' + x);
 // [End no_newTarget]
+
+export {};

@@ -15,19 +15,25 @@
 
 import { common } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
 import recorder from 'librecorder.so';
 import { LocalizedText } from '../../common/LocalizedText';
 import { dateTime } from '../../common/utils/DateTimeUtil';
 import { CameraDataModel } from '../../model/CameraDataModel';
 import { RecordingHistoryModel } from '../../model/RecordingHistoryModel';
 import { RecordingPhase, RecordingResultInfo, RecordingSessionController } from '../../controller/RecordingSessionController';
-import { CameraSessionController } from '../../controller/CameraSessionController';
+import { CameraCleanupResult, CameraSessionController } from '../../controller/CameraSessionController';
 import { RecorderDiagnosticsController } from '../../controller/RecorderDiagnosticsController';
 import { RecorderSegmentController } from '../../controller/RecorderSegmentController';
 import { RecorderLaunchController } from '../../controller/RecorderLaunchController';
 import { RecorderLiveParameters } from '../../components/recorder/RecorderLiveParameters';
 import { RecorderDiagnosticsPanel } from '../../components/recorder/RecorderDiagnosticsPanel';
 import Logger from '../../common/utils/Logger';
+import { ScreenOnController } from '../../controller/ScreenOnController';
+import { RecorderSnapshotController } from '../../controller/RecorderSnapshotController';
+
+const CAMERA_STOP_NOTICE_MS: number = 5000;
+const CAMERA_FRAME_END_WAIT_MS: number = 5000;
 
 @Entry
 @Component
@@ -37,6 +43,7 @@ struct Recorder {
   @State private compact: string = '';
   @State private details: string = '';
   @State private pauseBusy: boolean = false;
+  @State private capturing: boolean = false;
   private data: CameraDataModel = new CameraDataModel();
   private session: RecordingSessionController = new RecordingSessionController();
   private camera: CameraSessionController = new CameraSessionController();
@@ -51,9 +58,9 @@ struct Recorder {
   private previewController: XComponentController = new XComponentController();
   private finishTask: Promise<void> | undefined = undefined;
   private result: RecordingResultInfo | undefined = undefined;
-  private startedAt: number = 0;
   private canNavigate: boolean = true;
   private navigating: boolean = false;
+  private finalizeWarning: string = '';
   private zoom: number = 1;
 
   aboutToAppear(): void {
@@ -71,11 +78,15 @@ struct Recorder {
   aboutToDisappear(): void { this.canNavigate = false; this.diagnostics.stop(); void this.finish(false); }
 
   private async prepare(): Promise<void> {
+    if (this.ending || !this.canNavigate) { return; }
     try {
+      this.session.bindCameraInput();
       await this.camera.prepare(this.getUIContext(), this.data, this.previewController.getXComponentSurfaceId());
+      if (this.ending || !this.canNavigate) { return; }
       this.session.ready();
       if (this.session.phase === RecordingPhase.READY) { this.phase = RecordingPhase.READY; }
     } catch (error) {
+      if (this.ending || !this.canNavigate) { return; }
       this.session.mark('camera.failed', 'prepare_failed');
       this.compact = LocalizedText.get($r('app.string.recorder_start_failed'));
       if (this.data.bufferInput) {
@@ -83,19 +94,19 @@ struct Recorder {
           message: LocalizedText.get($r('app.string.recorder_buffer_combination_unavailable')), duration: 5000
         });
       }
-      Logger.error('Recorder', JSON.stringify(error));
+      Logger.error('Recorder', String(error));
       await this.finish(true);
     }
   }
 
   private async start(): Promise<void> {
-    if (this.phase !== RecordingPhase.READY) { return; }
+    if (this.ending || !this.canNavigate || this.phase !== RecordingPhase.READY) { return; }
     this.phase = RecordingPhase.PREPARING;
     try {
       await this.beginCapture();
     } catch (error) {
       this.session.mark('camera.failed', 'start_failed');
-      Logger.error('Recorder', JSON.stringify(error));
+      Logger.error('Recorder', String(error));
       await this.finish(true);
     }
   }
@@ -106,15 +117,15 @@ struct Recorder {
     this.session.mark('camera.started');
     if (this.ending) { return; }
     this.phase = RecordingPhase.RECORDING;
-    this.startedAt = Date.now();
-    this.segments.started(this.startedAt);
+    void ScreenOnController.setRecordingActive(true);
+    this.segments.started(0);
     this.diagnostics.start(this.data.enableDualOutput, this.data.stopOnLowSpace,
       (compact: string, details: string): void => {
         this.compact = compact; this.details = details;
         this.elapsed = Math.floor(this.session.elapsedSeconds());
         if (this.phase === RecordingPhase.RECORDING && !this.pauseBusy &&
           this.segments.due(this.data, recorder.getDiagnostics(),
-            this.startedAt + this.session.elapsedSeconds() * 1000)) { this.rotateSegment(); }
+            this.session.elapsedSeconds() * 1000)) { this.rotateSegment(); }
       }, (): void => {
         if (this.data.stopOnLowSpace && recorder.getDiagnostics().active &&
           recorder.getDiagnostics().failure.stage.length === 0) { this.session.mark('storage.stop_requested'); }
@@ -141,7 +152,10 @@ struct Recorder {
       if (!await this.session.setPaused(this.phase !== RecordingPhase.PAUSED)) {
         this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_pause_failed') });
       }
-      if (!this.ending) { this.phase = this.session.phase; }
+      if (!this.ending) {
+        this.phase = this.session.phase;
+        void ScreenOnController.setRecordingActive(this.phase === RecordingPhase.RECORDING);
+      }
     } finally { this.pauseBusy = false; }
   }
 
@@ -149,10 +163,17 @@ struct Recorder {
     if (this.currentFinalized) { return; }
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const result = await this.session.finish(context, this.data,
-      (): Promise<void> => this.stopCamera(), (): Promise<void> => this.camera.release());
+      (): Promise<void> => this.stopCamera(), (): Promise<CameraCleanupResult> => this.camera.release(),
+      (): void => {
+        this.compact = LocalizedText.get($r('app.string.recorder_waiting_camera_release'));
+      });
+    if (this.session.previewCleanupFailed && this.canNavigate) {
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_gallery_cleanup_failed') });
+    }
     this.currentFinalized = true;
     this.segments.add(result);
-    if (result?.complete !== true) { this.segmentFailed = true; this.ending = true; }
+    if (result !== undefined && !result.complete) { this.segmentFailed = true; this.ending = true; }
+    if (result?.cameraCleanupPending === true) { this.ending = true; }
   }
 
   private async switchSegment(): Promise<void> {
@@ -175,6 +196,7 @@ struct Recorder {
       }
       if (!launched) { throw new Error('Unable to initialize the next recording segment'); }
       if (this.ending) { return; }
+      this.session.bindCameraInput();
       await this.camera.prepare(this.getUIContext(), this.data, this.previewController.getXComponentSurfaceId());
       this.session.ready();
       if (!this.ending) { await this.beginCapture(); }
@@ -185,25 +207,42 @@ struct Recorder {
   }
 
   private async stopCamera(): Promise<void> {
-    let timer: number = -1;
+    const previousStatus: string = this.compact;
+    let frameTimer: number = -1;
+    let acceptFrameEnd: boolean = true;
+    let frameEnded: boolean = false;
     let complete: (() => void) | undefined = undefined;
     const frameEnd = new Promise<void>((resolve: () => void): void => { complete = resolve; });
-    timer = setTimeout((): void => {
-      this.session.mark('camera.frame_end_timeout', 'timeout');
-      complete?.();
-    }, 5000);
+    const stopTimer: number = setTimeout((): void => {
+      this.session.mark('camera.stop_timeout', 'pending');
+      this.compact = LocalizedText.get($r('app.string.recorder_waiting_camera_stop'));
+    }, CAMERA_STOP_NOTICE_MS);
     try {
       const waiting: boolean = await this.camera.stop((): void => {
-        this.session.mark('camera.frame_end'); complete?.();
+        if (!acceptFrameEnd || frameEnded) { return; }
+        frameEnded = true;
+        this.session.mark('camera.frame_end');
+        complete?.();
       });
-      if (waiting) { await frameEnd; }
-    } catch (_error) {
-      this.session.mark('camera.failed', 'stop_failed');
-      await this.camera.release();
-    } finally { clearTimeout(timer); }
+      clearTimeout(stopTimer);
+      if (!waiting || frameEnded) { return; }
+      this.compact = LocalizedText.get($r('app.string.recorder_waiting_camera_frame'));
+      frameTimer = setTimeout((): void => {
+        acceptFrameEnd = false;
+        this.session.mark('camera.frame_end_timeout', 'timeout');
+        complete?.();
+      }, CAMERA_FRAME_END_WAIT_MS);
+      await frameEnd;
+    } finally {
+      clearTimeout(stopTimer);
+      if (frameTimer >= 0) { clearTimeout(frameTimer); }
+      acceptFrameEnd = false;
+      this.compact = previousStatus;
+    }
   }
 
   private async finish(showResult: boolean): Promise<void> {
+    void ScreenOnController.setRecordingActive(false);
     this.ending = true;
     // A Back/hide request wins over an automatic failure result during segment switching.
     this.showResultOnFinish = this.showResultOnFinish && showResult;
@@ -224,22 +263,42 @@ struct Recorder {
     } catch (error) {
       this.result = this.segments.result(this.data.recordingGroupId, true);
       this.phase = RecordingPhase.FAILED;
-      this.compact = LocalizedText.get($r('app.string.recorder_finalize_failed'));
-      Logger.error('Recorder', JSON.stringify(error));
+      this.finalizeWarning = this.getFinalizeWarning();
+      this.compact = this.finalizeWarning;
+      Logger.error('Recorder', String(error));
     }
     if (this.result?.complete === false) {
       try {
         const history = new RecordingHistoryModel();
         await history.load(this.getUIContext().getHostContext() as common.UIAbilityContext);
-        await history.markIncomplete(this.data.recordingGroupId);
+        const saved: boolean = await history.markIncomplete(this.data.recordingGroupId);
+        if (this.result !== undefined) { this.result.historySaved = saved; }
       } catch (error) { Logger.warn('Recorder', 'History update failed: ' + JSON.stringify(error)); }
     }
     this.navigate(this.showResultOnFinish);
   }
 
+  private getFinalizeWarning(): string {
+    if (this.session.cameraStopUnconfirmed) {
+      return LocalizedText.get($r('app.string.recorder_camera_stop_unconfirmed'));
+    }
+    return LocalizedText.get(this.session.nativeReleaseUnconfirmed ?
+      $r('app.string.recorder_native_release_unconfirmed') : $r('app.string.recorder_finalize_failed'));
+  }
+
   private navigate(showResult: boolean): void {
-    if (!this.canNavigate || this.navigating) { return; }
+    if (!this.canNavigate || this.navigating || this.session.cameraStopUnconfirmed) { return; }
     this.navigating = true;
+    const warning: string = this.finalizeWarning;
+    if (warning.length > 0) {
+      this.finalizeWarning = '';
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: warning });
+      } catch (error) {
+        const code: number = (error as BusinessError).code;
+        Logger.warn('Recorder', `Show finalization warning failed, code=${code ?? 'unknown'}`);
+      }
+    }
     if (showResult && this.result !== undefined) {
       void this.getUIContext().getRouter().replaceUrl({ url: 'recorder/pages/RecordingResult',
         params: this.result }).catch((): void => {
@@ -247,6 +306,26 @@ struct Recorder {
           this.getUIContext().getRouter().back();
         });
     } else { this.getUIContext().getRouter().back(); }
+  }
+
+  // 抓拍在Native工作线程等待下一帧，页面只处理保存结果。
+  private async captureFrame(): Promise<void> {
+    if (this.capturing) { return; }
+    this.capturing = true;
+    const context = this.getUIContext().getHostContext();
+    try {
+      if (context === undefined) { throw new Error('Recorder host context is unavailable'); }
+      const saved: boolean = await RecorderSnapshotController.captureAndSave(context);
+      if (saved) {
+        this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_capture_saved') });
+      }
+    } catch (error) {
+      const failure: BusinessError = error as BusinessError;
+      Logger.warn('Recorder', 'Frame capture failed: ' + failure.code + ' ' + failure.message);
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_capture_failed') });
+    } finally {
+      this.capturing = false;
+    }
   }
 
   build() {
@@ -283,6 +362,10 @@ struct Recorder {
             } else {
               Text($r('app.string.recorder_pause_hint')).fontSize(12).fontColor('#DDDDDD').maxLines(3)
             }
+          }
+          if (this.phase === RecordingPhase.RECORDING && this.data.bufferInput) {
+            Button($r('app.string.recorder_capture_frame')).enabled(!this.capturing)
+              .onClick((): void => { void this.captureFrame(); })
           }
           Button(this.phase === RecordingPhase.RECORDING || this.phase === RecordingPhase.PAUSED ?
             $r('app.string.end_recording') :

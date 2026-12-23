@@ -847,9 +847,9 @@ export default class EntryAbility extends UIAbility {
 
     // [Start Sys_Crash_Event_Call_Capi_Function]
     // 在onCreate()函数中添加C API接口调用
-    // 启动时，注册崩溃事件观察者
-    testNapi.registerWatcherClickCrash();
     // 启动时，注册按钮点击事件观察者
+    testNapi.registerWatcherClickCrash();
+    // 启动时，注册崩溃事件观察者
     testNapi.registerWatcherCrashEvent();
     // [End Sys_Crash_Event_Call_Capi_Function]
 

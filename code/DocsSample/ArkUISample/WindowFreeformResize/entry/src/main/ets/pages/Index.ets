@@ -86,7 +86,6 @@ struct Index {
   // [Start resizeChange]
   // 获取主窗口、完成初始化，并注册尺寸变化监听
   aboutToAppear(): void {
-    // [StartExclude resizeChange]
     const ctx = this.getUIContext().getHostContext();   // 获取宿主上下文作为getLastWindow入参
     if (!ctx) {
       return;   // 预览器等环境拿不到宿主上下文，本示例依赖真实窗口，直接跳过
@@ -94,7 +93,6 @@ struct Index {
     window.getLastWindow(ctx).then((win: window.Window) => {
       this.mainWindow = win;   // 保存主窗口实例
       this.setupWindow(win);   // 完成初始化：使能拖拽缩放、设置尺寸范围、同步初始尺寸
-    // [EndExclude resizeChange]
 
       // [StartExclude init]
       // 尺寸变化回调：把新宽高写回状态变量，驱动界面刷新
@@ -120,7 +118,7 @@ struct Index {
       try {
         this.mainWindow.off('windowSizeChange', this.sizeListener);   // 注销监听
       } catch (err) {
-        console.warn('windowSizeChange unsubscribe failed:', String(err));
+        console.error('windowSizeChange unsubscribe failed:', String(err));
       }
     }
     this.mainWindow = null;   // 释放主窗口引用

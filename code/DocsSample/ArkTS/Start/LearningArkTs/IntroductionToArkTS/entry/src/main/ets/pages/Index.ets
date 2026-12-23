@@ -14,7 +14,17 @@
 */
 
 import { Router } from '@ohos.arkui.UIContext';
+import './Annotation';
+import './Author';
+import './Calc';
+import './ImportMyAnno';
+import './Interface';
+import './ModuleAndKeyword';
+import './MyAnno';
+import './NullSafety';
+import './Say';
 import './SourceRetentionAnnotation';
+import './Utils';
 
 const router = new Router();
 
