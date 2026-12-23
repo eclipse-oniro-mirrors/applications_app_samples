@@ -114,7 +114,7 @@ async function uriGetAssets(context: common.UIAbilityContext): Promise<string> {
     console.error(`uriGetAssets failed with err, code is ${error.code}, message is ${error.message}`);
     return 'ReadMediaUriFail';
   }
-  return 'ReadMediaUriFail';
+  return 'ReadMediaUriSuccess';
 }
 // [End import_get_uri_assets]
 // [EndExclude function_example]
