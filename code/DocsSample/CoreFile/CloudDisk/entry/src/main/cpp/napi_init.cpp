@@ -1823,6 +1823,7 @@ static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_Callb
         g_lastCancelFetchDataPathInfo.length = g_lastCancelFetchDataPathStr.length();
         copiedContext.cancelFetchData = &g_lastCancelFetchDataPathInfo;
         LOGI("  CANCEL_FETCH_DATA: filePath=%{public}s.", g_lastCancelFetchDataPathStr.c_str());
+    // [Start dehydrate_callback_branch]
     } else if (reqHead.callbackType == OH_CLOUD_DISK_CALLBACK_TYPE_DEHYDRATE && reqContext.dehydrateData) {
         // DEHYDRATE：脱水授权
         g_lastDehydratePathStr =
@@ -1836,6 +1837,7 @@ static OH_CloudDisk_CallbackContext CopyCallbackContext(const OH_CloudDisk_Callb
         LOGI("  DEHYDRATE: filePath=%{public}s, allow=%{public}d.",
             g_lastDehydratePathStr.c_str(), static_cast<int>(reqContext.dehydrateData->allow));
     }
+    // [End dehydrate_callback_branch]
     return copiedContext;
 }
 
