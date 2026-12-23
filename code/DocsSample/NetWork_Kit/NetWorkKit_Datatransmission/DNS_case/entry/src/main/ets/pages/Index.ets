@@ -13,37 +13,55 @@
  * limitations under the License.
  */
 
-import { Router } from '@kit.ArkUI'
 import { ComponentId } from '../common/CommonConstant';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 @Entry
 @Component
 struct Index {
   build() {
-    RelativeContainer() {
-      Column({ space: 30 }) {
-        Text($r('app.string.dns_case'))
-          .id(ComponentId.HTTP_TITLE)
-          .fontSize(30)
+    Column({ space: 30 }) {
+      Text($r('app.string.dns_case'))
+        .id(ComponentId.HTTP_TITLE)
+        .fontSize(25)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#1890FF')
+        .margin({ top: 40 })
 
-        Button($r('app.string.DNS')).id(ComponentId.DNS_BTN).onClick(() => {
-          let page = new Router();
-          page.pushUrl({ url: 'pages/DNS' });
-        })
+      Column({ space: 20 }) {
+        Button($r('app.string.DNS'))
+          .id(ComponentId.DNS_BTN)
           .width(200)
+          .height(50)
+          .fontSize(18)
+          .fontColor('#FFFFFE')
+          .backgroundColor('#1890FF')
+          .borderRadius(12)
+          .onClick(() => {
+            this.getUIContext().getRouter().pushUrl({ url: 'pages/DNS' }).catch(() => {
+              hilog.error(0x0000, 'testTag', 'pushUrl error');
+            });
+          })
 
-        Button($r('app.string.Unicode')).id(ComponentId.ASCII_BTN).onClick(() => {
-          let page = new Router();
-          page.pushUrl({ url: 'pages/Unicode' });
-        })
+        Button($r('app.string.Unicode'))
+          .id(ComponentId.ASCII_BTN)
           .width(200)
+          .height(50)
+          .fontSize(18)
+          .fontColor('#FFFFFE')
+          .backgroundColor('#1890FF')
+          .borderRadius(12)
+          .onClick(() => {
+            this.getUIContext().getRouter().pushUrl({ url: 'pages/Unicode' }).catch(() => {
+              hilog.error(0x0000, 'testTag', 'pushUrl error');
+            });
+          })
       }
-      .width('100%')
-      .height('100%')
-      .justifyContent(FlexAlign.Center)
-      .alignItems(HorizontalAlign.Center)
     }
-    .height('100%')
     .width('100%')
+    .height('100%')
+    .backgroundColor('#FAFAFA')
+    .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
   }
 }
