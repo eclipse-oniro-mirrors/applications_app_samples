@@ -18,3 +18,5 @@ for (let i in a) {
   console.info(a[i]);
 }
 // [End no_forIn_ts]
+
+export {};

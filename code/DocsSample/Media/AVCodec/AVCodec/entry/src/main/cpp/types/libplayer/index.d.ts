@@ -284,6 +284,21 @@ export interface NativeSeekPreview {
 export const fetchSeekPreview: (fd: number, offset: number, length: number, timeUs: number,
   width: number, height: number) => Promise<NativeSeekPreview | undefined>
 
+/** 读取容器内首条纯文本字幕轨并转换为SRT；没有可转换的字幕轨时返回undefined。 */
+export const extractEmbeddedSubtitle: (fd: number, offset: number, length: number) => Promise<string | undefined>
+
+/** 解码器回收演练：逐个启动硬件H.264解码器，统计被系统回收的实例数。 */
+export interface DecoderReclaimDrillResult {
+  started: number;
+  reclaimed: number;
+  /** 0表示全部启动成功，1创建失败，2配置失败，3启动失败。 */
+  failedStage: number;
+  failedCode: number;
+  durationMs: number;
+}
+
+export const runDecoderReclaimDrill: () => Promise<DecoderReclaimDrillResult>
+
 /** 解码输出帧的RGBA数据，宽高为零表示当前送显模式没有可读像素。 */
 export interface NativeFrameCapture {
   width: number;

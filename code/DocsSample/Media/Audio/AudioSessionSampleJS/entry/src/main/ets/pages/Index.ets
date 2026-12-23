@@ -43,6 +43,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 // [StartExclude enable_mute_suggestion]
 // [StartExclude set_default_output_device]
 // [StartExclude set_session_behavior]
+// [StartExclude set_system_fade]
 // [StartExclude print_session_info]
 import { common, abilityAccessCtrl, PermissionRequestResult } from '@kit.AbilityKit';
 // [EndExclude print_session_info]
@@ -959,7 +960,7 @@ struct Index {
             await setSessionBehavior();
             this.runningResult = 'Set session behavior and activate audioSession V2 success.';
           })
-        })
+        }
         .width('80%')
         .height(50)
         .justifyContent(FlexAlign.Center)

@@ -18,9 +18,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 #include "RecorderFrameCopy.h"
 
 namespace RecorderFrames {
+constexpr int32_t RGBA_BYTES = 4;
+constexpr uint8_t OPAQUE_ALPHA = 255;
 constexpr int32_t WATERMARK_MARGIN = 16;
 constexpr int32_t GLYPH_WIDTH = 5;
 constexpr int32_t GLYPH_HEIGHT = 7;
@@ -40,6 +43,9 @@ constexpr uint8_t WATERMARK_FONT[WATERMARK_GLYPHS][GLYPH_HEIGHT] = {
 };
 
 void DrawWatermark(uint8_t *data, int32_t width, int32_t height, int32_t stride);
+
+// 紧凑NV12按BT.601有限范围转为不透明RGBA，供抓拍编码JPEG；尺寸不足时返回false且不改输出。
+bool Nv12ToRgba(const uint8_t *nv12, size_t size, int32_t width, int32_t height, std::vector<uint8_t> &rgba);
 
 bool ApplyEffects(uint8_t *data, size_t capacity, int32_t width, int32_t height,
     int32_t stride, int32_t sliceHeight, bool grayscale, bool watermark);

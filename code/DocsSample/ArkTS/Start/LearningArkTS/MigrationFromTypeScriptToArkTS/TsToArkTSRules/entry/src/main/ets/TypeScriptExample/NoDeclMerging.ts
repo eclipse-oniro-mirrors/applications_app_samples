@@ -28,3 +28,5 @@ interface Document {
 }
 // [End no_declMerging_ts]
 
+
+export {};

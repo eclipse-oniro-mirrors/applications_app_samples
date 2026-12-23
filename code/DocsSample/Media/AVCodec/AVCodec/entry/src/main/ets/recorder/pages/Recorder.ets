@@ -30,6 +30,7 @@ import { RecorderLiveParameters } from '../../components/recorder/RecorderLivePa
 import { RecorderDiagnosticsPanel } from '../../components/recorder/RecorderDiagnosticsPanel';
 import Logger from '../../common/utils/Logger';
 import { ScreenOnController } from '../../controller/ScreenOnController';
+import { RecorderSnapshotController } from '../../controller/RecorderSnapshotController';
 
 const CAMERA_STOP_NOTICE_MS: number = 5000;
 const CAMERA_FRAME_END_WAIT_MS: number = 5000;
@@ -42,6 +43,7 @@ struct Recorder {
   @State private compact: string = '';
   @State private details: string = '';
   @State private pauseBusy: boolean = false;
+  @State private capturing: boolean = false;
   private data: CameraDataModel = new CameraDataModel();
   private session: RecordingSessionController = new RecordingSessionController();
   private camera: CameraSessionController = new CameraSessionController();
@@ -306,6 +308,26 @@ struct Recorder {
     } else { this.getUIContext().getRouter().back(); }
   }
 
+  // 抓拍在Native工作线程等待下一帧，页面只处理保存结果。
+  private async captureFrame(): Promise<void> {
+    if (this.capturing) { return; }
+    this.capturing = true;
+    const context = this.getUIContext().getHostContext();
+    try {
+      if (context === undefined) { throw new Error('Recorder host context is unavailable'); }
+      const saved: boolean = await RecorderSnapshotController.captureAndSave(context);
+      if (saved) {
+        this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_capture_saved') });
+      }
+    } catch (error) {
+      const failure: BusinessError = error as BusinessError;
+      Logger.warn('Recorder', 'Frame capture failed: ' + failure.code + ' ' + failure.message);
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.recorder_capture_failed') });
+    } finally {
+      this.capturing = false;
+    }
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       XComponent({ id: 'recorderXComponent', type: 0, controller: this.previewController })
@@ -340,6 +362,10 @@ struct Recorder {
             } else {
               Text($r('app.string.recorder_pause_hint')).fontSize(12).fontColor('#DDDDDD').maxLines(3)
             }
+          }
+          if (this.phase === RecordingPhase.RECORDING && this.data.bufferInput) {
+            Button($r('app.string.recorder_capture_frame')).enabled(!this.capturing)
+              .onClick((): void => { void this.captureFrame(); })
           }
           Button(this.phase === RecordingPhase.RECORDING || this.phase === RecordingPhase.PAUSED ?
             $r('app.string.end_recording') :

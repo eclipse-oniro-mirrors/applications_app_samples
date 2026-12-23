@@ -54,7 +54,7 @@ void JSBridgeObject::RunJavaScriptCallback(const char *result)
 {
     OH_LOG_Print(
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
-        "JSBridgeObject OH_NativeArkWeb_RunJavaScript result:%{public}s", result);
+        "JSBridgeObject RunJavaScriptCallback result:%{public}s", result);
 }
 
 void JSBridgeObject::ProxyMethod1(const ArkWeb_JavaScriptBridgeData *dataArray, int32_t arraySize)

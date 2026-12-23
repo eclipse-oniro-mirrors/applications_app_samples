@@ -70,6 +70,7 @@ struct OverflowMenuStyle {
           toolBarList: [this.item1, this.item2, this.item3, this.item4, this.item5],
           initialParams: { dockArea: DockArea.BOTTOM, state: ToolBarState.FIXED },
           // [Start overflowMenuStyle]
+          // 溢出菜单样式，radius为菜单圆角半径
           advancedToolBarModifier: new AdvancedToolBarV2Modifier()
             .overflowMenuStyle({ radius: 16 })
           // [End overflowMenuStyle]

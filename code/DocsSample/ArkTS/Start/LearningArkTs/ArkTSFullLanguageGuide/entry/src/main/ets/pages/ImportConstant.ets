@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start import_constant]
 import { APP_NAME } from '../common/Config';

@@ -14,7 +14,7 @@
  */
 
 // [Start index]
-// entry/src/main/ets/pages/index.ets
+// entry/src/main/ets/pages/Index.ets
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { formProvider } from '@kit.FormKit';

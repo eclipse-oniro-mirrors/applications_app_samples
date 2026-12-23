@@ -119,7 +119,6 @@ int32_t SampleGraphics::InitializeEglContext()
         return -1;
     }
 
-    /* Create EGLContext from */
     int attribList[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE}; // 2 size
 
     EGLContext_ = eglCreateContext(EGLDisplay_, EGLConfig_, EGL_NO_CONTEXT, attribList);
@@ -310,11 +309,9 @@ void SampleGraphics::CreateByGPU()
     int32_t cHeight = 800;
     // 设置图像，包括宽度、高度、颜色格式和透明度格式
     OH_Drawing_Image_Info imageInfo = {cWidth, cHeight, COLOR_FORMAT_RGBA_8888, ALPHA_FORMAT_PREMUL};
-    // GPU上下文的选项
-    OH_Drawing_GpuContextOptions options{true};
-    
-    // 创建一个使用OpenGL（GL）作为其GPU后端的绘图上下文
-    OH_Drawing_GpuContext *gpuContext = OH_Drawing_GpuContextCreateFromGL(options);
+
+    // 创建一个GPU后端的绘图上下文
+    OH_Drawing_GpuContext *gpuContext = OH_Drawing_GpuContextCreate();
     // 创建surface对象
     OH_Drawing_Surface *surface = OH_Drawing_SurfaceCreateFromGpuContext(gpuContext, true, imageInfo);
     // 创建一个canvas对象
@@ -422,17 +419,14 @@ void SampleGraphics::DrawTranslationOperation(OH_Drawing_Canvas *canvas)
     OH_Drawing_BrushSetColor(brush, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MIN, RGBA_MIN));
     // 设置画布中的画刷
     OH_Drawing_CanvasAttachBrush(canvas, brush);
-    // 创建在水平和垂直方向分别平移300px的矩阵对象
-    OH_Drawing_Matrix *matrix = OH_Drawing_MatrixCreateTranslation(value300_, value300_);
-    // 对Canvas进行矩阵变换
-    OH_Drawing_CanvasConcatMatrix(canvas, matrix);
+    // 将画布沿x轴和y轴方向分别平移300px
+    OH_Drawing_CanvasTranslate(canvas, value300_, value300_);
     // 绘制矩形
     OH_Drawing_Rect *rect = OH_Drawing_RectCreate(value200_, value300_, value700_, value600_);
     OH_Drawing_CanvasDrawRect(canvas, rect);
     // 去除画布中的画刷
     OH_Drawing_CanvasDetachBrush(canvas);
     OH_Drawing_RectDestroy(rect);
-    OH_Drawing_MatrixDestroy(matrix);
     OH_Drawing_BrushDestroy(brush);
     // [End ndk_graphics_draw_canvas_translation]
 }
@@ -446,17 +440,14 @@ void SampleGraphics::DrawRotationOperation(OH_Drawing_Canvas *canvas)
     OH_Drawing_BrushSetColor(brush, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MIN, RGBA_MIN));
     // 设置画布中的画刷
     OH_Drawing_CanvasAttachBrush(canvas, brush);
-    // 创建旋转的矩阵对象，三个参数分别是旋转角度和旋转中心坐标
-    OH_Drawing_Matrix* matrix = OH_Drawing_MatrixCreateRotation(45, value200_, value300_);
-    // 对Canvas进行矩阵变换
-    OH_Drawing_CanvasConcatMatrix(canvas, matrix);
+    // 将画布以(200, 300)为旋转中心顺时针旋转45度
+    OH_Drawing_CanvasRotate(canvas, 45, value200_, value300_);
     // 绘制矩形
     OH_Drawing_Rect *rect = OH_Drawing_RectCreate(value200_, value300_, value700_, value600_);
     OH_Drawing_CanvasDrawRect(canvas, rect);
     // 去除画布中的画刷
     OH_Drawing_CanvasDetachBrush(canvas);
     OH_Drawing_RectDestroy(rect);
-    OH_Drawing_MatrixDestroy(matrix);
     OH_Drawing_BrushDestroy(brush);
     // [End ndk_graphics_draw_canvas_rotation]
 }
@@ -470,19 +461,37 @@ void SampleGraphics::DrawScaleOperation(OH_Drawing_Canvas *canvas)
     OH_Drawing_BrushSetColor(brush, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MIN, RGBA_MIN));
     // 设置画布中的画刷
     OH_Drawing_CanvasAttachBrush(canvas, brush);
-    // 创建缩放的矩阵对象，4个参数分别是水平垂直方向的缩放因子和缩放中心坐标
-    OH_Drawing_Matrix* matrix = OH_Drawing_MatrixCreateScale(2, 2, value200_, value300_);
-    // 对Canvas进行矩阵变换
-    OH_Drawing_CanvasConcatMatrix(canvas, matrix);
+    // 将画布以坐标原点为缩放中心，沿x轴和y轴方向分别放大为原来的2倍
+    OH_Drawing_CanvasScale(canvas, 2, 2);
     // 绘制矩形
     OH_Drawing_Rect *rect = OH_Drawing_RectCreate(value200_, value300_, value700_, value600_);
     OH_Drawing_CanvasDrawRect(canvas, rect);
     // 去除画布中的画刷
     OH_Drawing_CanvasDetachBrush(canvas);
     OH_Drawing_RectDestroy(rect);
-    OH_Drawing_MatrixDestroy(matrix);
     OH_Drawing_BrushDestroy(brush);
     // [End ndk_graphics_draw_canvas_scale]
+}
+
+void SampleGraphics::DrawSkewOperation(OH_Drawing_Canvas *canvas)
+{
+    // [Start native_graphics_draw_canvas_skew]
+    // 创建画刷对象
+    OH_Drawing_Brush* brush = OH_Drawing_BrushCreate();
+    // 设置填充颜色
+    OH_Drawing_BrushSetColor(brush, OH_Drawing_ColorSetArgb(RGBA_MAX, RGBA_MAX, RGBA_MIN, RGBA_MIN));
+    // 设置画布中的画刷
+    OH_Drawing_CanvasAttachBrush(canvas, brush);
+    // 对画布进行倾斜变换，x轴方向的倾斜量为0.5，y轴方向的倾斜量为0
+    OH_Drawing_CanvasSkew(canvas, 0.5, 0);
+    // 绘制矩形
+    OH_Drawing_Rect* rect = OH_Drawing_RectCreate(value200_, value300_, value700_, value600_);
+    OH_Drawing_CanvasDrawRect(canvas, rect);
+    // 去除画布中的画刷
+    OH_Drawing_CanvasDetachBrush(canvas);
+    OH_Drawing_RectDestroy(rect);
+    OH_Drawing_BrushDestroy(brush);
+    // [End native_graphics_draw_canvas_skew]
 }
 
 void SampleGraphics::DrawStateOperation(OH_Drawing_Canvas *canvas)
@@ -1689,6 +1698,7 @@ void SampleGraphics::InitDrawFunction(std::string id)
         this->drawFunctionMap_.insert({"TranslationOperation", &SampleGraphics::DrawTranslationOperation});
         this->drawFunctionMap_.insert({"RotationOperation", &SampleGraphics::DrawRotationOperation});
         this->drawFunctionMap_.insert({"ScaleOperation", &SampleGraphics::DrawScaleOperation});
+        this->drawFunctionMap_.insert({"SkewOperation", &SampleGraphics::DrawSkewOperation});
         this->drawFunctionMap_.insert({"StateOperation", &SampleGraphics::DrawStateOperation});
     } else if (strcmp(id.c_str(), "basicEffectXComponent") == 0) {
         this->drawFunctionMap_.insert({"Filling", &SampleGraphics::DrawFilling});
@@ -1713,21 +1723,26 @@ void SampleGraphics::InitDrawFunction(std::string id)
     } else if (strcmp(id.c_str(), "pixelMapDrawingXComponent") == 0) {
         this->drawFunctionMap_.insert({"PixelMap", &SampleGraphics::DrawPixelMap});
     } else if (strcmp(id.c_str(), "textBlockDrawingXComponent") == 0) {
-        this->drawFunctionMap_.insert({"BaseText", &SampleGraphics::DrawBaseText});
-        this->drawFunctionMap_.insert({"StrokeText", &SampleGraphics::DrawStrokeText});
-        this->drawFunctionMap_.insert({"ChineseStrokeText", &SampleGraphics::DrawChineseStrokeText});
-        this->drawFunctionMap_.insert({"GradientText", &SampleGraphics::DrawGradientText});
-        this->drawFunctionMap_.insert({"ThemeText", &SampleGraphics::DrawThemeText});
-        this->drawFunctionMap_.insert({"SingleText", &SampleGraphics::DrawSingleText});
-        this->drawFunctionMap_.insert({"FeatureText", &SampleGraphics::DrawFeatureText});
-        this->drawFunctionMap_.insert({"TextBlobStringFallback", &SampleGraphics::DrawTextBlobStringFallback});
-        this->drawFunctionMap_.insert({"TextBlobTextFallback", &SampleGraphics::DrawTextBlobTextFallback});
-        this->drawFunctionMap_.insert({"TextBlobPosTextFallback", &SampleGraphics::DrawTextBlobPosTextFallback});
-        this->drawFunctionMap_.insert({"FontTextToGlyphsFallback", &SampleGraphics::DrawFontTextToGlyphsFallback});
-        this->drawFunctionMap_.insert({"FontMeasureTextFallback", &SampleGraphics::DrawFontMeasureTextFallback});
-        this->drawFunctionMap_.insert({"FontMeasureTextWithBrushOrPenFallback",
-            &SampleGraphics::DrawFontMeasureTextWithBrushOrPenFallback});
+        InitTextBlockDrawFunction();
     }
+}
+
+void SampleGraphics::InitTextBlockDrawFunction()
+{
+    this->drawFunctionMap_.insert({"BaseText", &SampleGraphics::DrawBaseText});
+    this->drawFunctionMap_.insert({"StrokeText", &SampleGraphics::DrawStrokeText});
+    this->drawFunctionMap_.insert({"ChineseStrokeText", &SampleGraphics::DrawChineseStrokeText});
+    this->drawFunctionMap_.insert({"GradientText", &SampleGraphics::DrawGradientText});
+    this->drawFunctionMap_.insert({"ThemeText", &SampleGraphics::DrawThemeText});
+    this->drawFunctionMap_.insert({"SingleText", &SampleGraphics::DrawSingleText});
+    this->drawFunctionMap_.insert({"FeatureText", &SampleGraphics::DrawFeatureText});
+    this->drawFunctionMap_.insert({"TextBlobStringFallback", &SampleGraphics::DrawTextBlobStringFallback});
+    this->drawFunctionMap_.insert({"TextBlobTextFallback", &SampleGraphics::DrawTextBlobTextFallback});
+    this->drawFunctionMap_.insert({"TextBlobPosTextFallback", &SampleGraphics::DrawTextBlobPosTextFallback});
+    this->drawFunctionMap_.insert({"FontTextToGlyphsFallback", &SampleGraphics::DrawFontTextToGlyphsFallback});
+    this->drawFunctionMap_.insert({"FontMeasureTextFallback", &SampleGraphics::DrawFontMeasureTextFallback});
+    this->drawFunctionMap_.insert({"FontMeasureTextWithBrushOrPenFallback",
+        &SampleGraphics::DrawFontMeasureTextWithBrushOrPenFallback});
 }
 
 void SampleGraphics::DoRender(SampleGraphics *render, char* canvasType, char* shapeType)

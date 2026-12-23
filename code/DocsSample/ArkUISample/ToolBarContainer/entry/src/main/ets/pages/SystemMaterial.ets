@@ -27,6 +27,7 @@ import {
 struct SystemMaterial {
   @Local private styleIndex: number = 0;
   private styleNames: string[] = ['ULTRA_THIN', 'THIN', 'REGULAR', 'THICK', 'ULTRA_THICK'];
+  // 可切换的系统材质样式
   private immersiveStyles: uiMaterial.ImmersiveStyle[] = [
     uiMaterial.ImmersiveStyle.ULTRA_THIN,
     uiMaterial.ImmersiveStyle.THIN,
@@ -36,13 +37,16 @@ struct SystemMaterial {
   ];
 
   private modifier: AdvancedToolBarV2Modifier = new AdvancedToolBarV2Modifier()
+    // 交叉轴长度
     .crossAxisLength(LengthMetrics.vp(56))
     .style(new ToolBarV2StyleConfigs({
+      // 系统材质效果，设置后接管背景、边框等视觉属性
       systemBackgroundMaterial: new uiMaterial.ImmersiveMaterial({
         style: uiMaterial.ImmersiveStyle.ULTRA_THIN,
         interactive:true,
         lightEffect:{color:undefined}
       }),
+      // 子项尺寸
       itemSize: { width: 48, height: 48 }
     }));
 
@@ -50,6 +54,7 @@ struct SystemMaterial {
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
+    // 仅显示图标
     isShowText: false,
     action: () => { promptAction.showToast({ message: 'Edit' }); }
   })
@@ -70,8 +75,10 @@ struct SystemMaterial {
   @Local private item4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
+    // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
+    // 该子项作为溢出菜单按钮
     isShowOverflowMenu: true
   })
 
@@ -79,8 +86,11 @@ struct SystemMaterial {
   toolbardemo(){
     ToolBarContainer({
       toolbars: [new ToolBarConfigs({
+        // 工具栏子项列表
         toolBarList: [this.item1, this.item2, this.item3, this.item4],
+        // 停靠底部，固定态
         initialParams: { dockArea: DockArea.BOTTOM, state: ToolBarState.FIXED },
+        // 应用系统材质样式
         advancedToolBarModifier: this.modifier
       })]
     }) {
@@ -100,6 +110,7 @@ struct SystemMaterial {
               .width('80%')
               .onClick(() => {
                 this.styleIndex = index;
+                // 动态切换系统材质
                 this.modifier.style(new ToolBarV2StyleConfigs({
                   systemBackgroundMaterial: new uiMaterial.ImmersiveMaterial({
                     style: this.immersiveStyles[index]

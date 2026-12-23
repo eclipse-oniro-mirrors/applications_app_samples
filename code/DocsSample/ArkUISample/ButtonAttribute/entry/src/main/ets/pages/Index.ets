@@ -73,6 +73,13 @@ struct Index {
             })
         }
 
+        Row() {
+          Button('RatingStarsFAQ')
+            .onClick(() => {
+              this.getUIContext().getRouter().pushUrl({ url: 'pages/RatingStarsFAQ'})
+            })
+        }
+
       }.width('100%')
       .alignItems(HorizontalAlign.Center)
       .justifyContent(FlexAlign.Center)

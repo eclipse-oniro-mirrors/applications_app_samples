@@ -17,6 +17,7 @@ import resource from '../../common/Resource';
 import { Route } from '../../common/Route';
 import { PersistenceV2Page1Decorator } from './page/Page1';
 import { Page2Builder } from './page/Page2';
+import { PersistenceV2ComputedDecorator } from './PersistenceV2Computed';
 import { PersistenceV2ConnectMigration1Decorator } from './PersistenceV2ConnectMigration1';
 import { PersistenceV2ConnectMigration2Decorator } from './PersistenceV2ConnectMigration2';
 import { PersistenceV2GlobalConnectDecorator } from './PersistenceV2GlobalConnect';
@@ -50,6 +51,10 @@ const routes: Route[] = [
     name: `${PERSISTENCE_V2}/PersistenceV2_ConnectMigration2`,
     title: resource.resourceToString($r('app.string.persistence_v2_connect_migration2')),
   },
+  {
+    name: `${PERSISTENCE_V2}/PersistenceV2_Computed`,
+    title: resource.resourceToString($r('app.string.persistence_v2_computed')),
+  },
 ];
 
 @Builder
@@ -68,6 +73,8 @@ export function persistenceV2Destination(name: string) {
     PersistenceV2ConnectMigration1Decorator()
   } else if (name === `${PERSISTENCE_V2}/PersistenceV2_ConnectMigration2`) {
     PersistenceV2ConnectMigration2Decorator()
+  } else if (name === `${PERSISTENCE_V2}/PersistenceV2_Computed`) {
+    PersistenceV2ComputedDecorator()
   }
 }
 

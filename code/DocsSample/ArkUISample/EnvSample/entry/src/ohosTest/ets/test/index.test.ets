@@ -137,6 +137,34 @@ export default function IndexTest() {
       await driver.pressBack();
       done();
     });
+
+    /**
+     * @tc.number envFontScaleInitializationTest
+     * @tc.name envFontScaleInitializationTest
+     * @tc.desc 测试envFontScaleInitialization页面是否显示正常
+     */
+    it('envFontScaleInitializationTest', 0, async (done: Function) => {
+      let targetElement = await driver.findComponent(ON.text('envFontScaleInitialization', MatchPattern.CONTAINS));
+      expect(targetElement === null).assertFalse();
+      await targetElement!.click();
+      await driver.delayMs(2000);
+      await driver.pressBack();
+      done();
+    });
+
+    /**
+     * @tc.number envBreakpointReferenceTest
+     * @tc.name envBreakpointReferenceTest
+     * @tc.desc 测试envBreakpointReference页面是否显示正常
+     */
+    it('envBreakpointReferenceTest', 0, async (done: Function) => {
+      let targetElement = await driver.findComponent(ON.text('envBreakpointReference', MatchPattern.CONTAINS));
+      expect(targetElement === null).assertFalse();
+      await targetElement!.click();
+      await driver.delayMs(2000);
+      await driver.pressBack();
+      done();
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
     })

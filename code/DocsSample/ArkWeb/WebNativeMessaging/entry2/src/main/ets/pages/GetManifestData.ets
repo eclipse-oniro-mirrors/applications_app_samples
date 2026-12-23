@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,11 +16,11 @@
 import { dataShare } from '@kit.ArkData';
 
 interface ExtensionConfig {
-  abilityName:string;
-  allowed_origins:string[];
+  abilityName: string;
+  allowed_origins: string[];
 }
 
-async function getManifestData(bundleName:string, connectExtensionOrigin:string) {
+async function getManifestData(bundleName: string, connectExtensionOrigin: string): Promise<void> {
   try {
    // 调用dataShare接口获取extension配置
     const dsProxyHelper = await dataShare.createDataProxyHandle();
@@ -37,8 +37,8 @@ async function getManifestData(bundleName:string, connectExtensionOrigin:string)
         if (typeof json !== 'string') {
           continue;
         }
-        let jsonStr:string = json as string;
-        let info:ExtensionConfig = JSON.parse(jsonStr);
+        let jsonStr: string = json as string;
+        let info: ExtensionConfig = JSON.parse(jsonStr) as ExtensionConfig;
         if (info.abilityName) {
           console.info('Native message json info is ok');
           if (!Array.isArray(info.allowed_origins)) {

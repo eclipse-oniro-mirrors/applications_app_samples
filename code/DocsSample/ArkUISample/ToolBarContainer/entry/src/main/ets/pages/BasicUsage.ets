@@ -27,8 +27,7 @@ import {
   promptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
-  LengthMetrics,
-  ToolBarV2
+  LengthMetrics
 } from '@kit.ArkUI';
 
 @Entry
@@ -40,10 +39,14 @@ struct BasicUsage {
   @Local private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
+    // 相同groupID的子项为一组
     groupID: 'edit-group',
+    // groupStyle.placement为分组放置位置的默认值，分组内子项的placement不生效
     groupStyle: new ToolBarV2ItemGroupStyle({
       placement: ToolBarV2ItemPlacement.MAIN,
+      // 分组内子项间距
       space: LengthMetrics.vp(8),
+      // 是否显示分组内子项按压态效果
       stateEffect: true
     }),
     action: () => {
@@ -74,10 +77,12 @@ struct BasicUsage {
     groupID: 'search-group',
     groupStyle: new ToolBarV2ItemGroupStyle({
       placement: ToolBarV2ItemPlacement.MAIN,
+      // 分组容器主轴内边距
       padding: { mainAxisStart: LengthMetrics.vp(4), mainAxisEnd: LengthMetrics.vp(4) },
       stateEffect: false
     }),
     itemSize: { width: 100, height: 56 },
+    // 自定义子项构建函数
     builder: this.searchInputBuilder
   })
 
@@ -96,8 +101,11 @@ struct BasicUsage {
     Stack() {
       ToolBarContainer({
         toolbars: [new ToolBarConfigs({
+          // 工具栏子项列表
           toolBarList: [this.item1, this.item2, this.item3, this.searchItem],
+          // 初始停靠位置为顶部，固定态
           initialParams: { dockArea: DockArea.TOP, state: ToolBarState.FIXED },
+          // 设置工具栏交叉轴长度为56vp
           advancedToolBarModifier: new AdvancedToolBarV2Modifier()
             .crossAxisLength(LengthMetrics.vp(56))
         })]

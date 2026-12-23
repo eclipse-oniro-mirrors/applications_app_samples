@@ -17,11 +17,9 @@
 import {
   ToolBarContainer,
   ToolBarConfigs,
-  ToolBarContainerConfigs,
   DockArea,
   ToolBarState,
   ToolBarFloatingConfigs,
-  ToolBarSafeAreaMode,
   ToolBarHideMode,
   ToolBarScrollController,
   AdvancedToolBarV2Item,
@@ -42,8 +40,10 @@ import {
 @ComponentV2
 struct AutoHideReading {
   private scroller: Scroller = new Scroller();
+  // 滚动隐藏控制器：向上滚动时隐藏工具栏
   private topScrollController: ToolBarScrollController =
     new ToolBarScrollController(ToolBarHideMode.SCROLL_UP, this.scroller);
+  // 底部工具栏的滚动隐藏控制器，与顶部共用同一Scroller
   private bottomScrollController: ToolBarScrollController =
     new ToolBarScrollController(ToolBarHideMode.SCROLL_UP, this.scroller);
   private times: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
@@ -55,6 +55,7 @@ struct AutoHideReading {
   private topItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Back' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.chevron_left')) }),
+    // 前导区域
     placement: ToolBarV2ItemPlacement.LEADING,
     isShowText: false,
     action: () => {
@@ -66,8 +67,10 @@ struct AutoHideReading {
     content: new ToolBarV2ItemText({ text: 'Memo 1' }),
     placement: ToolBarV2ItemPlacement.LEADING,
     isShowText: false,
+    // 标题配置，该子项作为标题载体
     titleConfigs: new ToolBarV2TitleConfigs({
       content: 'Memo 1',
+      // 标题所在区域
       placement: ToolBarV2ItemPlacement.LEADING,
       visible: true
     })
@@ -76,6 +79,7 @@ struct AutoHideReading {
   private topItem2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Refresh' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.arrow_clockwise')) }),
+    // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
@@ -118,6 +122,7 @@ struct AutoHideReading {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
+    // 溢出菜单按钮
     isShowOverflowMenu: true
   })
 
@@ -127,9 +132,13 @@ struct AutoHideReading {
     content: new ToolBarV2ItemText({ text: 'Settings' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.barrage_setting')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
+    // 相同groupID的子项为一组
     groupID: 'edit',
+    // 分组样式，仅组首项配置生效
     groupStyle: new ToolBarV2ItemGroupStyle({
+      // 分组内子项间距
       space: LengthMetrics.vp(8),
+      // 是否显示分组内子项按压态效果
       stateEffect: false
     }),
     isShowText: false,
@@ -175,32 +184,41 @@ struct AutoHideReading {
     Stack() {
       ToolBarContainer({
         toolbars: [
+          // 顶部工具栏：停靠顶部，固定态
           new ToolBarConfigs({
             toolBarList: [this.topItem1, this.topItemTitle, this.topItem2, this.topItem3, this.topItem4, this.topItem5,
               this.topItem6],
             initialParams: { dockArea: DockArea.TOP, state: ToolBarState.FIXED },
+            // 禁止拖拽
             floatingConfigs: new ToolBarFloatingConfigs({ draggable: false }),
             advancedToolBarModifier: new AdvancedToolBarV2Modifier()
+              // 交叉轴长度
               .crossAxisLength(LengthMetrics.vp(40))
+              // 轻量化样式：小尺寸子项、浅色背景加背景模糊
               .style(new ToolBarV2StyleConfigs({
                 itemSize: { width: 32, height: 32 },
                 stateEffect: false,
                 backgroundColor: ColorMetrics.numeric(0xFAF8F0),
                 backgroundBlurStyle: BlurStyle.COMPONENT_ULTRA_THIN
               })),
+            // 滚动隐藏联动
             hideController: this.topScrollController
           }),
+          // 底部工具栏：停靠底部
           new ToolBarConfigs({
             toolBarList: [this.bottomItem1, this.bottomItem2, this.bottomItem3, this.bottomItem4],
             initialParams: { dockArea: DockArea.BOTTOM },
             advancedToolBarModifier: new AdvancedToolBarV2Modifier()
+              // 交叉轴长度
               .crossAxisLength(LengthMetrics.vp(40))
+              // 轻量化样式：小尺寸子项、浅色背景加背景模糊
               .style(new ToolBarV2StyleConfigs({
                 itemSize: { width: 32, height: 32 },
                 stateEffect: false,
                 backgroundColor: ColorMetrics.numeric(0xFAF8F0),
                 backgroundBlurStyle: BlurStyle.COMPONENT_ULTRA_THIN
               })),
+            // 滚动隐藏联动
             hideController: this.bottomScrollController
           })
         ],
@@ -227,6 +245,7 @@ struct AutoHideReading {
         .height('100%')
         .scrollBar(BarState.Auto)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        // 滚动回调同时委托给顶部和底部控制器
         .onWillScroll((xOffset: number, yOffset: number, scrollState: ScrollState, scrollSource: ScrollSource) => {
           this.topScrollController.onWillScroll(yOffset, scrollState, scrollSource);
           this.bottomScrollController.onWillScroll(yOffset, scrollState, scrollSource);

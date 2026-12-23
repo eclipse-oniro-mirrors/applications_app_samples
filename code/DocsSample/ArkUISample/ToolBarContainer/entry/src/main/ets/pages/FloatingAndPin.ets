@@ -16,7 +16,7 @@
 import {
   ToolBarContainer, ToolBarConfigs, ToolBarController, DockArea, ToolBarState,
   ToolBarV2ItemState, AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
-  ToolBarV2ItemPlacement, ToolBarV2ItemText,
+  ToolBarV2ItemText,
   promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
@@ -28,8 +28,10 @@ struct FloatingAndPin {
   private controller = new ToolBarController();
 
   private togglePin(): void {
+    // 悬浮态时切换为固定态，否则切换回悬浮态
     if (this.controller.getState() === ToolBarState.FLOATING) {
       this.controller.pin();
+      // 固定时将item1置为激活态
       this.item1.state = ToolBarV2ItemState.ACTIVATE;
     } else {
       this.controller.unpin();
@@ -74,18 +76,23 @@ struct FloatingAndPin {
           controller: this.controller,
           // [Start callbacks]
           callbacks: {
+            // 停靠位置或方向变化时触发
             onDock: (area: DockArea, direction: Axis) => {
               this.callbackLog = `onDock: area=${area}, direction=${direction}`;
             },
+            // 拖拽开始时触发
             onDragStart: () => {
               this.callbackLog = 'onDragStart: Drag started';
             },
+            // 拖拽过程中触发，x/y为拖拽位置
             onDrag: (x: number, y: number) => {
               this.callbackLog = `onDrag: x=${Math.round(x)}, y=${Math.round(y)}`;
             },
+            // 拖拽结束时触发
             onDragEnd: () => {
               this.callbackLog = 'onDragEnd: Drag ended';
             },
+            // 状态切换成功时触发
             onStateChange: (state: ToolBarState) => {
               this.callbackLog = `onStateChange: ${state}`;
             }

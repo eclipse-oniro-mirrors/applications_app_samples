@@ -34,8 +34,8 @@ struct WebComponent {
     ])
 
     /**
-      * 自定义键盘组件Builder
-      */
+     * 自定义键盘组件Builder
+     */
     @Builder
     customKeyboardBuilder() {
     // 这里实现自定义键盘组件，对接WebKeyboardController实现输入、删除、关闭等操作。
@@ -93,7 +93,7 @@ struct WebComponent {
         }
 
         if (attributes) {
-          if (attributes['data-keyboard'] == 'customKeyboard') {
+          if (attributes['data-keyboard'] === 'customKeyboard') {
             // 根据html可编辑元素的属性，判断使用不同的软键盘，例如这里如果属性包含有data-keyboard，且值为customKeyboard，则使用自定义键盘
             console.info('WebCustomKeyboard use custom keyboard');
             option.useSystemKeyboard = false;
@@ -104,11 +104,11 @@ struct WebComponent {
             return option;
           }
 
-          if (attributes['keyboard-return'] != undefined) {
+          if (attributes['keyboard-return'] !== undefined) {
             // 根据html可编辑元素的属性，判断使用不同的软键盘，例如这里如果属性包含有keyboard-return，使用系统键盘，并且指定系统软键盘enterKey类型
             option.useSystemKeyboard = true;
             let enterKeyType: number | undefined = this.inputAttributeMap.get(attributes['keyboard-return']);
-            if (enterKeyType != undefined) {
+            if (enterKeyType !== undefined) {
               option.enterKeyType = enterKeyType;
             }
             return option;

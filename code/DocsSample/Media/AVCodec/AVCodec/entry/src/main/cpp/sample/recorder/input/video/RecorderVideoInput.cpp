@@ -197,9 +197,11 @@ void Recorder::VideoEncInputAsyncThread()
                 AbortRecording("Get video EOS input buffer failed");
                 break;
             }
+            // 配置buffer info信息，设置AVCODEC_BUFFER_FLAGS_EOS标识。
             CodecBufferInfo info = *input;
             info.attr.size = 0;
             info.attr.offset = 0;
+            // 注意此处和Surface模式不同，pts需要应用填充，可根据预期显示的时间进行计算写入，如：帧数 * 1000000 / frameRate。
             info.attr.pts = lastVideoInputPtsUs_;
             info.attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
             const int32_t ret = videoEncoder_->PushInputBuffer(info);
@@ -319,6 +321,8 @@ bool Recorder::SubmitVideoInputImage(OH_ImageNative *image, CodecBufferInfo &inf
         AbortRecording("Apply recording pixel effects failed");
         return false;
     }
+    // 抓拍取走当前编码输入帧的副本，与后续Buffer归还互不影响。
+    StoreVideoSnapshot(info.buffer);
     if (state.firstTimestampNs < 0) {
         state.firstTimestampNs = timestampNs;
         state.initialPausedUs = pausedDurationUs_;
@@ -341,6 +345,56 @@ bool Recorder::SubmitVideoInputImage(OH_ImageNative *image, CodecBufferInfo &inf
     ++encContext_->inputFrameCount;
     state.lastSubmittedUs = RecorderClockUs();
     return true;
+}
+
+bool Recorder::RequestVideoSnapshot(std::vector<uint8_t> &frame, int32_t &width, int32_t &height, int32_t timeoutMs)
+{
+    // Surface输入没有可供CPU读取的帧；暂停、停止或输入线程退出后不再等待新帧。
+    if (frameReceiver_ == nullptr || !isStarted_.load() || isPaused_.load() || videoInputStopping_.load()) {
+        return false;
+    }
+    std::unique_lock<std::mutex> lock(snapshotMutex_);
+    snapshotRequested_ = true;
+    const bool captured = snapshotCond_.wait_for(lock, std::chrono::milliseconds(timeoutMs), [this]() {
+        return !snapshotRequested_;
+    });
+    if (!captured) {
+        snapshotRequested_ = false;
+        return false;
+    }
+    frame = snapshotFrame_;
+    width = sampleInfo_.video.videoWidth;
+    height = sampleInfo_.video.videoHeight;
+    return true;
+}
+
+// 编码输入帧按跨距存放Y和交错的UV平面；去掉行尾填充后得到宽×高×3/2字节的NV12图像。
+void Recorder::StoreVideoSnapshot(OH_AVBuffer *buffer)
+{
+    std::lock_guard<std::mutex> lock(snapshotMutex_);
+    if (!snapshotRequested_ || buffer == nullptr) { return; }
+    const uint8_t *frame = OH_AVBuffer_GetAddr(buffer);
+    const int32_t width = sampleInfo_.video.videoWidth;
+    const int32_t height = sampleInfo_.video.videoHeight;
+    const int32_t stride = encContext_->inputWidthStride;
+    const int32_t sliceHeight = encContext_->inputHeightStride;
+    const size_t yBytes = static_cast<size_t>(width) * height;
+    const size_t frameBytes = static_cast<size_t>(stride) * sliceHeight * 3 / 2;
+    if (frame == nullptr || OH_AVBuffer_GetCapacity(buffer) < static_cast<int64_t>(frameBytes)) {
+        AVCODEC_SAMPLE_LOGW("Skip recording snapshot: encoder input does not hold a full NV12 frame");
+        return;
+    }
+    snapshotFrame_.assign(yBytes + yBytes / RecorderFrames::CHROMA_SUBSAMPLING, 0);
+    const uint8_t *uvPlane = frame + static_cast<size_t>(stride) * sliceHeight;
+    for (int32_t row = 0; row < height; ++row) {
+        std::copy_n(frame + static_cast<size_t>(row) * stride, width, snapshotFrame_.data() + row * width);
+    }
+    for (int32_t row = 0; row < height / RecorderFrames::CHROMA_SUBSAMPLING; ++row) {
+        std::copy_n(uvPlane + static_cast<size_t>(row) * stride, width,
+            snapshotFrame_.data() + yBytes + static_cast<size_t>(row) * width);
+    }
+    snapshotRequested_ = false;
+    snapshotCond_.notify_all();
 }
 
 int32_t Recorder::SendBufferVideoEndOfStream()

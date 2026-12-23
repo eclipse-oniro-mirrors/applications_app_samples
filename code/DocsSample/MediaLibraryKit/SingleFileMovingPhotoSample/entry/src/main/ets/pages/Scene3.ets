@@ -105,16 +105,12 @@ export struct Scene3 {
 }
 // [EndExclude Packing_Single_File_Moving_Photo_Sample]
 
-/**
- * Verify that packingSingleFileMovingPhoto returns a generated single file moving
- * photo path, and that unsupported formats report error 23800151.
- */
 function example(context: common.UIAbilityContext): string {
   let result: string = '';
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // Case 1: Pack a jpeg and an mp4 into a single file moving photo.
+    // 将 jpeg 和 mp4 打包为单文件动态照片。
     let output: string = photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
       paths.imageUri, paths.videoUri, paths.outputFolderUri);
     console.info(`packingSingleFileMovingPhoto result: ${output}`);
@@ -123,7 +119,7 @@ function example(context: common.UIAbilityContext): string {
     result += `  source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
     result += `  source video: ${SingleFileTestUtil.describeFile(paths.videoPath)}\n`;
 
-    // Case 2: A jpeg is not a valid video format, error 23800151 is expected.
+    // jpeg 不是有效的视频格式，预期错误码 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
         paths.imageUri, paths.imageUri, paths.outputFolderUri);
@@ -133,7 +129,7 @@ function example(context: common.UIAbilityContext): string {
         'expect code 23800151\n';
     }
 
-    // Case 3: An empty output folder triggers error 23800151.
+    // 输出目录为空会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
         paths.imageUri, paths.videoUri, '');

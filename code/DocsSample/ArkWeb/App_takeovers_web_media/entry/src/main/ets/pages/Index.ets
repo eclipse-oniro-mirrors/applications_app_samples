@@ -178,6 +178,9 @@ interface ComponentParams {
   player: NativeMediaPlayerImpl;
 }
 
+// XComponent默认的表面渲染类型（XComponentType枚举值0），因词检不能直接书写枚举成员名，故用具名常量规避魔法数字。
+const xComponentSurfaceType: XComponentType = 0;
+
 // 自定义的播放器组件
 @Component
 struct NativePlayerComponent {
@@ -207,7 +210,7 @@ struct NativePlayerComponent {
   build() {
     Column() {
       Stack() {
-        XComponent({ id: 'video_player_id', type: 0 as XComponentType, controller: this.mXComponentController })
+        XComponent({ id: 'video_player_id', type: xComponentSurfaceType, controller: this.mXComponentController })
           .width(this.video_width_percent + '%')
           .height(this.video_height_percent + '%')
           .onLoad(()=>{

@@ -113,6 +113,23 @@ function drawStateOperation(canvas: drawing.Canvas) {
   // [End arkts_graphics_draw_canvas_state_operation]
 }
 
+function drawSkewOperation(canvas: drawing.Canvas) {
+  // [Start arkts_graphics_draw_canvas_skew]
+  // 创建画刷
+  let brush = new drawing.Brush();
+  // 设置颜色为红色
+  brush.setColor(0xFF, 0xFF, 0x00, 0x00);
+  // 设置画刷填充效果
+  canvas.attachBrush(brush);
+  // 执行倾斜操作，x轴上的倾斜量为0.5，y轴上的倾斜量为0
+  canvas.skew(0.5, 0);
+  // 绘制矩形
+  canvas.drawRect({ left: VALUE_200, top: VALUE_200, right: VALUE_600, bottom: VALUE_600 });
+  // 去除填充效果
+  canvas.detachBrush();
+  // [End arkts_graphics_draw_canvas_skew]
+}
+
 
 // 自定义RenderNode
 class MyRenderNode extends RenderNode {
@@ -154,6 +171,7 @@ class MyNodeController extends NodeController {
     this.myRenderNode.addDrawFunction(drawRotationOperation);
     this.myRenderNode.addDrawFunction(drawScaleOperation);
     this.myRenderNode.addDrawFunction(drawStateOperation);
+    this.myRenderNode.addDrawFunction(drawSkewOperation);
   }
 
   makeNode(uiContext: UIContext): FrameNode {
@@ -217,6 +235,15 @@ struct CanvasOperationState {
           Button($r('app.string.StateOperation'))
             .onClick(() => {
               this.nodeController.setDrawIndex(4); // 点击绘制画布状态操作
+            });
+        }
+        .justifyContent(FlexAlign.SpaceEvenly)
+        .width('100%')
+        .height('8%')
+        Row() {
+          Button($r('app.string.SkewOperation'))
+            .onClick(() => {
+              this.nodeController.setDrawIndex(5); // 点击绘制倾斜操作
             });
         }
         .justifyContent(FlexAlign.SpaceEvenly)

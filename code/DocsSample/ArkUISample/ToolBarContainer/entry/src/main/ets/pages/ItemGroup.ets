@@ -14,10 +14,6 @@
  */
 
 import {
-  ToolBarContainer,
-  ToolBarConfigs,
-  DockArea,
-  ToolBarState,
   AdvancedToolBarV2Item,
   AdvancedToolBarV2Modifier,
   ToolBarV2ItemGroupStyle,
@@ -40,7 +36,9 @@ struct ItemGroup {
   @Local private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
+    // 相同groupID的子项为一组
     groupID: 'edit-group',
+    // groupStyle.placement为分组放置位置的默认值，分组内子项的placement不生效
     groupStyle: new ToolBarV2ItemGroupStyle({
       placement: ToolBarV2ItemPlacement.MAIN,
       space: LengthMetrics.vp(8),

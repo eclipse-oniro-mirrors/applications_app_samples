@@ -52,10 +52,10 @@ export declare @interface MyAnno {}
 
 // [Start annotation_developerGenerate_dts]
 // NameAnno.d.ets 开发者生成的声明文件
-@interface ClassAuthor6 {}
+export declare @interface ClassAuthor6 {}
 
 @ClassAuthor6 // 声明文件中有注解
-class C {
+export declare class C {
   // ...
 }
 // [End annotation_developerGenerate_dts]

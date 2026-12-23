@@ -372,7 +372,7 @@ export class ImageInterfaceCalled {
       let pixelmap = await imageSource.createPixelMapUsingAllocator(options, type);
       if (pixelmap != undefined) {
         let info = await pixelmap.getImageInfo();
-        // 用DMA_ALLOC内存申请出的pixelmap的stride与SHARE_MEMORY内存申请出的pixelmap的stride不同。
+        // 用DMA内存申请出的pixelmap的stride与SHARE_MEMORY内存申请出的pixelmap的stride不同。
         console.info('stride = ' + info.stride);
       }
       return pixelmap;
@@ -534,7 +534,7 @@ export class ImageInterfaceCalled {
       const data = await imageSource.createImageRawData();
       if (data.bitsPerPixel == 16 && data.buffer) {
         let array: Uint16Array = new Uint16Array(data.buffer);
-        let length = array.byteLength.valueOf();
+        const length = array.length;
         console.info(`uint16Array length: ${length}`);
         let value: string = '';
         for (let i = 0; i < array.length && i < 10; i++) {

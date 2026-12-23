@@ -161,8 +161,13 @@ bool TranscodeJob::ValidateOutputTracks(OH_AVSource *source, int32_t count, int3
 bool TranscodeJob::ReadOutputDescription(OH_AVSource *output, int32_t &count, int64_t &duration)
 {
     Format description(OH_AVSource_GetSourceFormat(output), OH_AVFormat_Destroy);
-    const int32_t expectedAudioTracks = options_.remuxOnly && options_.remuxAllAudioTracks ?
-        static_cast<int32_t>(remuxAudioFormats_.size()) : (audioTrack_ >= 0 ? 1 : 0);
+    // AAC重编码按实际建起的管线数输出音轨；转封装按源轨数，其余路径最多一条。
+    int32_t expectedAudioTracks = audioTrack_ >= 0 ? 1 : 0;
+    if (!audioPipelines_.empty()) {
+        expectedAudioTracks = static_cast<int32_t>(audioPipelines_.size());
+    } else if (options_.remuxOnly && options_.remuxAllAudioTracks) {
+        expectedAudioTracks = static_cast<int32_t>(remuxAudioFormats_.size());
+    }
     const int32_t expectedTracks = 1 + expectedAudioTracks;
     if (description == nullptr || !OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_TRACK_COUNT, &count) ||
         !OH_AVFormat_GetLongValue(description.get(), OH_MD_KEY_DURATION, &duration) || duration <= 0 ||

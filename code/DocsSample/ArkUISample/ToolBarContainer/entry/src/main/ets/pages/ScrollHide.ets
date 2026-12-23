@@ -25,7 +25,9 @@ import {
 @ComponentV2
 struct ScrollHide {
   // [Start scrollController]
+  // 外部滚动组件的Scroller
   private scroller: Scroller = new Scroller();
+  // 滚动隐藏控制器，SCROLL_UP模式：内容向上滚动时隐藏工具栏
   private scrollController: ToolBarScrollController =
     new ToolBarScrollController(ToolBarHideMode.SCROLL_UP, this.scroller);
 
@@ -43,10 +45,12 @@ struct ScrollHide {
     Stack() {
       ToolBarContainer({
         toolbars: [new ToolBarConfigs({
+          // 工具栏子项列表
           toolBarList: [
             new AdvancedToolBarV2Item({
               content: new ToolBarV2ItemText({ text: 'Edit' }),
               icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
+              // 相同groupID的子项为一组
               groupID: 'main',
               placement: ToolBarV2ItemPlacement.MAIN,
               action: () => { promptAction.showToast({ message: 'Edit' }); }
@@ -66,8 +70,10 @@ struct ScrollHide {
               action: () => { promptAction.showToast({ message: 'Save' }); }
             })
           ],
+          // 停靠底部，固定态
           initialParams: { dockArea: DockArea.BOTTOM, state: ToolBarState.FIXED },
           advancedToolBarModifier: new AdvancedToolBarV2Modifier(),
+          // 关联滚动隐藏控制器
           hideController: this.scrollController
           // [End scrollController]
         })]
@@ -82,6 +88,7 @@ struct ScrollHide {
             .width('100%').textAlign(TextAlign.Center)
             .margin({ bottom: 8 })
           // [Start listScrollCallbacks]
+          // 滚动组件使用与控制器相同的Scroller
           Scroll(this.scroller) {
             Column() {
               ForEach(this.listItems, (item: string) => {
@@ -99,12 +106,15 @@ struct ScrollHide {
           .width('100%')
           .layoutWeight(1)
           .scrollBar(BarState.Auto)
+          // 滚动回调委托给控制器
           .onWillScroll((xOffset: number, yOffset: number, scrollState: ScrollState, scrollSource: ScrollSource) => {
             this.scrollController.onWillScroll(yOffset, scrollState, scrollSource);
           })
+          // 滚动停止回调
           .onScrollStop(() => {
             this.scrollController.onScrollStop();
           })
+          // 滚动到边缘回调
           .onScrollEdge((edge: Edge) => {
             this.scrollController.onScrollEdge(edge);
           })

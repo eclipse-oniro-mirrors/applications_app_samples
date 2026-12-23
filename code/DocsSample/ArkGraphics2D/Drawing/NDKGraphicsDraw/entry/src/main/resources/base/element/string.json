@@ -69,6 +69,10 @@
       "value": "缩放操作"
     },
     {
+      "name": "SkewOperation",
+      "value": "倾斜操作"
+    },
+    {
       "name": "StateOperation",
       "value": "画布状态操作"
     },
