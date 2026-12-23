@@ -452,7 +452,6 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
             return AVCODEC_SAMPLE_ERR_ERROR;
         }
     }
-    return AVCODEC_SAMPLE_ERR_ERROR;
 }
 // [End decoder_sync_get_outputbuffer]
 
