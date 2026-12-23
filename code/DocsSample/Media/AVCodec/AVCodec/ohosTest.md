@@ -1279,3 +1279,9 @@ Host全量及3组入口检查通过，Native共23项Debug、Release通过，失�
 | SYNC-FORMAT-001 | `VideoDecoderTrackFormatTest`：连续两次格式通知各返回一次`AVCODEC_SAMPLE_ERR_CHANGED`且不带帧，每次查询使用调用方超时；通知结束后取到帧；零超时也能收到通知。`PlayerLifecycleIntegrationTest`：播放线程收到通知后通过`GetOutputDescription`读取新布局，后续帧按新宽高、跨距和像素格式复制。 | Native Pass（Debug、Release） | 宿主替身解码器。 |
 | SYNC-FORMAT-002 | 真机同步Buffer播放一段由1920×1080和1280×720拼接成的MPEG-TS：播放到结束，切换后的画面正常，日志只记录一次初始布局。 | 真机Pass | 该镜像的解码器处理这段素材时没有上报格式变化通知，通知路径由上一行的Native用例覆盖。 |
 | RECLAIM-DRILL-002 | 设备页展开“解码器回收演练”卡片：选择保持30秒，卡片位于设备页最下方，样式和设备页的卡片一致；开始前的底部面板显示分步操作和保持时长；开始后页面显示倒计时，按Home退到后台，返回后显示“已启动31个，回收6个，耗时45260 ms”。 | 真机Pass | 回收在本次后台保持期间发生；未在另一个前台应用播放视频。 |
+
+## 文件访问改为依赖选择器临时授权
+
+| 编号 | 检查对象与步骤 | 本轮结果 | 验证边界 |
+|---|---|---|---|
+| URI-ACCESS-001 | 移除`ohos.permission.FILE_ACCESS_PERSIST`后，Host核对：文档URI不再申请持久化和激活权限；相册URI仍通过PhotoAccessHelper查询；选择器返回后立即切换到最近记录时，迟到的选择结果不会覆盖新选择。 | Host Pass | 未在HarmonyOS设备上验证安装，本次改动前设备未连接。 |

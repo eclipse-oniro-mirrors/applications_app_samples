@@ -2587,7 +2587,7 @@ Run the sample on a standard-system device with system API version `26.1.0` or l
 
 - `ohos.permission.CAMERA` gives access to the camera for preview and recording. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissioncamera)
 - `ohos.permission.MICROPHONE` allows audio capture when audio recording is enabled. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissionmicrophone)
-- `ohos.permission.FILE_ACCESS_PERSIST` retains document access granted by the picker so the app can reopen entries from playback history. [Playback URI access](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
+- Access to documents chosen with the picker is granted for the current process only; the sample does not request permission to persist it. After the app restarts, reopening a history entry fails and the page asks the user to select the file again. [Playback URI access](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
 - `ohos.permission.INTERNET` supports network media through `inputUri` at the Native playback entry. The File Manager and Gallery pickers use local media. [Playback request types](entry/src/main/cpp/types/libplayer/index.d.ts)
 
 ### Dependencies

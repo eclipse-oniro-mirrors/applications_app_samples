@@ -204,8 +204,6 @@ export class PlaybackSourceController {
         this.callbacks.showNoMediaSelected();
         return;
       }
-      await Promise.all(result.map((uri: string): Promise<boolean> =>
-        PlaybackUriAccessController.persistDocumentUri(uri)));
       if (!this.isCurrentSelection(revision)) {
         return;
       }
@@ -269,7 +267,6 @@ export class PlaybackSourceController {
         return;
       }
       const path: string = result[0];
-      await PlaybackUriAccessController.persistDocumentUri(path);
       if (!this.isCurrentSelection(revision)) {
         return;
       }

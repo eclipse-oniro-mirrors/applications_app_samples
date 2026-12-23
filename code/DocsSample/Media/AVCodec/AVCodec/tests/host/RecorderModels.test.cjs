@@ -1113,10 +1113,9 @@ async function testPlaybackStartup() {
 async function testPlaybackUriAccess() {
   const { PlaybackUriAccessController } = load(path.join(sourceRoot, 'controller/PlaybackUriAccessController.ets'));
   const uri = 'file://docs/storage/Users/currentUser/Movies/video.mp4';
-  assert.equal(await PlaybackUriAccessController.persistDocumentUri(uri), true);
+  // 文档权限只依赖选择器的临时授权，不再申请持久化权限。
   await PlaybackUriAccessController.prepare(uri, {});
-  assert.deepEqual(playbackUriAccessEvents.slice(0, 3), ['persist:' + uri, 'check:' + uri, 'activate:' + uri]);
-  assert.equal(await PlaybackUriAccessController.persistDocumentUri('file://media/Photo/1/video.mp4'), true);
+  assert.deepEqual(playbackUriAccessEvents, [], 'Documents no longer request persistent access');
   await PlaybackUriAccessController.prepare('file://media/Photo/1/video.mp4', {});
   assert.equal(playbackUriAccessEvents.includes('query:uri:file://media/Photo/1/video.mp4'), true);
   assert.equal(playbackUriAccessEvents.includes('getAssets:file://media/Photo/1/video.mp4'), true);
@@ -1129,7 +1128,7 @@ async function testPlaybackUriAccess() {
   failPlaybackAssetLookup = true;
   await PlaybackUriAccessController.prepare('file://media/Photo/1/video.mp4', {});
   failPlaybackAssetLookup = false;
-  console.info('Playback URI access: persisted documents and PhotoAccessHelper media lookup passed');
+  console.info('Playback URI access: temporary document access and PhotoAccessHelper media lookup passed');
 }
 
 async function testVideoOnlyPermissions() {

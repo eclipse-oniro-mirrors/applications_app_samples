@@ -15,42 +15,20 @@
 
 import { common } from '@kit.AbilityKit';
 import { dataSharePredicates } from '@kit.ArkData';
-import { fileShare } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import Logger from '../common/utils/Logger';
 
 const TAG: string = 'PlaybackUriAccessController';
-const DOCUMENT_URI_PREFIX: string = 'file://docs/';
 const MEDIA_URI_PREFIX: string = 'file://media/';
 
 export class PlaybackUriAccessController {
-  static async persistDocumentUri(uri: string): Promise<boolean> {
-    if (!uri.startsWith(DOCUMENT_URI_PREFIX)) {
-      return true;
-    }
-    if (!canIUse('SystemCapability.FileManagement.AppFileService.FolderAuthorization')) {
-      return false;
-    }
-    try {
-      await fileShare.persistPermission([{
-        uri,
-        operationMode: fileShare.OperationMode.READ_MODE
-      }]);
-      return true;
-    } catch (error) {
-      Logger.warn(TAG, 'Persist document access failed: ' + String(error));
-      return false;
-    }
-  }
-
   static async prepare(uri: string, context: common.Context | undefined): Promise<void> {
     if (uri.startsWith(MEDIA_URI_PREFIX)) {
       await PlaybackUriAccessController.prepareMediaUri(uri, context);
       return;
     }
-    if (uri.startsWith(DOCUMENT_URI_PREFIX)) {
-      await PlaybackUriAccessController.activateDocumentUri(uri);
-    }
+    // 文件选择器授予的是本次运行内的临时权限。应用重启后打开历史条目会失败，
+    // 页面提示重新选择文件，不需要申请持久化权限。
   }
 
   private static async prepareMediaUri(uri: string, context: common.Context | undefined): Promise<void> {
@@ -89,24 +67,6 @@ export class PlaybackUriAccessController {
           Logger.warn(TAG, 'Release PhotoAccessHelper failed: ' + String(error));
         }
       }
-    }
-  }
-
-  private static async activateDocumentUri(uri: string): Promise<void> {
-    if (!canIUse('SystemCapability.FileManagement.AppFileService.FolderAuthorization')) {
-      return;
-    }
-    const policies: fileShare.PolicyInfo[] = [{
-      uri,
-      operationMode: fileShare.OperationMode.READ_MODE
-    }];
-    try {
-      const persisted = await fileShare.checkPersistentPermission(policies);
-      if (persisted.length > 0 && persisted[0]) {
-        await fileShare.activatePermission(policies);
-      }
-    } catch (error) {
-      Logger.warn(TAG, 'Restore document access failed: ' + String(error));
     }
   }
 }

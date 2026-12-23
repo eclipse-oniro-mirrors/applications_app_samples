@@ -2995,7 +2995,7 @@ GPU 后端的每帧回调只应通知送显线程“有新帧”，不应在 cod
 
 - `ohos.permission.CAMERA` 用于相机预览和录制。[权限说明](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissioncamera)
 - `ohos.permission.MICROPHONE` 用于开启录音时采集声音。[权限说明](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissionmicrophone)
-- `ohos.permission.FILE_ACCESS_PERSIST` 用于保留经文件选择器授予的文档访问权限，以便从历史记录重新打开。[播放文件授权](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
+- 文件选择器授予的文档访问权限只在本次运行内有效，示例不申请持久化权限。应用重启后从历史记录打开文件会失败，页面提示重新选择文件。[播放文件授权](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
 - `ohos.permission.INTERNET` 用于 Native 播放入口通过 `inputUri` 打开网络媒体。首页的文件管理和图库入口使用本地媒体。[播放参数声明](entry/src/main/cpp/types/libplayer/index.d.ts)
 
 ### 依赖
