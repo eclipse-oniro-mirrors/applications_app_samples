@@ -1,4 +1,6 @@
+// [Start onscreen_import]
 import onScreen from '@ohos.multimodalAwareness.onScreen';
+// [End onscreen_import]
 
 // 直播助手 declarePageInfo / updatePageInfo
 
@@ -12,6 +14,7 @@ struct Index {
   @State pageKey: string = '';
   @State resultMsg: string = '尚未调用';
 
+  // [Start onscreen_page_info]
   private buildPageInfo(liveStatus: onScreen.OnscreenLiveStatus): onScreen.OnscreenPageInfo | undefined {
     const sessionId: number = Number(this.sessionId);
     if (this.sessionId.trim() === '' || Number.isNaN(sessionId)) {
@@ -70,6 +73,7 @@ struct Index {
       this.resultMsg = `update failed, ${JSON.stringify(err)}`;
     }
   }
+  // [End onscreen_page_info]
 
   build() {
     Column({space: 16}) {
