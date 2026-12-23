@@ -244,10 +244,15 @@ export struct VideoPlayingView {
         this.castController?.on('playbackStateChange', 'all', (state: avSession.AVPlaybackState) => {
           console.info(`Succeeded in Playback state changed: ${state}`);
         });
-        if (currentDevice.supportedProtocols === avSession.ProtocolType.TYPE_CAST_PLUS_STREAM) {
-          // 此设备支持cast+投播协议
-        } else if (currentDevice.supportedProtocols === avSession.ProtocolType.TYPE_DLNA) {
-          // 此设备支持DLNA投播协议
+        // 根据currentDevice.supportedProtocols可以判断设备支持的协议类型，设备支持单个或多个协议类型
+        if (currentDevice.supportedProtocols) {
+          if ((currentDevice.supportedProtocols &
+            avSession.ProtocolType.TYPE_CAST_PLUS_STREAM) === avSession.ProtocolType.TYPE_CAST_PLUS_STREAM) {
+            // 此设备支持cast+投播协议
+          } else if ((currentDevice.supportedProtocols &
+            avSession.ProtocolType.TYPE_DLNA) === avSession.ProtocolType.TYPE_DLNA) {
+            // 此设备支持DLNA投播协议
+          }
         }
         // 此设备支持chinaDRM，监听许可证请求事件，也可在发起DRM资源投播前监听。
         if (currentDevice.supportedDrmCapabilities?.includes('3d5e6d35-9b9a-41e8-b843-dd3c6e72c42c')) {

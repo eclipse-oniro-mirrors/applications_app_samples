@@ -52,7 +52,7 @@ export default class AbilityA extends UIAbility{
           this.extCastDisplayInfo = infoArr[0];
           this.startExternalDisplay();
         }
-      }).catch((err: BusinessError<void>) => {
+      }).catch((err: BusinessError) => {
         console.error(`Failed to get all CastDisplay. Code: ${err.code}, message: ${err.message}`);
       });
     });

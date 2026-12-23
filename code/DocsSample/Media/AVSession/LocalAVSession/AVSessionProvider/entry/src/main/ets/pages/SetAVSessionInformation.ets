@@ -57,7 +57,7 @@ struct Index {
       Text(this.message)
         .onClick(async () => {
           let context = this.getUIContext().getHostContext() as Context;
-          // 假设已经创建了一个session，如何创建session可以参考之前的案例。
+          // 创建AVSession会话
           let session = await AVSessionManager.createAVSession(context, 'SESSION_NAME', 'audio');
           // 播放器逻辑··· 引发媒体信息与播放状态的变更。
           // 设置必要的媒体信息。
@@ -138,10 +138,10 @@ struct Index {
             }
             // [EndExclude setAVSessionInformation]
           }).catch((err: BusinessError) => {
-            console.error(`Failed to set AVQueueItem, error code: ${err.code}, error message: ${err.message}`);
+            console.error(`Failed to set AVQueueItems, error code: ${err.code}, error message: ${err.message}`);
             // [StartExclude setAVSessionInformation]
             if (globalLogUpdate) {
-              globalLogUpdate(`Failed to set AVQueueItem, error code: ${err.code}, error message: ${err.message}`, true);
+              globalLogUpdate(`Failed to set AVQueueItems, error code: ${err.code}, error message: ${err.message}`, true);
             }
             // [EndExclude setAVSessionInformation]
           });
