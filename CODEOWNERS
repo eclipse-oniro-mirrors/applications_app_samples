@@ -149,6 +149,7 @@ code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmError/ @lijin1039 @test_lzz
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmLifeCycle/ @lijin1039 @test_lzz
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsOne/ @lijin1039 @test_lzz
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsTwo/ @lijin1039 @test_lzz
+code/DocsSample/ArkTS/Musl/ @da_wei_li11
 code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @kirl75 @liudachuan3 @shilei123 @zsw_zhushiwei
 code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @kirl75 @liudachuan3 @shilei123 @zsw_zhushiwei
 code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @kirl75 @liudachuan3 @shilei123 @zsw_zhushiwei
