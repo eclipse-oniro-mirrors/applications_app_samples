@@ -104,7 +104,7 @@
 |---|----------|-------------|----------|
 | 55 | 循环边界正确性 | G.LOG.01 | 循环终止条件、变量更新方向、break 位置正确？无死循环/off-by-one/零次执行？ |
 | 56 | 条件逻辑正确性 | G.LOG.02 | 比较运算符方向正确？布尔逻辑无反转？分支覆盖完整？无恒真/恒假/矛盾条件？ |
-| 57 | 事件监听与组件生命周期配对 | G.LOG.03 | on/off 事件监听完全配对？aboutToAppear 注册的监听在 aboutToDisappear 注销？（C/C++ 内存配对由 #15 覆盖，此处不重复） |
+| 57 | 事件监听 on/off 配对 | G.LOG.03 | 枚举文件中**所有** `.on()` 调用（含生命周期方法和普通函数），逐一检查是否有同事件名的 `.off()` 配对。aboutToAppear 注册的监听在 aboutToDisappear 注销？普通函数中的 on() 是否有对应 off()？（C/C++ 内存配对由 #15 覆盖，此处不重复） |
 | 58 | API 调用时序与前提条件 | G.LOG.04 | onKeyEvent 前设 focusable/defaultFocus？connect 前先 query？API 前置依赖条件满足？ |
 | 59 | 错误处理完整性 | G.LOG.05 | 安全函数返回值被检查？异步操作有 catch？资源分配失败后检查？JSON.parse 有 try/catch？ |
-| 60 | API 枚举值与参数合规性 | G.LOG.06 | switch/case 值在 API 枚举声明中？方法名/参数数量/类型与 .d.ts 声明匹配？事件名字符串合法？（依赖 .d.ts 声明文件，不可用时跳过） |
+| 60 | API 枚举值与参数合规性 | G.LOG.06 | switch/case 值在 API 枚举声明中？方法名/参数数量/类型与 .d.ts 声明匹配？事件名字符串合法？`@kit.XXX` 导入须先获取 Kit 声明文件解析底层模块映射，禁止猜测。声明文件获取策略见 logic-correctness.md「声明文件获取策略」 |
