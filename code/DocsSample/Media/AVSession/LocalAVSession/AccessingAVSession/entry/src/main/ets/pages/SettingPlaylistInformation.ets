@@ -34,7 +34,7 @@ async function setListener() {
     assetId: 'musicid123',
     avQueueName: 'myQueue',
     avQueueId: 'myQueue123',
-    avQueueImage: $r('app.media.my_queue_image'),
+    avQueueImage: $r('app.media.startIcon'),
   };
   session.setAVMetadata(metadata).then(() => {
     console.info(`SetAVMetadata successfully`);
