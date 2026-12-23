@@ -51,7 +51,7 @@ public:
     // 同步模式下先查询输出索引，再获取对应Buffer；输出Buffer必须及时送显或释放。
     int32_t QueryOutputBuffer(uint32_t &bufferIndex, int64_t timeoutUs);
     OH_AVBuffer *GetOutputBuffer(uint32_t bufferIndex);
-    // 格式通知在取帧线程内同步处理。格式对象仅在调用期间有效。
+    // 格式变化以AVCODEC_SAMPLE_ERR_CHANGED返回。调用方需调用GetOutputDescription读取新格式，并在取帧线程内同步更新布局。
     int32_t GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs);
 
     // 直接送显、定时送显和仅归还输出Buffer的接口。三者均以同一个输出索引作为归还凭据。
