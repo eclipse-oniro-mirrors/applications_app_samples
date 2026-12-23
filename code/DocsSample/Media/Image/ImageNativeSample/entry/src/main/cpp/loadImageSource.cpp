@@ -102,7 +102,7 @@ napi_value GetImageInfo(napi_env env, napi_callback_info info)
     Image_ErrorCode errCode = OH_ImageSourceNative_GetImageInfo(g_thisImageSource->source,
                                                                 0, g_thisImageSource->imageInfo);
     if (errCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceInfo_Create failed, errCode: %{public}d.", errCode);
+        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceNative_GetImageInfo failed, errCode: %{public}d.", errCode);
         return GetJsResult(env, errCode);
     }
     
