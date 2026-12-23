@@ -22,3 +22,5 @@ function doSomething(fn: DescribableFunction): void {
   console.info(fn.description + ' returned ' + fn(''));
 }
 // [End no_callSignatures_ts]
+
+export {};

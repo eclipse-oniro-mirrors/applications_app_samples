@@ -18,3 +18,5 @@ import * as Pt from './ExportMod'
 
 let p = Pt.Point.origin;
 // [End no_exportAssignTwo]
+
+export {};

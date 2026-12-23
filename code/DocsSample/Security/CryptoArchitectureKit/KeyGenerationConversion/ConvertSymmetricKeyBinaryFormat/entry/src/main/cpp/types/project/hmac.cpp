@@ -19,7 +19,7 @@
 #include <cstring>
 #include "file.h"
 
-OH_Crypto_ErrCode testConvertHmacKey()
+OH_Crypto_ErrCode TestConvertHmacKey()
 {
     const char *algName = "HMAC";
     OH_CryptoSymKeyGenerator *ctx = nullptr;

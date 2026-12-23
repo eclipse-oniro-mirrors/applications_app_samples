@@ -28,3 +28,5 @@ enum E2 {
   D = '0xd'
 }
 // [End no_enumMixedTypes]
+
+export {};

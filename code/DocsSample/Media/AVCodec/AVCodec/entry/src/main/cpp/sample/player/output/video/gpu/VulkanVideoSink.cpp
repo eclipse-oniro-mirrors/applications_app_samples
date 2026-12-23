@@ -57,8 +57,8 @@ constexpr size_t RGBA_BLUE_COMPONENT_OFFSET = 2;
 constexpr size_t RGBA_ALPHA_COMPONENT_OFFSET = 3;
 constexpr size_t RGBA_BYTES_PER_PIXEL = 4;
 constexpr uint32_t EXTERNAL_VERTEX_COUNT = 4;
-// 资源 shader 使用 vec2 位置 + vec2 纹理坐标。两组坐标各自占用两个 float，
-// 避免把顶点位置和纹理坐标复用同一内存，防止部分 GPU 读取到错误的裁剪范围。
+// 资源shader使用vec2位置 + vec2纹理坐标。两组坐标各自占用两个float，
+// 避免把顶点位置和纹理坐标复用同一内存，防止部分GPU读取到错误的裁剪范围。
 constexpr uint32_t EXTERNAL_VERTEX_COMPONENTS = 4;
 constexpr uint32_t EXTERNAL_DESCRIPTOR_COUNT = 2;
 constexpr uint32_t EXTERNAL_TEXCOORD_COMPONENT_OFFSET = 2;
@@ -194,13 +194,13 @@ bool VulkanVideoSink::CreateInstance()
     applicationInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
     applicationInfo.apiVersion = VK_API_VERSION_1_0;
     std::vector<const char *> instanceExtensions = { VK_KHR_SURFACE_EXTENSION_NAME, VK_OHOS_SURFACE_EXTENSION_NAME };
-    // HDR 色彩空间枚举属于实例扩展。未启用该扩展时，即使设备支持 HDR，
-    // vkGetPhysicalDeviceSurfaceFormatsKHR 也不会返回 HDR10/PQ 色彩空间。
+    // HDR色彩空间枚举属于实例扩展。未启用该扩展时，即使设备支持HDR，
+    // vkGetPhysicalDeviceSurfaceFormatsKHR也不会返回HDR10/PQ色彩空间。
     if (ContainsExtension(extensions, VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME)) {
         instanceExtensions.push_back(VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME);
     }
     if (ContainsExtension(extensions, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME)) {
-        // Vulkan 1.0 实例通过该扩展查询 YCbCr 特性；Vulkan 1.1 设备则使用同名核心入口。
+        // Vulkan 1.0实例通过该扩展查询YCbCr特性；Vulkan 1.1设备则使用同名核心入口。
         instanceExtensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
     }
     VkInstanceCreateInfo createInfo{};
@@ -250,8 +250,8 @@ bool VulkanVideoSink::IsDeviceSuitable(VkPhysicalDevice device, uint32_t &queueF
     vkGetPhysicalDeviceProperties(device, &deviceProperties);
     const bool supportsCoreYcbcr = VK_VERSION_MAJOR(deviceProperties.apiVersion) > 1 ||
         (VK_VERSION_MAJOR(deviceProperties.apiVersion) == 1 && VK_VERSION_MINOR(deviceProperties.apiVersion) >= 1);
-    // NativeBuffer 导入依赖 VK_OHOS_external_memory；只有交换链扩展而没有该扩展时，
-    // 只能创建普通 Vulkan 窗口，不能完成 Surface 到外部纹理的送显。
+    // NativeBuffer导入依赖VK_OHOS_external_memory；只有交换链扩展而没有该扩展时，
+    // 只能创建普通Vulkan窗口，不能完成Surface到外部纹理的送显。
     if (!ContainsExtension(extensions, DEVICE_SWAPCHAIN_EXTENSION) ||
         !ContainsExtension(extensions, EXTERNAL_MEMORY_EXTENSION) ||
         (!ContainsExtension(extensions, YCBCR_EXTENSION) && !supportsCoreYcbcr)) {
@@ -453,7 +453,8 @@ bool VulkanVideoSink::CreateConfiguredSwapchain(const VkSurfaceCapabilitiesKHR &
     }
     createInfo.presentMode = SelectPresentMode();
     createInfo.clipped = VK_TRUE;
-    return vkCreateSwapchainKHR(device_, &createInfo, nullptr, &swapchain_) == VK_SUCCESS && LoadSwapchainImages();
+    return vkCreateSwapchainKHR(device_, &createInfo, nullptr, &swapchainResources_.handle) == VK_SUCCESS &&
+        LoadSwapchainImages();
 }
 
 bool VulkanVideoSink::SelectSwapchainFormat(VkSurfaceFormatKHR &surfaceFormat)
@@ -468,8 +469,8 @@ bool VulkanVideoSink::SelectSwapchainFormat(VkSurfaceFormatKHR &surfaceFormat)
         return false;
     }
     if (preferHdrSwapchain_) {
-        // HDR Surface 使用 10-bit UNORM 承载解码器输出的 PQ 数值。窗口元数据在首帧
-        // 读取后再同步为 HDR Vivid，避免把容器声明误当成真实 HDR 内容。
+        // HDR Surface使用10-bit UNORM承载解码器输出的PQ数值。窗口元数据在首帧
+        // 读取后再同步为HDR Vivid，避免把容器声明误当成真实HDR内容。
         auto hdrFormatIt = std::find_if(formats.begin(), formats.end(), [](const VkSurfaceFormatKHR &format) {
             return (format.format == VK_FORMAT_A2B10G10R10_UNORM_PACK32 ||
                 format.format == VK_FORMAT_A2R10G10B10_UNORM_PACK32) &&
@@ -486,7 +487,7 @@ bool VulkanVideoSink::SelectSwapchainFormat(VkSurfaceFormatKHR &surfaceFormat)
         AVCODEC_SAMPLE_LOGW("HDR Vulkan surface format is unavailable, use 8-bit output");
     }
     hdrSwapchainActive_ = false;
-    // 同时支持两种格式时使用 RGBA，可避免每次上传前在 CPU 上完整交换红蓝通道。
+    // 同时支持两种格式时使用RGBA，可避免每次上传前在CPU上完整交换红蓝通道。
     auto formatIt = std::find_if(formats.begin(), formats.end(), [](const VkSurfaceFormatKHR &format) {
         return format.format == VK_FORMAT_R8G8B8A8_UNORM;
     });
@@ -551,19 +552,21 @@ VkPresentModeKHR VulkanVideoSink::SelectPresentMode() const
 bool VulkanVideoSink::LoadSwapchainImages()
 {
     uint32_t imageCount = 0;
-    if (vkGetSwapchainImagesKHR(device_, swapchain_, &imageCount, nullptr) != VK_SUCCESS || imageCount == 0) {
+    if (vkGetSwapchainImagesKHR(device_, swapchainResources_.handle, &imageCount, nullptr) != VK_SUCCESS ||
+        imageCount == 0) {
         return false;
     }
-    swapchainImages_.resize(imageCount);
+    swapchainResources_.images.resize(imageCount);
     const bool loaded =
-        vkGetSwapchainImagesKHR(device_, swapchain_, &imageCount, swapchainImages_.data()) == VK_SUCCESS &&
-        !swapchainImages_.empty();
+        vkGetSwapchainImagesKHR(device_, swapchainResources_.handle, &imageCount,
+            swapchainResources_.images.data()) == VK_SUCCESS &&
+        !swapchainResources_.images.empty();
     if (loaded) {
-        swapchainImageLayouts_.assign(imageCount, VK_IMAGE_LAYOUT_UNDEFINED);
-        renderFinishedSemaphores_.assign(imageCount, VK_NULL_HANDLE);
+        swapchainResources_.layouts.assign(imageCount, VK_IMAGE_LAYOUT_UNDEFINED);
+        swapchainResources_.renderFinished.assign(imageCount, VK_NULL_HANDLE);
         VkSemaphoreCreateInfo semaphoreInfo{};
         semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-        for (VkSemaphore &semaphore : renderFinishedSemaphores_) {
+        for (VkSemaphore &semaphore : swapchainResources_.renderFinished) {
             if (vkCreateSemaphore(device_, &semaphoreInfo, nullptr, &semaphore) != VK_SUCCESS) {
                 return false;
             }
@@ -578,26 +581,26 @@ bool VulkanVideoSink::CreateCommandResources()
     poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     poolInfo.queueFamilyIndex = queueFamilyIndex_;
     poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-    if (vkCreateCommandPool(device_, &poolInfo, nullptr, &commandPool_) != VK_SUCCESS) {
+    if (vkCreateCommandPool(device_, &poolInfo, nullptr, &frameResources_.commandPool) != VK_SUCCESS) {
         return false;
     }
     VkCommandBufferAllocateInfo allocationInfo{};
     allocationInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocationInfo.commandPool = commandPool_;
+    allocationInfo.commandPool = frameResources_.commandPool;
     allocationInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     allocationInfo.commandBufferCount = 1;
-    if (vkAllocateCommandBuffers(device_, &allocationInfo, &commandBuffer_) != VK_SUCCESS) {
+    if (vkAllocateCommandBuffers(device_, &allocationInfo, &frameResources_.commandBuffer) != VK_SUCCESS) {
         return false;
     }
     VkSemaphoreCreateInfo semaphoreInfo{};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-    if (vkCreateSemaphore(device_, &semaphoreInfo, nullptr, &imageAvailable_) != VK_SUCCESS) {
+    if (vkCreateSemaphore(device_, &semaphoreInfo, nullptr, &frameResources_.imageAvailable) != VK_SUCCESS) {
         return false;
     }
     VkFenceCreateInfo fenceInfo{};
     fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-    return vkCreateFence(device_, &fenceInfo, nullptr, &frameFence_) == VK_SUCCESS;
+    return vkCreateFence(device_, &fenceInfo, nullptr, &frameResources_.fence) == VK_SUCCESS;
 }
 
 bool VulkanVideoSink::LoadShaderModule(const uint32_t *code, size_t wordCount, VkShaderModule &module)
@@ -705,7 +708,8 @@ bool VulkanVideoSink::EnsureStagingBuffer(size_t size)
 
 bool VulkanVideoSink::EnsureUploadImage(uint32_t width, uint32_t height)
 {
-    if (uploadImage_ != VK_NULL_HANDLE && uploadImageExtent_.width == width && uploadImageExtent_.height == height) {
+    if (uploadResources_.image != VK_NULL_HANDLE && uploadResources_.extent.width == width &&
+        uploadResources_.extent.height == height) {
         return true;
     }
     if (device_ == VK_NULL_HANDLE || width == 0 || height == 0) {
@@ -716,8 +720,8 @@ bool VulkanVideoSink::EnsureUploadImage(uint32_t width, uint32_t height)
         ReleaseUploadImage();
         return false;
     }
-    uploadImageExtent_ = { width, height };
-    uploadImageLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+    uploadResources_.extent = { width, height };
+    uploadResources_.layout = VK_IMAGE_LAYOUT_UNDEFINED;
     return true;
 }
 
@@ -743,13 +747,13 @@ bool VulkanVideoSink::CreateUploadImage(uint32_t width, uint32_t height)
     imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
     imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    return vkCreateImage(device_, &imageInfo, nullptr, &uploadImage_) == VK_SUCCESS;
+    return vkCreateImage(device_, &imageInfo, nullptr, &uploadResources_.image) == VK_SUCCESS;
 }
 
 bool VulkanVideoSink::AllocateUploadImageMemory()
 {
     VkMemoryRequirements requirements {};
-    vkGetImageMemoryRequirements(device_, uploadImage_, &requirements);
+    vkGetImageMemoryRequirements(device_, uploadResources_.image, &requirements);
     const uint32_t memoryType = FindMemoryType(requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     if (memoryType == UINT32_MAX) {
         return false;
@@ -758,25 +762,13 @@ bool VulkanVideoSink::AllocateUploadImageMemory()
     allocationInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocationInfo.allocationSize = requirements.size;
     allocationInfo.memoryTypeIndex = memoryType;
-    return vkAllocateMemory(device_, &allocationInfo, nullptr, &uploadImageMemory_) == VK_SUCCESS &&
-        vkBindImageMemory(device_, uploadImage_, uploadImageMemory_, 0) == VK_SUCCESS;
+    return vkAllocateMemory(device_, &allocationInfo, nullptr, &uploadResources_.memory) == VK_SUCCESS &&
+        vkBindImageMemory(device_, uploadResources_.image, uploadResources_.memory, 0) == VK_SUCCESS;
 }
 
 void VulkanVideoSink::ReleaseUploadImage()
 {
-    if (device_ == VK_NULL_HANDLE) {
-        return;
-    }
-    if (uploadImage_ != VK_NULL_HANDLE) {
-        vkDestroyImage(device_, uploadImage_, nullptr);
-        uploadImage_ = VK_NULL_HANDLE;
-    }
-    if (uploadImageMemory_ != VK_NULL_HANDLE) {
-        vkFreeMemory(device_, uploadImageMemory_, nullptr);
-        uploadImageMemory_ = VK_NULL_HANDLE;
-    }
-    uploadImageExtent_ = {};
-    uploadImageLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
+    uploadResources_.Reset();
 }
 
 bool VulkanVideoSink::RenderFrame(const std::vector<uint8_t> &rgba, int32_t width, int32_t height,
@@ -792,8 +784,8 @@ bool VulkanVideoSink::RenderFrame(const std::vector<uint8_t> &rgba, int32_t widt
         return false;
     }
     uint32_t imageIndex = 0;
-    const VkResult acquire = vkAcquireNextImageKHR(device_, swapchain_, IMAGE_ACQUIRE_WAIT_NS, imageAvailable_,
-        VK_NULL_HANDLE, &imageIndex);
+    const VkResult acquire = vkAcquireNextImageKHR(device_, swapchainResources_.handle, IMAGE_ACQUIRE_WAIT_NS,
+        frameResources_.imageAvailable, VK_NULL_HANDLE, &imageIndex);
     if (acquire == VK_NOT_READY || acquire == VK_TIMEOUT) {
         return true;
     }
@@ -801,13 +793,13 @@ bool VulkanVideoSink::RenderFrame(const std::vector<uint8_t> &rgba, int32_t widt
         swapchainRecreatePending_ = true;
         return true;
     }
-    if ((acquire != VK_SUCCESS && acquire != VK_SUBOPTIMAL_KHR) || imageIndex >= swapchainImageLayouts_.size()) {
+    if ((acquire != VK_SUCCESS && acquire != VK_SUBOPTIMAL_KHR) || imageIndex >= swapchainResources_.layouts.size()) {
         return false;
     }
-    vkResetCommandBuffer(commandBuffer_, 0);
+    vkResetCommandBuffer(frameResources_.commandBuffer, 0);
     VkCommandBufferBeginInfo beginInfo{};
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    if (vkBeginCommandBuffer(commandBuffer_, &beginInfo) != VK_SUCCESS) {
+    if (vkBeginCommandBuffer(frameResources_.commandBuffer, &beginInfo) != VK_SUCCESS) {
         return false;
     }
     if (!RecordUploadCommands(uploadFrame.width, uploadFrame.height) ||
@@ -849,7 +841,7 @@ bool VulkanVideoSink::UploadStagingData(const std::vector<uint8_t> &uploadData)
     if (vkMapMemory(device_, stagingMemory_, 0, uploadData.size(), 0, &mapped) != VK_SUCCESS || mapped == nullptr) {
         return false;
     }
-    // mapped 指针只在 vkMapMemory 与 vkUnmapMemory 之间有效，拷贝后立即解除映射。
+    // mapped指针只在vkMapMemory与vkUnmapMemory之间有效，拷贝后立即解除映射。
     std::copy_n(uploadData.data(), uploadData.size(), static_cast<uint8_t *>(mapped));
     vkUnmapMemory(device_, stagingMemory_);
     return true;
@@ -857,19 +849,20 @@ bool VulkanVideoSink::UploadStagingData(const std::vector<uint8_t> &uploadData)
 
 bool VulkanVideoSink::RecordUploadCommands(int32_t uploadWidth, int32_t uploadHeight)
 {
-    const VkPipelineStageFlags sourceStage = uploadImageLayout_ == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL ?
+    const VkPipelineStageFlags sourceStage = uploadResources_.layout == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL ?
         VK_PIPELINE_STAGE_TRANSFER_BIT : VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-    const VkAccessFlags sourceAccess = uploadImageLayout_ == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL ?
+    const VkAccessFlags sourceAccess = uploadResources_.layout == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL ?
         VK_ACCESS_TRANSFER_READ_BIT : 0;
-    TransitionImage(commandBuffer_, { uploadImage_, uploadImageLayout_, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    TransitionImage(frameResources_.commandBuffer, { uploadResources_.image, uploadResources_.layout,
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
         sourceAccess, VK_ACCESS_TRANSFER_WRITE_BIT, sourceStage, VK_PIPELINE_STAGE_TRANSFER_BIT });
     VkBufferImageCopy copy {};
     copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     copy.imageSubresource.layerCount = IMAGE_SUBRESOURCE_LAYER_COUNT;
     copy.imageExtent = { static_cast<uint32_t>(uploadWidth), static_cast<uint32_t>(uploadHeight), IMAGE_EXTENT_DEPTH };
-    vkCmdCopyBufferToImage(commandBuffer_, stagingBuffer_, uploadImage_, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
-        &copy);
-    TransitionImage(commandBuffer_, { uploadImage_, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    vkCmdCopyBufferToImage(frameResources_.commandBuffer, stagingBuffer_, uploadResources_.image,
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+    TransitionImage(frameResources_.commandBuffer, { uploadResources_.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT,
         VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT });
     return true;
@@ -881,20 +874,20 @@ bool VulkanVideoSink::RecordPresentCommands(uint32_t imageIndex, int32_t uploadW
     if (!CalculatePresentRegion(uploadWidth, uploadHeight, region)) {
         return false;
     }
-    const VkImageLayout swapchainLayout = swapchainImageLayouts_[imageIndex];
+    const VkImageLayout swapchainLayout = swapchainResources_.layouts[imageIndex];
     const VkPipelineStageFlags sourceStage = swapchainLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR ?
         VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT : VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
     const VkAccessFlags sourceAccess = swapchainLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR ?
         VK_ACCESS_MEMORY_READ_BIT : 0;
-    TransitionImage(commandBuffer_, { swapchainImages_[imageIndex], swapchainLayout,
+    TransitionImage(frameResources_.commandBuffer, { swapchainResources_.images[imageIndex], swapchainLayout,
         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, sourceAccess, VK_ACCESS_TRANSFER_WRITE_BIT, sourceStage,
         VK_PIPELINE_STAGE_TRANSFER_BIT });
     VkImageSubresourceRange colorRange {};
     colorRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     colorRange.levelCount = IMAGE_SUBRESOURCE_LEVEL_COUNT;
     colorRange.layerCount = IMAGE_SUBRESOURCE_LAYER_COUNT;
-    vkCmdClearColorImage(commandBuffer_, swapchainImages_[imageIndex], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &BLACK,
-        1, &colorRange);
+    vkCmdClearColorImage(frameResources_.commandBuffer, swapchainResources_.images[imageIndex],
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &BLACK, 1, &colorRange);
     VkImageBlit blit {};
     blit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     blit.srcSubresource.layerCount = IMAGE_SUBRESOURCE_LAYER_COUNT;
@@ -903,12 +896,13 @@ bool VulkanVideoSink::RecordPresentCommands(uint32_t imageIndex, int32_t uploadW
     blit.dstSubresource.layerCount = IMAGE_SUBRESOURCE_LAYER_COUNT;
     blit.dstOffsets[0] = { region.left, region.top, 0 };
     blit.dstOffsets[1] = { region.left + region.width, region.top + region.height, IMAGE_EXTENT_DEPTH };
-    vkCmdBlitImage(commandBuffer_, uploadImage_, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, swapchainImages_[imageIndex],
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
-    TransitionImage(commandBuffer_, { swapchainImages_[imageIndex], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+    vkCmdBlitImage(frameResources_.commandBuffer, uploadResources_.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        swapchainResources_.images[imageIndex], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_LINEAR);
+    TransitionImage(frameResources_.commandBuffer, { swapchainResources_.images[imageIndex],
+        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_TRANSFER_WRITE_BIT, 0, VK_PIPELINE_STAGE_TRANSFER_BIT,
         VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT });
-    return vkEndCommandBuffer(commandBuffer_) == VK_SUCCESS;
+    return vkEndCommandBuffer(frameResources_.commandBuffer) == VK_SUCCESS;
 }
 
 bool VulkanVideoSink::CalculatePresentRegion(int32_t uploadWidth, int32_t uploadHeight, PresentRegion &region) const
@@ -947,9 +941,8 @@ bool VulkanVideoSink::UpdateExternalTransform()
         AVCODEC_SAMPLE_LOGW("Vulkan NativeBuffer is unavailable for transform");
         return false;
     }
-    // Vulkan 使用 AcquireLatestNativeWindowBuffer 消费 NativeImage。该接口不能与
-    // UpdateSurfaceImage/GetBufferMatrix 混用，因此裁剪信息从当前 acquired Buffer 的
-    // 配置计算，而不是读取可能属于另一帧的 last-flushed 矩阵。
+    // Vulkan通过AcquireLatestNativeWindowBuffer消费NativeImage，不能混用
+    // UpdateSurfaceImage/GetBufferMatrix；裁剪矩阵按当前取得的Buffer配置计算。
     OH_NativeBuffer_Config config{};
     OH_NativeBuffer_GetConfig(currentNativeBuffer_, &config);
     const int32_t bufferWidth = config.width > 0 ? config.width : externalVideoWidth_;
@@ -961,7 +954,7 @@ bool VulkanVideoSink::UpdateExternalTransform()
             "%{public}d x %{public}d", bufferWidth, bufferHeight, externalVideoWidth_, externalVideoHeight_);
         return false;
     }
-    // decoder rotation 固定为 0，容器方向在裁剪之前应用一次，避免生产端再次旋转。
+    // decoder rotation固定为0，容器方向在裁剪之前应用一次，避免生产端再次旋转。
     externalTransform_ = VideoPresentationGeometry::RotateTextureMatrix(contentMatrix, externalVideoRotation_);
     std::copy(externalTransform_.begin(), externalTransform_.end(), static_cast<float *>(externalUniformMapped_));
     return true;
@@ -969,30 +962,30 @@ bool VulkanVideoSink::UpdateExternalTransform()
 
 bool VulkanVideoSink::SubmitFrame(uint32_t imageIndex)
 {
-    if (imageIndex >= renderFinishedSemaphores_.size()) {
+    if (imageIndex >= swapchainResources_.renderFinished.size()) {
         return false;
     }
-    if (vkResetFences(device_, 1, &frameFence_) != VK_SUCCESS) {
+    if (vkResetFences(device_, 1, &frameResources_.fence) != VK_SUCCESS) {
         return false;
     }
     constexpr VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
     VkSubmitInfo submit{};
     submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     submit.waitSemaphoreCount = 1;
-    submit.pWaitSemaphores = &imageAvailable_;
+    submit.pWaitSemaphores = &frameResources_.imageAvailable;
     submit.pWaitDstStageMask = &waitStage;
     submit.commandBufferCount = 1;
-    submit.pCommandBuffers = &commandBuffer_;
+    submit.pCommandBuffers = &frameResources_.commandBuffer;
     submit.signalSemaphoreCount = 1;
-    submit.pSignalSemaphores = &renderFinishedSemaphores_[imageIndex];
-    const bool submitted = vkQueueSubmit(queue_, 1, &submit, frameFence_) == VK_SUCCESS;
+    submit.pSignalSemaphores = &swapchainResources_.renderFinished[imageIndex];
+    const bool submitted = vkQueueSubmit(queue_, 1, &submit, frameResources_.fence) == VK_SUCCESS;
     frameInFlight_ = submitted;
     VkPresentInfoKHR present{};
     present.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     present.waitSemaphoreCount = 1;
-    present.pWaitSemaphores = &renderFinishedSemaphores_[imageIndex];
+    present.pWaitSemaphores = &swapchainResources_.renderFinished[imageIndex];
     present.swapchainCount = 1;
-    present.pSwapchains = &swapchain_;
+    present.pSwapchains = &swapchainResources_.handle;
     present.pImageIndices = &imageIndex;
     const VkResult presentResult = submitted ? vkQueuePresentKHR(queue_, &present) : VK_ERROR_DEVICE_LOST;
     if (presentResult == VK_ERROR_OUT_OF_DATE_KHR) {
@@ -1001,8 +994,8 @@ bool VulkanVideoSink::SubmitFrame(uint32_t imageIndex)
     const bool presented = submitted && (presentResult == VK_SUCCESS || presentResult == VK_SUBOPTIMAL_KHR ||
         presentResult == VK_ERROR_OUT_OF_DATE_KHR);
     if (presented) {
-        uploadImageLayout_ = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-        swapchainImageLayouts_[imageIndex] = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        uploadResources_.layout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+        swapchainResources_.layouts[imageIndex] = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
     }
     return presented;
 }
@@ -1032,7 +1025,7 @@ void VulkanVideoSink::PresentBlackFrame()
 
 bool VulkanVideoSink::CanClearCurrentSwapchain() const
 {
-    if (!initialized_ || device_ == VK_NULL_HANDLE || swapchain_ == VK_NULL_HANDLE) {
+    if (!initialized_ || device_ == VK_NULL_HANDLE || swapchainResources_.handle == VK_NULL_HANDLE) {
         return false;
     }
     if (swapchainRecreatePending_) {
@@ -1053,12 +1046,12 @@ bool VulkanVideoSink::WaitForVulkanDeviceForClear()
 
 bool VulkanVideoSink::EnsureBlackFramebuffers()
 {
-    const bool framebuffersMatch = externalFramebuffers_.size() == swapchainImages_.size() &&
-        externalFrameBufferViews_.size() == swapchainImages_.size();
+    const bool framebuffersMatch = externalFramebuffers_.size() == swapchainResources_.images.size() &&
+        externalFrameBufferViews_.size() == swapchainResources_.images.size();
     if (externalRenderPass_ != VK_NULL_HANDLE && framebuffersMatch) {
         return true;
     }
-    // Framebuffer 绑定具体的 swapchain image，重建交换链后必须一并更新。
+    // Framebuffer绑定具体的swapchain image，重建交换链后必须一并更新。
     if (externalRenderPass_ != VK_NULL_HANDLE || !externalFramebuffers_.empty()) {
         DestroyExternalFramebuffers();
         if (externalRenderPass_ != VK_NULL_HANDLE) {
@@ -1071,8 +1064,8 @@ bool VulkanVideoSink::EnsureBlackFramebuffers()
 
 bool VulkanVideoSink::AcquireBlackFrameImage(uint32_t &imageIndex)
 {
-    const VkResult result = vkAcquireNextImageKHR(device_, swapchain_, NATIVE_IMAGE_WAIT_NS, imageAvailable_,
-        VK_NULL_HANDLE, &imageIndex);
+    const VkResult result = vkAcquireNextImageKHR(device_, swapchainResources_.handle, NATIVE_IMAGE_WAIT_NS,
+        frameResources_.imageAvailable, VK_NULL_HANDLE, &imageIndex);
     if ((result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR) && imageIndex < externalFramebuffers_.size()) {
         return true;
     }
@@ -1086,18 +1079,18 @@ bool VulkanVideoSink::AcquireBlackFrameImage(uint32_t &imageIndex)
 
 bool VulkanVideoSink::RecordAndSubmitBlackFrame(uint32_t imageIndex)
 {
-    if (vkResetCommandBuffer(commandBuffer_, 0) != VK_SUCCESS) {
+    if (vkResetCommandBuffer(frameResources_.commandBuffer, 0) != VK_SUCCESS) {
         swapchainRecreatePending_ = true;
         return false;
     }
     VkCommandBufferBeginInfo beginInfo{};
     beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    if (vkBeginCommandBuffer(commandBuffer_, &beginInfo) != VK_SUCCESS) {
+    if (vkBeginCommandBuffer(frameResources_.commandBuffer, &beginInfo) != VK_SUCCESS) {
         swapchainRecreatePending_ = true;
         return false;
     }
     RecordBlackClearPass(imageIndex);
-    const bool recorded = vkEndCommandBuffer(commandBuffer_) == VK_SUCCESS;
+    const bool recorded = vkEndCommandBuffer(frameResources_.commandBuffer) == VK_SUCCESS;
     if (!recorded) {
         swapchainRecreatePending_ = true;
     }
@@ -1112,7 +1105,7 @@ bool VulkanVideoSink::RecordAndSubmitBlackFrame(uint32_t imageIndex)
 
 void VulkanVideoSink::RecordBlackClearPass(uint32_t imageIndex)
 {
-    // 使用颜色附件清屏；HDR packed 格式不能用 RGBA8888 整数值代替黑色。
+    // 使用颜色附件清屏；HDR packed格式不能用RGBA8888整数值代替黑色。
     VkClearValue clearValue{};
     clearValue.color = BLACK;
     VkRenderPassBeginInfo passInfo{};
@@ -1122,8 +1115,8 @@ void VulkanVideoSink::RecordBlackClearPass(uint32_t imageIndex)
     passInfo.renderArea.extent = swapchainExtent_;
     passInfo.clearValueCount = 1;
     passInfo.pClearValues = &clearValue;
-    vkCmdBeginRenderPass(commandBuffer_, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
-    vkCmdEndRenderPass(commandBuffer_);
+    vkCmdBeginRenderPass(frameResources_.commandBuffer, &passInfo, VK_SUBPASS_CONTENTS_INLINE);
+    vkCmdEndRenderPass(frameResources_.commandBuffer);
 }
 
 bool VulkanVideoSink::Quiesce()
@@ -1138,9 +1131,9 @@ bool VulkanVideoSink::Quiesce()
     }
     frameInFlight_ = false;
     ReleaseCurrentNativeBuffer();
-    // Quiesce 只负责让 GPU 和当前 NativeImage buffer 达到静止状态。
-    // 交换链尺寸变化和 Seek 都可能紧接着销毁 framebuffer，清屏必须由
-    // Reset/新播放阶段执行，避免在过期交换链上重复 Acquire/Present。
+    // Quiesce只负责让GPU和当前NativeImage buffer达到静止状态。
+    // 交换链尺寸变化和Seek都可能紧接着销毁framebuffer，清屏必须由
+    // Reset/新播放阶段执行，避免在过期交换链上重复Acquire/Present。
     return true;
 }
 
@@ -1149,8 +1142,8 @@ void VulkanVideoSink::DiscardPendingFrames()
     if (nativeImage_ == nullptr) {
         return;
     }
-    // 此时 codec 已 Flush，应用输出线程也已退出，不会继续提交旧时间轴的帧。
-    // 不等待生产者 fence、不采样，直接把 fence 随 Buffer 交回队列即可。
+    // 此时codec已Flush，应用输出线程也已退出，不会继续提交旧时间轴的帧。
+    // 不等待生产者fence、不采样，直接把fence随Buffer交回队列即可。
     availableFrameCount_.exchange(0);
     OHNativeWindowBuffer *buffer = nullptr;
     int fenceFd = -1;
@@ -1188,8 +1181,8 @@ bool VulkanVideoSink::EnsureContext(NativeXComponentSample::PluginManager::Plugi
         return true;
     }
     if (initialized_) {
-        // 尺寸未变的 XComponent 刷新也可能保留 NativeWindow 地址却替换底层 Surface。此时必须新建 Vulkan
-        // Surface；只重建 swapchain 会保留旧 extent，使视频在当前 XComponent 内发生偏移。
+        // 尺寸未变的XComponent刷新也可能保留NativeWindow地址却替换底层Surface。此时必须新建Vulkan
+        // Surface；只重建swapchain会保留旧extent，使视频在当前XComponent内发生偏移。
         ReleaseVulkanResources();
     }
     if (!ConfigureWindowForGpu(window, width, height, preferHdrSwapchain_)) {
@@ -1198,7 +1191,7 @@ bool VulkanVideoSink::EnsureContext(NativeXComponentSample::PluginManager::Plugi
     if (!Initialize(window, width, height)) {
         return false;
     }
-    // VkSurfaceKHR 会在整个播放期间访问该 NativeWindow；成功创建后由 sink 接管窗口租约。
+    // VkSurfaceKHR会在整个播放期间访问该NativeWindow；成功创建后由sink接管窗口租约。
     windowLease_ = std::move(windowLease);
     windowGeneration_ = generation;
     return true;
@@ -1216,8 +1209,8 @@ bool VulkanVideoSink::RecreateSwapchain(int32_t width, int32_t height)
         !externalFramebuffers_.empty()) {
         DestroyExternalRenderResources();
     }
-    // XComponent 配置变化时，选中的 Surface 格式也可能改变。
-    // 需连同 swapchain 一起重建上传图像，确保两者格式一致。
+    // XComponent配置变化时，选中的Surface格式也可能改变。
+    // 需连同swapchain一起重建上传图像，确保两者格式一致。
     ReleaseUploadImage();
     DestroySwapchain();
     DestroyFrameResources();
@@ -1231,16 +1224,16 @@ int32_t VulkanVideoSink::Present(const VideoPresentRequest &request)
 {
     const auto frameStartedAt = std::chrono::steady_clock::now();
     if (!surfaceDecoderReady_) {
-        // Vulkan 链路固定使用 Surface 输出。异常情况下只归还 codec Buffer，
-        // 不能让旧的 BufferRenderer 接管当前播放。
+        // Vulkan链路固定使用Surface输出。异常情况下只归还codec Buffer，
+        // 不能让旧的BufferRenderer接管当前播放。
         const int32_t freeRet = request.decoder.FreeOutputBuffer(request.bufferInfo, false);
         AVCODEC_SAMPLE_LOGE("Vulkan Surface decoder is unavailable, skip frame");
         return freeRet == AVCODEC_SAMPLE_ERR_OK ? AVCODEC_SAMPLE_ERR_ERROR : freeRet;
     }
     externalVideoWidth_ = request.context.width > 0 ? request.context.width : request.sampleInfo.video.videoWidth;
     externalVideoHeight_ = request.context.height > 0 ? request.context.height : request.sampleInfo.video.videoHeight;
-    // 解码器只负责把帧提交到 NativeImage 生产者；Vulkan 消费者在归还 codec Buffer 后
-    // 获取同一帧的 NativeWindowBuffer，并通过 OHOS 外部内存导入到 Vulkan 图像。
+    // 解码器只负责把帧提交到NativeImage生产者；Vulkan消费者在归还codec Buffer后
+    // 获取同一帧的NativeWindowBuffer，并通过OHOS外部内存导入到Vulkan图像。
     const int32_t freeRet = request.decoder.FreeOutputBuffer(request.bufferInfo, request.render,
         request.renderTimestamp);
     if (freeRet != AVCODEC_SAMPLE_ERR_OK || !request.render) {
@@ -1258,13 +1251,13 @@ int32_t VulkanVideoSink::Present(const VideoPresentRequest &request)
 
 OHNativeWindow *VulkanVideoSink::PrepareForPlayback(const SampleInfo &sampleInfo)
 {
-    // Surface 解码和 Vulkan Buffer 渲染不能同时占用同一个 XComponent 窗口。
-    // 切换到 Surface 前先清理上一轮 Vulkan 生产者，避免旧 swapchain 持有窗口或残留最后一帧。
+    // Surface解码和Vulkan Buffer渲染不能同时占用同一个XComponent窗口。
+    // 切换到Surface前先清理上一轮Vulkan生产者，避免旧swapchain持有窗口或残留最后一帧。
     if (initialized_ || windowLease_) {
         PresentBlackFrame();
         ReleaseVulkanResources();
     }
-    // 解码器输出先进入 NativeImage consumer，再由 Vulkan 以 OHOS 外部内存方式采样。
+    // 解码器输出先进入NativeImage consumer，再由Vulkan以OHOS外部内存方式采样。
     surfaceOutputRequested_ = true;
     surfaceDecoderReady_ = false;
     preferHdrSwapchain_ = (sampleInfo.video.hdrVividContainerSignaled || sampleInfo.video.isHDRVivid != 0) &&
@@ -1300,18 +1293,7 @@ OHNativeWindow *VulkanVideoSink::PrepareForPlayback(const SampleInfo &sampleInfo
 
 void VulkanVideoSink::DestroySwapchain()
 {
-    for (VkSemaphore semaphore : renderFinishedSemaphores_) {
-        if (semaphore != VK_NULL_HANDLE) {
-            vkDestroySemaphore(device_, semaphore, nullptr);
-        }
-    }
-    renderFinishedSemaphores_.clear();
-    if (swapchain_ != VK_NULL_HANDLE) {
-        vkDestroySwapchainKHR(device_, swapchain_, nullptr);
-        swapchain_ = VK_NULL_HANDLE;
-    }
-    swapchainImages_.clear();
-    swapchainImageLayouts_.clear();
+    swapchainResources_.Reset();
 }
 
 void VulkanVideoSink::ReleaseVulkanResources()
@@ -1341,26 +1323,14 @@ void VulkanVideoSink::ReleaseVulkanResources()
         vkDestroyInstance(instance_, nullptr);
         instance_ = VK_NULL_HANDLE;
     }
-    // 所有依赖 NativeWindow 的 Vulkan 对象均已销毁，随后才解除窗口引用。
+    // 所有依赖NativeWindow的Vulkan对象均已销毁，随后才解除窗口引用。
     windowLease_ = {};
     ResetContextState();
 }
 
 void VulkanVideoSink::DestroyFrameResources()
 {
-    if (frameFence_ != VK_NULL_HANDLE) {
-        vkDestroyFence(device_, frameFence_, nullptr);
-        frameFence_ = VK_NULL_HANDLE;
-    }
-    if (imageAvailable_ != VK_NULL_HANDLE) {
-        vkDestroySemaphore(device_, imageAvailable_, nullptr);
-        imageAvailable_ = VK_NULL_HANDLE;
-    }
-    if (commandPool_ != VK_NULL_HANDLE) {
-        vkDestroyCommandPool(device_, commandPool_, nullptr);
-        commandPool_ = VK_NULL_HANDLE;
-    }
-    commandBuffer_ = VK_NULL_HANDLE;
+    frameResources_.Reset();
 }
 
 void VulkanVideoSink::DestroyStagingBuffer()
@@ -1457,7 +1427,7 @@ VideoSinkDiagnostics VulkanVideoSink::GetDiagnostics() const
 
 void VulkanVideoSink::Reset()
 {
-    // Surface 解码器由 Player 在此之前销毁；此时才能解除 decoder 使用的窗口租约。
+    // Surface解码器由Player在此之前销毁；此时才能解除decoder使用的窗口租约。
     surfaceDecoderReady_ = false;
     PresentBlackFrame();
     ReleaseVulkanResources();
@@ -1481,7 +1451,7 @@ void VulkanVideoSink::Reset()
 
 void VulkanVideoSink::BeginPlayback()
 {
-    // Vulkan 设备有意跨任务保留，但 BufferRenderer 回退状态只属于前一条已解码流，
+    // Vulkan设备有意跨任务保留，但BufferRenderer回退状态只属于前一条已解码流，
     // 不能影响下一个文件。
     if (initialized_ || windowLease_) {
         PresentBlackFrame();

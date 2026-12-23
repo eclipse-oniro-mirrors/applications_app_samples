@@ -20,12 +20,12 @@ import SelectionExtensionContext from '@ohos.selectionInput.SelectionExtensionCo
 import hilog from '@ohos.hilog';
 
 export class SelectionModel {
-  private selectionInfo: selectionManager.SelectionInfo | undefined = undefined;
-  private selectionContent: string | undefined = undefined;
-  private selectionPanel: selectionManager.Panel | undefined = undefined;
-  private context: SelectionExtensionContext | undefined = undefined;
+  private selectionInfo: selectionManager.SelectionInfo | undefined;
+  private selectionContent: string | undefined;
+  private selectionPanel: selectionManager.Panel | undefined;
+  private context: SelectionExtensionContext | undefined;
   private listener: (selectionInfo: selectionManager.SelectionInfo) => void;
-  private static instance: SelectionModel | undefined = undefined;
+  private static instance: SelectionModel | undefined;
 
   private constructor() {
     this.listener = (selectionInfo: selectionManager.SelectionInfo) => {
@@ -34,7 +34,7 @@ export class SelectionModel {
   }
 
   public static getInstance(): SelectionModel | undefined {
-    if (SelectionModel.instance == undefined) {
+    if (SelectionModel.instance === undefined) {
       SelectionModel.instance = new SelectionModel();
     }
     return SelectionModel.instance;

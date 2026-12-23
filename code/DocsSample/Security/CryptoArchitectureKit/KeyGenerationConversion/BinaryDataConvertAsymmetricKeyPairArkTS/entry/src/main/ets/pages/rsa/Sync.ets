@@ -15,6 +15,7 @@
 
 // [Start bin_convert_rsa_keypair_sync]
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 function convertAsyKeySync() {
   let rsaGenerator = cryptoFramework.createAsyKeyGenerator('RSA1024');
@@ -32,8 +33,12 @@ function convertAsyKeySync() {
     if (keyPair != null) {
       console.info('convertKeySync result: success.');
     }
-  } catch (e) {
-    console.error(`get key pair failed: errCode: ${e.code}, message: ${e.message}`);
+  } catch (err) {
+    let e: BusinessError = err as BusinessError;
+    console.error(`convertKeySync failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude bin_convert_rsa_keypair_sync]
+    throw new Error(`convertKeySync failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude bin_convert_rsa_keypair_sync]
   }
 }
 // [End bin_convert_rsa_keypair_sync]

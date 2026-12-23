@@ -98,7 +98,7 @@ static OH_Crypto_ErrCode FinalizeCmac(OH_CryptoMac *ctx, Crypto_DataBlob *out, u
     return CRYPTO_SUCCESS;
 }
 
-OH_Crypto_ErrCode doTestCmacOnce()
+OH_Crypto_ErrCode DoTestCmacOnce()
 {
     OH_CryptoSymKey *keyCtx = nullptr;
     OH_CryptoMac *ctx = nullptr;

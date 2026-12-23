@@ -19,3 +19,5 @@ try {
   // 处理异常
 }
 // [End noTypes_inCatch_ts]
+
+export {};

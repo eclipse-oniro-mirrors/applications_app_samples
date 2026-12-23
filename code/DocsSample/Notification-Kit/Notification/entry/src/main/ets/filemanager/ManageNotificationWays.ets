@@ -47,7 +47,8 @@ export struct ManageNotificationWays {
           .onClick(() => {
             // [Start get_type_channel]
             // getSlot回调
-            let getSlotCallback = (err: BusinessError | null, data: notificationManager.NotificationSlot | undefined | null): void => {
+            let getSlotCallback = (err: BusinessError | null,
+              data: notificationManager.NotificationSlot | undefined | null): void => {
               if (err && err.code !== 0) {
                 hilog.error(DOMAIN_NUMBER, TAG, `Failed to get slot. Code is ${err.code}, message is ${err.message}`);
               } else {

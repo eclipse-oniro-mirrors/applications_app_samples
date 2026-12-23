@@ -62,7 +62,7 @@ export default class EntryAbility extends UIAbility {
     try {
       sessionId = abilityConnectionManager.createAbilityConnectionSession('collabTest', this.context, peerInfo, options);
     } catch (error) {
-      console.error(error);
+      console.error(TAG + 'createSession failed: ' + JSON.stringify(error));
     }
     return sessionId;
   }

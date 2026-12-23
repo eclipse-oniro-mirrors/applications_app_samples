@@ -15,7 +15,8 @@
  */
 
 // [Start MainPanel]
-import {Entry, Text, Column, Component, RelativeContainer, Button, ClickEvent, TouchEvent, TouchType } from '@ohos.arkui.component';
+import {Entry, Text, Column, Component, RelativeContainer, Button, ClickEvent,
+  TouchEvent, TouchType } from '@ohos.arkui.component';
 import { State } from '@ohos.arkui.stateManagement';
 import { SelectionModel } from '../models/SelectionModel';
 import selectionManager from '@ohos.selectionInput.selectionManager';
@@ -26,16 +27,15 @@ struct MainPanel {
   @State message: string = 'MainPanel';
 
   aboutToAppear(): void {
-    let selectionModel: SelectionModel | undefined = SelectionModel.getInstance();
+    const selectionModel: SelectionModel | undefined = SelectionModel.getInstance();
     if (selectionModel !== undefined) {
-      let selectionContent = (selectionModel as SelectionModel).getSelectionContent();
+      const selectionContent = (selectionModel as SelectionModel).getSelectionContent();
       if (selectionContent !== undefined) {
         this.message = selectionContent;
       }
     } else {
       return;
     }
-    
   }
 
   build() {
@@ -46,9 +46,10 @@ struct MainPanel {
     }
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
-        let selectionPanel: selectionManager.Panel | undefined = SelectionModel.getInstance()?.getSelectionPanel();
+        const selectionPanel: selectionManager.Panel | undefined = SelectionModel.getInstance()?.getSelectionPanel();
         if (selectionPanel !== undefined) {
-          selectionPanel.startMoving();   // 调用selectionManager提供的startMoving接口可实现划词面板随鼠标拖动
+          // 调用selectionManager提供的startMoving接口可实现划词面板随鼠标拖动
+          selectionPanel.startMoving();
         }
       }
     })

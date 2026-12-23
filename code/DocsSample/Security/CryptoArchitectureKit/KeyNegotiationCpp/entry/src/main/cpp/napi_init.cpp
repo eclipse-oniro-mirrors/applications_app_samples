@@ -19,21 +19,21 @@
 static napi_value NAPI_Global_doTestDHKeyAgreementt(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestDHKeyAgreement(), &ret);
+    napi_create_int32(env, DoTestDHKeyAgreement(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestX25519KeyAgreement(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestX25519KeyAgreement(), &ret);
+    napi_create_int32(env, DoTestX25519KeyAgreement(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestEcdhKeyAgreement(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestEcdhKeyAgreement(), &ret);
+    napi_create_int32(env, DoTestEcdhKeyAgreement(), &ret);
     return ret;
 }
 

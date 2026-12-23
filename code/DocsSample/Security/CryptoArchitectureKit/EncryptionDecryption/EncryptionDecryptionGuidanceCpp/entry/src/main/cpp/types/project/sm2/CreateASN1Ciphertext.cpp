@@ -16,7 +16,7 @@
 // [Start create_asn1_ciphertext]
 #include "CryptoArchitectureKit/crypto_architecture_kit.h"
 
-OH_Crypto_ErrCode doTestGenCipherTextBySpec()
+OH_Crypto_ErrCode DoTestGenCipherTextBySpec()
 {
     // 准备SM2密文参数。
     uint8_t c1x[] = {45, 153, 88, 82, 104, 221, 226, 43, 174, 21, 122, 248, 5, 232, 105, 41, 92, 95, 102, 224,

@@ -18,7 +18,7 @@
 #include <string>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestPriKeyPkcs1Decoded()
+OH_Crypto_ErrCode DoTestPriKeyPkcs1Decoded()
 {
     std::string priKeyPkcs1EncodingStr =
         "-----BEGIN RSA PRIVATE KEY-----\n"
@@ -40,7 +40,7 @@ OH_Crypto_ErrCode doTestPriKeyPkcs1Decoded()
         "-----END RSA PRIVATE KEY-----\n";
 
     OH_CryptoAsymKeyGenerator *keyGen = nullptr;
-    OH_Crypto_ErrCode ret = OH_CryptoAsymKeyGenerator_Create("RSA2048", &keyGen);
+    OH_Crypto_ErrCode ret = OH_CryptoAsymKeyGenerator_Create("RSA1024", &keyGen);
     if (ret != CRYPTO_SUCCESS) {
         return ret;
     }

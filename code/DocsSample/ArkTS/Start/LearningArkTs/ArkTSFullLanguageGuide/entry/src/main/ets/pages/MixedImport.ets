@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start mixed_import]
 import ReportBuilder, { ReportOptions } from '../common/Report';

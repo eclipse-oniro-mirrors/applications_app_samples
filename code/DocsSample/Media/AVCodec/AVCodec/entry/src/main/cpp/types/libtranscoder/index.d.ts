@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+/** 文字水印位图，宽高以像素计。 */
+export interface TranscodeWatermark {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
 export interface TranscodeRequest {
   inputFd: number;
   outputFd: number;
@@ -20,13 +27,34 @@ export interface TranscodeRequest {
   bitrate: number;
   longEdge: number;
   useSurfaceInput: boolean;
+  gpuProcessing?: boolean;
   grayscale: boolean;
+  /** 顺时针旋转的四分之一圈数，0到3。仅OpenGL处理路径可用。 */
+  rotation?: number;
+  /** 页面绘制的文字位图，Native只使用透明度通道。 */
+  watermark?: TranscodeWatermark;
   resizeMode?: number;
   encoderCategory: number;
   audioMode: number;
   audioTrack: number;
   startTimeMs?: number;
   endTimeMs?: number;
+  remuxOnly?: boolean;
+  /** Video decoder/encoder: 0 synchronous (default), 1 callbacks. Preview stays synchronous; remux ignores it. */
+  codecMode?: number;
+  scalingFilter?: number;
+  frameRateLimit?: number;
+  bitrateMode?: number;
+  keyFrameIntervalMs?: number;
+  audioSampleRate?: number;
+  audioChannels?: number;
+  /** Source order declaration for six-channel AAC conversion: 0 unspecified, 1 5.1 side, 2 5.1 back. */
+  audioSourceLayout?: number;
+  audioBitrate?: number;
+  audioResampler?: number;
+  previewTimeMs?: number;
+  deepValidation?: boolean;
+  remuxAllAudioTracks?: boolean;
 }
 
 export interface TranscodeMeasurement {
@@ -39,6 +67,10 @@ export interface TranscodeMeasurement {
 }
 
 export interface TranscodeStatus {
+  cleanupStage?: string;
+  recoverableOutput?: boolean;
+  cleanupUnconfirmed?: boolean;
+  cleanupCode?: number;
   state: number;
   stage: string;
   detail: string;
@@ -71,15 +103,41 @@ export interface TranscodeStatus {
   sourceMime: string;
   audioTracks: string[];
   audioTrackIds: number[];
+  selectedAudioChannels: number;
+  subtitleTracks?: string[];
   minBitrate: number;
   maxBitrate: number;
   audioBytes: number;
   audioMode: number;
   outputDurationUs?: number;
   outputValidation?: string;
+  sampleValidation?: string;
+  expectedDurationUs?: number;
+  validationNotes?: string[];
+  samplePoints?: string[];
+  previewWidth?: number;
+  previewHeight?: number;
+  previewRgba?: ArrayBuffer;
+  originalWidth?: number;
+  originalHeight?: number;
+  originalRgba?: ArrayBuffer;
+  previewTimeMs?: number;
+  droppedFrames?: number;
 }
 
 export const start: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const inspect: (options: TranscodeRequest) => Promise<TranscodeStatus>;
+export const preview: (options: TranscodeRequest) => Promise<TranscodeStatus>;
 export const getStatus: () => TranscodeStatus;
-export const cancel: () => void;
+export const cancel: () => boolean;
+
+export interface MediaInspectionResult {
+  text: string;
+  code: number;
+  cleanupUnconfirmed: boolean;
+  limited: boolean;
+}
+
+export const inspectCompressedSamples: (fd: number, track: number, startUs: number,
+  endUs: number) => Promise<MediaInspectionResult>;
+export const inspectRecordingFrames: (fd: number) => Promise<MediaInspectionResult>;

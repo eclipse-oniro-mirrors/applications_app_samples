@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 // [Start place_holder_custom_node]
-// Index.ets
 import { FrameNode, NodeController, Size, UIContext } from '@kit.ArkUI';
 import { getOrCreateNode } from './Common';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const DOMAIN = 0xF811
+const DOMAIN = 0xF811;
 const TAG = '[Sample_ArkTSUserPlaceHolder]';
 
 class MyNodeController extends NodeController {

@@ -13,11 +13,21 @@
  * limitations under the License.
  */
 
-import { RecorderDiagnostics, RecorderStreamStats, RecorderStageTiming } from 'librecorder.so';
+import { RecorderAudioStats, RecorderDiagnostics, RecorderStreamStats, RecorderStageTiming } from 'librecorder.so';
 import { LocalizedText } from '../common/LocalizedText';
 import { DumpFilesModel } from './DumpFilesModel';
 
+const PERCENT_SCALE: number = 100;
+// 低于该峰值时认为没有采到声音。
+const SILENT_CAPTURE_PEAK: number = 0.01;
+
 export class RecorderLiveDiagnosticsModel {
+  private static captureLevel(audio: RecorderAudioStats): string {
+    const silent: boolean = audio.capturePeak < SILENT_CAPTURE_PEAK;
+    return RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_level')) + ': ' +
+      Math.round(audio.capturePeak * PERCENT_SCALE) + ' %' +
+      (silent ? ' · ' + RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_silent')) : '');
+  }
   private static text(resource: Resource): string { return LocalizedText.get(resource); }
 
   private static metric(resource: Resource, measurement: number, unit: string, decimals: number = 1): string {
@@ -131,6 +141,7 @@ export class RecorderLiveDiagnosticsModel {
       lines.push(RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_title')) + '\n' +
         RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_pcm')) + ': ' + audio.capturedFrames +
         ' / ' + audio.pendingPcmMs.toFixed(1) + ' ms\n' +
+        RecorderLiveDiagnosticsModel.captureLevel(audio) + '\n' +
         RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_output')) + ': ' + audio.outputFrames + '\n' +
         RecorderLiveDiagnosticsModel.text($r('app.string.rec_audio_rate')) + ': ' +
         (audio.recentBitrate / 1000).toFixed(1) + ' kbit/s\n' +

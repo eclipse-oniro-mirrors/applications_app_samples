@@ -27,3 +27,5 @@ function main(): void {
   console.info(a.count);  // 打印b
 }
 // [End no_standaloneThis]
+
+export {};

@@ -17,11 +17,11 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestSha256Md();
-OH_Crypto_ErrCode doLoopSha256Md();
-OH_Crypto_ErrCode doTestSha3Md();
-OH_Crypto_ErrCode doLoopSha3Md();
-OH_Crypto_ErrCode doTestMd5Md();
-OH_Crypto_ErrCode doLoopMd5Md();
+OH_Crypto_ErrCode DoTestSha256Md();
+OH_Crypto_ErrCode DoLoopSha256Md();
+OH_Crypto_ErrCode DoTestSha3Md();
+OH_Crypto_ErrCode DoLoopSha3Md();
+OH_Crypto_ErrCode DoTestMd5Md();
+OH_Crypto_ErrCode DoLoopMd5Md();
 
 #endif // FILE_H

@@ -28,8 +28,8 @@ export class RequestDownload {
     context: common.UIAbilityContext): Promise<void> {
     // 获取应用文件路径
     // 请在组件内获取context，确保this.getUIContext().getHostContext()返回结果为UIAbilityContext
-    let filesDir: string = context.cacheDir;
-    let filePath: string = filesDir + '/' + fileName;
+    let cacheDir: string = context.cacheDir;
+    let filePath: string = cacheDir + '/' + fileName;
     this.clearExistFile(filePath);
     try {
       let downloadTask: request.DownloadTask = await request.downloadFile(context, {
@@ -65,7 +65,7 @@ export class RequestDownload {
     context: common.UIAbilityContext): Promise<void> {
     // 获取应用文件路径
     // 请在组件内获取context，确保this.getUIContext().getHostContext()返回结果为UIAbilityContext
-    let filesDir: string = context.cacheDir;
+    let cacheDir: string = context.cacheDir;
 
     let config: request.agent.Config = {
       action: request.agent.Action.DOWNLOAD,
@@ -77,14 +77,14 @@ export class RequestDownload {
     };
     try {
       let task: request.agent.Task = await request.agent.create(context, config);
-      
+
       // 注册回调
       task.onProgress((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download status ${progress.state}, downloaded ${progress.processed}`);
       });
       task.onCompleted((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download completed`);
-        let filePath: string = filesDir + '/' + fileName;
+        let filePath: string = cacheDir + '/' + fileName;
         let fileStat = fileIo.statSync(filePath);
         let fileSize: Long = fileStat.size;
         logger.info(TAG, `download complete, file= ${url}, size=${fileSize}, progress = 100%`);
@@ -96,7 +96,7 @@ export class RequestDownload {
         callback(100, false);
         request.agent.remove(task.tid);
       });
-      
+
       // 启动任务
       await task.start();
     } catch (error) {

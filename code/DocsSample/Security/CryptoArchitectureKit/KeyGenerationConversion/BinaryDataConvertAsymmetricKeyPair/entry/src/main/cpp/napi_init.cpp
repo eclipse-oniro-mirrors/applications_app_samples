@@ -19,21 +19,21 @@
 static napi_value NAPI_Global_doTestDataConvertAsymKey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestDataConvertAsymKey(), &ret);
+    napi_create_int32(env, DoTestDataConvertAsymKey(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doAsymEccConvert(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doAsymEccConvert(), &ret);
+    napi_create_int32(env, DoAsymEccConvert(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doAsymSm2Convert(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doAsymSm2Convert(), &ret);
+    napi_create_int32(env, DoAsymSm2Convert(), &ret);
     return ret;
 }
 

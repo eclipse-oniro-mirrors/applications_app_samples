@@ -16,6 +16,20 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      // 以下TS示例文件未被其他模块import，通过runtimeOnly配置使其参与编译，生成方舟字节码。
+      "runtimeOnly": {
+        "sources": [
+          "./src/main/ets/pages/Disassembler.ts",
+          "./src/main/ets/pages/DuplicateName.ts",
+          "./src/main/ets/pages/ModuleBar.ts",
+          "./src/main/ets/pages/ModuleFoo.ts",
+          "./src/main/ets/pages/ModuleIndex.ts",
+          "./src/main/ets/pages/OriginalFuncName.ts",
+          "./src/main/ets/pages/ScopeName.ts"
+        ]
+      }
+    },
     "resOptions": {
       "copyCodeResource": {
         "enable": true

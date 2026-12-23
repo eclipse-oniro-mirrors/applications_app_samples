@@ -14,10 +14,13 @@
  */
 
 import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
+import Logger from '../common/utils/Logger';
 import { MediaFileActivity } from './MediaFileActivity';
 
 export interface MediaPartialFile { name: string; bytes: number; }
+export interface MediaPartialCleanup { removed: number; failed: number; }
 
 export class MediaRecoveryFiles {
   static async list(context: common.Context): Promise<MediaPartialFile[]> {
@@ -38,16 +41,42 @@ export class MediaRecoveryFiles {
     }
   }
 
-  static async clear(context: common.Context): Promise<void> {
+  static async clear(context: common.Context): Promise<MediaPartialCleanup> {
     if (!MediaFileActivity.beginCleanup()) { throw new Error('A media task still owns its output files'); }
     try {
-      for (const entry of await MediaRecoveryFiles.list(context)) {
-        const path: string = context.filesDir + '/transcodes/' + entry.name;
-        const stat: fileIo.Stat = await fileIo.lstat(path);
-        if (stat.isFile() && !stat.isSymbolicLink()) { await fileIo.unlink(path); }
-      }
-    } catch (error) {
-      throw new Error('Clear partial files: ' + (error as Error).message + ' / ' + JSON.stringify(error));
+      return await MediaRecoveryFiles.removeOrphans(`${context.filesDir}/transcodes`, false);
     } finally { MediaFileActivity.endCleanup(); }
+  }
+
+  // 调用方持有清理租约。待发布视频及其报告由转码历史管理。
+  static async removeOrphans(directory: string, includeReports: boolean): Promise<MediaPartialCleanup> {
+    const result: MediaPartialCleanup = { removed: 0, failed: 0 };
+    if (!await fileIo.access(directory)) { return result; }
+    const stat: fileIo.Stat = await fileIo.lstat(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) { throw new Error('Unsafe cleanup directory'); }
+    const names: Set<string> = new Set<string>(await fileIo.listFile(directory));
+    for (const name of names) {
+      if (!MediaRecoveryFiles.isOrphan(name, names, includeReports)) { continue; }
+      const path: string = `${directory}/${name}`;
+      try {
+        const entry: fileIo.Stat = await fileIo.lstat(path);
+        if (entry.isFile() && !entry.isSymbolicLink()) {
+          await fileIo.unlink(path);
+          result.removed++;
+        }
+      } catch (error) {
+        const failure: BusinessError = error as BusinessError;
+        Logger.warn('MediaRecovery', `Remove unfinished transcode file failed, code=${failure?.code ?? 'unknown'}`);
+        result.failed++;
+      }
+    }
+    return result;
+  }
+
+  static isOrphan(name: string, files: Set<string>, includeReports: boolean): boolean {
+    if (/^transcoded_[0-9]+[.]mp4[.]part$/.test(name)) { return true; }
+    if (!includeReports || !/^transcoded_[0-9]+[.]json[.]pending$/.test(name)) { return false; }
+    const id: string = name.substring(0, name.indexOf('.'));
+    return !files.has(`${id}.mp4.pending`) && (!files.has(`${id}.mp4`) || files.has(`${id}.json`));
   }
 }

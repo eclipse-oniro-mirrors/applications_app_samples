@@ -18,7 +18,7 @@
 #include <cstdio>
 #include "file.h"
 
-OH_Crypto_ErrCode doTestHardwareRandomNumber()
+OH_Crypto_ErrCode DoTestHardwareRandomNumber()
 {
     // 创建随机数生成器。
     OH_CryptoRand *rand = nullptr;

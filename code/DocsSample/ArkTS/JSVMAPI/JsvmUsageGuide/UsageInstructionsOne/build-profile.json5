@@ -91,6 +91,18 @@
       ]
     },
     {
+      "name": "setmicrotaskpolicy",
+      "srcPath": "./setmicrotaskpolicy",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
       "name": "webassembly",
       "srcPath": "./webassembly",
       "targets": [

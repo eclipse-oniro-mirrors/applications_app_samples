@@ -19,6 +19,7 @@ export enum PlaybackMoreAction {
   DISPLAY_SCALE,
   TOGGLE_MUTE,
   CHOOSE_TRANSFORM,
+  CAPTURE_FRAME,
   SELECT_AUDIO_TRACK,
   SELECT_SUBTITLE_FILE,
   SELECT_SUBTITLE_DELAY,
@@ -45,6 +46,7 @@ export struct PlaybackMoreActionsPanel {
   @Prop isAbLoopEnabled: boolean = false;
   @Prop isBackgroundPlaybackEnabled: boolean = false;
   @Prop isPipActive: boolean = false;
+  @Prop bufferOutput: boolean = false;
   @Prop subtitleFileName: string = '';
   onClearSubtitle: () => void = (): void => {};
   onAction: (action: PlaybackMoreAction) => Promise<void> = async (_action: PlaybackMoreAction): Promise<void> => {};
@@ -87,6 +89,18 @@ export struct PlaybackMoreActionsPanel {
         }
         .height('44vp')
       }
+        Row() {
+          Button($r('app.string.playback_capture_frame'))
+            .width('100%')
+            .height('30vp')
+            .responseRegion({ x: 0, y: '-7vp', width: '100%', height: '44vp' })
+            .fontSize('10fp')
+            .enabled(this.bufferOutput)
+            .onClick(async () => {
+              await this.onAction(PlaybackMoreAction.CAPTURE_FRAME);
+            })
+        }
+        .height('44vp')
       if (this.hasVideo) {
         if (this.subtitleFileName.length > 0) {
           Row({ space: '8vp' }) {

@@ -15,7 +15,6 @@
 
 #include "video_encoder.h"
 #include "codec_capability.h"
-#include <dlfcn.h>
 
 #undef LOG_TAG
 #define LOG_TAG "VideoEncoder"
@@ -24,14 +23,6 @@ namespace {
 constexpr uint32_t OUTPUT_BUFFER_QUERY_RETRY_COUNT = 2;
 constexpr int32_t YUV_CHROMA_ALIGNMENT = 2;
 
-using CreatePrimaryWithPreprocFunc = OH_AVErrCode (*)(const char *, OH_AVCodec **);
-using CreateSecondaryFromPrimaryFunc = OH_AVErrCode (*)(OH_AVCodec *, OH_AVCodec **);
-
-const char *GetOptionalFormatKey(const char *symbolName)
-{
-    auto *symbol = static_cast<const char **>(dlsym(RTLD_DEFAULT, symbolName));
-    return symbol == nullptr ? nullptr : *symbol;
-}
 bool IsPreprocFeatureSupported(const SampleInfo &sampleInfo, int32_t feature, int32_t outputWidth,
     int32_t outputHeight)
 {
@@ -138,24 +129,17 @@ bool ValidateHdrVivid(const VideoSampleInfo &video)
 
 bool SetDownsamplingFormat(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    const char *widthKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH");
-    const char *heightKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT");
-    return widthKey != nullptr && heightKey != nullptr &&
-        OH_AVFormat_SetIntValue(format, widthKey, video.downsamplingWidth) &&
-        OH_AVFormat_SetIntValue(format, heightKey, video.downsamplingHeight);
+    return OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_WIDTH,
+        video.downsamplingWidth) && OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DOWNSAMPLING_HEIGHT,
+        video.downsamplingHeight);
 }
 
 bool SetCropFormat(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    const char *leftKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_LEFT");
-    const char *topKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_TOP");
-    const char *rightKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_RIGHT");
-    const char *bottomKey = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_BOTTOM");
-    return leftKey != nullptr && topKey != nullptr && rightKey != nullptr && bottomKey != nullptr &&
-        OH_AVFormat_SetIntValue(format, leftKey, video.cropLeft) &&
-        OH_AVFormat_SetIntValue(format, topKey, video.cropTop) &&
-        OH_AVFormat_SetIntValue(format, rightKey, video.cropRight) &&
-        OH_AVFormat_SetIntValue(format, bottomKey, video.cropBottom);
+    return OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_LEFT, video.cropLeft) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_TOP, video.cropTop) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_RIGHT, video.cropRight) &&
+        OH_AVFormat_SetIntValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_CROP_BOTTOM, video.cropBottom);
 }
 
 bool SetDropFrameRateFormat(OH_AVFormat *format, const VideoSampleInfo &video)
@@ -163,8 +147,8 @@ bool SetDropFrameRateFormat(OH_AVFormat *format, const VideoSampleInfo &video)
     if (video.dropToFrameRate <= 0.0) {
         return true;
     }
-    const char *key = GetOptionalFormatKey("OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE");
-    return key != nullptr && OH_AVFormat_SetDoubleValue(format, key, video.dropToFrameRate);
+    return OH_AVFormat_SetDoubleValue(format, OH_MD_KEY_VIDEO_ENCODER_PREPROC_DROP_TO_FRAME_RATE,
+        video.dropToFrameRate);
 }
 
 bool SetSyncModeFormat(OH_AVFormat *format, const CodecOptions &codec)
@@ -178,13 +162,19 @@ bool SetSyncModeFormat(OH_AVFormat *format, const CodecOptions &codec)
     return true;
 }
 
-bool SetHdrMetadataFormat(OH_AVFormat *format, const VideoSampleInfo &video)
+bool SetVideoColorMetadata(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    return video.isHDRVivid == 0 ||
-        (OH_AVFormat_SetIntValue(format, OH_MD_KEY_RANGE_FLAG, video.rangFlag) &&
+    if (video.isHDRVivid == 0) {
+        // SDR相机输入统一为BT.709有限范围，不只给HDR编码填写色彩描述。
+        return OH_AVFormat_SetIntValue(format, OH_MD_KEY_RANGE_FLAG, 0) &&
+            OH_AVFormat_SetIntValue(format, OH_MD_KEY_COLOR_PRIMARIES, COLOR_PRIMARY_BT709) &&
+            OH_AVFormat_SetIntValue(format, OH_MD_KEY_TRANSFER_CHARACTERISTICS, TRANSFER_CHARACTERISTIC_BT709) &&
+            OH_AVFormat_SetIntValue(format, OH_MD_KEY_MATRIX_COEFFICIENTS, MATRIX_COEFFICIENT_BT709);
+    }
+    return OH_AVFormat_SetIntValue(format, OH_MD_KEY_RANGE_FLAG, video.rangFlag) &&
          OH_AVFormat_SetIntValue(format, OH_MD_KEY_COLOR_PRIMARIES, video.primary) &&
          OH_AVFormat_SetIntValue(format, OH_MD_KEY_TRANSFER_CHARACTERISTICS, video.transfer) &&
-         OH_AVFormat_SetIntValue(format, OH_MD_KEY_MATRIX_COEFFICIENTS, video.matrix));
+         OH_AVFormat_SetIntValue(format, OH_MD_KEY_MATRIX_COEFFICIENTS, video.matrix);
 }
 
 bool ValidateBasicVideoOptions(const SampleInfo &sampleInfo)
@@ -234,12 +224,12 @@ bool SetOptionalPreprocessFeatures(OH_AVFormat *format, const VideoSampleInfo &v
     return true;
 }
 
-bool SetOptionalHdrMetadata(OH_AVFormat *format, const VideoSampleInfo &video)
+bool SetOptionalColorMetadata(OH_AVFormat *format, const VideoSampleInfo &video)
 {
-    if (SetHdrMetadataFormat(format, video)) {
+    if (SetVideoColorMetadata(format, video)) {
         return true;
     }
-    AVCODEC_SAMPLE_LOGE("Set HDR Vivid encoder color metadata failed");
+    AVCODEC_SAMPLE_LOGE("Set video encoder color metadata failed");
     return false;
 }
 
@@ -249,7 +239,7 @@ bool SetOptionalCodecFeatures(OH_AVFormat *format, const SampleInfo &sampleInfo)
         AVCODEC_SAMPLE_LOGE("Set video encoder sync mode failed");
         return false;
     }
-    return SetOptionalHdrMetadata(format, sampleInfo.video);
+    return SetOptionalColorMetadata(format, sampleInfo.video);
 }
 
 bool SetOptionalFormatFeatures(OH_AVFormat *format, const SampleInfo &sampleInfo)
@@ -264,7 +254,7 @@ VideoEncoder::~VideoEncoder()
 }
 
 // [Start encoder_create_bymime]
-// 通过 MIME TYPE 创建编码器，由系统选择对应的编码器实现。
+// 通过MIME TYPE创建编码器，由系统选择对应的编码器实现。
 OH_AVCodec *VideoEncoder::GetCodecByMime(const char *mime)
 {
     CHECK_AND_RETURN_RET_LOG(mime != nullptr, nullptr, "Codec mime is nullptr");
@@ -298,7 +288,7 @@ int32_t VideoEncoder::Create(const std::string &videoCodecMime)
 
 int32_t VideoEncoder::CreateByName(const std::string &videoCodecName)
 {
-    // 仅在能力查询已经明确选定实现时使用名称创建。与 MIME 创建不同，名称不匹配时不会自动选择其他实现。
+    // 仅在能力查询已经明确选定实现时使用名称创建。与MIME创建不同，名称不匹配时不会自动选择其他实现。
     CHECK_AND_RETURN_RET_LOG(encoder_ == nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Encoder already exists, release it before creating another one");
     encoder_ = OH_VideoEncoder_CreateByName(videoCodecName.c_str());
@@ -312,11 +302,7 @@ int32_t VideoEncoder::CreatePrimaryWithPreproc(const std::string &videoCodecMime
     // 该接口仅创建主编码器实例。缩放、裁剪、丢帧等预处理能力仍需通过配置参数按设备能力单独启用。
     CHECK_AND_RETURN_RET_LOG(encoder_ == nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Encoder already exists, release it before creating another one");
-    auto createPrimary = reinterpret_cast<CreatePrimaryWithPreprocFunc>(
-        dlsym(RTLD_DEFAULT, "OH_VideoEncoder_CreatePrimaryWithPreproc"));
-    CHECK_AND_RETURN_RET_LOG(createPrimary != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-        "Primary encoder with preprocess requires API 26");
-    const int32_t ret = createPrimary(videoCodecMime.c_str(), &encoder_);
+    const int32_t ret = OH_VideoEncoder_CreatePrimaryWithPreproc(videoCodecMime.c_str(), &encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK && encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Create primary encoder with preprocessor failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;
@@ -324,18 +310,14 @@ int32_t VideoEncoder::CreatePrimaryWithPreproc(const std::string &videoCodecMime
 
 int32_t VideoEncoder::CreateSecondaryFromPrimary(VideoEncoder &primaryEncoder)
 {
-    // 副编码器复用主编码器的输入源；为避免主编码器先释放导致副编码器失效，调用方需先 Release 副编码器。
+    // 副编码器复用主编码器的输入源；为避免主编码器先释放导致副编码器失效，调用方需先Release副编码器。
     CHECK_AND_RETURN_RET_LOG(this != &primaryEncoder, AVCODEC_SAMPLE_ERR_ERROR,
         "Primary encoder and secondary encoder cannot be the same instance");
     CHECK_AND_RETURN_RET_LOG(encoder_ == nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Encoder already exists, release it before creating another one");
     CHECK_AND_RETURN_RET_LOG(primaryEncoder.encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Primary encoder is null");
-    auto createSecondary = reinterpret_cast<CreateSecondaryFromPrimaryFunc>(
-        dlsym(RTLD_DEFAULT, "OH_VideoEncoder_CreateSecondaryFromPrimary"));
-    CHECK_AND_RETURN_RET_LOG(createSecondary != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
-        "Secondary encoder requires API 26");
-    const int32_t ret = createSecondary(primaryEncoder.encoder_, &encoder_);
+    const int32_t ret = OH_VideoEncoder_CreateSecondaryFromPrimary(primaryEncoder.encoder_, &encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK && encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR,
         "Create secondary encoder from primary failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;
@@ -348,6 +330,8 @@ int32_t VideoEncoder::Config(SampleInfo &sampleInfo, CodecUserData *codecUserDat
 
     int32_t ret = Configure(sampleInfo);
     CHECK_AND_RETURN_RET_LOG(ret == AVCODEC_SAMPLE_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Configure failed");
+
+    codecUserData->isEncFirstFrame = sampleInfo.video.bufferInput;
 
     if (getInputSurface) {
         ret = GetSurface(sampleInfo);
@@ -367,7 +351,7 @@ int32_t VideoEncoder::Config(SampleInfo &sampleInfo, CodecUserData *codecUserDat
 }
 
 // [Start encoder_prepare]
-// 申请编码器运行所需资源。Prepare 成功后才能调用 Start。
+// 申请编码器运行所需资源。Prepare成功后才能调用Start。
 int32_t VideoEncoder::Prepare()
 {
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
@@ -379,51 +363,58 @@ int32_t VideoEncoder::Prepare()
 // [End encoder_prepare]
 
 // [Start encoder_sync_get_outputbuffer]
-bool VideoEncoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t VideoEncoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 {
     info.buffer = nullptr;
-    CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, false, "Encoder is null");
-    // [StartExclude encoder_sync_get_outputbuffer]
-    // 格式变化后只重试一次，避免递归重入同一个 shared_mutex；持续变化由下次轮询继续处理。
+    CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
+    // 格式变化后只重试一次；持续变化由下次轮询继续处理。
     for (uint32_t retry = 0; retry < OUTPUT_BUFFER_QUERY_RETRY_COUNT; ++retry) {
-    // [EndExclude encoder_sync_get_outputbuffer]
         const int32_t ret = OH_VideoEncoder_QueryOutputBuffer(encoder_, &info.bufferIndex, timeoutUs);
         switch (ret) {
             case AV_ERR_OK: {
                 OH_AVBuffer *buffer = OH_VideoEncoder_GetOutputBuffer(encoder_, info.bufferIndex);
-                CHECK_AND_RETURN_RET_LOG(buffer != nullptr, false, "Output buffer is null");
+                CHECK_AND_RETURN_RET_LOG(buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Output buffer is null");
                 const OH_AVErrCode getBufferRet = OH_AVBuffer_GetBufferAttr(buffer, &info.attr);
-                CHECK_AND_RETURN_RET_LOG(getBufferRet == AV_ERR_OK, false,
+                CHECK_AND_RETURN_RET_LOG(getBufferRet == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
                     "Get buffer attr error, ret: %{public}d", getBufferRet);
                 info.buffer = buffer;
-                return true;
                 // 开发者可根据业务需要，对输出数据进行保存/释放处理。
+                /**
+                 * 示例：将编码完成帧数据buffer写入到对应输出文件中。
+                 * uint8_t *addr = OH_AVBuffer_GetAddr(buffer);
+                 * if (addr == nullptr) {
+                 *    // 异常处理。
+                 * }
+                 * if (outputFile != nullptr && outputFile->is_open()) {
+                 *     outputFile->write(reinterpret_cast<char *>(addr), attr.size);
+                 * }
+                 */
+                return AVCODEC_SAMPLE_ERR_OK;
             }
             case AV_ERR_TRY_AGAIN_LATER: {
-                AVCODEC_SAMPLE_LOGE("Get output buffer timeout.");
-                return false;
+                AVCODEC_SAMPLE_LOGD("Get output buffer timeout.");
+                return AVCODEC_SAMPLE_ERR_AGAIN;
             }
             case AV_ERR_STREAM_CHANGED: {
                 int32_t width = 0;
                 int32_t height = 0;
                 auto format =
                     std::shared_ptr<OH_AVFormat>(OH_VideoEncoder_GetOutputDescription(encoder_), OH_AVFormat_Destroy);
-                CHECK_AND_BREAK_LOG(format != nullptr, "Format is nullptr.");
+                CHECK_AND_RETURN_RET_LOG(format != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Format is nullptr.");
                 const bool getIntRet = OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_WIDTH, &width) &&
                                        OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_HEIGHT, &height);
-                CHECK_AND_BREAK_LOG(getIntRet, "Encoder get int value failed.");
+                CHECK_AND_RETURN_RET_LOG(getIntRet, AVCODEC_SAMPLE_ERR_ERROR, "Encoder get int value failed.");
                 AVCODEC_SAMPLE_LOGI("Stream Changed. Width: %{public}i, height: %{public}i", width, height);
                 continue;
             }
             default: {
-                return false;
+                AVCODEC_SAMPLE_LOGE("Query output buffer failed, ret: %{public}d", ret);
+                return AVCODEC_SAMPLE_ERR_ERROR;
             }
         }
-    // [StartExclude encoder_sync_get_outputbuffer]
     }
-    // [EndExclude encoder_sync_get_outputbuffer]
-    AVCODEC_SAMPLE_LOGE("Output stream changed repeatedly, defer buffer acquisition to next poll");
-    return false;
+    AVCODEC_SAMPLE_LOGD("Output stream changed repeatedly, defer buffer acquisition to next poll");
+    return AVCODEC_SAMPLE_ERR_AGAIN;
 }
 // [End encoder_sync_get_outputbuffer]
 
@@ -440,61 +431,54 @@ int32_t VideoEncoder::QueryInputBuffer(uint32_t &bufferIndex, int64_t timeoutUs)
 }
 
 // [Start encoder_sync_get_inputbuffer]
-OH_AVBuffer *VideoEncoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
+int32_t VideoEncoder::GetInputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 {
-    CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, nullptr, "Encoder is null");
+    info.buffer = nullptr;
+    CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_QueryInputBuffer(encoder_, &info.bufferIndex, timeoutUs);
     if (ret == AV_ERR_TRY_AGAIN_LATER) {
         AVCODEC_SAMPLE_LOGD("Get input buffer timeout.");
-        return nullptr;
+        return AVCODEC_SAMPLE_ERR_AGAIN;
     }
-    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, nullptr, "Query input buffer failed, ret: %{public}d", ret);
+    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
+        "Query input buffer failed, ret: %{public}d", ret);
     OH_AVBuffer *buffer = OH_VideoEncoder_GetInputBuffer(encoder_, info.bufferIndex);
-    CHECK_AND_RETURN_RET_LOG(buffer != nullptr, nullptr, "Input buffer is null");
-    // Buffer 和 bufferIndex 必须成对保存，后续 PushInputBuffer 会使用同一个索引归还给编码器。
+    CHECK_AND_RETURN_RET_LOG(buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer is null");
+    // buffer和bufferIndex必须成对保存，后续PushInputBuffer会使用同一个索引归还给编码器。
     info.buffer = buffer;
     /**
-        uint8_t *addr = OH_AVBuffer_GetAddr(buffer);
-        CHECK_AND_RETURN_RET_LOG(addr != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer addr is null");
-        // 写入图像数据。
-        int32_t frameSize = 0;
-        if (widthStride == width && heightStride == height) {
-            // NV12像素格式下，每帧数据大小的计算公式。
-            frameSize = width * height * 3 / 2;
-            int32_t capacity = OH_AVBuffer_GetCapacity(buffer);
-            if (frameSize > capacity) {
-                // 异常处理。
-            }
-            // 处理文件流得到帧的长度，再将需要编码的数据写入到对应index的buffer中。
-            memcpy(addr, frameData, frameSize);
-        } else {
-            // 如果跨距不等于宽，需要开发者按照跨距进行偏移。
-        }
-
-        OH_AVCodecBufferAttr attr;
-        // buffer属性配置。
-        // 配置帧数据的输入尺寸、偏移量、时间戳等字段信息。
-        attr.size = frameSize;
-        attr.offset = offset;
-        attr.pts = pts;
-        // 避免flags随机初始化为AVCODEC_BUFFER_FLAGS_EOS导致使用异常，flags需要赋值如0（普通帧标识）。
-        attr.flags = flags;
-        OH_AVErrCode setBufferRet = OH_AVBuffer_SetBufferAttr(buffer, &attr);
-        if (setBufferRet != AV_ERR_OK) {
-            // 异常处理。
-            return false;
-        }
-
-        OH_AVErrCode pushInputRet = OH_VideoEncoder_PushInputBuffer(videoEnc, index);
-        if (pushInputRet != AV_ERR_OK) {
-            // 异常处理。
-            return false;
-        }
-        if (inFile_->eof()) {
-            inputDone = 1;
-        }
-    **/
-    return buffer;
+     * // 示例：待编码帧写入buffer。
+     * uint8_t *addr = OH_AVBuffer_GetAddr(buffer);
+     * CHECK_AND_RETURN_RET_LOG(addr != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer addr is null");
+     * // 写入图像数据。
+     * int32_t frameSize = 0;
+     * if (widthStride == width && heightStride == height) {
+     *     // NV12像素格式下，每帧数据大小的计算公式。
+     *     frameSize = width * height * 3 / 2;
+     *     int32_t capacity = OH_AVBuffer_GetCapacity(buffer);
+     *     if (frameSize > capacity) {
+     *         // 异常处理。
+     *     }
+     *     // 处理文件流得到帧的长度，再将需要编码的数据写入到对应index的buffer中。
+     *     memcpy(addr, frameData, frameSize);
+     * } else {
+     *     // 如果跨距不等于宽，需要开发者按照跨距进行对齐处理。
+     * }
+     *
+     * OH_AVCodecBufferAttr attr;
+     * // buffer属性配置。
+     * // 配置帧数据的输入尺寸、偏移量、时间戳等字段信息。
+     * attr.size = frameSize;
+     * attr.offset = offset;
+     * attr.pts = pts;
+     * // 避免flags随机初始化为AVCODEC_BUFFER_FLAGS_EOS导致使用异常，flags需要赋值如0（普通帧标识）。
+     * attr.flags = flags;
+     * OH_AVErrCode setBufferRet = OH_AVBuffer_SetBufferAttr(buffer, &attr);
+     * if (setBufferRet != AV_ERR_OK) {
+     *     // 异常处理。
+     * }
+     */
+    return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End encoder_sync_get_inputbuffer]
 
@@ -524,7 +508,7 @@ int32_t VideoEncoder::Start()
 // [Start encoder_flush]
 int32_t VideoEncoder::Flush()
 {
-    // Flush 会使此前通过回调或同步查询取得的 Buffer 索引失效，调用方需先结束对这些 Buffer 的访问。
+    // Flush会使此前通过回调或同步查询取得的buffer索引失效，调用方需先结束对这些buffer的访问。
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_Flush(encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
@@ -536,7 +520,7 @@ int32_t VideoEncoder::Flush()
 // [Start encoder_reset]
 int32_t VideoEncoder::Reset()
 {
-    // Reset 会丢弃当前配置与缓存，编码器回到初始状态；不能将其当作可直接继续编码的 Flush 使用。
+    // Reset会丢弃当前配置与缓存，编码器回到初始状态；不能将其当作可直接继续编码的Flush使用。
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_Reset(encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
@@ -548,7 +532,7 @@ int32_t VideoEncoder::Reset()
 // [Start encoder_setparameter]
 int32_t VideoEncoder::SetParameter(OH_AVFormat *format)
 {
-    // 参数对象由调用方创建和销毁。本方法仅在编码器已启动期间转交参数，不保存 format 指针。
+    // 参数对象由调用方创建和销毁。本方法仅在编码器已启动期间转交参数，不保存format指针。
     CHECK_AND_RETURN_RET_LOG(format != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Parameter format is null");
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_SetParameter(encoder_, format);
@@ -561,7 +545,7 @@ int32_t VideoEncoder::SetParameter(OH_AVFormat *format)
 // [Start encoder_register_parameter_callback]
 int32_t VideoEncoder::RegisterParameterCallback(OH_VideoEncoder_OnNeedInputParameter callback, void *userData)
 {
-    // 该回调仅适用于 surface 编码。userData 属于业务侧，必须在编码器停止回调前保持有效，避免异步回调访问悬空地址。
+    // 该回调仅适用于surface编码。userData属于业务侧，必须在编码器停止回调前保持有效，避免异步回调访问悬空地址。
     CHECK_AND_RETURN_RET_LOG(callback != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input parameter callback is null");
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_RegisterParameterCallback(encoder_, callback, userData);
@@ -575,7 +559,7 @@ int32_t VideoEncoder::RegisterParameterCallback(OH_VideoEncoder_OnNeedInputParam
 // 送入编码输入队列进行编码，将填充好图像数据的buffer推送给编码器。
 int32_t VideoEncoder::PushInputBuffer(CodecBufferInfo &info)
 {
-    // GetInputBuffer 返回的 buffer 只在归还给 codec 前有效；空指针不可传给 OH_AVBuffer_SetBufferAttr。
+    // GetInputBuffer返回的buffer只在归还给codec前有效；空指针不可传给OH_AVBuffer_SetBufferAttr。
     CHECK_AND_RETURN_RET_LOG(info.buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Input buffer is null");
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
 
@@ -590,7 +574,7 @@ int32_t VideoEncoder::PushInputBuffer(CodecBufferInfo &info)
 // [Start encoder_push_input_parameter]
 int32_t VideoEncoder::PushInputParameter(uint32_t bufferIndex)
 {
-    // 参数索引来自 RegisterParameterCallback；不能使用普通输入 Buffer 的索引替代。
+    // 参数索引来自RegisterParameterCallback；不能使用普通输入buffer的索引替代。
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
     const int32_t ret = OH_VideoEncoder_PushInputParameter(encoder_, bufferIndex);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
@@ -628,13 +612,8 @@ int32_t VideoEncoder::NotifyEndOfStream()
 // [Start encoder_stop]
 int32_t VideoEncoder::Stop()
 {
-    // Stop 前先清除缓存，确保已排队但尚未输出的编码数据不会落入下一次 Start。
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
-
-    int32_t ret = OH_VideoEncoder_Flush(encoder_);
-    CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Flush failed, ret: %{public}d", ret);
-
-    ret = OH_VideoEncoder_Stop(encoder_);
+    const int32_t ret = OH_VideoEncoder_Stop(encoder_);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Stop failed, ret: %{public}d", ret);
     return AVCODEC_SAMPLE_ERR_OK;
 }
@@ -645,11 +624,10 @@ int32_t VideoEncoder::Stop()
 int32_t VideoEncoder::Release()
 {
     if (encoder_ != nullptr) {
-        // Destroy 是编码器句柄的最终释放点。销毁后立即置空，避免后续调用继续使用失效句柄。
+        // Destroy是编码器句柄的最终释放点。销毁后立即置空，避免后续调用继续使用失效句柄。
         const int32_t ret = OH_VideoEncoder_Destroy(encoder_);
         encoder_ = nullptr;
-        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
-            "Destroy failed, ret: %{public}d", ret);
+        CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR, "Destroy failed, ret: %{public}d", ret);
     }
     return AVCODEC_SAMPLE_ERR_OK;
 }
@@ -670,7 +648,7 @@ OH_AVFormat *VideoEncoder::GetInputDescription()
 int32_t VideoEncoder::IsValid(bool &isValid)
 {
     CHECK_AND_RETURN_RET_LOG(encoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Encoder is null");
-    // 先置为 false，确保底层查询失败时调用方不会误用上一次查询留下的结果。
+    // 先置为false，确保底层查询失败时调用方不会误用上一次查询留下的结果。
     isValid = false;
     const int32_t ret = OH_VideoEncoder_IsValid(encoder_, &isValid);
     CHECK_AND_RETURN_RET_LOG(ret == AV_ERR_OK, AVCODEC_SAMPLE_ERR_ERROR,
@@ -716,8 +694,8 @@ int32_t VideoEncoder::Configure(const SampleInfo &sampleInfo)
     OH_AVFormat_SetIntValue(format, OH_MD_KEY_PROFILE, sampleInfo.video.hevcProfile);
     OH_AVFormat_SetIntValue(format, OH_MD_KEY_I_FRAME_INTERVAL, sampleInfo.video.iFrameInterval);
     // [StartExclude encoder_configure]
-    // B 帧间隔保持编码器默认值。部分设备没有暴露 VIDEO_ENCODER_B_FRAME 能力，
-    // 对该可选 Key 做查询或赋值可能产生能力告警，甚至让原本可用的录制配置被拒绝。
+    // B帧间隔保持编码器默认值。部分设备没有暴露VIDEO_ENCODER_B_FRAME能力，
+    // 对该可选Key做查询或赋值可能产生能力告警，甚至让原本可用的录制配置被拒绝。
     if (!SetOptionalFormatFeatures(format, sampleInfo)) {
         OH_AVFormat_Destroy(format);
         return AVCODEC_SAMPLE_ERR_ERROR;
@@ -739,7 +717,7 @@ int32_t VideoEncoder::Configure(const SampleInfo &sampleInfo)
 // [End encoder_configure]
 
 // [Start encoder_get_surface]
-// 获取编码器Surface模式的OHNativeWindow输入，需要在调用OH_VideoEncoder_Prepare接口之前完成。
+// 通过OHNativeWindow*获取生产者待填充数据地址。
 int32_t VideoEncoder::GetSurface(SampleInfo &sampleInfo)
 {
     int32_t ret = OH_VideoEncoder_GetSurface(encoder_, &sampleInfo.video.window);

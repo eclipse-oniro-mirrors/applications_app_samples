@@ -17,3 +17,5 @@ type OptionsFlags<Type> = {
   [Property in keyof Type]: boolean
 }
 // [End no_mappedTypes_ts]
+
+export {};

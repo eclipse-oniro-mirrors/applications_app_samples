@@ -19,3 +19,5 @@ let [one, two] = [1, 2]; // 此处需要分号
 let head, tail;
 [head, ...tail] = [1, 2, 3, 4];
 // [End no_destructAssignment_ts]
+
+export {};

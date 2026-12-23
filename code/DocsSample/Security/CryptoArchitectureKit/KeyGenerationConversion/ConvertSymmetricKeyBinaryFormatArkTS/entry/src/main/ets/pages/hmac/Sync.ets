@@ -23,7 +23,7 @@ function testConvertKeySync() {
     // 对称密钥长度为64字节，512比特
     let keyMessage = '12345678abcdefgh12345678abcdefgh12345678abcdefgh12345678abcdefgh';
     let keyBlob: cryptoFramework.DataBlob = {
-      data : new Uint8Array(buffer.from(keyMessage, 'utf-8').buffer)
+      data: new Uint8Array(buffer.from(keyMessage, 'utf-8').buffer)
     }
     let symKeyGenerator = cryptoFramework.createSymKeyGenerator('HMAC');
     let key = symKeyGenerator.convertKeySync(keyBlob);
@@ -32,6 +32,9 @@ function testConvertKeySync() {
   } catch (err) {
     let e: BusinessError = err as BusinessError;
     console.error(`call failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [StartExclude generate_hmac_key_sync]
+    throw new Error(`call failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [EndExclude generate_hmac_key_sync]
   }
 }
 // [End generate_hmac_key_sync]

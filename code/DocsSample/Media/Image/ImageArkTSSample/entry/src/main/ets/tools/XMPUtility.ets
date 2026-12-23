@@ -166,9 +166,9 @@ export class XMPUtility {
   // [Start set_and_get_qualifier]
   async setAndGetQualifierValue(xmpMetadata: image.XMPMetadata): Promise<void> {
     try {
-      // 设置主标签 book:bookTitle。
+      // 设置主标签book:bookTitle。
       await xmpMetadata.setValue('book:bookTitle', image.XMPTagType.STRING, 'My Book Title');
-      // 为主标签添加限定符 book:lastUpdated。
+      // 为主标签添加限定符book:lastUpdated。
       await xmpMetadata.setValue('book:bookTitle/?book:lastUpdated', image.XMPTagType.STRING, '2024-01-15');
       console.info('Succeeded in setting tag and qualifier.');
 
@@ -207,7 +207,7 @@ export class XMPUtility {
   // [Start enumerate_namespace_tags]
   async enumerateNamespaceTags(xmpMetadata: image.XMPMetadata): Promise<void> {
     try {
-      // 遍历Dublin Core命名空间下的全部字段。
+      // 遍历Dublin Core命名空间下的全部标签。
       xmpMetadata.enumerateTags((path: string, tag: image.XMPTag): boolean => {
         console.info(`path: ${path}, name: ${tag.name}, value: ${tag.value}`);
         return true;  // 返回true继续遍历。

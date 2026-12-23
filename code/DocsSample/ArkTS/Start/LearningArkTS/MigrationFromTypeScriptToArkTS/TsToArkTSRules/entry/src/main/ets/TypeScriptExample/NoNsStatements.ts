@@ -18,3 +18,5 @@ namespace A {
   x = 1;
 }
 // [End no_nsStatements_ts]
+
+export {};

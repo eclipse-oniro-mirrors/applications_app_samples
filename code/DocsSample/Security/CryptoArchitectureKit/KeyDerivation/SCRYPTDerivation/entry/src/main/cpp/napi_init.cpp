@@ -19,7 +19,7 @@
 static napi_value NAPI_Global_doTestScrypt(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestScrypt(), &ret);
+    napi_create_int32(env, DoTestScrypt(), &ret);
     return ret;
 }
 

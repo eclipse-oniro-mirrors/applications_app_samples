@@ -67,3 +67,5 @@ class C implements Mover, Shaker {
   }
 }
 // [End no_extendSameProp]
+
+export {};

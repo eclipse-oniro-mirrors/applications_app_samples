@@ -17,8 +17,10 @@
 
 #include <chrono>
 #include <fstream>
+#include <utility>
 
 #include "gpu/OpenGLVideoSink.h"
+#include "gpu/VideoFrameConverter.h"
 #include "gpu/VulkanVideoSink.h"
 #include "renderer/HdrMetadataHelper.h"
 #include "av_codec_sample_log.h"
@@ -288,19 +290,62 @@ void Player::WriteDecodedDumpFrame(OH_AVPixelFormat pixelFormat, uint8_t *buffer
     }
 }
 
+void Player::RequestFrameCapture()
+{
+    frameCaptureRequested_.store(true);
+}
+
+void Player::CaptureRequestedFrame(CodecBufferInfo &bufferInfo)
+{
+    if (!frameCaptureRequested_.load() || bufferInfo.attr.size <= 0) {
+        return;
+    }
+    const bool surfaceDecoder = videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder();
+    std::vector<uint8_t> rgba;
+    const bool converted = IsBufferBasedRunMode(sampleInfo_.codec.codecRunMode) && !surfaceDecoder &&
+        videoDecContext_ != nullptr &&
+        VideoFrameConverter::ToRgba(bufferInfo, sampleInfo_, *videoDecContext_, rgba);
+    frameCaptureRequested_.store(false);
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    // 转换失败时保存宽高为零的结果，页面据此提示当前送显模式不支持截图。
+    capturedRgba_ = converted ? std::move(rgba) : std::vector<uint8_t> {};
+    capturedWidth_ = converted ? videoDecContext_->width : 0;
+    capturedHeight_ = converted ? videoDecContext_->height : 0;
+    frameCaptured_ = true;
+}
+
+bool Player::TakeFrameCapture(std::vector<uint8_t> &rgba, int32_t &width, int32_t &height)
+{
+    std::lock_guard<std::mutex> lock(frameCaptureMutex_);
+    if (!frameCaptured_) {
+        return false;
+    }
+    rgba = std::move(capturedRgba_);
+    width = capturedWidth_;
+    height = capturedHeight_;
+    capturedRgba_.clear();
+    frameCaptured_ = false;
+    return true;
+}
+
 bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool render, int64_t renderTimestamp)
 {
+    if (videoDecContext_ != nullptr && videoDecContext_->isReclaimed.load()) {
+        return false;
+    }
     const uint64_t outputFrameCount = videoOutputFrames_.fetch_add(1) + 1;
     if (!render) {
         videoDroppedFrames_.fetch_add(1);
     }
-    // Surface 解码器的 OH_AVBuffer 没有应用侧内存，调用 GetNativeBuffer 只会产生
-    // “buffer's memory is nullptr” 日志；Surface/OpenGL/Vulkan 的 HDR 状态由各自
-    // 的 NativeWindow/NativeImage 路径确认，Buffer 模式才读取 OH_AVBuffer 元数据。
+
+    // Surface解码器的OH_AVBuffer没有应用侧内存，调用GetNativeBuffer只会产生
+    // “buffer's memory is nullptr” 日志；Surface/OpenGL/Vulkan的HDR状态由各自
+    // 的NativeWindow/NativeImage路径确认，Buffer模式才读取OH_AVBuffer元数据。
     if (UsesBufferMetadataPresentation(sampleInfo_, videoSink_.get())) {
         ConfirmHdrVividFromBuffer(bufferInfo);
     }
     DumpOutput(bufferInfo);
+    CaptureRequestedFrame(bufferInfo);
     if (videoDecContext_ == nullptr) {
         AVCODEC_SAMPLE_LOGE("Video decode context is null");
         (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);
@@ -312,7 +357,7 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         return false;
     }
     if (!IsVulkanSurfaceChainReady(sampleInfo_, videoSink_.get())) {
-        // Vulkan 不允许退回 decoder Buffer 送显，避免切换模式后旧 BufferRenderer 继续接管画面。
+        // Vulkan不允许退回decoder buffer送显，避免切换模式后旧BufferRenderer继续接管画面。
         AVCODEC_SAMPLE_LOGE("Invalid Vulkan Surface chain");
         (void)videoDecoder_->FreeOutputBuffer(bufferInfo, false);
         return false;
@@ -324,7 +369,9 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
     const int32_t result = PresentVideoBuffer(request, measureBufferPresent);
     const auto presentElapsed = PlaybackDiagnostics::Clock::now() - presentStartedAt;
     if (result != AVCODEC_SAMPLE_ERR_OK) {
-        failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        if (!RecordVideoDecoderReclaim()) {
+            failure_.Record("sink.present", result, "视频送显或归还输出 Buffer 失败");
+        }
         diagnostics_.RecordEvent("sink.present.failed", bufferInfo.attr.pts);
         AVCODEC_SAMPLE_LOGE("Present video output failed: %{public}d", result);
         playbackFailed_ = true;
@@ -332,22 +379,27 @@ bool Player::PresentAndReleaseVideoBuffer(CodecBufferInfo& bufferInfo, bool rend
         return false;
     }
     ProbeHdrVividFromSurface(render, outputFrameCount);
+    RecordVideoPresentation(bufferInfo.attr.pts, render,
+        std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+    return true;
+}
+
+void Player::RecordVideoPresentation(int64_t pts, bool render, int64_t elapsedUs)
+{
     hasDecodedOutput_ = true;
     if (render) {
         videoRenderedFrames_.fetch_add(1);
-        diagnostics_.RecordVideoSubmission(bufferInfo.attr.pts,
-            std::chrono::duration_cast<std::chrono::microseconds>(presentElapsed).count());
+        diagnostics_.RecordVideoSubmission(pts, elapsedUs);
     }
-    if (render && !hasAudioTrack_.load()) {
-        playbackPositionUs_.store(bufferInfo.attr.pts);
+    if (render && (!hasAudioTrack_.load() || isAudioDone.load())) {
+        playbackPositionUs_.store(pts);
     }
-    return true;
 }
 
 void Player::ConfirmHdrVividFromBuffer(const CodecBufferInfo &bufferInfo)
 {
-    // 容器声明不能证明码流确为 HDR Vivid。仅以解码后 Buffer 的元数据为准；
-    // 直连 Surface 输出则在下方帧已送达 XComponent 后再检查。
+    // 容器声明不能证明码流确为HDR Vivid。仅以解码后buffer的元数据为准；
+    // 直连Surface输出则在下方帧已送达XComponent后再检查。
     if (!hdrVividConfirmed_.load() && HdrMetadataHelper::IsHdrVivid(bufferInfo.buffer)) {
         hdrVividConfirmed_.store(true);
         AVCODEC_SAMPLE_LOGI("HDR Vivid confirmed from decoded bitstream metadata");
@@ -390,7 +442,7 @@ int32_t Player::PresentVideoBuffer(const VideoPresentRequest &request, bool meas
     const auto presentStart = measureBufferPresent ? std::chrono::steady_clock::now() :
         std::chrono::steady_clock::time_point {};
     const int32_t result = videoSink_->Present(request);
-    // UI 每 250 ms 拉取一次快照，送显线程不需要为每一帧争用诊断锁。
+    // UI每250ms拉取一次快照，送显线程不需要为每一帧争用诊断锁。
     if ((videoOutputFrames_.load() & 0x7U) == 0U) {
         const VideoSinkDiagnostics snapshot = videoSink_->GetDiagnostics();
         std::lock_guard<std::mutex> lock(videoSinkDiagnosticsMutex_);
@@ -420,8 +472,8 @@ void Player::ProbeHdrVividFromSurface(bool render, uint64_t outputFrameCount)
         auto windowLease = NativeXComponentSample::PluginManager::GetInstance()->AcquirePluginWindow();
         const bool usesVulkanSurface = sampleInfo_.codec.codecRunMode == VULKAN &&
             videoSink_ != nullptr && videoSink_->UsesSurfaceDecoder();
-        // Vulkan 的 NativeImage 生产者不是 XComponent 窗口，但 Vulkan 会把确认后的
-        // NativeBuffer 元数据同步到最终窗口，因此应从该窗口读取最后送显的 Buffer。
+        // Vulkan的NativeImage生产者不是XComponent窗口，但Vulkan会把确认后的
+        // NativeBuffer元数据同步到最终窗口，因此应从该窗口读取最后送显的buffer。
         if (windowLease) {
             const bool usesDirectSurface = sampleInfo_.video.window == windowLease.GetWindow();
             const bool hdrConfirmed = usesVulkanSurface ? videoSink_->IsHdrVividConfirmed() :

@@ -33,3 +33,5 @@ let person: Person = {
   phoneNumber: '18*********',
 }
 // [End noProps_byIndex_ts]
+
+export {};

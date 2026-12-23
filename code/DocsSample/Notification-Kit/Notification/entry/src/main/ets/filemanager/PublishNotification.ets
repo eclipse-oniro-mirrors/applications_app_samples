@@ -56,7 +56,7 @@ export struct PublishNotification {
           .margin({ top: 20, bottom: 20 })
           .onClick(() => {
             // [Start pub_multi_line_req_notify]
-            let linesData: Array<string> =  ['line_01', 'line_02', 'line_03']
+            let linesData: string[] = ['line_01', 'line_02', 'line_03']
             let multiLineData: notificationManager.NotificationMultiLineContent = {
               title: 'test_multi_line_title',
               text: 'test_text',

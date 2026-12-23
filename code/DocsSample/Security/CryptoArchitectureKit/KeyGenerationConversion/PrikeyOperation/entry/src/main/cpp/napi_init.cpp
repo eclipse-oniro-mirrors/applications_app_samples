@@ -19,21 +19,21 @@
 static napi_value NAPI_Global_doTestGetPubkeyFromPrikey(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestGetPubkeyFromPrikey(), &ret);
+    napi_create_int32(env, DoTestGetPubkeyFromPrikey(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestPriKeyPkcs1Encoded(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestPriKeyPkcs1Encoded(), &ret);
+    napi_create_int32(env, DoTestPriKeyPkcs1Encoded(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestPriKeyPkcs1Decoded(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestPriKeyPkcs1Decoded(), &ret);
+    napi_create_int32(env, DoTestPriKeyPkcs1Decoded(), &ret);
     return ret;
 }
 EXTERN_C_START

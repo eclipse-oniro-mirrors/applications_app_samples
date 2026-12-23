@@ -27,6 +27,7 @@ enum PlayerState : int32_t {
     PLAYER_STATE_STOPPING,
     PLAYER_STATE_SEEKING,
     PLAYER_STATE_PAUSED = 6,
+    PLAYER_STATE_CLEANUP_PENDING,
 };
 
 class PlayerStateMachine {
@@ -41,7 +42,7 @@ public:
     bool BeginPause();
     bool BeginResume();
     bool BeginStop();
-    bool CompleteStop();
+    bool CompleteStop(bool cleanupPending = false);
 
 private:
     bool Transition(PlayerState expected, PlayerState target);

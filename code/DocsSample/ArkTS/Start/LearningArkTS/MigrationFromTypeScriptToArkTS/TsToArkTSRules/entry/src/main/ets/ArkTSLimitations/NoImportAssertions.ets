@@ -16,3 +16,5 @@
 // 编译时将检查导入T的正确性
 import { Something } from './ExportMod'
 // [End no_importAssertions]
+
+export {};

@@ -26,3 +26,5 @@ async function foo() {
 
 foo();
 // [End no_generators]
+
+export {};

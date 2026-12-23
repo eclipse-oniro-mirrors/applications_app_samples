@@ -19,3 +19,5 @@ var abc = 100;
 // 从上面引用'abc'
 let x = globalThis.abc;
 // [End no_globalThisImport_ts]
+
+export {};

@@ -17,11 +17,11 @@
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 
-function prikeyEncoding() {
+async function prikeyEncoding() {
   try {
     let rsaGenerator = cryptoFramework.createAsyKeyGenerator('RSA1024');
-    let keyPair = rsaGenerator.generateKeyPairSync();
-    let options : cryptoFramework.KeyEncodingConfig = {
+    let keyPair = await rsaGenerator.generateKeyPair();
+    let options: cryptoFramework.KeyEncodingConfig = {
         password: '123456',
         cipherName: 'AES-128-CBC'
     }
@@ -31,6 +31,9 @@ function prikeyEncoding() {
   } catch (err) {
     let e: BusinessError = err as BusinessError;
     console.error(`prikeyEncoding failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [StartExclude prikey_encoding]
+    throw new Error(`prikeyEncoding failed: errCode: ${e.code}, errMsg: ${e.message}`);
+    // [EndExclude prikey_encoding]
   }
 }
 // [End prikey_encoding]

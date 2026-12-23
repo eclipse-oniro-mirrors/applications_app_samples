@@ -28,7 +28,7 @@ let storeId: string = 'storeId';
 let context: common.UIAbilityContext | undefined = undefined;
 
 export class KvInterface {
-  public CreateKvManager: () => void = (() => {
+  public createKvManager: () => void = (() => {
     Logger.info('CreateKvManager start');
     if (typeof (kvManager) === 'undefined') {
       let ctx = AppStorage.get<common.UIAbilityContext>("abilityContext");
@@ -53,7 +53,7 @@ export class KvInterface {
     }
   });
 
-  public GetKvStore: () => void = (() => {
+  public getKvStore: () => void = (() => {
     Logger.info('GetKvStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -99,7 +99,7 @@ export class KvInterface {
     }
   });
 
-  public Put: () => void = (() => {
+  public put: () => void = (() => {
     Logger.info('Put start');
     if (kvStore === undefined) {
       Logger.info('Put: kvStore not initialized');
@@ -121,7 +121,7 @@ export class KvInterface {
     }
   });
 
-  public Get: () => void = (() => {
+  public get: () => void = (() => {
     Logger.info('Get start');
     if (kvStore === undefined) {
       Logger.info('Get: kvStore not initialized');
@@ -142,7 +142,7 @@ export class KvInterface {
     }
   });
 
-  public Delete: () => void = (() => {
+  public delete: () => void = (() => {
     Logger.info('DeleteData start');
     if (kvStore === undefined) {
       Logger.info('DeleteData: kvStore not initialized');
@@ -163,7 +163,7 @@ export class KvInterface {
     }
   });
 
-  public Backup: () => void = (() => {
+  public backup: () => void = (() => {
     Logger.info('Backup start');
     if (kvStore === undefined) {
       Logger.info('Backup: kvStore not initialized');
@@ -184,7 +184,7 @@ export class KvInterface {
     }
   });
 
-  public Restore: () => void = (() => {
+  public restore: () => void = (() => {
     Logger.info('Restore start');
     if (kvStore === undefined) {
       Logger.info('Restore: kvStore not initialized');
@@ -205,7 +205,7 @@ export class KvInterface {
     }
   });
 
-  public DeleteBackup: () => void = (() => {
+  public deleteBackup: () => void = (() => {
     Logger.info('DeleteBackup start');
     if (kvStore === undefined) {
       Logger.info('DeleteBackup: kvStore not initialized');
@@ -227,7 +227,7 @@ export class KvInterface {
     }
   });
 
-  public CloseKVStore: () => void = (() => {
+  public closeKVStore: () => void = (() => {
     Logger.info('CloseKVStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -248,7 +248,7 @@ export class KvInterface {
     }
   });
 
-  public DeleteKvStore: () => void = (() => {
+  public deleteKVStore: () => void = (() => {
     Logger.info('DeleteKvStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -269,7 +269,7 @@ export class KvInterface {
     }
   });
 
-  public On: () => void = (() => {
+  public on: () => void = (() => {
     Logger.info('On start');
     if (kvStore === undefined) {
       Logger.info('On: kvStore not initialized');
@@ -285,7 +285,7 @@ export class KvInterface {
     }
   });
 
-  public Sync: () => void = (() => {
+  public sync: () => void = (() => {
     Logger.info('Sync start');
     if (kvStore === undefined) {
       Logger.info('Sync: kvStore not initialized');

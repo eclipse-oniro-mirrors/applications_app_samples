@@ -31,3 +31,5 @@ let impersonate: PersonCtor = (n: string, a: number): Person => {
 
 const person = createPerson(impersonate, 'John', 30);
 // [End no_ctorSignaturesFuncs]
+
+export {};

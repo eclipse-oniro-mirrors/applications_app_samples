@@ -20,3 +20,5 @@ let p = new Person();
 
 let b = 'name' in p; // true
 // [End no_in_ts]
+
+export {};

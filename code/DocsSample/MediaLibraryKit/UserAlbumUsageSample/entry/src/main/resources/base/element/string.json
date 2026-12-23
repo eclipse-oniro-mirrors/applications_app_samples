@@ -21,6 +21,14 @@
       "value": "Need to write image and video data"
     },
     {
+      "name": "CreateUserAlbumAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "CreateUserAlbumAbility_label",
+      "value": "label"
+    },
+    {
       "name": "GetUserAlbumAbility_desc",
       "value": "description"
     },
@@ -58,6 +66,14 @@
     },
     {
       "name": "RemoveMediaFromUserAlbumAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "DeleteUserAlbumAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "DeleteUserAlbumAbility_label",
       "value": "label"
     }
   ]

@@ -22,7 +22,7 @@ struct MainPanel {
   @State message: string = 'MainPanel';
 
   aboutToAppear(): void {
-    let content: string | undefined = SelectionModel.getInstance().getSelectionContent();
+    const content: string | undefined = SelectionModel.getInstance().getSelectionContent();
     if (content !== undefined) {
       this.message = content;
     }
@@ -40,9 +40,10 @@ struct MainPanel {
     }
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
-        let selectionPanel: selectionManager.Panel | undefined = SelectionModel.getInstance().getSelectionPanel();
+        const selectionPanel: selectionManager.Panel | undefined = SelectionModel.getInstance().getSelectionPanel();
         if (selectionPanel !== undefined) {
-          selectionPanel.startMoving();   // 调用selectionManager提供的startMoving接口可实现划词面板随鼠标拖动
+          // 调用selectionManager提供的startMoving接口可实现划词面板随鼠标拖动
+          selectionPanel.startMoving();
         }
       }
     })

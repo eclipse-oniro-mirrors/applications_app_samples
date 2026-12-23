@@ -17,11 +17,13 @@ import { CompletedRoutableCard } from '../../common/Card';
 import resource from '../../common/Resource';
 import { Route } from '../../common/Route';
 import { LocalExtendFunctionHandle } from './ExtendFunctionHandle';
+import { LocalExtendNested } from './ExtendNested';
 import { LocalExtendParameterUsage } from './ExtendParameterUsage';
 import { LocalExtendExtendPositiveExample } from './ExtendPositiveExample';
 import { LocalExtendUIStateVariable } from './ExtendUIStateVariable';
 import { LocalExtendUsageScenario } from './ExtendUsageScenario';
 import { LocalExtendUsageScenario2 } from './ExtendUsageScenariotwo';
+import { LocalExtendVersionCondition } from './ExtendVersionCondition';
 import { LocalGlobalFunctionExtension } from './GlobalFunctionExtension';
 
 export const EXTEND: string = 'extend';
@@ -54,6 +56,14 @@ const routes: Route[] = [
   {
     name: `${EXTEND}/ExtendUsageScenariotwo`,
     title: resource.resourceToString($r('app.string.extend_usage_scenario_two')),
+  },
+  {
+    name: `${EXTEND}/ExtendVersionCondition`,
+    title: resource.resourceToString($r('app.string.extend_version_condition')),
+  },
+  {
+    name: `${EXTEND}/ExtendNested`,
+    title: resource.resourceToString($r('app.string.extend_nested')),
   }
 ];
 
@@ -75,6 +85,10 @@ export function extendDestination(name: string) {
     LocalExtendUsageScenario();
   } else if (name === `${EXTEND}/ExtendUsageScenariotwo`) {
     LocalExtendUsageScenario2();
+  } else if (name === `${EXTEND}/ExtendVersionCondition`) {
+    LocalExtendVersionCondition();
+  } else if (name === `${EXTEND}/ExtendNested`) {
+    LocalExtendNested();
   }
 }
 

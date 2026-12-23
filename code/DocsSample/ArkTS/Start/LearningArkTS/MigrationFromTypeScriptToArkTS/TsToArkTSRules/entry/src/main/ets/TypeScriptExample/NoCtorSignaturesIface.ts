@@ -21,3 +21,5 @@ function fn(i: I) {
   return new i('hello');
 }
 // [End no_ctorSignaturesIface_ts]
+
+export {};

@@ -1,32 +1,33 @@
 /*
-* Copyright (C) 2026 Huawei Device Co., Ltd.
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-* http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (C) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
+// [Start annotation_statement_example]
+import { Retention, RetentionPolicy } from '@kit.ArkTS';
+
+// [StartExclude annotation_statement_example]
+// [Start annotation_import_example]
 // Annotation.ets
 import { Anno } from './MyAnno';
+// 仅引用了Anno注解，不会导致MyAnno.ets的console.info执行
+// [End annotation_import_example]
+
 // [Start annotation_export_example_import]
-// [Start annotation_import_example]
 // Annotation.ets
 import { MyAnno2 } from './MyAnno';
 import * as ns from './MyAnno';
-// [StartExclude annotation_export_example_import]
-// 仅引用了Anno注解，不会导致MyAnno.ets的console.info执行
-class X {
-  // ...
-}
-// [End annotation_import_example]
-// [EndExclude annotation_export_example_import]
+// ...
 @MyAnno2
 @ns.ClassAuthor2
 class C {
@@ -45,11 +46,13 @@ class MyClass {
   // ...
 }
 // [End annotation_statement]
-// [Start annotation_statement_example]
+// [EndExclude annotation_statement_example]
 @interface ClassPreamble {
   authorName: string;
   revision: number = 1;
 }
+
+@Retention({policy: RetentionPolicy.SOURCE})
 @interface MyAnno {}
 // [End annotation_statement_example]
 // [Start annotation_statement_multiple]
@@ -65,7 +68,6 @@ class C1 {
   // ...
 }
 
-
 @ClassPreamble({authorName: "Bob"}) // revision的默认值为1
 class C2 {
   // ...
@@ -79,19 +81,18 @@ class C3 {
   static bar() {}
 }
 // [End annotation_usages_example]
+// [Start annotation_field_order]
 @interface ClassPreamble1 {
   authorName: string;
   revision: number = 1;
 }
-// [Start annotation_field_order]
+
 @ClassPreamble1({authorName: "John", revision: 2})
-// [StartExclude annotation_field_order]
 class C5 {}
-// [EndExclude annotation_field_order]
-// the same as:
+// 等价于：
 @ClassPreamble1({revision: 2, authorName: "John"})
-// [End annotation_field_order]
 class C6 {}
+// [End annotation_field_order]
 // [Start annotation_array]
 @interface ClassPreamble2 {
   authorName: string;

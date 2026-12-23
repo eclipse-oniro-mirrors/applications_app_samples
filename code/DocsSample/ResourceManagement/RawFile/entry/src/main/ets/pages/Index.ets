@@ -64,6 +64,9 @@ struct Index {
               testNapi.getRawFileDescriptor(this.resMgr, 'rawfile1.txt');
             this.rawfileDescriptorMsg = 'RawFileDescriptor.length = ' + rawfileDescriptor.length;
             hilog.info(DOMAIN, TAG, this.rawfileDescriptorMsg);
+            // fd 使用完毕后释放，避免资源泄漏
+            let releaseResult: boolean = testNapi.releaseRawFileDescriptor(rawfileDescriptor);
+            hilog.info(DOMAIN, TAG, 'ReleaseRawFileDescriptor result: ' + releaseResult);
           })
         Text(this.rawfileListMsg).id('get_file_list').fontSize(30);
         Text(this.retMsg).id('is_raw_dir').fontSize(30);

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// [Start CreateKvManager]
+// [Start get_context]
 import { distributedKVStore } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { distributedDeviceManager } from '@kit.DistributedServiceKit';
@@ -23,11 +25,15 @@ let kvManager: distributedKVStore.KVManager | undefined = undefined;
 let kvStore: distributedKVStore.SingleKVStore | undefined = undefined;
 let appId: string = 'com.example.kvstoresamples';
 let storeId: string = 'storeId';
+// 获取context
 const context = EntryAbility.getContext();
+// [End get_context]
 
+// [StartExclude CreateKvManager]
 export class KvInterface {
+  // [EndExclude CreateKvManager]
   // [Start kv_store1]
-  public CreateKvManager = (() => {
+  public createKvManager = (() => {
     Logger.info('CreateKvManager start');
     if (typeof (kvManager) === 'undefined') {
       const kvManagerConfig: distributedKVStore.KVManagerConfig = {
@@ -46,9 +52,10 @@ export class KvInterface {
     }
   })
   // [End kv_store1]
+  // [End CreateKvManager]
 
   // [Start kv_store3]
-  public GetKvStore = (() => {
+  public getKvStore = (() => {
     Logger.info('GetKvStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -104,7 +111,7 @@ export class KvInterface {
   // [End kv_store3]
 
   // [Start kv_store4]
-  public Put = (() => {
+  public put = (() => {
     Logger.info('Put start');
     if (kvStore === undefined) {
       Logger.info('Put: kvStore not initialized');
@@ -129,7 +136,7 @@ export class KvInterface {
   // [End kv_store4]
 
   // [Start kv_store5]
-  public Get = (() => {
+  public get = (() => {
     Logger.info('Get start');
     if (kvStore === undefined) {
       Logger.info('Get: kvStore not initialized');
@@ -152,7 +159,7 @@ export class KvInterface {
   // [End kv_store5]
 
   // [Start kv_store6]
-  public Delete = (() => {
+  public delete = (() => {
     Logger.info('DeleteData start');
     if (kvStore === undefined) {
       Logger.info('DeleteData: kvStore not initialized');
@@ -175,7 +182,7 @@ export class KvInterface {
   // [End kv_store6]
 
   // [Start kv_store7]
-  public Backup = (() => {
+  public backup = (() => {
     Logger.info('Backup start');
     if (kvStore === undefined) {
       Logger.info('Backup: kvStore not initialized');
@@ -198,7 +205,7 @@ export class KvInterface {
   // [End kv_store7]
 
   // [Start kv_store8]
-  public Restore = (() => {
+  public restore = (() => {
     Logger.info('Restore start');
     if (kvStore === undefined) {
       Logger.info('Restore: kvStore not initialized');
@@ -221,7 +228,7 @@ export class KvInterface {
   // [End kv_store8]
 
   // [Start kv_store9]
-  public DeleteBackup = (() => {
+  public deleteBackup = (() => {
     Logger.info('DeleteBackup start');
     if (kvStore === undefined) {
       Logger.info('DeleteBackup: kvStore not initialized');
@@ -245,7 +252,7 @@ export class KvInterface {
   // [End kv_store9]
 
   // [Start kv_store10]
-  public CloseKVStore = (()=>{
+  public closeKVStore = (()=>{
     Logger.info('CloseKVStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -269,7 +276,7 @@ export class KvInterface {
   // [End kv_store10]
 
   // [Start kv_store11]
-  public DeleteKvStore = (()=>{
+  public deleteKVStore = (()=>{
     Logger.info('DeleteKvStore start');
     if (kvManager === undefined) {
       Logger.info('KvManager not initialized');
@@ -293,7 +300,7 @@ export class KvInterface {
   // [End kv_store11]
 
   // [Start kv_store12]
-  public On = (() =>{
+  public on = (() =>{
     Logger.info('On start');
     if(kvStore === undefined) {
       Logger.info('On: kvStore not initialized');
@@ -311,7 +318,7 @@ export class KvInterface {
   // [End kv_store12]
 
   // [Start kv_store13]
-  public Sync = (() =>{
+  public sync = (() =>{
     Logger.info('Sync start');
     if(kvStore === undefined) {
       Logger.info('Sync: kvStore not initialized');

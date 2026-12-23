@@ -27,3 +27,5 @@ function createPerson(Ctor: PersonCtor, name: string, age: number): Person {
 
 const person = createPerson(Person, 'John', 30);
 // [End no_ctorSignaturesFuncs_ts]
+
+export {};

@@ -16,19 +16,7 @@
 
 // [Start receive_a_web_component_new_window_event_static]
 // xxx.ets
-import {
-  $rawfile,
-  Column,
-  CustomDialog,
-  CustomDialogController,
-  Entry,
-  Component,
-  Web,
-  OnWindowNewEvent
-} from '@ohos.arkui.component';
-import { State } from '@ohos.arkui.stateManagement';
-import { BusinessError } from '@ohos.base';
-import webview from '@ohos.web.webview';
+import { webview } from '@kit.ArkWeb';
 
 // 在同一界面有两个Web组件。在WebComponent新开窗口时，会跳转到NewWebViewComp
 @CustomDialog

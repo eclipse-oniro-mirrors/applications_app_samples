@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-export {}
 
 // [Start side_effect_import]
 import '../common/Config';

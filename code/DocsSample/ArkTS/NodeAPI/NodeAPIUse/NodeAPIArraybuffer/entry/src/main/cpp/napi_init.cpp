@@ -21,7 +21,7 @@
 // napi_is_arraybuffer
 static napi_value IsArrayBuffer(napi_env env, napi_callback_info info)
 {
-    // 接受一个入参
+    // 接收一个入参
     size_t argc = 1;
     napi_value args[1] = {nullptr};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -92,7 +92,7 @@ static napi_value DetachedArrayBuffer(napi_env env, napi_callback_info info)
     return arrayBuffer;
 }
 
-// napi_is_detach_arraybuffer
+// napi_is_detached_arraybuffer
 static napi_value IsDetachedArrayBuffer(napi_env env, napi_callback_info info)
 {
     // 调用napi_is_detached_arraybuffer判断给定的arraybuffer是否已被分离

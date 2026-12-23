@@ -14,10 +14,13 @@
  */
 
 import { MediaInfoRow, MediaInfoSection } from '../model/MediaInfoModel';
+import { CompressedSamplesPanel } from './CompressedSamplesPanel';
 
 @Component
 export struct MediaInfoPanel {
   @Prop sections: MediaInfoSection[] = [];
+  @Prop public sourceUri: string = '';
+  @Prop public trackCount: number = 0;
   @State expandedRawTitles: string[] = [];
 
   @Builder
@@ -67,6 +70,9 @@ export struct MediaInfoPanel {
       Column({ space: 12 }) {
         ForEach(this.sections, (section: MediaInfoSection) => this.sectionView(section),
           (section: MediaInfoSection) => section.title)
+        if (this.sourceUri.length > 0 && this.trackCount > 0) {
+          CompressedSamplesPanel({ sourceUri: this.sourceUri, trackCount: this.trackCount })
+        }
       }
       .width('100%').padding({ left: '16vp', right: '16vp', bottom: '24vp' })
     }

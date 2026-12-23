@@ -21,3 +21,5 @@ class C1 implements C {
   foo() { }
 }
 // [End impl_onlyIface_ts]
+
+export {};

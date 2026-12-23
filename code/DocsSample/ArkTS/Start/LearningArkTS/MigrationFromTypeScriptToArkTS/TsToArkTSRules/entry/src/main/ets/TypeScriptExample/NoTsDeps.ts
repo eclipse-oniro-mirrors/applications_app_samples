@@ -16,3 +16,5 @@
 // NoTsDeps.ts
 import { C } from './ExportMod'
 // [End no_tsDeps_ts]
+
+export {};

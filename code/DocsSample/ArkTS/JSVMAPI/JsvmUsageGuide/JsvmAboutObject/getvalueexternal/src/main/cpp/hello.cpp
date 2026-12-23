@@ -81,7 +81,7 @@ static JSVM_Value GetValueExternal(JSVM_Env env, JSVM_CallbackInfo info)
     } else {
         OH_LOG_INFO(LOG_APP, "JSVM GetValueExternal success");
     }
-    // 将符号位转化为int类型传出去
+    // 将外部对象包装的数据指针转换为int指针并取出数据值，转化为int类型传出去
     JSVM_Value returnValue = nullptr;
     int retData = *static_cast<int *>(dataValue);
     OH_JSVM_CreateInt32(env, retData, &returnValue);

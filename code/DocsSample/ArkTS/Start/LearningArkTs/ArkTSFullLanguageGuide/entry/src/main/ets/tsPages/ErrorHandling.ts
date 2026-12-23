@@ -12,37 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @ts-nocheck
 
 export {};
 
-// [Start ts_throw_non_error]
-// TypeScript允许抛出任意类型，ArkTS只能抛出Error
-throw 'Something went wrong';
-// [End ts_throw_non_error]
 
-// [Start ts_basic_error_types]
-// 编译期类型错误：number没有toUpperCase方法
-let num: number = 10;
-num.toUpperCase();
-
-// 编译期名称错误：变量未声明
-console.info(`${undefinedVariable}`);
-
-// 运行期范围错误：由业务校验主动抛出
-function readAt(values: number[], index: number): number {
-  if (index < 0 || index >= values.length) {
-    throw new RangeError('数组索引超出范围');
-  }
-  return values[index] ?? 0;
-}
-
-let readAtValues: number[] = [1, 2, 3];
-try {
-  readAt(readAtValues, 3);
-} catch (error) {
-  console.error(`读取失败: ${(error as Error).message}`);
-}
-// [End ts_basic_error_types]
 
 // [Start ts_nested_try_catch]
 function nestedErrorHandling(): void {
@@ -55,10 +29,10 @@ function nestedErrorHandling(): void {
     } catch (innerError) {
       console.info(`内层 catch: ${(innerError as Error).message}`);
       // 决定是否向上层抛出错误
-      throw innerError; // 将错误传递到外层
+      throw innerError as Error; // 将错误传递到外层
     }
 
-    console.info(`外层 try 继续`);
+    console.info(`外层 try 继续`); // 不会执行：内层catch重新抛出错误后，控制流直接进入外层catch
   } catch (outerError) {
     console.info(`外层 catch: ${(outerError as Error).message}`);
   }
@@ -66,10 +40,10 @@ function nestedErrorHandling(): void {
 
 nestedErrorHandling();
 // 输出:
-// 外层try
-// 内层try
-// 内层catch: 内层错误
-// 外层try继续
+// 外层 try
+// 内层 try
+// 内层 catch: 内层错误
+// 外层 catch: 内层错误
 // [End ts_nested_try_catch]
 
 // [Start ts_throw_best_practices]

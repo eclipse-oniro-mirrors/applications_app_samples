@@ -15,3 +15,5 @@
 // [Start no_require]
 import * as m from './ExportMod'
 // [End no_require]
+
+export {};

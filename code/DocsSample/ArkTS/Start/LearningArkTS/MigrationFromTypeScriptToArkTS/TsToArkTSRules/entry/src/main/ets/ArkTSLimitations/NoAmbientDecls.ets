@@ -16,3 +16,5 @@
 // 从原始模块中导入需要的内容
 import { normalize } from './ExportMod'
 // [End no_ambientDecls]
+
+export {};

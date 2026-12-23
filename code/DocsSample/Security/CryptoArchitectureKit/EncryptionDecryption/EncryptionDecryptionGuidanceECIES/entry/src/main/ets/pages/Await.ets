@@ -81,6 +81,10 @@ namespace ECIES {
     let cipher: cryptoFramework.Cipher = cryptoFramework.createCipher('AES128|GCM');
     await cipher.init(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, gcmParams);
     let plainText: cryptoFramework.DataBlob = await cipher.update(cipherText);
+    let decryptData: cryptoFramework.DataBlob = await cipher.doFinal(null);
+    if (decryptData === null) {
+      console.info('AES-GCM decrypt result: success, decryptData is null.');
+    }
     return plainText;
   }
 }

@@ -23,6 +23,7 @@ import monitorTest from './Monitor.test';
 import paramTest from './Param.test';
 import persistenceV2Test from './PersistenceV2.test';
 import provideConsumeTest from './ProvideConsume.test';
+import recoverableStorageTest from './RecoverableStorage.test';
 import stateTest from './State.test';
 import syncStateManagerTest from './SyncStateManager.test';
 
@@ -36,6 +37,7 @@ export default function testsuite() {
   migrationTest();
   persistenceV2Test();
   provideConsumeTest();
+  recoverableStorageTest();
   stateTest();
   paramTest();
   InternalTest();

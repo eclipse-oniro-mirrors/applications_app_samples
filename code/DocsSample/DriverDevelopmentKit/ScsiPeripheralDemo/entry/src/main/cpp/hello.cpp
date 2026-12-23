@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,6 +16,8 @@
 #include "napi/native_api.h"
 #include "hilog/log.h"
 #include "scsi_peripheral/scsi_peripheral_api.h"
+#include <usb/usb_ddk_api.h>
+#include <usb/usb_ddk_types.h>
 #include <chrono>
 #include <js_native_api.h>
 #include <js_native_api_types.h>
@@ -30,7 +32,6 @@ using namespace std;
 
 #define LOG_TAG "testTag [NATIVE]"
 
-uint64_t g_devHandle = 0;
 ScsiPeripheral_Device *g_scsiPeripheralDevice = nullptr;
 ScsiPeripheral_DeviceMemMap *g_scsiDeviceMemMap = nullptr;
 constexpr size_t DEVICE_MEM_MAP_SIZE = 10 * 1024;
@@ -103,11 +104,6 @@ static napi_value ScsiInit(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    uint32_t devicedId = 0;
-    napi_get_value_uint32(env, argv, &devicedId);
-    uint32_t busNum = ((devicedId & 0xFFFF0000) >> RIGHT_OFFSET);
-    uint32_t deviceNum = devicedId & 0xFFFF;
-    g_devHandle = (static_cast<uint64_t>(busNum) << LEFT_OFFSET) | deviceNum;
     // [Start driver_scsi_step1]
     // 初始化SCSI Peripheral DDK
     int32_t ret = OH_ScsiPeripheral_Init();
@@ -116,15 +112,44 @@ static napi_value ScsiInit(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "OH_ScsiPeripheral_Init failed, ret = %{public}d\n", ret);
         return nullptr;
     }
+
+    uint32_t extDeviceId = 0;
+    napi_get_value_uint32(env, argv, &extDeviceId);
+    // [Start driver_scsi_step2_1]
+    // JS层传下来的是扩展外设框架的32位deviceId（busNum << 16 | devAddr）
+    // 需拆解后重新组合成USB DDK所需的64位deviceId（busNum << 32 | devAddr）
+    uint32_t busNum = ((extDeviceId & 0xFFFF0000) >> RIGHT_OFFSET);
+    uint32_t devAddr = extDeviceId & 0xFFFF;
+    uint64_t ddkDeviceId = (static_cast<uint64_t>(busNum) << LEFT_OFFSET) | devAddr;
+    // [End driver_scsi_step2_1]
+
+    // [Start driver_scsi_step2_2]
+    // 初始化USB DDK，获取配置描述符中的bInterfaceNumber
+    ret = OH_Usb_Init();
+    if (ret != USB_DDK_SUCCESS) {
+        OH_LOG_ERROR(LOG_APP, "OH_Usb_Init failed: %{public}d", ret);
+        OH_ScsiPeripheral_Release();
+        return nullptr;
+    }
+    struct UsbDdkConfigDescriptor *config = nullptr;
+    ret = OH_Usb_GetConfigDescriptor(ddkDeviceId, 1, &config);
+    if (ret != USB_DDK_SUCCESS) {
+        OH_LOG_ERROR(LOG_APP, "OH_Usb_GetConfigDescriptor failed, ret: %{public}d", ret);
+        OH_Usb_Release();
+        OH_ScsiPeripheral_Release();
+        return nullptr;
+    }
+    uint8_t interfaceIndex = config->interface[0].altsetting[0].interfaceDescriptor.bInterfaceNumber;
+    OH_Usb_FreeConfigDescriptor(config);
+    // [End driver_scsi_step2_2]
     
     int i = 0;
-    uint8_t interfaceIndex = 0;
     while (i < MAX_SCSI_COUNT) {
         i++;
         sleep(1);
-        // [Start driver_scsi_step2]
-        ret = OH_ScsiPeripheral_Open(g_devHandle, interfaceIndex, &g_scsiPeripheralDevice);
-        // [End driver_scsi_step2]
+        // [Start driver_scsi_step2_3]
+        ret = OH_ScsiPeripheral_Open(ddkDeviceId, interfaceIndex, &g_scsiPeripheralDevice);
+        // [End driver_scsi_step2_3]
         if (ret == SCSIPERIPHERAL_DDK_SUCCESS) {
             break;
         }
@@ -135,6 +160,8 @@ static napi_value ScsiInit(napi_env env, napi_callback_info info)
         }
     }
     if (i >= MAX_SCSI_COUNT) {
+        OH_Usb_Release();
+        OH_ScsiPeripheral_Release();
         return nullptr;
     }
 
@@ -144,6 +171,9 @@ static napi_value ScsiInit(napi_env env, napi_callback_info info)
         // [End driver_scsi_step3]
         if (ret != SCSIPERIPHERAL_DDK_SUCCESS || g_scsiDeviceMemMap == nullptr) {
             OH_LOG_ERROR(LOG_APP, "OH_ScsiPeripheral_CreateDeviceMemMap failed, ret = %{public}d\n", ret);
+            OH_ScsiPeripheral_Close(&g_scsiPeripheralDevice);
+            OH_Usb_Release();
+            OH_ScsiPeripheral_Release();
             return nullptr;
         }
     }
@@ -972,6 +1002,7 @@ static napi_value ReleaseResource(napi_env env, napi_callback_info info)
             break;
         }
     } while (false);
+    OH_Usb_Release();
     return nullptr;
 }
 

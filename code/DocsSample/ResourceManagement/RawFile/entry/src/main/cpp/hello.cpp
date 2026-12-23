@@ -15,6 +15,7 @@
 
 // [Start includes]
 #include "hello.h"
+#include <cstdint>
 #include "rawfile/raw_file_manager.h"
 #include "rawfile/raw_file.h"
 #include "rawfile/raw_dir.h"
@@ -138,7 +139,7 @@ napi_value GetRawFileContent(napi_env env, napi_callback_info info)
 // [Start example_get_rawfile_descriptor]
 // 示例三：获取rawfile文件描述符 GetRawFileDescriptor
 // 定义一个函数，将RawFileDescriptor转为js对象
-napi_value createJsFileDescriptor(napi_env env, RawFileDescriptor& descriptor)
+napi_value CreateJsFileDescriptor(napi_env env, RawFileDescriptor& descriptor)
 {
     // 创建js对象
     napi_value result;
@@ -204,11 +205,63 @@ napi_value GetRawFileDescriptor(napi_env env, napi_callback_info info)
     // 获取rawfile的描述符RawFileDescriptor {fd, offset, length}
     RawFileDescriptor descriptor;
     OH_ResourceManager_GetRawFileDescriptorData(rawFile, &descriptor);
+    // 转为js对象，descriptor 返回给 JS 侧使用，返回前不能释放 descriptor，否则 fd 可能失效。
+    napi_value result = CreateJsFileDescriptor(env, descriptor);
     // 关闭打开的指针对象
     OH_ResourceManager_CloseRawFile(rawFile);
     OH_ResourceManager_ReleaseNativeResourceManager(mNativeResMgr);
-    // 转为js对象
-    return createJsFileDescriptor(env, descriptor);
+    return result;
+}
+
+// 释放 RawFileDescriptor，调用后其中的 fd 不可继续使用
+napi_value ReleaseRawFileDescriptor(napi_env env, napi_callback_info info)
+{
+    OH_LOG_Print(LOG_APP, LOG_INFO, GLOBAL_RESMGR, TAG, "ReleaseRawFileDescriptor Begin");
+    napi_value result = nullptr;
+    napi_get_boolean(env, false, &result);
+    size_t argc = 1;
+    napi_value argv[1] = { nullptr };
+    napi_status status = napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (status != napi_ok || argc < 1) {
+        return result;
+    }
+
+    RawFileDescriptor descriptor = {};
+    napi_value value = nullptr;
+    status = napi_get_named_property(env, argv[0], "fd", &value);
+    if (status != napi_ok) {
+        return result;
+    }
+    status = napi_get_value_int32(env, value, &descriptor.fd);
+    if (status != napi_ok) {
+        return result;
+    }
+
+    status = napi_get_named_property(env, argv[0], "offset", &value);
+    if (status != napi_ok) {
+        return result;
+    }
+    int64_t offset = 0;
+    status = napi_get_value_int64(env, value, &offset);
+    if (status != napi_ok) {
+        return result;
+    }
+    descriptor.start = static_cast<long>(offset);
+
+    status = napi_get_named_property(env, argv[0], "length", &value);
+    if (status != napi_ok) {
+        return result;
+    }
+    int64_t length = 0;
+    status = napi_get_value_int64(env, value, &length);
+    if (status != napi_ok) {
+        return result;
+    }
+    descriptor.length = static_cast<long>(length);
+
+    bool succeed = OH_ResourceManager_ReleaseRawFileDescriptorData(&descriptor);
+    napi_get_boolean(env, succeed, &result);
+    return result;
 }
 // [End example_get_rawfile_descriptor]
 
@@ -260,6 +313,8 @@ static napi_value Init(napi_env env, napi_value exports)
         { "getFileList", nullptr, GetFileList, nullptr, nullptr, nullptr, napi_default, nullptr },
         { "getRawFileContent", nullptr, GetRawFileContent, nullptr, nullptr, nullptr, napi_default, nullptr },
         { "getRawFileDescriptor", nullptr, GetRawFileDescriptor, nullptr, nullptr, nullptr, napi_default, nullptr },
+        { "releaseRawFileDescriptor", nullptr, ReleaseRawFileDescriptor, nullptr, nullptr, nullptr, napi_default,
+            nullptr },
         { "isRawDir", nullptr, IsRawDir, nullptr, nullptr, nullptr, napi_default, nullptr }
     };
 

@@ -48,3 +48,5 @@ function foo(x: X) {
 foo(new X());
 foo(new Y());
 // [End no_structuralTyping_ts]
+
+export {};

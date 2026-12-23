@@ -19,14 +19,14 @@
 static napi_value NAPI_Global_doTestChaCha20(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestChaCha20(), &ret);
+    napi_create_int32(env, DoTestChaCha20(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestChaCha20Poly1305(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestChaCha20Poly1305(), &ret);
+    napi_create_int32(env, DoTestChaCha20Poly1305(), &ret);
     return ret;
 }
 

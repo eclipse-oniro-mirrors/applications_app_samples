@@ -146,6 +146,9 @@ async function createX509Cert(certData: string): Promise<cert.X509Cert> {
   } catch (error) {
     let e: BusinessError = error as BusinessError;
     console.error(`createX509Cert failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude certificate_chain_validation_with_crl]
+    throw new Error(`createX509Cert failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude certificate_chain_validation_with_crl]
   }
   return x509Cert;
 }
@@ -162,6 +165,9 @@ async function createX509CRL(crlDataStr: string): Promise<cert.X509CRL> {
   } catch (error) {
     let e: BusinessError = error as BusinessError;
     console.error(`createX509CRL failed: errCode: ${e.code}, message: ${e.message}`);
+    // [StartExclude certificate_chain_validation_with_crl]
+    throw new Error(`createX509CRL failed: errCode: ${e.code}, message: ${e.message}`);
+    // [EndExclude certificate_chain_validation_with_crl]
   }
   return x509CRL;
 }
@@ -211,7 +217,7 @@ async function validateCertChainWithCrl(): Promise<void> {
       console.error('certificate has been revoked');
     } else {
       console.error('validate failed, errCode: ' + error.code + ', errMsg: ' + error.message);
-      throw new Error(error.message)
+      throw new Error(error.message);
     }
   }
 }

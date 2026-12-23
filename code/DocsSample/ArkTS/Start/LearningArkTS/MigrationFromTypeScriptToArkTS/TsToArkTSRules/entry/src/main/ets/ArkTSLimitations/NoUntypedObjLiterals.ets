@@ -82,3 +82,5 @@ getPoint(p);
 // getPoint接受Point类型，字面量初始化生成一个Point的新实例
 getPoint({x: 5, y: 10});
 // [End no_untypedCaseSix]
+
+export {};

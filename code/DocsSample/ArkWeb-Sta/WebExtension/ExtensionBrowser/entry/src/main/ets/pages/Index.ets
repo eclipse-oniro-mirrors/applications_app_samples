@@ -90,7 +90,7 @@ import webNativeMessagingExtensionManager from '@ohos.web.webNativeMessagingExte
 class ConnectionCallback implements webNativeMessagingExtensionManager.WebExtensionConnectionCallback {
 onConnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
   // connected
-  console.error(`onConnect id ${connection.connectionId} is connected`);
+  console.info(`onConnect id ${connection.connectionId} is connected`);
 }
 onDisconnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
   // disconnect
@@ -119,16 +119,20 @@ try {
   let connectId = webNativeMessagingExtensionManager.connectNative(abilityContext, wantInfo, options);
   console.info(`innerWebNativeMessageManager  connectionId : ${connectId}` );
 } catch (error) {
-  console.info(`inner callback error Message: ${JSON.stringify(error)}`);
+  console.error(`inner callback error Message: ${JSON.stringify(error)}`);
 }
 }
+
 // [End web_native_messaging_connect_native_sta]
 
 // [Start web_native_messaging_disconnect_native_sta]
+import webNativeMessagingExtensionManager from '@ohos.web.webNativeMessagingExtensionManager';
+
 function disconnencNative(connectId: int) : void {
   console.info(`NativeMessageDisconnect start connectionId is ${connectId}`);
   webNativeMessagingExtensionManager.disconnectNative(connectId);
 }
+
 // [End web_native_messaging_disconnect_native_sta]
 
 @Entry

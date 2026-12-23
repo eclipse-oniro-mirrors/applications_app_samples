@@ -17,7 +17,7 @@
 
 #include "CryptoArchitectureKit/crypto_common.h"
 
-OH_Crypto_ErrCode doTestChaCha20();
-OH_Crypto_ErrCode doTestChaCha20Poly1305();
+OH_Crypto_ErrCode DoTestChaCha20();
+OH_Crypto_ErrCode DoTestChaCha20Poly1305();
 
 #endif //ENCRYPTIONDECRYPTIONGUIDANCEAES_FILE_H

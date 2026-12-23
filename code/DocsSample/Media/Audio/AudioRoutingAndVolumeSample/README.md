@@ -124,6 +124,7 @@
   - 点击'设置应用的音量'按钮，调用`audioVolumeManager.setAppVolumePercentage`设置应用的音量。
   - 点击'查询音频流音量'按钮，调用`audioRenderer.getVolume`查询音频流音量。
   - 点击'设置音频流音量'按钮，调用`audioRenderer.setVolume`监听输出设备变化。
+  - 点击'获取系统为当前应用设置的音量'按钮，调用`audioVolumeManager.getAppVolumePercentageSetByUser`获取系统为当前应用设置的音量。
   - 点击'停止播放'按钮，调用`audioRenderer.stop`停止播放。
 
 ## 相关权限

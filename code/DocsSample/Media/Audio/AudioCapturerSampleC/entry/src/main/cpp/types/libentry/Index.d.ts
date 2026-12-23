@@ -15,10 +15,18 @@
 import { audio } from '@kit.AudioKit';
 
 export const CreateAudioCapturer: () => string;
+export const CreateAiConversationCapturer: () => string;
 export const CreateAudioCapturerLegacy1: () => string;
 export const CreateAudioCapturerLegacy2: () => string;
 export const CreateAudioCapturerLoopback: () => string;
 export const CreateAudioCapturerLoopbackEffect: () => string;
 export const CreateLowLatencyModeCapturer: () => string;
+export const QueryUltraFastSupport: () => string;
+export const CreateUltraFastCapturer: () => string;
+export const GetUltraFastStatus: () => string;
+export const StopUltraFastCapturer: () => string;
 export const CreateAudioRendererLoopback: () => string;
 export const SetAudioCapturerMuteHint: () => string;
+export const StartPlaybackCapture: () => string;
+export const GetPlaybackCaptureStatus: () => string;
+export const StopPlaybackCapture: () => string;

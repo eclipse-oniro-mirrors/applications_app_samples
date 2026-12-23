@@ -13,17 +13,9 @@
  * limitations under the License.
  */
 
-export {}
-
 // [Start default_import]
 import Logger from '../common/Logger';
 
 let logger: Logger = new Logger();
 logger.info('module loaded');
 // [End default_import]
-
-// [Start default_import_usage]
-import Logger from '../common/Logger';
-
-let logger: Logger = new Logger();
-// [End default_import_usage]

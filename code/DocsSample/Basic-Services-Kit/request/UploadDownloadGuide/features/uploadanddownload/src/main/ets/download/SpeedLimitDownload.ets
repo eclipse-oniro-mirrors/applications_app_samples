@@ -26,7 +26,7 @@ class SpeedLimitDownload {
     context: common.UIAbilityContext) {
     // 获取应用文件路径
     // 请在组件内获取context，确保this.getUIContext().getHostContext()返回结果为UIAbilityContext
-    let filesDir = context.cacheDir;
+    let cacheDir = context.cacheDir;
 
     let config: request.agent.Config = {
       action: request.agent.Action.DOWNLOAD,
@@ -76,8 +76,7 @@ class SpeedLimitDownload {
       })
       task.on('completed', async () => {
         logger.info(TAG, `Request download completed`);
-        // 获取文件状态信息，其中包含大小
-        let filePath = filesDir + '/' + fileName;
+        let filePath = cacheDir + '/' + fileName;
         // 获取文件状态信息，其中包含大小
         let fileStat = fileIo.statSync(filePath);
         let fileSize = fileStat.size;

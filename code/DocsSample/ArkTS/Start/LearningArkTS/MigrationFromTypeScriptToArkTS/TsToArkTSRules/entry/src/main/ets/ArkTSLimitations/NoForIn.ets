@@ -18,3 +18,5 @@ for (let i = 0; i < a.length; ++i) {
   console.info(a[i]);
 }
 // [End no_forIn]
+
+export {};

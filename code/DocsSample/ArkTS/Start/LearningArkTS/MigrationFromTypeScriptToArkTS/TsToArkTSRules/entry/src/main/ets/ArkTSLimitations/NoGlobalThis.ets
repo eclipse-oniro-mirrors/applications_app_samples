@@ -18,3 +18,5 @@ import * as M from './ExportMod'
 
 let x = M.abc;
 // [End no_globalThisImport]
+
+export {};

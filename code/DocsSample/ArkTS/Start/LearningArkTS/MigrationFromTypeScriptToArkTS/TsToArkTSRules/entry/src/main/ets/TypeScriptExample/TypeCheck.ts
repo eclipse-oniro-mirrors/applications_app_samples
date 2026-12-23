@@ -25,3 +25,5 @@ function foo(s: string): string {
 
 let n: number = null; // 只有在开启strictNullChecks选项时会产生编译时错误
 // [End type_check_ts]
+
+export {};

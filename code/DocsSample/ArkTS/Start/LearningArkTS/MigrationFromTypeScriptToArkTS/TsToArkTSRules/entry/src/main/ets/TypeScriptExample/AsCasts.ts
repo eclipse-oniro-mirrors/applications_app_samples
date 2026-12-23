@@ -35,3 +35,5 @@ let e1 = (5.0 as Number) instanceof Number; // false
 // 创建Number对象，获得预期结果：
 let e2 = (new Number(5.0)) instanceof Number; // true
 // [End as_casts_ts]
+
+export {};

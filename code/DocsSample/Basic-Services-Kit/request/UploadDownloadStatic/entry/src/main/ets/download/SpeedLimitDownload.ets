@@ -28,7 +28,7 @@ export class SpeedLimitDownload {
     context: common.UIAbilityContext): Promise<void> {
     // 获取应用文件路径
     // 请在组件内获取context，确保this.getUIContext().getHostContext()返回结果为UIAbilityContext
-    let filesDir: string = context.cacheDir;
+    let cacheDir: string = context.cacheDir;
 
     let config: request.agent.Config = {
       action: request.agent.Action.DOWNLOAD,
@@ -68,14 +68,14 @@ export class SpeedLimitDownload {
       }).catch((err: Error) => {
         logger.error(TAG, `Failed to set the max speed of the task, message=${err.message}`);
       });
-      
+
       // 注册回调
       task.onProgress((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download status ${progress.state}, downloaded ${progress.processed}`);
       });
       task.onCompleted((progress: request.agent.Progress): void => {
         logger.info(TAG, `Request download completed`);
-        let filePath: string = filesDir + '/' + fileName;
+        let filePath: string = cacheDir + '/' + fileName;
         let fileStat = fileIo.statSync(filePath);
         let fileSize: Long = fileStat.size;
         logger.info(TAG, `download complete, file= ${url}, size=${fileSize}, progress = 100%`);
@@ -87,7 +87,7 @@ export class SpeedLimitDownload {
         callback(100, false);
         request.agent.remove(task.tid);
       });
-      
+
       // 启动任务
       await task.start();
     } catch (err) {

@@ -22,6 +22,10 @@ export class CameraDataModel {
   public primaryDumpPath: string = '';
   public secondaryDumpPath: string = '';
   public stopOnLowSpace: boolean = false;
+  public segmentSeconds: number = 0;
+  public segmentMiB: number = 0;
+  public recordingGroupId: string = '';
+  public segmentIndex: number = 1;
   public videoCodecName: string = '';
   public outputUri: string = '';
   public outputTitle: string = '';
@@ -43,6 +47,10 @@ export class CameraDataModel {
   public videoStabilizationMode: number = Const.VIDEO_STABILIZATION_AUTO;
   public format: camera.CameraFormat = camera.CameraFormat.CAMERA_FORMAT_YUV_420_SP;
   public isSync: number = 0;
+  public bufferInput: boolean = false;
+  public recordAudio: boolean = true;
+  public bufferGrayscale: boolean = false;
+  public bufferWatermark: boolean = false;
   public outputFormat: number = Const.FORMAT_MP4;
   public enableDualOutput: boolean = false;
   public enableVideoDump: boolean = false;

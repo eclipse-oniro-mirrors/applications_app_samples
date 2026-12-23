@@ -18,6 +18,7 @@ import { connection } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 // [End Get_Ip_Address_Import]
 import { ComponentId } from '../common/CommonConstant';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Entry
 @Component
@@ -28,13 +29,22 @@ struct DNS {
 
   build() {
     Column({ space: 20 }) {
+      // 标题区域
+      Text('DNS接口支持配置查询类型')
+        .fontSize(28)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#1890FF')
+        .margin({ top: 40, bottom: 30 })
+
       Button($r('app.string.getAddressesByName'))
         .id(ComponentId.GET_ADDRESS_BY_NAME)
         .onClick(() => {
           // [Start Get_All_Ip_Address]
           connection.getAddressesByName(this.hostName).then((data: connection.NetAddress[]) => {
             hilog.info(0x0000, 'testTag', `Succeeded to get data: ${JSON.stringify(data)}`);
-          })
+          }).catch((error: BusinessError) => {
+            hilog.error(0x0000, 'testTag', `getAddressesByName error: ${JSON.stringify(error)}`);
+          });
           // [End Get_All_Ip_Address]
         })
 
@@ -47,6 +57,8 @@ struct DNS {
           };
           connection.getAddressesByNameWithOptions(this.hostName, options).then((data: connection.NetAddress[]) => {
             hilog.info(0x0000, 'testTag', `Succeeded to get data: ${JSON.stringify(data)}`);
+          }).catch((error: BusinessError) => {
+            hilog.error(0x0000, 'testTag', `getAddressesByNameWithOptions error: ${JSON.stringify(error)}`);
           });
           // [End Get_Ip_Address_With_Options]
         })
@@ -77,7 +89,9 @@ struct DNS {
             // 当指定网络可用时，使用该网络连接解析主机名，并仅获取IPv4类型的地址
             handle.getAddressesByNameWithOptions(this.hostName, options).then((data: connection.NetAddress[]) => {
               hilog.info(0x0000, 'testTag', `Succeeded to get data: ${JSON.stringify(data)}`);
-            })
+            }).catch((error: BusinessError) => {
+              hilog.error(0x0000, 'testTag', `getAddressesByNameWithOptions error: ${JSON.stringify(error)}`);
+            });
           }));
           // 订阅事件，如果当前指定网络不可用，通过on_netUnavailable通知用户。
           conn.on('netUnavailable', ((data: void) => {

@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// [Start recoverable_storage_module_config]
 {
   "module": {
+    // [StartExclude recoverable_storage_module_config]
     "name": "entry",
     "type": "entry",
     "srcEntry": "./ets/myabilitystage/MyAbilityStage.ets",
-    "routerMap": "$profile:route_map",
+    "routerMap": "$profile:router_map",
     "description": "$string:module_desc",
     "mainElement": "EntryAbility",
     "deviceTypes": [
@@ -26,9 +28,11 @@
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",
+    // [EndExclude recoverable_storage_module_config]
     "abilities": [
       {
         "name": "EntryAbility",
+        // [StartExclude recoverable_storage_module_config]
         "srcEntry": "./ets/entryability/EntryAbility.ets",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
@@ -36,6 +40,9 @@
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        // [EndExclude recoverable_storage_module_config]
+        "recoverable": true,
+        // [StartExclude recoverable_storage_module_config]
         "skills": [
           {
             "entities": [
@@ -46,7 +53,9 @@
             ]
           }
         ]
+        // [EndExclude recoverable_storage_module_config]
       },
+      // [StartExclude recoverable_storage_module_config]
       {
         "name": "PdfEntryAbility",
         "srcEntry": "./ets/pages/internalmigrate/LocalStorageMultiInstance/PdfEntryAbility.ets",
@@ -57,7 +66,9 @@
         "startWindowBackground": "$color:start_window_background",
         "launchType": "specified"
       }
+      // [EndExclude recoverable_storage_module_config]
     ],
+    // [StartExclude recoverable_storage_module_config]
     "extensionAbilities": [
       {
         "name": "EntryBackupAbility",
@@ -77,5 +88,7 @@
         "moduleName": "demo"
       }
     ]
+    // [EndExclude recoverable_storage_module_config]
   }
 }
+// [End recoverable_storage_module_config]

@@ -113,7 +113,7 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
   // [End packOpts_isHdr]
   try{
     let data = await imagePackerApi.packToData(pixelMap, packOpts);
-    // data 为编码获取到的文件流，写入文件保存即可得到一张图片。
+    // data为编码获取到的文件流，写入文件保存即可得到一张图片。
     // [StartExclude copyData_toShow]
     copyData = new ArrayBuffer(0);
     copyData = data;
@@ -291,7 +291,7 @@ export class ImageInterfaceCalled {
     };
 
     try {
-      // 生成 pixelMap 并返回。
+      // 生成pixelMap并返回。
       const pixelMap = await imageSource.createPixelMap(decodingOptions);
       if (pixelMap) {
         console.info('Create PixelMap successfully.');
@@ -373,7 +373,7 @@ export class ImageInterfaceCalled {
       let pixelmap = await imageSource.createPixelMapUsingAllocator(options, type);
       if (pixelmap != undefined) {
         let info = await pixelmap.getImageInfo();
-        // 用DMA_ALLOC内存申请出的pixelmap的stride与SHARE_MEMORY内存申请出的pixelmap的stride不同。
+        // 用DMA内存申请出的pixelmap的stride与SHARE_MEMORY内存申请出的pixelmap的stride不同。
         console.info('stride = ' + info.stride);
       }
       return pixelmap;

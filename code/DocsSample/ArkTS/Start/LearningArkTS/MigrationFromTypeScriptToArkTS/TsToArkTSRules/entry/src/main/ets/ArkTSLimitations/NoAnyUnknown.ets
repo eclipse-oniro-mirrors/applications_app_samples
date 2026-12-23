@@ -18,3 +18,5 @@ let valueN: number = 42; // 或者 let valueN = 42
 let valueO1: Object = true;
 let valueO2: Object = 42;
 // [End no_any_unknown]
+
+export {};

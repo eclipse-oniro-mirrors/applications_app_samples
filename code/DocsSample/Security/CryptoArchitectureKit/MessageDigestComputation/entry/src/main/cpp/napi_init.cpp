@@ -19,39 +19,39 @@
 static napi_value NAPI_Global_doTestSha256Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestSha256Md(), &ret);
+    napi_create_int32(env, DoTestSha256Md(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_doLoopSha256Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doLoopSha256Md(), &ret);
+    napi_create_int32(env, DoLoopSha256Md(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestSha3Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestSha3Md(), &ret);
+    napi_create_int32(env, DoTestSha3Md(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_doLoopSha3Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doLoopSha3Md(), &ret);
+    napi_create_int32(env, DoLoopSha3Md(), &ret);
     return ret;
 }
 
 static napi_value NAPI_Global_doTestMd5Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestMd5Md(), &ret);
+    napi_create_int32(env, DoTestMd5Md(), &ret);
     return ret;
 }
 static napi_value NAPI_Global_doLoopMd5Md(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doLoopMd5Md(), &ret);
+    napi_create_int32(env, DoLoopMd5Md(), &ret);
     return ret;
 }
 EXTERN_C_START

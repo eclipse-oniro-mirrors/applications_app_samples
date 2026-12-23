@@ -19,7 +19,7 @@
 #include "CryptoArchitectureKit/crypto_digest.h"
 #include <cstring>
 
-OH_Crypto_ErrCode doTestSha256Md()
+OH_Crypto_ErrCode DoTestSha256Md()
 {
     OH_Crypto_ErrCode ret;
     OH_CryptoDigest *ctx = nullptr;

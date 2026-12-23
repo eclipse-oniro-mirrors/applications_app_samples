@@ -20,7 +20,7 @@
 static napi_value NAPI_Global_doTestPBKDF2(napi_env env, napi_callback_info info)
 {
     napi_value ret;
-    napi_create_int32(env, doTestPbkdf2(), &ret);
+    napi_create_int32(env, DoTestPbkdf2(), &ret);
     return ret;
 }
 

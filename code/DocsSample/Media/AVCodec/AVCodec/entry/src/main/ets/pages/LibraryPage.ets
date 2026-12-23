@@ -21,6 +21,7 @@ export struct LibraryPage {
   @Prop recentEntries: PlaybackHistoryEntry[] = [];
   @Prop queueEntries: string[] = [];
   @Prop queueIndex: number = -1;
+  @Prop public queuePlaying: boolean = false;
   @Prop buttonEnabled: boolean = true;
   @Prop recentPositionPrefix: string = '';
   @Prop recentCompletedText: string = '';
@@ -35,6 +36,7 @@ export struct LibraryPage {
       recentEntries: this.recentEntries,
       queueEntries: this.queueEntries,
       queueIndex: this.queueIndex,
+      queuePlaying: this.queuePlaying,
       buttonEnabled: this.buttonEnabled,
       recentPositionPrefix: this.recentPositionPrefix,
       recentCompletedText: this.recentCompletedText,

@@ -59,6 +59,10 @@
     {
       "name": "page_desktop_lyric",
       "value": "开启桌面歌词"
+    },
+    {
+      "name": "page_occupy",
+      "value": "会话抢占"
     }
   ]
 }

@@ -16,3 +16,5 @@
 // lib2.ets
 import { C } from './ExportMod'
 // [End no_tsDeps]
+
+export {};

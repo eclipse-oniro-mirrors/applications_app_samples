@@ -27,3 +27,5 @@ let zp = returnZeroPoint();
 let x = zp.x;
 let y = zp.y;
 // [End no_destructDecls]
+
+export {};

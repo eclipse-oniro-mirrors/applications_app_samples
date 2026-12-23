@@ -18,6 +18,7 @@
   ],
   "ignore": [
     "**/src/ohosTest/**/*",
+    "**/TypeScriptExample/**/*",
     "**/src/test/**/*",
     "**/src/mock/**/*",
     "**/node_modules/**/*",
