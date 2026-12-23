@@ -2590,12 +2590,17 @@ Note:If the text contains special characters, please escape them according to th
 				<filteritem type="filepath" name="code/BasicFeature/Telephony/VCard/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/BasicFeature/Telephony/VCard"/>
 				<filteritem type="filepath" name="code/BasicFeature/Telephony/VCard/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/BasicFeature/Telephony/VCard"/>
 				<filteritem type="filepath" name="code/BasicFeature/Telephony/VCard/screenshots/main_page.png" desc="Provided by code/BasicFeature/Telephony/VCard"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/AppScope/resources/base/media/background.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/AppScope/resources/base/media/foreground.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
-				<filteritem type="filepath" name="code/DocsSample/print/AddPrinterInApp/screenshots/index.png" desc="Provided by code/DocsSample/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/NativePrintFile/entry/src/main/resources/rawfile/printSample.jpg" desc="Generated for code/DocsSample/Basic-Services-Kit/print/NativePrintFile using OpenAI image generation"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/NativePrintFile/entry/src/main/resources/rawfile/printDemo.pdf" desc="Generated from printSample.jpg for code/DocsSample/Basic-Services-Kit/print/NativePrintFile"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/NativePrintFile/screenshots/print-settings.png" desc="Device screenshot of NativePrintFile source running in the signed debug project"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/NativePrintFile/screenshots/printer-dialog.png" desc="Device screenshot of NativePrintFile source running in the signed debug project"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/NativePrintFile/screenshots/system-preview.png" desc="Device screenshot of the system PDF preview opened by NativePrintFile"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/AppScope/resources/base/media/background.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/AppScope/resources/base/media/foreground.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
+				<filteritem type="filepath" name="code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/screenshots/index.png" desc="Provided by code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp"/>
 			</filefilter>
             <filefilter name="defaultPolicyFilter" desc="License文件头校验策略的过滤条件" >
                 <filteritem type="filename" name="oh-package.json5" desc="OpenHarmony工程编译入口脚本，无需添加License头"/>

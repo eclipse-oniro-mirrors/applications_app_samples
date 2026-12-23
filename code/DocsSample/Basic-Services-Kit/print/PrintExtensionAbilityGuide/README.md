@@ -61,7 +61,7 @@ entry/src/ohosTest/
 ````
 git init
 git config core.sparsecheckout true
-echo code/DocsSample/print/PrintExtensionAbilityGuide > .git/info/sparse-checkout
+echo code/DocsSample/Basic-Services-Kit/print/PrintExtensionAbilityGuide > .git/info/sparse-checkout
 git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ````
