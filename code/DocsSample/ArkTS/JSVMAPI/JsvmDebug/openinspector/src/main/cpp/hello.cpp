@@ -132,7 +132,7 @@ void TestJSVM()
     OH_JSVM_CloseVMScope(vm, vmScope);
     OH_JSVM_DestroyVM(vm);
 }
-// [End jsvm_open_inspector]
+// [End oh_jsvm_open_inspector]
 
 static napi_value RunTest(napi_env env, napi_callback_info info)
 {
