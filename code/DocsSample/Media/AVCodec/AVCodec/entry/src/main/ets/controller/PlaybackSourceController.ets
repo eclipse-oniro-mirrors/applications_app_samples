@@ -22,7 +22,6 @@ import { PlaybackQueueController } from './PlaybackQueueController';
 import { LocalizedText } from '../common/LocalizedText';
 import Logger from '../common/utils/Logger';
 import { getPickerSelectedIndex } from '../common/utils/MediaUtils';
-import { PlaybackUriAccessController } from './PlaybackUriAccessController';
 
 const TAG: string = 'PlaybackSourceController';
 const PICKER_LAYOUT_SETTLE_DELAY_MS: number = 100;
