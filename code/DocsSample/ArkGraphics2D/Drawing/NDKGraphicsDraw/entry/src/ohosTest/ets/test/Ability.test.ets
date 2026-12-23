@@ -131,6 +131,12 @@ export default function abilityTest() {
       await scaleOperationButton.click();
       await driver.delayMs(DELAY_SHORT);
 
+      let skewOperationStr = getString($r('app.string.SkewOperation'));
+      await driver.assertComponentExist(ON.text(skewOperationStr));
+      let skewOperationButton = await driver.findComponent(ON.text(skewOperationStr));
+      await skewOperationButton.click();
+      await driver.delayMs(DELAY_SHORT);
+
       let stateOperationStr = getString($r('app.string.StateOperation'));
       await driver.assertComponentExist(ON.text(stateOperationStr));
       let stateOperationButton = await driver.findComponent(ON.text(stateOperationStr));

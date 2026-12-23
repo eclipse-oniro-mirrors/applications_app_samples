@@ -59,6 +59,17 @@ struct CanvasOperationState {
               this.xComponentContext.draw('CanvasGet', 'ScaleOperation');
             }
           })
+      }
+      .justifyContent(FlexAlign.SpaceEvenly)
+      .width('100%')
+      .height('8%')
+      Row() {
+        Button($r('app.string.SkewOperation'))
+          .onClick((): void => {
+            if (this.xComponentContext) {
+              this.xComponentContext.draw('CanvasGet', 'SkewOperation');
+            }
+          })
         Button($r('app.string.StateOperation'))
           .onClick((): void => {
             if (this.xComponentContext) {
