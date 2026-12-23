@@ -14,7 +14,10 @@
  */
 
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+// [Start backgroundLoader_import]
 import { backgroundLoader } from '@kit.BackgroundTasksKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+// [End backgroundLoader_import]
 import { funCallBack, onStopCallBack } from '../feature/BackgroundLoaderFeature';
 import Logger from '../util/Logger';
 import { window } from '@kit.ArkUI';
@@ -39,7 +42,9 @@ export default class EntryAbility extends UIAbility {
       // 注册ON_STOP回调，当后台加载任务停止时触发onStopCallBack
       this.callee.on(backgroundLoader.ON_STOP, onStopCallBack);
     } catch (error) {
-      Logger.error(TAG, `Callee.on catch error, error.code: ${error.code}, error.message: ${error.message}`);
+      const businessError = error as BusinessError;
+      Logger.error(TAG, `Callee.on catch error, error.code: ${businessError.code},` +
+        ` error.message: ${businessError.message}`);
     }
     // [End backgroundLoader_register_callee]
     Logger.info(TAG, 'Ability onCreate');
