@@ -886,7 +886,7 @@ static napi_value GetSyncFolderChanges(napi_env env, napi_callback_info info)
 
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(path);
 
-    // 调用SDK增量获取变更（结果由SDK分配内存，返回结构体指针）
+    // 调用网盘服务增量获取变更（结果由网盘服务分配内存，返回结构体指针）
     CloudDisk_ChangesResult* changesResult = nullptr;
     // [StartExclude get_sync_folder_changes]
     LOGW("OH_CloudDisk_GetSyncFolderChanges path: %{public}s, usn: %{public}lld, count: %{public}lld.",
@@ -1262,7 +1262,7 @@ static napi_value IsPlaceholderFile(napi_env env, napi_callback_info info)
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(syncPath);
     CloudDisk_PathInfo relativePathInfo = MakePathInfo(relativePath);
 
-    // 调用SDK查询是否为占位符（结果写入isPlaceholder）
+    // 调用网盘服务查询是否为占位符（结果写入isPlaceholder）
     bool isPlaceholder = false;
     // [StartExclude is_placeholder_file]
     LOGW("OH_CloudDisk_IsPlaceholderFile syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
@@ -2386,7 +2386,7 @@ static napi_value GetPlaceholderState(napi_env env, napi_callback_info info)
     CloudDisk_SyncFolderPath syncFolderPath = MakePathInfo(syncPath);
     CloudDisk_PathInfo relativePathInfo = MakePathInfo(relativePath);
 
-    // 调用SDK查询占位符状态（结果写入state，出错时SDK置NONE）
+    // 调用网盘服务查询占位符状态（结果写入state，出错时网盘服务置NONE）
     OH_CloudDisk_PlaceholderState state = OH_CLOUD_DISK_PLACEHOLDER_STATE_NONE;
     // [StartExclude get_placeholder_state]
     LOGW("OH_CloudDisk_GetPlaceholderState syncPath: %{public}s, relativePath: %{public}s.", syncPath, relativePath);
