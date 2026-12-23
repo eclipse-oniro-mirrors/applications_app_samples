@@ -452,7 +452,7 @@ bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pa
 bool Player::HandleVideoOutputNotice(int32_t result)
 {
     if (result == AVCODEC_SAMPLE_ERR_CHANGED) {
-        // 格式对象只在读取后由本次调用持有，更新布局后立即销毁。
+        // 解码器封装层只记录新尺寸；布局的更新在这里完成，格式对象读取后立即销毁。
         std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)> format(
             videoDecoder_->GetOutputDescription(), OH_AVFormat_Destroy);
         UpdateVideoOutputLayout(format.get(), true);

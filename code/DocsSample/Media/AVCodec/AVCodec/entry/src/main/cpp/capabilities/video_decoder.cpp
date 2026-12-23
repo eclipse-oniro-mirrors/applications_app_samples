@@ -429,7 +429,22 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
             return AVCODEC_SAMPLE_ERR_AGAIN;
         }
         case AV_ERR_STREAM_CHANGED: {
-            AVCODEC_SAMPLE_LOGI("Stream changed, read the output description before the next query");
+            // 格式变化通知不带输出帧。开发者需要先读取新的输出描述，再继续取帧。
+            // Buffer模式下后续拷贝像素要按新的宽高、行跨度和切片高度计算，不能沿用变化前的布局。
+            std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)> description(
+                OH_VideoDecoder_GetOutputDescription(decoder_), OH_AVFormat_Destroy);
+            CHECK_AND_RETURN_RET_LOG(description != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Get output description failed");
+            int32_t width = 0;
+            int32_t height = 0;
+            int32_t stride = 0;
+            int32_t sliceHeight = 0;
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_PIC_WIDTH, &width);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_PIC_HEIGHT, &height);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_STRIDE, &stride);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_SLICE_HEIGHT, &sliceHeight);
+            AVCODEC_SAMPLE_LOGI("Stream changed. Width: %{public}d, height: %{public}d, stride: %{public}d, "
+                "slice height: %{public}d", width, height, stride, sliceHeight);
+            // 把格式变化交回调用方，由调用方更新布局后用同一超时重新取帧。
             return AVCODEC_SAMPLE_ERR_CHANGED;
         }
         default: {

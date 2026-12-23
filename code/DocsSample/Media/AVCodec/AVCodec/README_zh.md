@@ -1307,7 +1307,7 @@ SurfaceMode 还支持“停止时保留最后一帧”设置。开启时下发 `
 输入线程通过 Demuxer 读取压缩帧并调用 `OH_VideoDecoder_PushInputBuffer()`。输出路径根据 Codec 模式分为两种：
 
 - ASYNC：注册 `OnNeedInputBuffer()` 和 `OnNewOutputBuffer()`，回调只把 Buffer 放入线程安全队列，工作线程再执行解封装输入、音画同步和送显；
-- SYNC：输入和输出线程主动查询 Buffer。收到格式变化通知时，输出线程先更新宽高、跨距、切片高度和像素格式，再处理下一帧。每次格式通知单独返回给输出线程，线程读取新描述后用同一超时重新取帧。
+- SYNC：输入和输出线程主动查询 Buffer。收到格式变化通知时，输出线程先更新宽高、跨距、切片高度和像素格式，再处理下一帧。收到格式变化通知时，解码器封装层先读取并记录新的宽高、行跨度和切片高度，再把通知交回输出线程；输出线程更新布局后用同一超时重新取帧。
 
 两种模式在取得输出 Buffer 后都进入 `ProcessVideoWithoutAudio()` 或 `ProcessVideoWithAudio()`，最终由 `PresentAndReleaseVideoBuffer()` 统一完成 Dump、Surface/BufferMode 送显和解码 Buffer 归还，因此功能行为保持一致。
 

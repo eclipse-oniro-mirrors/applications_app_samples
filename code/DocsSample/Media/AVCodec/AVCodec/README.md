@@ -1238,7 +1238,7 @@ When a video track is labeled `image/jpeg` or `image/mjpeg`, the player uses the
 For uncompressed RAWVIDEO tracks, `Demuxer` reads the input pixel format from the track metadata and `VideoDecoder` passes it to the decoder. The output pixel format still follows the selected presentation path.
 
 - Async mode registers callbacks. Input/output buffer notifications are queued in `CodecUserData`, then consumed by worker threads.
-- Sync mode queries input and output buffers with a bounded wait. When the decoder reports a format change, the output thread updates the width, height, stride, slice height and pixel format before processing the next frame. Each notification is returned to the output thread as a separate result; the thread reads the new description and queries again with the same timeout.
+- Sync mode queries input and output buffers with a bounded wait. When the decoder reports a format change, the output thread updates the width, height, stride, slice height and pixel format before processing the next frame. When the decoder reports a format change, the wrapper first reads and logs the new width, height, stride and slice height, then returns the notice to the output thread. The thread updates the layout and queries again with the same timeout.
 - SurfaceMode binds the XComponent NativeWindow before the decoder starts.
 - BufferMode leaves `sampleInfo.video.window` null and routes decoded pixels to `BufferRenderer`.
 - Output release is centralized so rendering, dropping, dump, HDR propagation, playback position, and error handling remain consistent.
