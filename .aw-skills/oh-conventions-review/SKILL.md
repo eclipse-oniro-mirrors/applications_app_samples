@@ -9,6 +9,15 @@ publish: summary
 
 对工程代码进行多维度规范检视，输出结构化报告。
 
+## 核心原则：宁可漏报也不误报
+
+**所有检视动作（规则比对、六维度扫描、注释一致性检查、逻辑正确性检查）均须严格遵守"宁可漏报也不误报"原则。**
+
+- 仅报告能**明确判定**违规的问题；存在歧义、意图不明确、语义两可的情况一律不报。
+- 规则条件无法完全满足时（如声明文件不可获取、上下文不足），跳过该条检查而非臆测。
+- 一条发现必须能引用具体规则编号或明确说明"规则库未覆盖"的原因，禁止凭直觉猜测违规。
+- 宁可少报一条真实问题，也绝不产出一条误报——误报消耗人工复核成本，损害报告可信度。
+
 ## 检视模式
 
 | 模式 | 触发 | 范围 |
@@ -42,11 +51,11 @@ publish: summary
 
 | 扩展名 | 规则集 |
 |--------|--------|
-| `.c`/`.cpp`/`.cc`/`.cxx`/`.hpp`/`.h` | `gate-rules-cpp.md`, `OpenHarmony-c-coding-style-guide.md`, `OpenHarmony-cpp-coding-style-guide.md`, `OpenHarmony-c-cpp-secure-coding-guide.md`, `OpenHarmony-compile-rule.md`, `OpenHarmony-build-rule.md`, `comment-consistency.md` |
-| `.ts`/`.js`/`.ets`/`.d.ts` | `gate-rules-ts-family.md` + `ts-js-style.md` + `comment-consistency.md` |
-| `.java` | `gate-rules-java.md` + `java-secure-coding.md` + `comment-consistency.md` |
-| `.py` | `gate-rules-python.md` + `comment-consistency.md` |
-| `.cj` | `gate-rules-cangjie-xts.md` + `comment-consistency.md` |
+| `.c`/`.cpp`/`.cc`/`.cxx`/`.hpp`/`.h` | `gate-rules-cpp.md`, `OpenHarmony-c-coding-style-guide.md`, `OpenHarmony-cpp-coding-style-guide.md`, `OpenHarmony-c-cpp-secure-coding-guide.md`, `OpenHarmony-compile-rule.md`, `OpenHarmony-build-rule.md`, `comment-consistency.md`, `logic-correctness.md` |
+| `.ts`/`.js`/`.ets`/`.d.ts` | `gate-rules-ts-family.md` + `ts-js-style.md` + `comment-consistency.md` + `logic-correctness.md` |
+| `.java` | `gate-rules-java.md` + `java-secure-coding.md` + `comment-consistency.md` + `logic-correctness.md` |
+| `.py` | `gate-rules-python.md` + `comment-consistency.md` + `logic-correctness.md` |
+| `.cj` | `gate-rules-cangjie-xts.md` + `comment-consistency.md` + `logic-correctness.md` |
 | `.hcs` | `hdf-coding.md` |
 | `BUILD.gn`/`.gni`/`config.gni` | `OpenHarmony-compile-rule.md` + `OpenHarmony-build-rule.md` |
 | `config.json`/`ohos.build`/`bundle.json` | `json-config.md` |
@@ -59,13 +68,13 @@ publish: summary
 
 实际读取匹配到的规则文件**完整内容**（非仅列文件名），建立规则索引。规则文件长时可分批，但须覆盖全部规则。
 
-同时读取 `references/check-categories.md`——从规则文件提取的 54 个检查类别索引，每类标注规则编号来源和检查要点。此表用于系统化找问题，**表格之外的规则也需关注**，以规则文件实际内容为准。
+同时读取 `references/check-categories.md`——从规则文件提取的 60 个检查类别索引，每类标注规则编号来源和检查要点。此表用于系统化找问题，**表格之外的规则也需关注**，以规则文件实际内容为准。
 
 ### Step 3：逐类检查
 
 **3.1 按检查类别逐类比对（核心动作）**
 
-对每个源文件，按 `check-categories.md` 的类别逐类检查：定位代码结构（如"循环安全"→找 for/while；"安全函数"→找 `_s` 调用；"注释语义一致性"→找函数头注释/步骤注释/条件分支注释并比对代码逻辑）→ 套用该类检查要点。这是找问题的主路径，确保不因直觉盲区遗漏整类规则。
+对每个源文件，按 `check-categories.md` 的类别逐类检查：定位代码结构（如"循环安全"→找 for/while；"安全函数"→找 `_s` 调用；"注释语义一致性"→找函数头注释/步骤注释/条件分支注释并比对代码逻辑；"API 调用时序与前提"→找 onKeyEvent/onTouch 等需前置条件的 API 并验证前提是否满足；"循环边界正确性"→找 for/while 并验证终止条件与变量更新方向）→ 套用该类检查要点。这是找问题的主路径，确保不因直觉盲区遗漏整类规则。
 
 **3.2 六维度补充扫描**
 
