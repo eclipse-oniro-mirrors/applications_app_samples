@@ -47,15 +47,6 @@ struct Index {
             this.getUIContext().getRouter().pushUrl({ url: 'pages/FinanceIndex' });
           })
 
-        Button('Emailto')
-          .fontSize(20)
-          .width('80%')
-          .height(50)
-          .margin(10)
-          .onClick(() => {
-            this.getUIContext().getRouter().pushUrl({ url: 'pages/MailtoIndex' });
-          })
-
         Button('Flight')
           .fontSize(20)
           .width('80%')

@@ -15,7 +15,6 @@
 
 // [Start file_config]
 // [Start photo_config]
-// [Start mailto_config]
 // [Start express_config]
 // [Start finance_config]
 // [Start flight_config]
@@ -25,7 +24,6 @@
   "module": {
     // [StartExclude file_config]
     // [StartExclude photo_config]
-    // [StartExclude mailto_config]
     // [StartExclude express_config]
     // [StartExclude finance_config]
     // [StartExclude flight_config]
@@ -43,7 +41,6 @@
     "installationFree": false,
     "pages": "$profile:main_pages",
     // [EndExclude file_config]
-    // [EndExclude mailto_config]
     // [EndExclude express_config]
     // [EndExclude finance_config]
     // [EndExclude flight_config]
@@ -51,7 +48,6 @@
     // [EndExclude navitation_config]
     "abilities": [
       // [StartExclude file_config]
-      // [StartExclude mailto_config]
       // [StartExclude express_config]
       // [StartExclude finance_config]
       // [StartExclude flight_config]
@@ -148,37 +144,7 @@
         "startWindowBackground": "$color:start_window_background",
         // [EndExclude mail_config]
       },
-      // [EndExclude mailto_config]
       // [StartExclude mail_config]
-      {
-        // [StartExclude mailto_config]
-        "name": "MailtoAbility",
-        "srcEntry": "./ets/entryability/MailtoAbility.ets",
-        "description": "$string:MailtoAbility_label",
-        "icon": "$media:layered_image",
-        "label": "$string:MailtoAbility_label",
-        "exported": true,
-        // [EndExclude mailto_config]
-        "skills": [
-          {
-            "actions": [
-              'ohos.want.action.sendToData'
-            ],
-            "uris": [
-              {
-                "scheme": "mailto",
-                // linkFeature 用于适配垂类面板拉起
-                "linkFeature": 'ComposeMail'
-              }
-            ]
-          }
-        ],
-        // [StartExclude mailto_config]
-        "startWindowIcon": "$media:startIcon",
-        "startWindowBackground": "$color:start_window_background",
-        // [EndExclude mailto_config]
-      },
-      // [StartExclude mailto_config]
       // [EndExclude finance_config]
       {
         // [StartExclude finance_config]
@@ -328,7 +294,6 @@
         "startWindowBackground": "$color:start_window_background",
         // [EndExclude file_config]
       }
-      // [EndExclude mailto_config]
       // [EndExclude express_config]
       // [EndExclude finance_config]
       // [EndExclude flight_config]
@@ -337,7 +302,6 @@
     ],
 	// [StartExclude file_config]
     // [EndExclude photo_config]
-    // [StartExclude mailto_config]
     // [StartExclude express_config]
     // [StartExclude finance_config]
     // [StartExclude flight_config]
@@ -356,7 +320,6 @@
       }
     ],
 	// [EndExclude file_config]
-    // [EndExclude mailto_config]
     // [EndExclude express_config]
     // [EndExclude finance_config]
     // [EndExclude flight_config]
@@ -366,7 +329,6 @@
 }
 // [End file_config]
 // [End photo_config]
-// [End mailto_config]
 // [End express_config]
 // [End finance_config]
 // [End flight_config]
