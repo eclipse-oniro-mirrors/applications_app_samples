@@ -27,13 +27,19 @@
 #include "multimedia/player_framework/avrecorder.h"
 #include "multimedia/player_framework/avrecorder_base.h"
 // [End include_avrecorder_h]
+// [Start include_native_avformat_h]
 #include "multimedia/player_framework/native_avformat.h"
+// [End include_native_avformat_h]
 #include "multimedia/media_library/media_asset_change_request_capi.h"
 #include "multimedia/media_library/media_access_helper_capi.h"
 #include "multimedia/media_library/media_asset_capi.h"
 #include "native_window/external_window.h"
+// [Start include_hilog_h]
 #include "hilog/log.h"
-#include <AbilityKit/ability_runtime/application_context.h>
+// [End include_hilog_h]
+// [Start include_application_context_h]
+#include "AbilityKit/ability_runtime/application_context.h"
+// [End include_application_context_h]
 
 // [StartExclude full_video_recorder]
 static constexpr int32_t AUDIO_BITRATE = 112000;
