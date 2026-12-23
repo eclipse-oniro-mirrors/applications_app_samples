@@ -587,12 +587,31 @@ struct Index {
    * 查询和订阅用户识别结果
    * */
   // [Start user_recognition_result]
-  // The API 26 public SDK removed getUserRecognitionMgr / UserRecognitionResult /
-  // UserRecognitionResultCallback (passive recognition); keep the entry and report unsupported.
   async obtainingUserRecognitionResult(): Promise<string> {
-    const message: string = 'user recognition is not supported by current SDK (API 26).';
-    Logger.info(message);
-    return message;
+    try {
+      // 获取实例
+      const mgr = userAuth.getUserRecognitionMgr();
+      if (!mgr) {
+        Logger.error('the device does not support user recognition.');
+        return 'the device does not support user recognition.';
+      }
+      // 获取最新识别结果
+      const result = await mgr.getUserRecognitionResult();
+      Logger.info(`status: ${result.status}, userId: ${result.userId}`);
+      // 订阅识别结果变化
+      const callback: userAuth.UserRecognitionResultCallback = (recognitionResult: userAuth.UserRecognitionResult) => {
+        Logger.info(`status: ${recognitionResult.status}, userId: ${recognitionResult.userId}`);
+      };
+      mgr.onUserRecognitionChange(callback);
+      // 取消订阅（示例仅展示注册/反注册的调用顺序，实际使用时应按需保留订阅）
+      mgr.offUserRecognitionChange(callback);
+      return `status: ${result.status}, userId: ${result.userId}`;
+    } catch (error) {
+      const err: BusinessError = error as BusinessError;
+      const errMessage: string = `getUserRecognitionResult failed, Code: ${err?.code}, message: ${err?.message}`;
+      Logger.error(errMessage);
+      return errMessage;
+    }
   }
 
   // [End user_recognition_result]
