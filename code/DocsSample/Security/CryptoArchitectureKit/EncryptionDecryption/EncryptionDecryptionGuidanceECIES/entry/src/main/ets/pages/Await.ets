@@ -32,36 +32,41 @@ namespace ECIES {
       aad: aadBlob,
       authTag: tagBlob,
       algName: 'GcmParamsSpec',
-    }
+    };
     return gcmParams;
   }
 
-  export async function genSymKey() {
-    // 生成EC密钥
-    let asyKeyGenerator = cryptoFramework.createAsyKeyGenerator('ECC256');
-    let keyPair: cryptoFramework.KeyPair = await asyKeyGenerator.generateKeyPair();
+  async function generateSecret(priKey: cryptoFramework.PriKey, pubKey: cryptoFramework.PubKey):
+    Promise<cryptoFramework.DataBlob> {
     // EC密钥协商
     let agreement: cryptoFramework.KeyAgreement = cryptoFramework.createKeyAgreement('ECC256');
-    let keyData: cryptoFramework.DataBlob = await agreement.generateSecret(keyPair.priKey, keyPair.pubKey);
+    let keyData: cryptoFramework.DataBlob = await agreement.generateSecret(priKey, pubKey);
 
     let infoData: Uint8Array = new Uint8Array(buffer.from('infostring', 'utf-8').buffer);
     let spec: cryptoFramework.X963KdfSpec = {
       algName: 'X963KDF',
       key: keyData.data,
       info: infoData,
-      keySize: 16
-    }
+      keySize: 32, // 前16字节作为AES128的IV，后16字节作为密钥
+    };
 
     // 使用X963KDF进行密钥派生
     let kdf = cryptoFramework.createKdf('X963KDF|SHA256');
     let secret = await kdf.generateSecret(spec);
+    return secret;
+  }
+
+  async function generateSymKey(secret: cryptoFramework.DataBlob): Promise<cryptoFramework.SymKey> {
     let symKeyGenerator = cryptoFramework.createSymKeyGenerator('AES128');
-    let symKey: cryptoFramework.SymKey = symKeyGenerator.convertKeySync(secret);
+    let keyData: cryptoFramework.DataBlob = {
+      data: secret.data.slice(16),
+    };
+    let symKey: cryptoFramework.SymKey = await symKeyGenerator.convertKey(keyData);
     return symKey;
   }
 
-  export async function encrypt(symKey: cryptoFramework.SymKey, gcmParams: cryptoFramework.GcmParamsSpec,
-    plainText: cryptoFramework.DataBlob) {
+  async function encrypt(symKey: cryptoFramework.SymKey, gcmParams: cryptoFramework.GcmParamsSpec,
+    plainText: cryptoFramework.DataBlob): Promise<cryptoFramework.DataBlob> {
     // AES-GCM对称加密
     let cipher: cryptoFramework.Cipher = cryptoFramework.createCipher('AES128|GCM');
     await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, gcmParams);
@@ -70,8 +75,8 @@ namespace ECIES {
     return cipherText;
   }
 
-  export async function decrypt(symKey: cryptoFramework.SymKey, gcmParams: cryptoFramework.GcmParamsSpec,
-    cipherText: cryptoFramework.DataBlob) {
+  async function decrypt(symKey: cryptoFramework.SymKey, gcmParams: cryptoFramework.GcmParamsSpec,
+    cipherText: cryptoFramework.DataBlob): Promise<cryptoFramework.DataBlob> {
     // AES-GCM对称解密
     let cipher: cryptoFramework.Cipher = cryptoFramework.createCipher('AES128|GCM');
     await cipher.init(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, gcmParams);
@@ -82,7 +87,6 @@ namespace ECIES {
     }
     return plainText;
   }
-}
 
   export async function doEciesTest(): Promise<string> {
     try {
@@ -115,9 +119,6 @@ namespace ECIES {
       return 'Failed';
     }
   }
-  let cipherData: cryptoFramework.DataBlob = await ECIES.encrypt(symKey, gcmParams, plainText);
-  let plainData: cryptoFramework.DataBlob = await ECIES.decrypt(symKey, gcmParams, cipherData);
-  console.info('message: ' + buffer.from(plainData.data).toString('utf-8'));
 }
 
 // [End use_sample_await_test]
