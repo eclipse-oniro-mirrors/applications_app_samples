@@ -110,7 +110,6 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // 读取视频偏移量要求该文件是单文件动态照片。
     let isSingleFile: boolean =
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto(singleFileUri);
     console.info(`isSingleFileMovingPhoto: ${isSingleFile}`);
@@ -121,14 +120,12 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
       return result;
     }
 
-    // 获取单文件动态照片中视频的字节偏移量。
     let offset: number = photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset(singleFileUri);
     console.info(`getVideoOffset: ${offset}`);
     result += `[case 1] getVideoOffset = ${offset} bytes\n`;
-    result += `  single file: ${SingleFileTestUtil.describeFile(singleFileUri)}\n`;
-    result += `  source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
+    result += ` single file: ${SingleFileTestUtil.describeFile(singleFileUri)}\n`;
+    result += ` source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
 
-    // 普通 jpeg 的文件格式不正确，预期错误码 23800109。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset(paths.imageUri);
       result += '[case 2] common jpeg: no error returned\n';
@@ -137,7 +134,6 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
         'expect code 23800109\n';
     }
 
-    // 空 uri 会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.getVideoOffset('');
       result += '[case 3] empty uri: no error returned\n';
