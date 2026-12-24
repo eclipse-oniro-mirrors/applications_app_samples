@@ -40,7 +40,7 @@ end:
 }
 
 // 解密函数
-static OH_Crypto_ErrCode Do3DesEcbDecrypt(OH_CryptoSymKey *keyCtx, Crypto_DataBlob *outUpdate, 
+static OH_Crypto_ErrCode Do3DesEcbDecrypt(OH_CryptoSymKey *keyCtx, Crypto_DataBlob *outUpdate,
     Crypto_DataBlob *decUpdate)
 {
     OH_CryptoSymCipher *decCtx = nullptr;

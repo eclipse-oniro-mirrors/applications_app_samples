@@ -38,7 +38,7 @@ let priKeyPkcs1EncodingStr: string =
 
 async function prikeyDecoding() {
   try {
-    let asyKeyGenerator = cryptoFramework.createAsyKeyGenerator('RSA3072');
+    let asyKeyGenerator = cryptoFramework.createAsyKeyGenerator('RSA1024');
     let keyPair = await asyKeyGenerator.convertPemKey(null, priKeyPkcs1EncodingStr, '123456');
     let priKey = keyPair.priKey;
     if (priKey) {
