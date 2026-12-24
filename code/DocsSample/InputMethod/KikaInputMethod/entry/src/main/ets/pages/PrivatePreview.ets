@@ -19,7 +19,7 @@ import { BusinessError } from '@ohos.base';
 import { CustomInput } from '../components/CustomInput';
 import testNapi from 'libentry.so';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { UIContext, router } from '@kit.ArkUI';
+import { UIContext } from '@kit.ArkUI';
 
 const DOMAIN = 0x0000;
 
@@ -105,7 +105,7 @@ struct PrivatePreview {
         .margin(10)
         .fontSize(16)
         .onClick(() => {
-          router.pushUrl({ url: 'pages/NotFocusableWindowDemo' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/NotFocusableWindowDemo' });
         })
       // [End input_case_input_goto_not_focusable_window_demo]
 
