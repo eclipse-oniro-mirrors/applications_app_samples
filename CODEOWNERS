@@ -412,6 +412,9 @@ code/DocsSample/Basic-Services-Kit/common_event/CommonEvent/ @HuYueRong @wanghon
 code/DocsSample/Basic-Services-Kit/common_event/Emitter/ @HuYueRong @wanghong1997 @wangsen1994
 code/DocsSample/Basic-Services-Kit/common_event/NativeCommonEvent/ @HuYueRong @wanghong1997 @wangsen1994
 code/DocsSample/Basic-Services-Kit/powermgr/RunningLock/ @alien0208 @volcano_wang @wangyantian0 @zhang-yinglie
+code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/NativePrintFile/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
 code/DocsSample/Basic-Services-Kit/request/CacheDownload/ @hu-kai45 @huaxin05 @murphy1984
 code/DocsSample/Basic-Services-Kit/request/UploadDownloadGuide/ @hu-kai45 @huaxin05 @murphy1984
 code/DocsSample/Calendar/CalendarEvent/ @qq_42718467 @z30055209
@@ -707,9 +710,6 @@ code/DocsSample/bmsSample/TypicalScenarioConfiguration/ @hanfeng6 @memghaiyang @
 code/DocsSample/graphic/NDKGraphics2D/ @KejiePeng @LiTongguan2026 @oh_wangxk
 code/DocsSample/pasteboard/pasteboard_NDK_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
 code/DocsSample/pasteboard/pasteboard_arkts_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
-code/DocsSample/print/AddPrinterInApp/ @Zouhaifeng1 @baozewei
-code/DocsSample/print/NativePrintFile/ @Zouhaifeng1 @baozewei
-code/DocsSample/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
 code/Solutions/InputMethod/KikaInputMethod/ @codexu62 @murphy84 @zhaolinglan
 code/SystemFeature/Security/DLP/ @QRF @nacyli @winnieHuYu
 code/DocsSample/ArkGraphics3D/ @jason_stark @zdustc @dongchao01

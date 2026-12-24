@@ -13,13 +13,8 @@
  * limitations under the License.
  */
 
-{
-  "app": {
-    "bundleName": "com.example.PrintExtensionAbilityGuide",
-    "vendor": "example",
-    "versionCode": 1000000,
-    "versionName": "1.0.0",
-    "icon": "$media:layered_image",
-    "label": "$string:app_name"
-  }
+import PrintExtensionTest from './PrintExtension.test';
+
+export default function testsuite() {
+  PrintExtensionTest();
 }

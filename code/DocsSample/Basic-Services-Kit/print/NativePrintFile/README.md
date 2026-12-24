@@ -110,14 +110,14 @@ devecocli build --modules entry@ohosTest
 
 OpenHarmony SDK 路径需指向本机已安装 API 24 的 SDK 根目录，通过 `local.properties` 的 `sdk.dir` 或构建进程的 `OHOS_BASE_SDK_HOME` 指定；`local.properties` 仅用于本机，不随 Sample 提交。未配置签名时仅验证编译和打包，不代表可以安装或已完成运行验证。
 
-现有 4 条 UI 自动化用例位于 [print.test.ets](entry/src/ohosTest/ets/test/print.test.ets)，覆盖核心控件和弹窗、文件切换、打印设置以及未选打印机的安全失败。测试场景、执行状态和必须真机验证的项目见 [ohosTest.md](ohosTest.md)。
+现有 4 条 UI 自动化用例位于 [Print.test.ets](entry/src/ohosTest/ets/test/Print.test.ets)，覆盖核心控件和弹窗、文件切换、打印设置以及未选打印机的安全失败。测试场景、执行状态和必须真机验证的项目见 [ohosTest.md](ohosTest.md)。
 
 ## 下载
 
 ```shell
 git init
 git config core.sparsecheckout true
-echo code/DocsSample/print/NativePrintFile > .git/info/sparse-checkout
+echo code/DocsSample/Basic-Services-Kit/print/NativePrintFile > .git/info/sparse-checkout
 git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ```
