@@ -165,7 +165,7 @@ struct Index {
                     // [EndExclude ark_napi_throw_business_error]
                   } catch (error) {
                     hilog.error(0x0000, 'testTag',
-                      'Test Node-API napi_throw_error errorCode: %{public}d , errorManager: %{public}s', error.code,
+                      'Test Node-API napi_throw_business_error error code: %{public}d , message: %{public}s', error.code,
                       error.message);
                     console.info(typeof error.code);// "number"
                     // [StartExclude ark_napi_throw_business_error]
