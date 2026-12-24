@@ -176,13 +176,13 @@ struct Index {
               })
             /**
              * 请将$r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode')替换为实际资源文件，
-             * 在本示例中该资源文件的value值为"对BuilderNode中的代理节点进行操作"
+             * 在本示例中该资源文件的value值为"对BuilderNode的根节点进行操作"
              */
             Button($r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode'))
               .fontSize(16)
               .width(400)
               .onClick(() => {
-                // 对BuilderNode代理节点进行增、删、改操作，捕获异常信息。
+                // 对BuilderNode的根节点进行增、删、改操作，捕获异常信息。
                 this.myNodeController.operationFrameNodeWithFrameNode
                 (this.myNodeController?.buttonNode?.getFrameNode());
               })
@@ -207,7 +207,7 @@ struct Index {
              * 在本示例中该资源文件的value值为"验证FrameNode添加子节点的特殊场景"
              */
             Text($r('app.string.Verify_Special_Scenarios_Of_FrameNode_Adding_Child_Nodes'))
-            // 请将$r('app.string.Add_Proxy_Nodes_Of_BuilderNode')替换为实际资源文件，在本示例中该资源文件的value值为"新增BuilderNode的代理节点"
+            // 请将$r('app.string.Add_Proxy_Nodes_Of_BuilderNode')替换为实际资源文件，在本示例中该资源文件的value值为"新增BuilderNode的根节点"
             Button($r('app.string.Add_Proxy_Nodes_Of_BuilderNode'))
               .fontSize(16)
               .width(400)
@@ -253,13 +253,13 @@ struct Index {
               })
             /**
              * 请将$r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode_Again')替换为实际资源文件，
-             * 在本示例中该资源文件的value值为"对BuilderNode中的代理节点进行操作"
+             * 在本示例中该资源文件的value值为"对BuilderNode的根节点进行操作"
              */
             Button($r('app.string.Operate_On_Proxy_Nodes_In_BuilderNode_Again'))
               .fontSize(16)
               .width(400)
               .onClick(() => {
-                // 对BuilderNode代理节点进行查询。当前节点为BuilderNode中的Column节点。
+                // 对BuilderNode的根节点进行查询。当前节点为BuilderNode中的Column节点。
                 this.result =
                   this.myNodeController.testInterfaceAboutSearch(this.myNodeController?.buttonNode?.getFrameNode());
               })

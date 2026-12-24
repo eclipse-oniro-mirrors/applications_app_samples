@@ -2993,6 +2993,42 @@ Note:If the text contains special characters, please escape them according to th
                 <filteritem type="filepath" name="code/BasicFeature/Media/AudioNoiseReduction/screenshots/MenuPage.png" desc="screenshot"/>
                 <filteritem type="filepath" name="code/BasicFeature/Media/AudioNoiseReduction/screenshots/NoiseReductionSimpleExample.png" desc="screenshot"/>
                 <filteritem type="filepath" name="code/BasicFeature/Media/AudioNoiseReduction/screenshots/NoiseReductionTabs.png" desc="screenshot"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkCmake/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkCmake"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkCmake/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkCmake"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkCmake/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkCmake"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkCmake/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkCmake"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkIde/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkIde"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkIde/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkIde"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkIde/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkIde"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/BuildWithNdkIde/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/BuildWithNdkIde"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/CpuFeatures/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/CpuFeatures"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/CpuFeatures/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/CpuFeatures"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/CpuFeatures/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/CpuFeatures"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/CpuFeatures/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/CpuFeatures"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Fdsan/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/Fdsan"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Fdsan/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/Fdsan"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Fdsan/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/Fdsan"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Fdsan/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/Fdsan"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Neon/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/Neon"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Neon/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/Neon"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Neon/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/Neon"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/Neon/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/Neon"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OhosAbi/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OhosAbi"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OhosAbi/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/OhosAbi"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OhosAbi/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/OhosAbi"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OhosAbi/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OhosAbi"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPDynamic/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPDynamic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPDynamic/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPDynamic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPDynamic/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPDynamic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPDynamic/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPDynamic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPStatic/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPStatic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPStatic/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPStatic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPStatic/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPStatic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/OpenMPStatic/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/OpenMPStatic"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/ThreadPrivateData/AppScope/resources/base/media/app_icon.png" desc="Provided by code/DocsSample/ArkTS/Musl/ThreadPrivateData"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/ThreadPrivateData/entry/src/main/resources/base/media/background.png" desc="Provided by code/DocsSample/ArkTS/Musl/ThreadPrivateData"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/ThreadPrivateData/entry/src/main/resources/base/media/foreground.png" desc="Provided by code/DocsSample/ArkTS/Musl/ThreadPrivateData"/>
+                <filteritem type="filepath" name="code/DocsSample/ArkTS/Musl/ThreadPrivateData/entry/src/main/resources/base/media/startIcon.png" desc="Provided by code/DocsSample/ArkTS/Musl/ThreadPrivateData"/>
             </filefilter>
         </filefilterlist>
     </oatconfig>

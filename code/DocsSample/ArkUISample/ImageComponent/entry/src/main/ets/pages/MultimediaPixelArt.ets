@@ -31,27 +31,34 @@ struct HttpExample {
 
   // 使用createHttp接口将加载的网络图片返回的数据解码成PixelMap格式，再显示在Image组件上
   aboutToAppear(): void {
-    http.createHttp().request('xxx://xxx.xxx.xxx/example.png', // 需要替换为开发者所需的资源文件，资源文件中的value值请替换为真实路径
+    const httpRequest = http.createHttp();
+    httpRequest.request('xxx://xxx.xxx.xxx/example.png', // 需要替换为开发者所需的资源文件，资源文件中的value值请替换为真实路径
       (error: BusinessError, data: http.HttpResponse) => {
-        if (error) {
-          hilog.error(DOMAIN, TAG, `hello http request failed. Code: ${error.code}, message: ${error.message}`);
-          return;
-        };
-        this.outData = data;
-        // 将网络地址成功返回的数据，解码成PixelMap格式
-        if (http.ResponseCode.OK === this.outData.responseCode) {
-          let imageData: ArrayBuffer = this.outData.result as ArrayBuffer;
-          let imageSource: image.ImageSource = image.createImageSource(imageData);
-          let options: image.DecodingOptions = {
-            'desiredPixelFormat': image.PixelMapFormat.RGBA_8888,
-          };
-          imageSource.createPixelMap(options).then((pixelMap: PixelMap) => {
-            this.image = pixelMap;
-            imageSource.release();
-          }).catch((error: BusinessError) => {
-            hilog.error(DOMAIN, TAG, `Failed to create pixelMap: ${error.code}, ${error.message}`);
-          });
-        };
+        try {
+          if (error) {
+            hilog.error(DOMAIN, TAG, `hello http request failed. Code: ${error.code}, message: ${error.message}`);
+            return;
+          }
+          this.outData = data;
+          // 将网络地址成功返回的数据，解码成PixelMap格式
+          if (http.ResponseCode.OK === this.outData.responseCode) {
+            let imageData: ArrayBuffer = this.outData.result as ArrayBuffer;
+            let imageSource: image.ImageSource = image.createImageSource(imageData);
+            let options: image.DecodingOptions = {
+              'desiredPixelFormat': image.PixelMapFormat.RGBA_8888,
+            };
+            imageSource.createPixelMap(options).then((pixelMap: PixelMap) => {
+              this.image = pixelMap;
+              imageSource.release();
+            }).catch((error: BusinessError) => {
+              imageSource.release();
+              hilog.error(DOMAIN, TAG, `Failed to create pixelMap: ${error.code}, ${error.message}`);
+            });
+          }
+        } finally {
+          // 请求回调完成后释放HttpRequest对象
+          httpRequest.destroy();
+        }
       });
   };
 

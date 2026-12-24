@@ -310,7 +310,7 @@ static napi_value RunJavaScript(napi_env env, napi_callback_info info)
     napi_get_value_string_utf8(env, args[0], webTagValue, webTagSize + 1, &webTagLength);
     OH_LOG_Print(
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
-        "Native Development Kit OH_NativeArkWeb_RunJavaScript webTag:%{public}s", webTagValue);
+        "Native Development Kit RunJavaScript webTag:%{public}s", webTagValue);
 
     // 获取第二个参数 jsCode
     size_t bufferSize = 0;

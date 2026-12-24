@@ -737,7 +737,6 @@ let tiRatio = 3.14;  // 推断为number（宽泛类型）
 // ===== type_inference_best_common =====
 // [Start type_inference_best_common]
 let tiMixed = [0, 1, null]; // 自动推断为(number | null)[]，无需显式标注
-let tiNames: string[] = ['Alice', 'Bob'];      // 推断为string[]
 // [End type_inference_best_common]
 
 // ===== type_inference_contextual =====

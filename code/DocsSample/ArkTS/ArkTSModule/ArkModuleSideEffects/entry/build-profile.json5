@@ -16,6 +16,18 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      "runtimeOnly": {
+        "sources": [
+          "./src/main/ets/pages/ExportA.ets",
+          "./src/main/ets/pages/ExportB.ets",
+          "./src/main/ets/pages/ModulePartNine.ets",
+          "./src/main/ets/pages/ModulePartTen.ets",
+          "./src/main/ets/pages/ModuleUseGlobalVarNine.ets",
+          "./src/main/ets/pages/ModuleUseGlobalVarTen.ets"
+        ]
+      }
+    },
     "resOptions": {
       "copyCodeResource": {
         "enable": true

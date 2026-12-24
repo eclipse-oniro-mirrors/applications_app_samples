@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,13 +17,14 @@ import { WebNativeMessagingExtensionAbility, ConnectionInfo } from '@kit.ArkWeb'
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {buffer, util} from '@kit.ArkTS';
 import { fileIo } from '@kit.CoreFileKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 const TAG: string = '[MyWebNativeMessageExtAbility]';
 const DOMAIN_NUMBER: number = 0xFF00;
 
 export default class MyWebNativeMessageExtAbility extends WebNativeMessagingExtensionAbility {
   // 读取扩展发来的消息，并回复
-  async ReadAsync(fdRead:number, fdWrite:number) : Promise<void> {
+  async ReadAsync(fdRead: number, fdWrite: number) : Promise<void> {
     try {
       // read
       let arrayBuffer = new ArrayBuffer(1024);
@@ -50,14 +51,17 @@ export default class MyWebNativeMessageExtAbility extends WebNativeMessagingExte
       let writeLen = await fileIo.write(fdWrite, writeBuffer.buffer);
       hilog.info(DOMAIN_NUMBER, TAG, 'write pipe length %{public}d', writeLen);
     } catch (err) {
-      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo failed, error code: ' + err.code + ' message: ' + err.message);
+      let error = err as BusinessError;
+      hilog.error(DOMAIN_NUMBER, TAG, 'fileIo failed, error code: ' + error.code + ' message: ' + error.message);
     }
   }
 
   onConnectNative(info: ConnectionInfo): void {
     hilog.info(DOMAIN_NUMBER, TAG,
       `onConnectNative, connectionId ${info.connectionId} caller bundle: ${info.bundleName}, extension origin: ${info.extensionOrigin}, pipe Read: ${info.fdRead}, pipe write ${info.fdWrite}  `);
-    this.ReadAsync(info.fdRead, info.fdWrite)
+    this.ReadAsync(info.fdRead, info.fdWrite).catch((err: BusinessError) => {
+      hilog.error(DOMAIN_NUMBER, TAG, 'ReadAsync failed, error code: ' + err.code + ' message: ' + err.message);
+    });
   }
 
   onDisconnectNative(info: ConnectionInfo): void {

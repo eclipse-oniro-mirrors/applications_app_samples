@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,17 +15,18 @@
 // [Start ConnectNative]
 import { UIAbility, Want, common } from '@kit.AbilityKit';
 import { webNativeMessagingExtensionManager } from '@kit.ArkWeb'
+import { BusinessError } from '@kit.BasicServicesKit';
 
 class ConnectionCallback implements webNativeMessagingExtensionManager.WebExtensionConnectionCallback {
-  onConnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
+  onConnect(connection: webNativeMessagingExtensionManager.ConnectionNativeInfo): void {
     // connected
     console.info(`onConnect id ${connection.connectionId} is connected`);
   }
-  onDisconnect(connection:webNativeMessagingExtensionManager.ConnectionNativeInfo) {
+  onDisconnect(connection: webNativeMessagingExtensionManager.ConnectionNativeInfo): void {
     // disconnect
     console.error(`onDisconnect id ${connection.connectionId} is disconnected`);
   }
-  onFailed(code:webNativeMessagingExtensionManager.NmErrorCode, errMsg:string) {
+  onFailed(code: webNativeMessagingExtensionManager.NmErrorCode, errMsg: string): void {
     console.error(`onFailed error code is ${code}, errMsg is ${errMsg}`);
   }
 }
@@ -33,7 +34,7 @@ class ConnectionCallback implements webNativeMessagingExtensionManager.WebExtens
 function connectNative(abilityContext: common.UIAbilityContext, bundleName: string, abilityName: string,
   connectExtensionOrigin: string, readPipe: number, writePipe: number) : void {
   try {
-    let wantInfo:Want = {
+    let wantInfo: Want = {
       bundleName: bundleName,
       abilityName: abilityName,
       parameters: {
@@ -43,11 +44,12 @@ function connectNative(abilityContext: common.UIAbilityContext, bundleName: stri
       },
     };
 
-    let options : ConnectionCallback = new ConnectionCallback;
+    let options: ConnectionCallback = new ConnectionCallback();
     let connectId = webNativeMessagingExtensionManager.connectNative(abilityContext, wantInfo, options);
     console.info(`innerWebNativeMessageManager  connectionId : ${connectId}` );
   } catch (error) {
-    console.error(`inner callback error Message: ${JSON.stringify(error)}`);
+    let err = error as BusinessError;
+    console.error(`inner callback error Message: ${JSON.stringify(err)}`);
   }
 }
 // [End ConnectNative]
