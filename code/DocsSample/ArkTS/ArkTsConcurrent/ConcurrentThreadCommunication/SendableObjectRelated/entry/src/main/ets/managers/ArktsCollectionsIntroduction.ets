@@ -15,6 +15,7 @@
 
 // [Start example_use]
 import { ArkTSUtils, collections, taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Concurrent
 async function add(arr: collections.Array<number>, lock: ArkTSUtils.locks.AsyncLock) {
@@ -50,8 +51,8 @@ struct Index {
           taskpool.execute(taskGroup).then(() => {
             console.info(`Return success: ${arr[0]} === ${count}`);
             this.message = 'success';
-          }).catch((e: Error) => {
-            console.error('Return error.');
+          }).catch((e: BusinessError) => {
+            console.error(`Return error, code: ${e.code}, message: ${e.message}`);
             this.message = 'failed';
           })
         })

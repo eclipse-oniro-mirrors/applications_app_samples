@@ -14,7 +14,7 @@
  */
 
 // 非Sendable class只能继承自非Sendable class
-// [Start counter_example]
+// [Start inheritedfromnon_positive]
 // 正例：
 class A {
   constructor() {
@@ -29,7 +29,7 @@ class B extends A {
   }
 }
 
-// [End counter_example]
+// [End inheritedfromnon_positive]
 
 @Entry
 @Component

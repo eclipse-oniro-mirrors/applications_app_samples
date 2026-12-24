@@ -14,7 +14,7 @@
  */
 
 // Sendable class/interface的成员变量不支持使用计算属性名
-// [Start counter_example]
+// [Start nocalculationsupport_positive]
 // 正例：
 @Sendable
 class A {
@@ -26,7 +26,7 @@ class A {
   }
 }
 
-// [End counter_example]
+// [End nocalculationsupport_positive]
 
 @Entry
 @Component
