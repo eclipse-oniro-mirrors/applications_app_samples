@@ -40,7 +40,7 @@ OH_Crypto_ErrCode DoTestPriKeyPkcs1Decoded()
         "-----END RSA PRIVATE KEY-----\n";
 
     OH_CryptoAsymKeyGenerator *keyGen = nullptr;
-    OH_Crypto_ErrCode ret = OH_CryptoAsymKeyGenerator_Create("RSA3072", &keyGen);
+    OH_Crypto_ErrCode ret = OH_CryptoAsymKeyGenerator_Create("RSA1024", &keyGen);
     if (ret != CRYPTO_SUCCESS) {
         return ret;
     }
