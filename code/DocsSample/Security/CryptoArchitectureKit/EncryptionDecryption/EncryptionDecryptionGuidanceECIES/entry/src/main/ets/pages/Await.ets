@@ -24,8 +24,8 @@ namespace ECIES {
       data: ivData,
     };
     let rand: cryptoFramework.Random = cryptoFramework.createRandom();
-    let aadBlob: cryptoFramework.DataBlob = rand.generateRandomSync(8);
-    let tagBlob: cryptoFramework.DataBlob = rand.generateRandomSync(16);
+    let aadBlob: cryptoFramework.DataBlob = await rand.generateRandom(8);
+    let tagBlob: cryptoFramework.DataBlob = await rand.generateRandom(16);
     // GCM的authTag在加密时从doFinal结果中获取，在解密时填入init函数的params参数中
     let gcmParams: cryptoFramework.GcmParamsSpec = {
       iv: ivBlob,
@@ -92,8 +92,8 @@ namespace ECIES {
     try {
       // 生成A端和B端的EC密钥对
       let asyKeyGenerator = cryptoFramework.createAsyKeyGenerator('ECC256');
-      let keyPairA: cryptoFramework.KeyPair = asyKeyGenerator.generateKeyPairSync();
-      let keyPairB: cryptoFramework.KeyPair = asyKeyGenerator.generateKeyPairSync();
+      let keyPairA: cryptoFramework.KeyPair = await asyKeyGenerator.generateKeyPair();
+      let keyPairB: cryptoFramework.KeyPair = await asyKeyGenerator.generateKeyPair();
 
       // A端加密：A端的私钥 + B端的公钥
       let secretA: cryptoFramework.DataBlob = await generateSecret(keyPairA.priKey, keyPairB.pubKey);
