@@ -19,7 +19,7 @@ import { buffer } from '@kit.ArkTS';
 import { BusinessError } from '@kit.BasicServicesKit';
 
 namespace ECIES {
-  function generateGcmParamsSpec(ivData: Uint8Array): cryptoFramework.GcmParamsSpec {
+  async function generateGcmParamsSpec(ivData: Uint8Array): Promise<cryptoFramework.GcmParamsSpec> {
     let ivBlob: cryptoFramework.DataBlob = {
       data: ivData,
     };
@@ -99,7 +99,7 @@ namespace ECIES {
       let secretA: cryptoFramework.DataBlob = await generateSecret(keyPairA.priKey, keyPairB.pubKey);
       let symKeyA: cryptoFramework.SymKey = await generateSymKey(secretA);
       let ivData: Uint8Array = secretA.data.slice(0, 16);
-      let gcmParams: cryptoFramework.GcmParamsSpec = generateGcmParamsSpec(ivData);
+      let gcmParams: cryptoFramework.GcmParamsSpec = await generateGcmParamsSpec(ivData);
 
       let message: string = 'This is a test message!!!';
       let plainText: cryptoFramework.DataBlob = {

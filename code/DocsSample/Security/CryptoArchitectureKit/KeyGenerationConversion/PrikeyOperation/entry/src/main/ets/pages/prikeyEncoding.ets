@@ -19,7 +19,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 
 async function prikeyEncoding() {
   try {
-    let rsaGenerator = cryptoFramework.createAsyKeyGenerator('RSA3072');
+    let rsaGenerator = cryptoFramework.createAsyKeyGenerator('RSA1024');
     let keyPair = await rsaGenerator.generateKeyPair();
     let options: cryptoFramework.KeyEncodingConfig = {
         password: '123456',
