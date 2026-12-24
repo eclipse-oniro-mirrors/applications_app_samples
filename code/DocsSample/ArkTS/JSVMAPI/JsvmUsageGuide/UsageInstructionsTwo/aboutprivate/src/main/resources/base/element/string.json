@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "AboutprivateAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "AboutprivateAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}
