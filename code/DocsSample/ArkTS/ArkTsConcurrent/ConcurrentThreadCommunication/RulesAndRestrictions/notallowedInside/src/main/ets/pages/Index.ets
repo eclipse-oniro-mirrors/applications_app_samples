@@ -14,7 +14,7 @@
  */
 
 // Sendable class的内部不允许使用当前模块内上下文环境中定义的变量
-// [Start counter_example]
+// [Start notallowedInside_positive]
 // 正例：
 import { lang } from '@kit.ArkTS';
 
@@ -41,7 +41,7 @@ class C {
   }
 }
 
-// [End counter_example]
+// [End notallowedInside_positive]
 
 @Entry
 @Component

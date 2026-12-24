@@ -14,7 +14,7 @@
  */
 
 // 箭头函数不支持共享
-// [Start counter_example]
+// [Start arrowfunctions_positive]
 // 正例：
 @Sendable
 type SendableFuncType = () => void;
@@ -34,7 +34,7 @@ class SendableClass {
 }
 
 let sendableClass = new SendableClass(sendableFunc);
-// [End counter_example]
+// [End arrowfunctions_positive]
 
 // 反例：
 // @Sendable

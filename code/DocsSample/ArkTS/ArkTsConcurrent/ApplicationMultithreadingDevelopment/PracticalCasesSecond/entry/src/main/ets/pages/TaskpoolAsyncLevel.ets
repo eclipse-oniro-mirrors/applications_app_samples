@@ -59,7 +59,7 @@ struct TaskpoolAsyncLevel {
               let p: Promise<void> = asyncRunner.execute(task).then(() => {
                 console.info('the current task name is ' + task.name);
               }).catch((e: BusinessError) => {
-                console.error('async: error is ' + e);
+                console.error(`Failed to execute async task. code: ${e.code}, message: ${e.message}`);
               });
               promises.push(p);
             }

@@ -45,6 +45,8 @@ async function concurrentTest(context: common.UIAbilityContext): Promise<boolean
     }
     return true;
   } catch (error) {
+    let err = error as BusinessError;
+    console.error(`concurrentTest failed. Code is ${err.code}, message is ${err.message}`);
     return false;
   }
 }
