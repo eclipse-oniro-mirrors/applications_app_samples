@@ -22,3 +22,6 @@ target_link_libraries(entry PUBLIC libace_napi.z.so libnative_buffer.so libhilog
 # [Start CMake_so_basic_process]
 target_link_libraries(entry PUBLIC libnative_avscreen_capture.so libnative_buffer.so libnative_media_core.so libnative_display_manager.so)
 # [End CMake_so_basic_process]
+# [Start CMake_so_for_file]
+target_link_libraries(entry PUBLIC libnative_avscreen_capture.so libnative_buffer.so libnative_media_core.so libnative_display_manager.so)
+# [End CMake_so_for_file]
