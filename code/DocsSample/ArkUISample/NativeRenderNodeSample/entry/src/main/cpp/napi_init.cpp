@@ -33,6 +33,8 @@ static napi_value Init(napi_env env, napi_value exports)
          nullptr, nullptr, napi_default, nullptr},
         {"removeAdopt", nullptr, NativeModule::RemoveAdopt, nullptr,
          nullptr, nullptr, napi_default, nullptr},
+        {"adoptWithPolicy", nullptr, NativeModule::AdoptWithPolicy, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
         {"disposeNodeTree", nullptr, NativeModule::DisposeNodeTree, nullptr, nullptr, nullptr,
          napi_default, nullptr},
         {"destroyNativeRoot", nullptr, NativeModule::DestroyNativeRoot, nullptr, nullptr, nullptr, napi_default,
