@@ -18,3 +18,10 @@ target_link_libraries(entry PUBLIC libace_napi.z.so libnative_buffer.so libhilog
    libace_ndk.z.so libnative_media_codecbase.so libnative_media_core.so libnative_media_venc.so libnative_window.so libnative_media_avdemuxer.so
    libnative_media_avsource.so libnative_image.so librawfile.z.so libnative_media_avmuxer.so  libnative_media_adec.so libnative_media_aenc.so
    libnative_media_vdec.so libability_runtime.so libnative_display_manager.so)
+
+# [Start CMake_so_basic_process]
+target_link_libraries(entry PUBLIC libnative_avscreen_capture.so libnative_buffer.so libnative_media_core.so libnative_display_manager.so)
+# [End CMake_so_basic_process]
+# [Start CMake_so_for_file]
+target_link_libraries(entry PUBLIC libnative_avscreen_capture.so libnative_buffer.so libnative_media_core.so libnative_display_manager.so)
+# [End CMake_so_for_file]
