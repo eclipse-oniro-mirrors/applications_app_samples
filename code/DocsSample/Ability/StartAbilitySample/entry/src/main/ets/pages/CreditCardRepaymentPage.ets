@@ -16,7 +16,7 @@
 @Entry
 @Component
 struct CreditCardRepaymentPage {
-  @LocalStorageLink('BankCardNo') bankCardNo: string = '';
+  @LocalStorageLink('bankCardNo') bankCardNo: string = '';
 
   build() {
     Column() {

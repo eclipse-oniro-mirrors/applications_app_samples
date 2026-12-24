@@ -16,7 +16,7 @@
 @Entry
 @Component
 struct QueryExpressPage {
-  @LocalStorageLink('ExpressNo') expressNo: string = '';
+  @LocalStorageLink('expressNo') expressNo: string = '';
 
   build() {
     Column() {
