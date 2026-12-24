@@ -21,16 +21,11 @@ import { BusinessError } from '@kit.BasicServicesKit';
 namespace ECIES {
   export async function genGcmParamsSpec() {
     let ivBlob: cryptoFramework.DataBlob = {
-      data: new Uint8Array([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B]), // 12 bytes
-    }
-    let aadBlob: cryptoFramework.DataBlob = {
-      data: new Uint8Array([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07]),
-    }
-    let tagBlob: cryptoFramework.DataBlob = {
-      data: new Uint8Array([
-        0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F
-      ]), // 16 bytes
-    }
+      data: ivData,
+    };
+    let rand: cryptoFramework.Random = cryptoFramework.createRandom();
+    let aadBlob: cryptoFramework.DataBlob = await rand.generateRandom(8);
+    let tagBlob: cryptoFramework.DataBlob = await rand.generateRandom(16);
     // GCM的authTag在加密时从doFinal结果中获取，在解密时填入init函数的params参数中
     let gcmParams: cryptoFramework.GcmParamsSpec = {
       iv: ivBlob,
@@ -89,12 +84,36 @@ namespace ECIES {
   }
 }
 
-async function testEciesEncryptDecrypt() {
-  let symKey: cryptoFramework.SymKey = await ECIES.genSymKey();
-  let gcmParams: cryptoFramework.GcmParamsSpec = await ECIES.genGcmParamsSpec();
-  let message: string = 'This is a test message!!!';
-  let plainText: cryptoFramework.DataBlob = {
-    data: new Uint8Array(buffer.from(message, 'utf-8').buffer),
+  export async function doEciesTest(): Promise<string> {
+    try {
+      // 生成A端和B端的EC密钥对
+      let asyKeyGenerator = cryptoFramework.createAsyKeyGenerator('ECC256');
+      let keyPairA: cryptoFramework.KeyPair = await asyKeyGenerator.generateKeyPair();
+      let keyPairB: cryptoFramework.KeyPair = await asyKeyGenerator.generateKeyPair();
+
+      // A端加密：A端的私钥 + B端的公钥
+      let secretA: cryptoFramework.DataBlob = await generateSecret(keyPairA.priKey, keyPairB.pubKey);
+      let symKeyA: cryptoFramework.SymKey = await generateSymKey(secretA);
+      let ivData: Uint8Array = secretA.data.slice(0, 16);
+      let gcmParams: cryptoFramework.GcmParamsSpec = generateGcmParamsSpec(ivData);
+
+      let message: string = 'This is a test message!!!';
+      let plainText: cryptoFramework.DataBlob = {
+        data: new Uint8Array(buffer.from(message, 'utf-8').buffer),
+      };
+      let cipherData: cryptoFramework.DataBlob = await encrypt(symKeyA, gcmParams, plainText);
+
+      // B端解密：B端的私钥 + A端的公钥
+      let secretB: cryptoFramework.DataBlob = await generateSecret(keyPairB.priKey, keyPairA.pubKey);
+      let symKeyB: cryptoFramework.SymKey = await generateSymKey(secretB);
+      let plainData: cryptoFramework.DataBlob = await decrypt(symKeyB, gcmParams, cipherData);
+      console.info('doEciesTest success, message: ' + buffer.from(plainData.data).toString('utf-8'));
+      return 'Success';
+    } catch (error) {
+      let e: BusinessError = error as BusinessError;
+      console.error(`doEciesTest failed: errCode: ${e.code}, message: ${e.message}`);
+      return 'Failed';
+    }
   }
   let cipherData: cryptoFramework.DataBlob = await ECIES.encrypt(symKey, gcmParams, plainText);
   let plainData: cryptoFramework.DataBlob = await ECIES.decrypt(symKey, gcmParams, cipherData);
@@ -113,12 +132,8 @@ struct Index {
       Button($r('app.string.call_await'))
         .width('70%')
         .onClick(async () => {
-          try {
-            await testEciesEncryptDecrypt();
-            this.message = 'Call Await Success';
-          } catch {
-            this.message = 'Call Await Fail';
-          }
+          let result: string = await ECIES.doEciesTest();
+          this.message = 'Call Await ' + result;
         })
     }
     .height('100%')
