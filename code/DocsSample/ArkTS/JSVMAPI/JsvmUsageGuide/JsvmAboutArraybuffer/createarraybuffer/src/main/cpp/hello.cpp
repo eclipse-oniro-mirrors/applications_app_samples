@@ -83,7 +83,7 @@ static JSVM_Value CreateArraybuffer(JSVM_Env env, JSVM_CallbackInfo info)
         return nullptr;
     } else {
         OH_LOG_INFO(LOG_APP, "JSVM CreateArraybuffer: success");
-        OH_LOG_INFO(LOG_APP, "JSVM ArrayBuffer length: %{public}d", length);
+        OH_LOG_INFO(LOG_APP, "JSVM ArrayBuffer length: %{public}zu", length);
     }
     // 返回创建好的ArrayBuffer
     return result;

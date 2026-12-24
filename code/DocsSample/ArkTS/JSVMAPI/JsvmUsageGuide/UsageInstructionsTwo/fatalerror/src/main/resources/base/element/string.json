@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "FatalerrorAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "FatalerrorAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}

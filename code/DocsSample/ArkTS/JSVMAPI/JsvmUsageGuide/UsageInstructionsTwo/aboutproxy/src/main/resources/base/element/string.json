@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "AboutproxyAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "AboutproxyAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}
