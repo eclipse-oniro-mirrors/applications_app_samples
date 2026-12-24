@@ -42,7 +42,7 @@ UIAbilityContext.startAbilityByType和UIExtensionContentSession.startAbilityByTy
 |--------------------------------|
 |![image](screenshots/welcome.png)|
 
-使用说明
+### 使用说明
 
 1. 在主界面，点击Navigation按钮，会弹出一个hideAbility界面，点击"hideAbility"文本,会弹出导航类应用的面板。
 2. 在主界面，点击按钮Email，会弹出一个hideAbility界面，点击"hideAbility"文本,会弹出邮件类应用的面板。
@@ -65,7 +65,6 @@ entry/src/main/
 │  │      FinanceAbility.ets                     // 金融 Ability
 │  │      FlightAbility.ets                      // 航班 Ability
 │  │      MailAbility.ets                        // 邮件 Ability
-│  │      MailtoAbility.ets                      // 邮件to Ability
 │  │      NavigationAbility.ets                  // 导航 Ability
 │  │      PhotoEditorAbility.ets                 // 图像编辑 Ability
 │  │      StartAbilityEntry.ets                  // Main Ability
@@ -83,6 +82,7 @@ entry/src/main/
 │          Index.ets                            //路由选择
 │          MailIndex.ets                        //邮件页面
 │          NavigationIndex.ets                  //导航页面
+│          NavigationPage.ets                   //导航目标页面
 │          PhotoEditorIndex.ets                 //图片编辑
 │          PhotoIndex.ets                       //图片编辑入口
 │          PlaceSearchPage.ets
@@ -90,7 +90,7 @@ entry/src/main/
 │          QueryByLocationPage.ets
 │          QueryExpressPage.ets
 │          RoutePlanPage.ets
-|          DetailLocationPage.ets
+│          DetailLocationPage.ets
 │          TransferPage.ets
 │
 └─resources
@@ -144,13 +144,11 @@ entry/src/main/
 
 #### 4. 邮件功能
 **核心Ability**：
-- 标准邮件：MailAbility.ets
-- 协议邮件：MailtoAbility.ets  
+- 标准邮件：MailAbility.ets 
   **功能页面**：
 - 邮件入口：MailIndex.ets →
 - 邮件撰写：ComposeMailPage.ets
-- 协议入口：MailtoIndex.ets  
-  **实现原理**：分别通过邮件意图和mailto协议两种方式启动邮件应用
+  **实现原理**：通过邮件意图启动邮件应用
 
 #### 5. 金融功能
 **核心Ability**：FinanceAbility.ets  
@@ -190,7 +188,7 @@ entry/src/main/
 
     1.本示例仅支持标准系统上运行，不支持设备：RK3568。
     2.本示例为Stage模型，支持API20版本SDK，版本号：6.0.0.40，镜像版本号：OpenHarmony_6.0.0.40。
-    2.本示例需要使用(Build Version: 6.0.0.858, built on September 24, 2025)及以上版本才可编译。
+    3.本示例需要使用(Build Version: 6.0.0.858, built on September 24, 2025)及以上版本才可编译。
 
 ### 下载
 

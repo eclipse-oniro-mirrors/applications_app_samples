@@ -87,12 +87,6 @@
         // [EndExclude navitation_config]
         "skills": [
           {
-            "entities": [
-              "entity.system.home"
-            ],
-            "actions": [
-              "ohos.want.action.home"
-            ],
             "uris": [
               {
                 "scheme": "maps", // 这里仅示意，应用需确保这里声明的uri能被外部正常拉起
@@ -250,10 +244,7 @@
         "label": "$string:FileAbility_label",
         "exported": true,
         "skills": [
-          {
-            "entities": ["entity.system.home"],
-            "actions": ["ohos.want.action.home"]
-          }
+          {}
         ],
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background"
@@ -270,10 +261,7 @@
 		// [EndExclude file_config]
         "skills": [
           // [StartExclude file_config]
-          {
-            "entities": ["entity.system.home"],
-            "actions": ["ohos.want.action.home"]
-          },
+          {},
           // [EndExclude file_config]
           {
             "actions": [

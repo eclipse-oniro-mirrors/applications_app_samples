@@ -43,7 +43,7 @@ class Logger {
 
 const logger = new Logger();
 
-const BUNDLE_NAME: string = 'com.samples.startabilityag';
+const BUNDLE_NAME: string = 'com.samples.startabilitysample';
 const ABILITY_NAME: string = 'StartAbilityEntry';
 
 // define delay time interface
@@ -145,7 +145,7 @@ export default function abilityTest() {
       logger.info('test_all_buttons_exist', 'Check all buttons');
 
       const buttonTexts: string[] = [
-        'Navigation', 'Email', 'Finance', 'Emailto',
+        'Navigation', 'Email', 'Finance',
         'Flight', 'Express', 'File', 'PhotoEdit'
       ];
 
