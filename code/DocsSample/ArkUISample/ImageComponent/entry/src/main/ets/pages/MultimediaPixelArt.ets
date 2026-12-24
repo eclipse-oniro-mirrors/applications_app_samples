@@ -52,7 +52,7 @@ struct HttpExample {
               imageSource.release();
             }).catch((error: BusinessError) => {
               imageSource.release();
-              hilog.error(DOMAIN, TAG, `Failed to create pixelMap: ${error.code}, ${error.message}`);
+              hilog.error(DOMAIN, TAG, `Failed to create pixelMap. Code is ${error.code}, message is ${error.message}.`);
             });
           }
         } finally {
