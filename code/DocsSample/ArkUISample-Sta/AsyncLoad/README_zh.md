@@ -4,7 +4,7 @@
 
 本工程帮助开发者更好地理解自定义组件异步加载的使用场景。该工程中展示的代码详细描述可查如下链接：
 
-[自定义组件异步加载（ArkTS-Sta）](https://gitcode.com/openharmony/docs/blob/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/ui/state-management-static/arkts-static-custom-component-async-load.md)
+[自定义组件异步加载（ArkTS-Sta）](https://gitcode.com/openharmony/docs/blob/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/ui/state-management-static/arkts-static-custom-components-async-load.md)
 
 ## 使用说明
 
