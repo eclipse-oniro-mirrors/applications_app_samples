@@ -15,7 +15,6 @@
 
 import abilityTest from './Ability.test';
 
-// All Tests in test (entry) runs the newly added suites; legacy files remain unchanged.
-export default function testsuite(): void {
+export default function testsuite() {
   abilityTest();
 }
