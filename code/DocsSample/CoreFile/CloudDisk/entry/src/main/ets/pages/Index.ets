@@ -1006,7 +1006,8 @@ struct Index {
                   }
                   Button($r('app.string.register_btn'))
                     .onClick(() => {
-                      let ret: number = cloudDisk.registerCallbackTable(this.registerCbSyncPath, this.registerCbFetchFilePath);
+                      let ret: number = cloudDisk.registerCallbackTable(
+                        this.registerCbSyncPath, this.registerCbFetchFilePath);
                       if (ret === 0) {
                         this.promptAction.showDialog({ title: $r('app.string.register_success'), buttons: [{ text: $r('app.string.confirm'), color: '#000000' }] });
                       } else {
