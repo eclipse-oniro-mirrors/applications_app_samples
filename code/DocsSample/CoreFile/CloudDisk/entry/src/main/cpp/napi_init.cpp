@@ -26,6 +26,7 @@
 
 #include "napi/native_api.h"
 #include "filemanagement/clouddiskmanager/oh_cloud_disk_manager.h"
+#include <securec.h>
 #include <cstdint>
 #include <cstring>
 #include <cstdlib>
@@ -85,7 +86,7 @@ char* GetStringParam(napi_env env, napi_value value)
         return nullptr;
     }
     char* param = new char[length + 1];
-    memset(param, 0, length + 1);
+    (void)memset_s(param, length + 1, 0, length + 1);
     status = napi_get_value_string_utf8(env, value, param, length + 1, &length);
     if (status != napi_ok) {
         if (param) {
@@ -338,7 +339,7 @@ napi_status ConvertToFileSyncStates(napi_env env, napi_value jsArray,
 
     *fileSyncStates = (CloudDisk_FileSyncState*)malloc(sizeof(CloudDisk_FileSyncState) * tempResult.size());
     if (!*fileSyncStates) return napi_generic_failure;
-    memcpy(*fileSyncStates, tempResult.data(), sizeof(CloudDisk_FileSyncState) * tempResult.size());
+    (void)memcpy_s(*fileSyncStates, sizeof(CloudDisk_FileSyncState) * tempResult.size(),
     *arraySize = tempResult.size();
 
     return napi_ok;
@@ -379,7 +380,8 @@ napi_status ConvertToPathInfos(napi_env env, napi_value jsArray,
 
     *pathInfos = (CloudDisk_PathInfo*)malloc(sizeof(CloudDisk_PathInfo) * tempResult.size());
     if (!*pathInfos) return napi_generic_failure;
-    memcpy(*pathInfos, tempResult.data(), sizeof(CloudDisk_PathInfo) * tempResult.size());
+    (void)memcpy_s(*pathInfos, sizeof(CloudDisk_PathInfo) * tempResult.size(),
+        tempResult.data(), sizeof(CloudDisk_PathInfo) * tempResult.size());
     *arraySize = tempResult.size();
     return napi_ok;
 }
@@ -1188,7 +1190,7 @@ static napi_value CreatePlaceholderFile(napi_env env, napi_callback_info info)
     // 解析可选入参：自定义信息（不传或空串时置NULL，表示不写入自定义信息）
     char* customInfo = nullptr;
     OH_CloudDisk_PlaceholderCustomInfo customInfoValue = {};
-    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = NULL;
+    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = nullptr;
     if (MakeCustomInfoArg(env, args[ARG_INDEX_CUSTOM_INFO], &customInfoValue, &customInfo)) {
         customInfoPtr = &customInfoValue;  // data指向customInfo内存，生命周期覆盖本次调用
     }
@@ -1328,7 +1330,7 @@ static napi_value UpdatePlaceholder(napi_env env, napi_callback_info info)
     // 解析可选入参：自定义信息（不传或空串时置NULL，SDK语义为保留原有自定义信息）
     char* customInfo = nullptr;
     OH_CloudDisk_PlaceholderCustomInfo customInfoValue = {};
-    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = NULL;
+    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = nullptr;
     if (MakeCustomInfoArg(env, args[ARG_INDEX_CUSTOM_INFO], &customInfoValue, &customInfo)) {
         customInfoPtr = &customInfoValue;  // data指向customInfo内存，生命周期覆盖本次调用
     }
@@ -1720,7 +1722,7 @@ static OH_CloudDisk_CallbackReqHead *DeepCopyReqHead(const OH_CloudDisk_Callback
     // 深拷贝同步根路径
     if (reqHead.syncFolderPath.value && reqHead.syncFolderPath.length > 0) {
         char *buf = new char[reqHead.syncFolderPath.length + 1];
-        memcpy(buf, reqHead.syncFolderPath.value, reqHead.syncFolderPath.length);
+        (void)memcpy_s(buf, reqHead.syncFolderPath.length + 1, reqHead.syncFolderPath.value, reqHead.syncFolderPath.length);
         buf[reqHead.syncFolderPath.length] = '\0';
         copy->syncFolderPath.value = buf;
         copy->syncFolderPath.length = reqHead.syncFolderPath.length;
@@ -1732,7 +1734,7 @@ static OH_CloudDisk_CallbackReqHead *DeepCopyReqHead(const OH_CloudDisk_Callback
     // 深拷贝reqKey（系统下发的回调请求标识，Execute时需原样回传）
     if (reqHead.reqKey.data && reqHead.reqKey.dataSize > 0) {
         uint8_t *buf = new uint8_t[reqHead.reqKey.dataSize];
-        memcpy(buf, reqHead.reqKey.data, reqHead.reqKey.dataSize);
+        (void)memcpy_s(buf, reqHead.reqKey.dataSize, reqHead.reqKey.data, reqHead.reqKey.dataSize);
         copy->reqKey.data = buf;
         copy->reqKey.dataSize = reqHead.reqKey.dataSize;
     } else {
@@ -1752,7 +1754,7 @@ static OH_CloudDisk_CallbackContext *DeepCopyFetchContext(const OH_CloudDisk_Cal
     // 深拷贝需要拉取内容的文件相对路径
     if (ctx.fetchData->filePath.value && ctx.fetchData->filePath.length > 0) {
         char *buf = new char[ctx.fetchData->filePath.length + 1];
-        memcpy(buf, ctx.fetchData->filePath.value, ctx.fetchData->filePath.length);
+        (void)memcpy_s(buf, ctx.fetchData->filePath.length + 1, ctx.fetchData->filePath.value, ctx.fetchData->filePath.length);
         buf[ctx.fetchData->filePath.length] = '\0';
         fetchData->filePath.value = buf;
         fetchData->filePath.length = ctx.fetchData->filePath.length;
@@ -1964,7 +1966,7 @@ static void OnCallbackTableCallback(const OH_CloudDisk_CallbackReqHead reqHead,
     if (reqHead.reqKey.data != nullptr && reqHead.reqKey.dataSize > 0) {
         // 深拷贝reqKey数据（回调结束后原内存可能被释放）
         uint8_t* keyData = new uint8_t[reqHead.reqKey.dataSize];
-        memcpy(keyData, reqHead.reqKey.data, reqHead.reqKey.dataSize);
+        (void)memcpy_s(keyData, reqHead.reqKey.dataSize, reqHead.reqKey.data, reqHead.reqKey.dataSize);
 
         OH_CloudDisk_DataBuf storedKey = {};
         storedKey.data = keyData;
@@ -2219,7 +2221,7 @@ static void BuildReqHead(OH_CloudDisk_CallbackReqHead &reqHead, int64_t callback
     reqHead.callbackType = static_cast<OH_CloudDisk_CallbackType>(callbackType);
     // 把uint64_t类型的reqKey序列化为DataBuf（小端字节序，与回调时一致）
     reqKeyData = new uint8_t[sizeof(uint64_t)];
-    memcpy(reqKeyData, &reqKeyInt, sizeof(uint64_t));
+    (void)memcpy_s(reqKeyData, sizeof(uint64_t), &reqKeyInt, sizeof(uint64_t));
     reqHead.reqKey.data = reqKeyData;
     reqHead.reqKey.dataSize = sizeof(uint64_t);
 }
@@ -2270,7 +2272,7 @@ static napi_value Execute(napi_env env, napi_callback_info info)
     ctx.contentLen = 0;
     napi_get_value_string_utf8(env, ctx.fileContentVal, nullptr, 0, &ctx.contentLen);
     char* contentBuf = new char[ctx.contentLen + 1];
-    memset(contentBuf, 0, ctx.contentLen + 1);
+    (void)memset_s(contentBuf, ctx.contentLen + 1, 0, ctx.contentLen + 1);
     napi_get_value_string_utf8(env, ctx.fileContentVal, contentBuf, ctx.contentLen + 1, &ctx.contentLen);
     ctx.contentBytes = reinterpret_cast<uint8_t*>(contentBuf);
     LOGI("Execute: fileContent len=%{public}zu, content=%{public}s.", ctx.contentLen, contentBuf);
@@ -2327,7 +2329,7 @@ static napi_value GetCallbackReqKey(napi_env env, napi_callback_info info)
     auto it = g_reqKeyMap.begin();
     uint64_t reqKeyInt = 0;
     if (it->second.data != nullptr && it->second.dataSize >= sizeof(uint64_t)) {
-        memcpy(&reqKeyInt, it->second.data, sizeof(uint64_t));
+        (void)memcpy_s(&reqKeyInt, sizeof(uint64_t), it->second.data, sizeof(uint64_t));
     }
     LOGI("GetCallbackReqKey: returning reqKey=%{public}llu, version=%{public}llu.",
          (unsigned long long)reqKeyInt, (unsigned long long)g_reqKeyVersion.load(std::memory_order_acquire));
