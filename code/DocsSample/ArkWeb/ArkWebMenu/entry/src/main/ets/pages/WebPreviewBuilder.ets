@@ -57,7 +57,6 @@ struct SelectionMenuLongPress {
           .style({ strokeWidth: 3, enableSmoothEffect: true })
           .backgroundColor(Color.White)
           .opacity(this.progressVisible?1:0)
-          .backgroundColor(Color.White)
       }.alignContent(Alignment.Bottom)
       Web({src:$$.url,controller: new webview.WebviewController()})
         .javaScriptAccess(true)
@@ -175,8 +174,8 @@ struct SelectionMenuLongPress {
         this.controller.backward();
         return true;
       }
-    } catch (err) {
-      console.error(`onBackPress failed with error: ${err.code}, ${err.message}`);
+    } catch (error) {
+      console.error('onBackPress failed');
     }
     return false;
   }
