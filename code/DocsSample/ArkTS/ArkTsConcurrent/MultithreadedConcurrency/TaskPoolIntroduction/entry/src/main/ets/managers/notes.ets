@@ -22,19 +22,21 @@ function printArrayBuffer(buffer: ArrayBuffer) {
   return buffer;
 }
 
-function testArrayBuffer() {
+function testArrayBuffer(): Promise<void> {
   const buffer = new ArrayBuffer(1);
   const group = new taskpool.TaskGroup();
   const task = new taskpool.Task(printArrayBuffer, buffer);
   group.addTask(task);
   task.setCloneList([buffer]);
+  const promises: Promise<void>[] = [];
   for (let i = 0; i < 5; i++) {
-    taskpool.execute(group).then(() => {
+    promises.push(taskpool.execute(group).then(() => {
       console.info('execute group success');
     }).catch((e: BusinessError) => {
       console.error(`execute group error: ${e.message}`);
-    })
+    }));
   }
+  return Promise.all(promises).then(() => {});
 }
 
 @Entry
@@ -50,8 +52,8 @@ struct Notes {
           .fontWeight(FontWeight.Bold)
         Button() {
           Text('notes start')
-        }.onClick(() => {
-          testArrayBuffer();
+        }.onClick(async () => {
+          await testArrayBuffer();
           this.message = 'notes success';
         })
         .id('notes button')

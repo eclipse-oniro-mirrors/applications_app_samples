@@ -31,12 +31,12 @@ export function loadPictureSendData(count: number): IconItemSource[] {
   for (let index = 0; index < count; index++) {
     const numStart: number = index * 6;
     // 此处循环使用6张图片资源
-    iconItemSourceList.push(new IconItemSource('$media:startIcon', `item${numStart + 1}`));
-    iconItemSourceList.push(new IconItemSource('$media:background', `item${numStart + 2}`));
-    iconItemSourceList.push(new IconItemSource('$media:foreground', `item${numStart + 3}`));
-    iconItemSourceList.push(new IconItemSource('$media:startIcon', `item${numStart + 4}`));
-    iconItemSourceList.push(new IconItemSource('$media:background', `item${numStart + 5}`));
-    iconItemSourceList.push(new IconItemSource('$media:foreground', `item${numStart + 6}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.startIcon'), `item${numStart + 1}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.background'), `item${numStart + 2}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.foreground'), `item${numStart + 3}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.startIcon'), `item${numStart + 4}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.background'), `item${numStart + 5}`));
+    iconItemSourceList.push(new IconItemSource($r('app.media.foreground'), `item${numStart + 6}`));
 
     taskpool.Task.sendData(iconItemSourceList.length);
   }

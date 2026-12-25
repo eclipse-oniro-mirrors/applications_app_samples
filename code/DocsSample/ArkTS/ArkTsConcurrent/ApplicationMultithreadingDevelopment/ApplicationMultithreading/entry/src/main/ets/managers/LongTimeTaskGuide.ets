@@ -58,6 +58,7 @@ struct Index {
             console.info('Add listener of ACCELEROMETER success');
           }).catch((e: BusinessError) => {
             this.addListener = 'failed';
+            console.error(`Add listener of ACCELEROMETER failed. Code: ${e.code}, message: ${e.message}`);
           })
         })
       Text(this.deleteListener)
