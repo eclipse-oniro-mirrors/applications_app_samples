@@ -15,9 +15,8 @@
 
 import { router } from '@kit.ArkUI';
 import { fileUri } from '@kit.CoreFileKit';
-import { Want, wantConstant } from '@kit.AbilityKit';
+import { Want, wantConstant, common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { common } from '@kit.AbilityKit';
 import fs from '@ohos.file.fs';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 

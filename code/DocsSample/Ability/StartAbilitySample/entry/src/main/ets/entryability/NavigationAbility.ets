@@ -34,6 +34,7 @@ export default class NavigationAbility extends UIAbility {
   private vehicleType?: number;
   private destinationPoiId?: string;
   private originPoiId?: string;
+  zoom?: number;
     // [Start navigation_ability_on_create]
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, TAG, `onCreate, want=${JSON.stringify(want)}`);
@@ -65,6 +66,7 @@ export default class NavigationAbility extends UIAbility {
     this.vehicleType = want.parameters?.vehicleType as number | undefined;
     this.destinationPoiId = want.parameters?.destinationPoiId as string | undefined;
     this.originPoiId = want.parameters?.originPoiId as string | undefined;
+    this.zoom = want.parameters?.zoom as number | undefined;
   }
 
   private loadPage(windowStage: window.WindowStage): void {
@@ -100,6 +102,17 @@ export default class NavigationAbility extends UIAbility {
       } as Record<string, Object>);
       // 拉起位置搜索页面
       windowStage.loadContent('pages/PlaceSearchPage', storage)
+    }  else if (this.uri === 'maps://detailLocation') {
+      // 构建地点详情场景参数
+      const storage: LocalStorage = new LocalStorage({
+        "destinationName": this.destinationName,
+        "destinationLatitude": this.destinationLatitude,
+        "destinationLongitude": this.destinationLongitude,
+        "zoom": this.zoom,
+        "destinationPoiId": this.destinationPoiId,
+        } as Record<string, Object>);
+      // 拉起地点详情页面
+      windowStage.loadContent('pages/DetailLocationPage', storage)
     } else {
       // 默认拉起首页
       windowStage.loadContent('pages/Index', (err) => {

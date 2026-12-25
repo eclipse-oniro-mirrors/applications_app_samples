@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// security-coding: 业务场景：图片选择器调用与图片编辑面板拉起；漏洞模式：异步I/O与媒体处理失败导致的未处理Promise拒绝（unhandled rejection）；防御措施：安全编码规范兜底，所有Promise.then链尾补充.catch((error: BusinessError) => {...})捕获rejected状态并记录日志。
 // [Start photo_index_component]
 // [Start photo_index_import]
 import { common, wantConstant } from '@kit.AbilityKit';

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-// security-coding: 业务场景：图片编辑扩展（文件读取/图片编解码/内容保存）；漏洞模式：异步I/O与媒体处理失败导致的未处理Promise拒绝（unhandled rejection）；防御措施：安全编码规范兜底，所有Promise.then链尾补充.catch((error: BusinessError) => {...})捕获rejected状态并记录日志。
 // [Start photo_edit_index]
 import { common } from '@kit.AbilityKit';
 import { UIExtensionContentSession, Want } from '@kit.AbilityKit';

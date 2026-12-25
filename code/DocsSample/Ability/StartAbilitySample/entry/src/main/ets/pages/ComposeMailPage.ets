@@ -18,7 +18,7 @@
 struct ComposeMailPage {
   build() {
     Column() {
-      Text('RoutePlanning')
+      Text('ComposeMail')
         .fontSize(20)
     }
     .width('100%')
