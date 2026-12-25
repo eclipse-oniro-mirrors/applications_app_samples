@@ -34,7 +34,7 @@ export default class NavigationAbility extends UIAbility {
   private vehicleType?: number;
   private destinationPoiId?: string;
   private originPoiId?: string;
-  zoom?: number;
+  private zoom?: number;
     // [Start navigation_ability_on_create]
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, TAG, `onCreate, want=${JSON.stringify(want)}`);
@@ -105,12 +105,12 @@ export default class NavigationAbility extends UIAbility {
     }  else if (this.uri === 'maps://detailLocation') {
       // 构建地点详情场景参数
       const storage: LocalStorage = new LocalStorage({
-        "destinationName": this.destinationName,
-        "destinationLatitude": this.destinationLatitude,
-        "destinationLongitude": this.destinationLongitude,
-        "zoom": this.zoom,
-        "destinationPoiId": this.destinationPoiId,
-        } as Record<string, Object>);
+        'destinationName': this.destinationName,
+        'destinationLatitude': this.destinationLatitude,
+        'destinationLongitude': this.destinationLongitude,
+        'zoom': this.zoom,
+        'destinationPoiId': this.destinationPoiId,
+      } as Record<string, Object>);
       // 拉起地点详情页面
       windowStage.loadContent('pages/DetailLocationPage', storage)
     } else {
