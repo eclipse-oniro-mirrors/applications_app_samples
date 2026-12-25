@@ -12,11 +12,15 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include)
 
 add_library(entry SHARED napi_init.cpp)
-target_link_libraries(entry PUBLIC
-    libace_napi.z.so
-    libhilog_ndk.z.so
-    libpixelmap.so
-    libavmetadata_extractor.so
-    libpixelmap_ndk.z.so
-    libnative_media_core.so
-)
+# [Start TargetLinkLibraries1]
+target_link_libraries(entry PUBLIC libavmetadata_extractor.so libace_napi.z.so)
+# [End TargetLinkLibraries1]
+# [Start TargetLinkLibraries2]
+target_link_libraries(entry PUBLIC libnative_media_core.so)
+# [End TargetLinkLibraries2]
+# [Start TargetLinkLibraries3]
+target_link_libraries(entry PUBLIC libpixelmap.so libpixelmap_ndk.z.so)
+# [End TargetLinkLibraries3]
+# [Start TargetLinkLibraries4]
+target_link_libraries(entry PUBLIC libhilog_ndk.z.so)
+# [End TargetLinkLibraries4]
