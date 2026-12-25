@@ -38,7 +38,7 @@ function HeavyPlaceholder() {
 struct HeavyComponent {
   @ComponentInit
   init() {
-    // 占位id须与注册的模板id一致；size为布局建议尺寸，数字单位为vp，
+    // 占位ID须与注册的模板ID一致；size为布局建议尺寸，数字单位为vp，
     // 越接近实际内容尺寸，占位替换为实际内容时视觉跳动越小
     UIUtils.getCustomComponentContext(this).enableAsyncLoad({
       placeholder: {
