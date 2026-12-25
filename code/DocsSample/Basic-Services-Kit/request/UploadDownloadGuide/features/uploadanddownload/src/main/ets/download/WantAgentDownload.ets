@@ -55,7 +55,7 @@ class WantAgentDownload {
       return;
     }
 
-    let filesDir = context.cacheDir;
+    let cacheDir = context.cacheDir;
     // 创建下载任务配置，包含wantAgent参数
     let config: request.agent.Config = {
       action: request.agent.Action.DOWNLOAD,
@@ -84,12 +84,11 @@ class WantAgentDownload {
           }
         });
         task.on('progress', async (progress) => {
-          logger.error(TAG, `Request download status ${progress.state}, downloaded ${progress.processed}`);
+          logger.info(TAG, `Request download status ${progress.state}, downloaded ${progress.processed}`);
         })
         task.on('completed', async (progress) => {
           logger.info(TAG, `Request download completed, ${JSON.stringify(progress)}`);
-          // 获取文件状态信息，其中包含大小
-          let filePath = filesDir + '/' + fileName;
+          let filePath = cacheDir + '/' + fileName;
           // 获取文件状态信息，其中包含大小
           let fileStat = fileIo.statSync(filePath);
           let fileSize = fileStat.size;
