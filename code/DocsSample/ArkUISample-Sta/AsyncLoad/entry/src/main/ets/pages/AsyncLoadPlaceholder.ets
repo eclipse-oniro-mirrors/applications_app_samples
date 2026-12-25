@@ -51,6 +51,7 @@ struct HeavyComponent {
   build() {
     Column() {
       Text('实际内容')
+        .fontSize(24)
     }
     .width('100%')
     .height(120)

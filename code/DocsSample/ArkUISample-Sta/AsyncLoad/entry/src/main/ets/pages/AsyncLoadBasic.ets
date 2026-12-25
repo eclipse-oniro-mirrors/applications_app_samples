@@ -31,6 +31,7 @@ struct HeavyComponent {
     // build推迟至后续空闲时段分片执行
     Column() {
       Text('实际内容')
+        .fontSize(24)
       // ...更多构建耗时较长的内容
     }
   }
