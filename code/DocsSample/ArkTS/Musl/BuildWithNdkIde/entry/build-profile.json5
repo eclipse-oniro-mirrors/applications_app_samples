@@ -29,7 +29,8 @@
       ]
     }
   }
-  // [End ide_build_profile],
+  // [End ide_build_profile]
+  ,
   "targets": [
     { "name": "default" },
     { "name": "ohosTest" }

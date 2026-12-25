@@ -25,7 +25,8 @@
       ]
     }
   }
-  // [End ohos_abi_build_profile],
+  // [End ohos_abi_build_profile]
+  ,
   "targets": [
     { "name": "default" },
     { "name": "ohosTest" }
