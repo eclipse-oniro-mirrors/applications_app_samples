@@ -207,7 +207,7 @@ int32_t VideoDecoder::SetCallback(CodecUserData *codecUserData)
     return AVCODEC_SAMPLE_ERR_OK;
 }
 // [End decoder_set_callback]
-// [start decoder_set_reclaimcallback]
+// [Start decoder_set_reclaimcallback]
 // 注册资源回收回调，必须在Prepare之前调用。
 int32_t VideoDecoder::SetReclaimCallback(CodecUserData *codecUserData)
 {
