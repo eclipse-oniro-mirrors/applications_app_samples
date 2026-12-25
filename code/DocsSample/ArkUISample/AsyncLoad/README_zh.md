@@ -8,7 +8,7 @@
 
 ### 示例文档
 
-[自定义组件异步加载](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-custom-component-async-load.md)。
+[自定义组件异步加载](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/ui/state-management/arkts-custom-components-async-load.md)。
 
 ### 使用说明
 
