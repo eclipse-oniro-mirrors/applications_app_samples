@@ -14,7 +14,7 @@
  */
 
 // Sendable class/interface的成员变量不支持使用!断言
-// [Start counter_example]
+// [Start variablenotsupported_positive]
 // 正例：
 @Sendable
 class A {
@@ -22,7 +22,7 @@ class A {
   }
   a: number = 0;
 }
-// [End counter_example]
+// [End variablenotsupported_positive]
 
 // 反例：
 // @Sendable

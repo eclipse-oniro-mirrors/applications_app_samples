@@ -17,6 +17,7 @@
 // 并发异步函数中如果使用Promise，建议搭配await使用捕获Promise中可能发生的异常。推荐使用示例如下。
 // [Start concurrent_taskpool_async_promise_usage]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Concurrent
 async function testPromiseError() {

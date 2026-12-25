@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-// [Start native_deserialize_sendable]
+// [Start test_send_sendable_decl]
 export const testSendSendable: () => void;
-// [End native_deserialize_sendable]
+// [End test_send_sendable_decl]

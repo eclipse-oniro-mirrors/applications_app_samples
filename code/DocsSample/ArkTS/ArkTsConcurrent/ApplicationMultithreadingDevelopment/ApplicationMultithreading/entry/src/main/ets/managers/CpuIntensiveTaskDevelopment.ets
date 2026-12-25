@@ -15,10 +15,10 @@
 
 // [Start process_image_histogram]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 // [StartExclude process_image_histogram]
 // [Start call_worker_message]
 import { worker } from '@kit.ArkTS';
-import { BusinessError } from '@kit.BasicServicesKit';
 
 const workerInstance: worker.ThreadWorker = new worker.ThreadWorker('entry/ets/workers/MyWorker1.ets');
 
@@ -68,9 +68,8 @@ async function histogramStatistic(pixelBuffer: ArrayBuffer): Promise<void> {
   group.addTask(imageProcessing, buffer2);
   group.addTask(imageProcessing, buffer3);
 
-  await taskpool.execute(group, taskpool.Priority.HIGH).then((ret: Object) => {
-    // 步骤3: 结果数组汇总处理
-  })
+  // 步骤3: 等待任务组全部执行完成，任务结果将以数组形式返回
+  await taskpool.execute(group, taskpool.Priority.HIGH);
 }
 
 @Entry
@@ -90,7 +89,7 @@ struct Index {
               this.message = 'success';
             }).catch((e: BusinessError) => {
               this.message = 'failed';
-              console.error('histogramStatistic is failed.');
+              console.error(`Failed to execute histogramStatistic. Code: ${e.code}, message: ${e.message}`);
             });
             
             // [StartExclude process_image_histogram]

@@ -15,6 +15,7 @@
 
 // [Start execute_task]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { IconItemSource } from './IconItemSource';
 import { loadPicture } from './IndependentTask';
 
@@ -38,8 +39,8 @@ struct Index {
               // loadPicture方法的执行结果
               iconItemSourceList = res as IconItemSource[];
               this.message = 'success';
-            }).catch(() => {
-              console.error(`Failed to execute taskpool.`);
+            }).catch((e: BusinessError) => {
+              console.error(`Failed to execute taskpool, code: ${e.code}, message: ${e.message}`);
               this.message = 'fail';
             })
           })

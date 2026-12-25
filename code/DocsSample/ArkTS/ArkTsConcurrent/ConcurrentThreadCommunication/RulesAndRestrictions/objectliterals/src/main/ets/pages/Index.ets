@@ -14,12 +14,12 @@
  */
 
 // 不能使用对象字面量/数组字面量初始化Sendable类型
-// [Start counter_example]
+// [Start objectliterals_positive]
 // 正例：
 import { collections } from '@kit.ArkTS';
 
 let arr1: collections.Array<number> = new collections.Array<number>(1, 2, 3); // 是Sendable类型
-// [End counter_example]
+// [End objectliterals_positive]
 
 // 反例：
 // import { collections } from '@kit.ArkTS';

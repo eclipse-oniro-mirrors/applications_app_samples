@@ -14,6 +14,7 @@
  */
 // [Start catch_error]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Concurrent
 function createTask(a: number, b: number): number {
@@ -41,8 +42,9 @@ struct Index {
               // 任务执行完处理结果
               this.message = '任务执行结果: '+ res;
               // ...
-            }).catch((e: Error) => {
+            }).catch((e: BusinessError) => {
               // 任务发生异常后处理异常
+              console.error(`taskpool execute error, code: ${e.code}, message: ${e.message}`);
               // ...
             })
           })
@@ -52,6 +54,4 @@ struct Index {
     .height('100%')
   }
 }
-
-// 如果test start在控制台打印，但是并未出现Task Allocation: taskId:的日志，则taskpool.execute没有执行，应用需要排查其他业务逻辑
 // [End catch_error]
