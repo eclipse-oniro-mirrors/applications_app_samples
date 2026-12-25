@@ -14,51 +14,51 @@
     },
     {
       "name": "dns_case",
-      "value": "dns_case"
+      "value": "DNS相关示例"
     },
     {
       "name": "DNS",
-      "value": "DNS"
+      "value": "IP地址解析"
     },
     {
       "name": "Unicode",
-      "value": "Unicode"
+      "value": "中文域名解析IP地址"
     },
     {
       "name": "UnChangeBtn",
-      "value": "不转码,获取IP地址"
+      "value": "不转码，获取IP地址"
     },
     {
       "name": "ChangeAsciiBtn",
-      "value": "转码,获取IP地址"
+      "value": "转码，获取IP地址"
     },
     {
       "name": "HostResult",
-      "value": "host转换值"
+      "value": "host转码结果"
     },
     {
       "name": "result",
-      "value": "结果"
+      "value": "获取IP地址结果"
     },
     {
       "name": "ChangeUnicodeBtn",
-      "value": "转Unicode"
+      "value": "将转换为Ascii的host转换回中文域名"
     },
     {
       "name": "hostName",
-      "value": "示例"
+      "value": "中文域名示例"
     },
     {
       "name": "getAddressesByName",
-      "value": "getAddressesByName"
+      "value": "使用当前默认网络解析主机名获取所有IP地址"
     },
     {
       "name": "getAddressesByNameWithOptions",
-      "value": "getAddressesByNameWithOptions"
+      "value": "使用当前默认网络基于指定IP类型获取IP地址"
     },
     {
       "name": "NetHandleBtn",
-      "value": "NetHandle.getAddressesByNameWithOptions"
+      "value": "使用指定网络基于指定IP类型获取IP地址"
     }
   ]
 }
