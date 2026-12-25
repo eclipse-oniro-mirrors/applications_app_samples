@@ -153,11 +153,11 @@ napi_value GetImageProperty(napi_env env, napi_callback_info info)
     getKey.data = key;
     getKey.size = keySize;
     Image_String getValue = {nullptr, 0};
-    OH_LOG_INFO(LOG_APP, "OH_ImageSourceNative_GetImageProperty key: %{public}s.", getKey.data);
+    OH_LOG_INFO(LOG_APP, "OH_ImageSourceNative_GetImagePropertyWithNull key: %{public}s.", getKey.data);
     Image_ErrorCode errCode = OH_ImageSourceNative_GetImagePropertyWithNull(g_thisImageSource->source,
                                                                             &getKey, &getValue);
     if (errCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceNative_GetImageProperty failed, errCode: %{public}d.", errCode);
+        OH_LOG_ERROR(LOG_APP, "OH_ImageSourceNative_GetImagePropertyWithNull failed, errCode: %{public}d.", errCode);
         if (getValue.data != nullptr) {
             free(getValue.data);
             getValue.data = nullptr;
@@ -457,14 +457,14 @@ static Image_ErrorCode ReleaseImageSourcePackingResources(OH_ImagePackerNative *
 {
     Image_ErrorCode errCode = OH_ImagePackerNative_Release(testPacker);
     if (errCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "packToFileFromImageSourceTest OH_ImagePackerNative_Release failed,"
+        OH_LOG_ERROR(LOG_APP, "ReleaseImageSourcePackingResources OH_ImagePackerNative_Release failed,"
                      "errCode: %{public}d.", errCode);
         OH_PackingOptions_Release(option);
         return errCode;
     }
     errCode = OH_PackingOptions_Release(option);
     if (errCode != IMAGE_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "packToFileFromImageSourceTest OH_PackingOptions_Release failed,"
+        OH_LOG_ERROR(LOG_APP, "ReleaseImageSourcePackingResources OH_PackingOptions_Release failed,"
                      "errCode: %{public}d.", errCode);
     }
     return errCode;
@@ -595,7 +595,7 @@ napi_value PackToFileFromImageSourceTestJs(napi_env env, napi_callback_info info
     
     Image_ErrorCode errCode = packToFileFromImageSourceTest(fd, g_thisImageSource->source);
     if (errCode == IMAGE_SUCCESS) {
-        OH_LOG_INFO(LOG_APP, "ImagePackerNativeCTest PackToFileFromImageSourceTestJs successfully.");
+        OH_LOG_INFO(LOG_APP, "PackToFileFromImageSourceTestJs packToFileFromImageSourceTest successfully.");
     }
     return GetJsResult(env, errCode);
 }
