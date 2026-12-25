@@ -22,7 +22,7 @@ import {
   AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics
@@ -31,13 +31,14 @@ import {
 @Entry
 @ComponentV2
 struct FlexResize {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Back' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.chevron_left')) }),
     placement: ToolBarV2ItemPlacement.LEADING,
     action: () => {
-      promptAction.showToast({ message: 'Back' });
+      this.promptAction.showToast({ message: 'Back' });
     }
   })
   @Local
@@ -46,7 +47,7 @@ struct FlexResize {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.magnifyingglass')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     action: () => {
-      promptAction.showToast({ message: 'Search' });
+      this.promptAction.showToast({ message: 'Search' });
     }
   })
   @Local
@@ -55,7 +56,7 @@ struct FlexResize {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     action: () => {
-      promptAction.showToast({ message: 'Edit' });
+      this.promptAction.showToast({ message: 'Edit' });
     }
   })
   @Local
@@ -64,7 +65,7 @@ struct FlexResize {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.more')) }),
     placement: ToolBarV2ItemPlacement.TRAILING,
     action: () => {
-      promptAction.showToast({ message: 'More' });
+      this.promptAction.showToast({ message: 'More' });
     }
   })
 

@@ -23,7 +23,7 @@ import {
   AdvancedToolBarV2Item,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
@@ -33,6 +33,7 @@ import {
 @Entry
 @ComponentV2
 struct MultiToolBar {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private topItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Copy' }),
@@ -42,7 +43,7 @@ struct MultiToolBar {
     // 相同groupID的子项为一组
     groupID: 'edit',
     action: () => {
-      promptAction.showToast({ message: 'Copy' });
+      this.promptAction.showToast({ message: 'Copy' });
     }
   })
   @Local
@@ -52,7 +53,7 @@ struct MultiToolBar {
     isShowText: false,
     groupID: 'edit',
     action: () => {
-      promptAction.showToast({ message: 'Cut' });
+      this.promptAction.showToast({ message: 'Cut' });
     }
   })
 
@@ -64,7 +65,7 @@ struct MultiToolBar {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'More' });
+      this.promptAction.showToast({ message: 'More' });
     }
   })
   @Local
@@ -74,7 +75,7 @@ struct MultiToolBar {
     // 相同groupID的子项为一组
     groupID: 'edit-group',
     action: () => {
-      promptAction.showToast({ message: 'Fav' });
+      this.promptAction.showToast({ message: 'Fav' });
     }
   })
   @Local
@@ -84,7 +85,7 @@ struct MultiToolBar {
       { normal: new SymbolGlyphModifier($r('sys.symbol.arrow_up_left_and_arrow_down_right')) }),
     groupID: 'edit-group',
     action: () => {
-      promptAction.showToast({ message: 'Share' });
+      this.promptAction.showToast({ message: 'Share' });
     }
   })
   @Local
@@ -94,7 +95,7 @@ struct MultiToolBar {
     // 尾随区域独立项，不参与分组
     placement: ToolBarV2ItemPlacement.TRAILING,
     action: () => {
-      promptAction.showToast({ message: 'Delete' });
+      this.promptAction.showToast({ message: 'Delete' });
     }
   })
 

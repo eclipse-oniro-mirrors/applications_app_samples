@@ -24,7 +24,7 @@ import {
   ToolBarV2ItemText,
   ToolBarV2TitleConfigs,
   ToolBarV2TitleStyle,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
@@ -34,6 +34,7 @@ import {
 @Entry
 @ComponentV2
 struct TitleAndSubtitle {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Back' }),
@@ -41,7 +42,7 @@ struct TitleAndSubtitle {
     placement: ToolBarV2ItemPlacement.LEADING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Back' });
+      this.promptAction.showToast({ message: 'Back' });
     }
   })
   // [Start titleConfigs]
@@ -79,7 +80,7 @@ struct TitleAndSubtitle {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'More' });
+      this.promptAction.showToast({ message: 'More' });
     }
   })
 

@@ -17,18 +17,19 @@ import {
   ToolBarContainer, ToolBarConfigs, ToolBarContainerConfigs, DockArea, ToolBarState,
   ToolBarSafeAreaMode, AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement, ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct SafeAreaPadding {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
 
   build() {

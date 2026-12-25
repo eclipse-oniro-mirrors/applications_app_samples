@@ -18,25 +18,26 @@ import {
   ToolBarFloatingConfigs, HandednessAdaptationMode,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct HandednessAdaptation {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     groupID: 'edit',
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local
   private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     groupID: 'edit',
-    action: () => { promptAction.showToast({ message: 'Delete' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete' }); }
   })
 
   build() {

@@ -18,7 +18,7 @@ import {
   ToolBarHideMode, ToolBarScrollController,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement, ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
 @Entry
@@ -26,6 +26,7 @@ import {
 struct ScrollHide {
   // [Start scrollController]
   // 外部滚动组件的Scroller
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private scroller: Scroller = new Scroller();
   // 滚动隐藏控制器，SCROLL_UP模式：内容向上滚动时隐藏工具栏
   private scrollController: ToolBarScrollController =
@@ -53,21 +54,21 @@ struct ScrollHide {
               // 相同groupID的子项为一组
               groupID: 'main',
               placement: ToolBarV2ItemPlacement.MAIN,
-              action: () => { promptAction.showToast({ message: 'Edit' }); }
+              action: () => { this.promptAction.showToast({ message: 'Edit' }); }
             }),
             new AdvancedToolBarV2Item({
               content: new ToolBarV2ItemText({ text: 'Delete' }),
               icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
               groupID: 'main',
               placement: ToolBarV2ItemPlacement.MAIN,
-              action: () => { promptAction.showToast({ message: 'Delete' }); }
+              action: () => { this.promptAction.showToast({ message: 'Delete' }); }
             }),
             new AdvancedToolBarV2Item({
               content: new ToolBarV2ItemText({ text: 'Save' }),
               icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.save')) }),
               groupID: 'main',
               placement: ToolBarV2ItemPlacement.MAIN,
-              action: () => { promptAction.showToast({ message: 'Save' }); }
+              action: () => { this.promptAction.showToast({ message: 'Save' }); }
             })
           ],
           // 停靠底部，固定态
