@@ -14,6 +14,7 @@
  */
 // NativeEntry.cpp
 
+// [Start inject_event_include]
 #include <sstream>
 #include <string>
 
@@ -27,6 +28,7 @@
 
 #define LOG_DOMAIN 0x0000
 #define LOG_TAG "NdkInject"
+// [End inject_event_include]
 
 namespace NativeEntry {
 

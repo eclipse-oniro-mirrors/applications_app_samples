@@ -14,6 +14,7 @@
  */
 // NativeEntry.cpp
 
+// [Start sense_event_include]
 #include <arkui/native_node_napi.h>
 #include <arkui/ui_info_collection.h>
 #include <arkui/ui_json_wrapper.h>
@@ -24,6 +25,7 @@
 
 #define LOG_DOMAIN 0x0000
 #define LOG_TAG "GestureEventObserver"
+// [End sense_event_include]
 
 namespace GestureEventObserver {
 
