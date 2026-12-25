@@ -295,7 +295,7 @@ void SampleCallback::OnCodecError(OH_AVCodec *codec, int32_t errorCode, void *us
 // [End SampleCallback::OnCodecError]
 
 // [Start SampleCallback::OnReclaim]
-// 资源回收回调OH_AVCodecOnReclaim实现，系统回收实例时触发。
+// 资源回收回调函数实现，系统回收实例时触发。
 // 回调中请勿执行耗时操作，建议仅设置标志并尽快返回，由业务线程完成停流、销毁和重建。
 void SampleCallback::OnReclaim(OH_AVCodec *codec, void *userData)
 {
