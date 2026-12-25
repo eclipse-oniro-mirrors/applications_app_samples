@@ -14,7 +14,7 @@
  */
 
 // [Start dialog_presenter_class_new]
-// DialogPresenterClassNew.ets
+// DialogPresenterClassNew.ts
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ComponentContent, dialog, DialogResult, UIContext } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
