@@ -43,6 +43,7 @@ class JsStreamState {
   readCallback: ((buffer: ArrayBuffer) => void) | null = null;
   playbackRenderer: audio.AudioRenderer | null = null;
   playbackFd: number = -1;
+  writeDataCallback: audio.AudioRendererWriteDataCallback | null = null;
   source: number = audio.SourceType.SOURCE_TYPE_MIC;
   sampleRate: number = audio.AudioSamplingRate.SAMPLE_RATE_16000;
   channelCount: number = audio.AudioChannel.CHANNEL_1;
@@ -66,6 +67,7 @@ class JsStreamState {
   playTotalBytes: number = 0;
   lastRecordUiRefreshAt: number = 0;
   playbackAutoStopTimerId: number = -1;
+  playbackCompletionPending: boolean = false;
 
   constructor(id: number, name: string, source: number, sampleRate: number) {
     this.id = id;
@@ -1070,6 +1072,15 @@ struct Index {
       stream.playbackAutoStopTimerId = -1;
     }
     if (stream.playbackRenderer !== null) {
+      if (stream.writeDataCallback !== null) {
+        try {
+          stream.playbackRenderer.off('writeData', stream.writeDataCallback);
+        } catch (error) {
+          if (ret === 0) {
+            ret = this.toErrorCode(error);
+          }
+        }
+      }
       try {
         await stream.playbackRenderer.stop();
       } catch (error) {
@@ -1093,51 +1104,76 @@ struct Index {
       }
     }
     stream.playbackRenderer = null;
+    stream.writeDataCallback = null;
     stream.playbackFd = -1;
+    stream.playbackCompletionPending = false;
     stream.playbackState = this.jsPlayerIdle;
     this.forceRefresh();
     return ret;
   }
 
-  private async jsPlaybackLoop(stream: JsStreamState, fd: number, renderer: audio.AudioRenderer): Promise<void> {
-    let completed: boolean = false;
+  private scheduleJsPlaybackCompleted(stream: JsStreamState, renderer: audio.AudioRenderer): void {
+    if (stream.playbackCompletionPending || stream.playbackState === this.jsPlayerCompleted) {
+      return;
+    }
+    stream.playbackCompletionPending = true;
+    setTimeout(() => {
+      this.onJsPlaybackCompleted(stream, renderer);
+    }, 0);
+  }
+
+  private markJsPlaybackCompleted(stream: JsStreamState, renderer: audio.AudioRenderer): void {
+    if (stream.playbackRenderer !== renderer) {
+      return;
+    }
+    stream.playbackState = this.jsPlayerCompleted;
+    this.appendLog(`${stream.name} playback completed: played=${stream.playedBytes}/${stream.playTotalBytes}`);
+    stream.playbackAutoStopTimerId = setTimeout(() => {
+      stream.playbackAutoStopTimerId = -1;
+      void this.stopJsPlayback(stream);
+    }, this.jsPlaybackSnapshotGraceMs);
+    this.appendLog(`${stream.name} playback snapshot grace period: ${this.jsPlaybackSnapshotGraceMs}ms`);
+    this.forceRefresh();
+  }
+
+  private onJsPlaybackCompleted(stream: JsStreamState, renderer: audio.AudioRenderer): void {
+    stream.playbackCompletionPending = false;
+    if (stream.playbackRenderer !== renderer) {
+      return;
+    }
+    renderer.stop().then(() => {
+      this.markJsPlaybackCompleted(stream, renderer);
+    }).catch((error: BusinessError) => {
+      // The renderer may already be stopped once the callback returns INVALID; treat that as completion.
+      this.appendLog(`${stream.name} playback stop after completion: ${this.toErrorCode(error)}`);
+      this.markJsPlaybackCompleted(stream, renderer);
+    });
+  }
+
+  private handleJsPlaybackWriteData(stream: JsStreamState, fd: number, renderer: audio.AudioRenderer,
+    buffer: ArrayBuffer): audio.AudioDataCallbackResult | void {
+    if (stream.playbackRenderer !== renderer) {
+      return audio.AudioDataCallbackResult.INVALID;
+    }
     try {
-      while (stream.playbackRenderer === renderer) {
-        const buffer: ArrayBuffer = new ArrayBuffer(this.playbackChunkSize);
-        const readSize: number = Number(fileio.readSync(fd, buffer, { length: this.playbackChunkSize }));
-        if (readSize <= 0) {
-          completed = true;
-          break;
-        }
-        const chunk: ArrayBuffer = readSize === this.playbackChunkSize ? buffer : buffer.slice(0, readSize);
-        const written: number = Number(await renderer.write(chunk));
-        stream.playedBytes += written;
-        this.forceRefresh();
+      const readSize: number = Number(fileio.readSync(fd, buffer, { length: buffer.byteLength }));
+      if (readSize <= 0) {
+        // No more data. Return INVALID to stop playback and schedule cleanup outside the callback,
+        // since AudioRenderer APIs must not be called from within the writeData callback.
+        this.scheduleJsPlaybackCompleted(stream, renderer);
+        return audio.AudioDataCallbackResult.INVALID;
       }
-    } catch (error) {
-      this.appendLog(`${stream.name} JS playback loop failed: ${this.toErrorCode(error)}`);
-    } finally {
-      this.appendLog(`${stream.name} JS playback loop exit: completed=${completed} played=${stream.playedBytes}/${stream.playTotalBytes}`);
-      if (completed) {
-        try {
-          await renderer.stop();
-        } catch (error) {
-          this.appendLog(`${stream.name} playback stop after completion failed: ${this.toErrorCode(error)}`);
-        }
-        stream.playbackState = this.jsPlayerCompleted;
-        this.appendLog(`${stream.name} playback completed`);
-        if (stream.playbackRenderer === renderer) {
-          stream.playbackAutoStopTimerId = setTimeout(() => {
-            stream.playbackAutoStopTimerId = -1;
-            void this.stopJsPlayback(stream);
-          }, this.jsPlaybackSnapshotGraceMs);
-          this.appendLog(`${stream.name} playback snapshot grace period: ${this.jsPlaybackSnapshotGraceMs}ms`);
-        }
-      } else {
-        stream.playbackState = this.jsPlayerIdle;
-        await this.stopJsPlayback(stream);
+      if (readSize < buffer.byteLength) {
+        // The remaining bytes of the callback buffer are stale; zero them to avoid noise.
+        new Uint8Array(buffer).fill(0, readSize);
       }
+      stream.playedBytes += readSize;
       this.forceRefresh();
+      return audio.AudioDataCallbackResult.VALID;
+    } catch (error) {
+      this.appendLog(`${stream.name} JS playback writeData failed: ${this.toErrorCode(error)}`);
+      this.scheduleJsPlaybackCompleted(stream, renderer);
+      return audio.AudioDataCallbackResult.INVALID;
     }
   }
 
@@ -1153,16 +1189,22 @@ struct Index {
       this.appendLog(`${stream.name} playback preparing: bytes=${stream.savedBytes}, state=${this.describeJsPlaybackState(stream.playbackState)}, path=${stream.savePath}`);
       const file = fileio.openSync(stream.savePath, fileio.OpenMode.READ_ONLY);
       const renderer: audio.AudioRenderer = await audio.createAudioRenderer(this.getJsRendererOptions());
-      await renderer.start();
       stream.playbackFd = file.fd;
       stream.playbackRenderer = renderer;
-      stream.playbackState = this.jsPlayerPlaying;
+      stream.playbackCompletionPending = false;
       stream.playedBytes = 0;
       stream.playTotalBytes = stream.savedBytes;
+      stream.playbackState = this.jsPlayerPlaying;
+      const writeDataCallback: audio.AudioRendererWriteDataCallback =
+        (buffer: ArrayBuffer): audio.AudioDataCallbackResult | void => {
+          return this.handleJsPlaybackWriteData(stream, file.fd, renderer, buffer);
+        };
+      stream.writeDataCallback = writeDataCallback;
+      renderer.on('writeData', writeDataCallback);
+      await renderer.start();
       this.status = `${stream.name} playback started`;
       this.appendLog(`${stream.name} playing: ${stream.savePath}`);
       this.forceRefresh();
-      void this.jsPlaybackLoop(stream, file.fd, renderer);
     } catch (error) {
       this.status = `${stream.name} playback failed: ${this.toErrorCode(error)}`;
       this.appendLog(`${stream.name} playback failed: ${this.toErrorCode(error)}`);
