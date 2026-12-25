@@ -21,7 +21,7 @@ import { common } from '@kit.AbilityKit';
 @Entry
 @Component
 struct AuthorizeDialogPage {
-  private context: common.Context = getContext(this) as common.Context;
+  private context: common.Context = this.getUIContext().getHostContext() as common.Context;
 
   build() {
     Column() {
