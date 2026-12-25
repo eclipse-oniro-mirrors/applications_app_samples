@@ -55,7 +55,7 @@ async function installUserCADialogSample(): Promise<void> {
     }).catch((error: Error) => {
       let err = error as BusinessError;
       console.error(`Failed to open install ca dialog. Code: ${err.code}, message: ${err.message}`);
-    })
+    });
   } catch (error) {
     console.error(`Failed to open install ca dialog. Code: ${error.code}, message: ${error.message}`);
   }
@@ -71,7 +71,7 @@ async function uninstallUserCADialogSample(): Promise<void> {
     }).catch((error: Error) => {
       let err = error as BusinessError;
       console.error(`Failed to open uninstall ca dialog. Code: ${err.code}, message: ${err.message}`);
-    })
+    });
   } catch (error) {
     console.error(`Failed to open uninstall ca dialog. Code: ${error.code}, message: ${error.message}`);
   }
@@ -90,7 +90,7 @@ async function certDetailDialogSample(): Promise<void> {
     }).catch((error: Error) => {
       let err = error as BusinessError;
       console.error(`Failed to open show ca detail dialog. Code: ${err.code}, message: ${err.message}`);
-    })
+    });
   } catch (error) {
     console.error(`Failed to open show ca detail dialog. Code: ${error.code}, message: ${error.message}`);
   }

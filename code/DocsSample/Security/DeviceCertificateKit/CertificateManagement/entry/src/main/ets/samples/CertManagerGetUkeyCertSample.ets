@@ -20,7 +20,7 @@ async function certificateManagerGetUkeyCertSample(): Promise<void> {
   let keyUri: string = 'test'; /* USB凭据的唯一标识符，此处省略 */
   let ukeyInfo: certificateManager.UkeyInfo = { /* USB凭据的属性信息，此处省略 */
       certPurpose: certificateManager.CertificatePurpose.PURPOSE_DEFAULT,
-    }
+    };
   try {
     certificateManager.getUkeyCertificate(keyUri, ukeyInfo).then((cmResult) => {
         let list = cmResult.credentialDetailList;
@@ -28,7 +28,7 @@ async function certificateManagerGetUkeyCertSample(): Promise<void> {
     }).catch((error: Error) => {
       let err = error as BusinessError;
       console.error(`Failed to get detail of USB key certificate. Code: ${err.code}, message: ${err.message}`);
-    })
+    });
   } catch (error) {
     console.error(`Failed to get detail of USB key certificate. Code: ${error.code}, message: ${error.message}`);
   }
