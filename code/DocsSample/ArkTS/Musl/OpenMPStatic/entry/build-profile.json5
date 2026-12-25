@@ -23,7 +23,8 @@
       "cppFlags": "-static-openmp -fopenmp"
     }
   }
-  // [End openmp_build_profile_static],
+  // [End openmp_build_profile_static]
+  ,
   "targets": [
     { "name": "default" },
     { "name": "ohosTest" }
