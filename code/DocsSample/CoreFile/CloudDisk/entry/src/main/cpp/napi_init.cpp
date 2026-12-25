@@ -1793,7 +1793,7 @@ static void FreeHeapFetchContext(OH_CloudDisk_CallbackContext *p)
 // DEHYDRATE三类上下文拷贝到全局静态字符串/结构体中，
 // 供后续Execute手动执行时安全读取
 // ============================================================================
-static bool CheckUploadState(const CloudDisk_PathInfo &filePath)
+static bool CheckUploadState([[maybe_unused]] const CloudDisk_PathInfo &filePath)
 {
     // 应用侧决策：是否允许对该文件执行脱水
     // 生产实践应结合自身同步状态判断（如查询是否存在未上传的本地修改）
