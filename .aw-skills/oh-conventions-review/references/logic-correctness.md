@@ -227,7 +227,7 @@ processData(data);
    - 传入的事件类型字符串是否为该 API 支持的事件名
 
 **不一致场景**：
-- `case 'leftClickType'` 但 API 枚举声明中无此值（可能应为 `'leftClick'` 或其他）
+- `case 'leftClickType'` 但 API 枚举声明中无此值（可能应为 `'leftClick'` 或别的什么值）
 - 调用 `statusBarManager.on('statusBarIconClick', ...)` 但事件名与 API 声明不符
 - 传参个数与 API 签名不匹配
 - 使用了已废弃的 API 方法名
@@ -277,7 +277,7 @@ GET https://gitcode.com/openharmony/interface_sdk-js/raw/master/api/<filename>
 ```
 GET https://gitcode.com/api/v5/repos/openharmony/interface_sdk-js/contents/api/<filename>?ref=master
 ```
-返回 JSON，`content` 字段为 base64 编码的文件内容。受 API 限流约束（未认证约 60 次/小时），仅在策略 1 失败时使用。
+返回 JSON，`content` 字段为 base64 编码的文件内容。受 API 限流约束（未鉴权约 60 次/小时），仅在策略 1 失败时使用。
 
 **策略 3 — Kit 声明文件解析（`@kit.XXX` 导入时必做）**：
 当 import 来源为 `@kit.XXX` 时，**禁止猜测底层模块名**。须先获取 Kit 声明文件：
@@ -316,7 +316,7 @@ Kit 声明文件中的 `export { xxx } from '@ohos.XXX'` 语句指明了底层�
 5. **G.LOG.05 错误处理**：找异步操作/JSON.parse/资源分配 → 检查异常是否被捕获、返回值是否被检查
 6. **G.LOG.06 API 合规**：找 import 语句 → 按「声明文件获取策略」获取 .d.ts → 交叉验证枚举值/方法名/参数
 
-### 与其他检查类别的去重规则
+### 与其余检查类别的去重规则
 
 G.LOG 规则与现有检查类别存在部分重叠，按以下规则去重，**同一问题只报一次**：
 
@@ -326,7 +326,7 @@ G.LOG 规则与现有检查类别存在部分重叠，按以下规则去重，**
 | G.LOG.03 事件监听 | #15 资源管理（C/C++ 专用） | C/C++ 的 malloc/free、new/delete 配对由 #15 报告；on/off 事件监听配对、aboutToAppear/aboutToDisappear 配对由 G.LOG.03 报告 |
 | G.LOG.05 错误处理 | #1 安全函数使用（C/C++）、#18 异常处理（C/C++） | C/C++ 的安全函数返回值检查由 #1 报告、空 catch 由 #18 报告；异步操作缺 catch、JSON.parse 无 try/catch 由 G.LOG.05 报告。TS/JS/ETS 等无 #1/#18 覆盖，全部由 G.LOG.05 报告 |
 
-### 与其他检查类别的关系
+### 与其余检查类别的关系
 
 - G.LOG.01-05 是**纯逻辑层面**检查，不依赖外部 API 声明文件
 - G.LOG.06 是 **API 合规层面**检查，通过 GitCode 在线仓库 `openharmony/interface_sdk-js` 按需读取 `.d.ts` 声明文件（获取策略见上方「声明文件获取策略」小节）；声明文件不可获取时（404 或限流），该 API 的枚举值验证跳过，但须在报告中透明列出失败原因
