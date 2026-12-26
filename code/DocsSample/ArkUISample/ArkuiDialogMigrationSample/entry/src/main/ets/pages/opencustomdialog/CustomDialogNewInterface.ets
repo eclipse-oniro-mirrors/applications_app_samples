@@ -14,7 +14,7 @@
  */
 
 // [Start custom_dialog_new_interface]
-// Index.ets
+// CustomDialogNewInterface.ets
 import {
   ComponentContent,
   DialogPresenter,
