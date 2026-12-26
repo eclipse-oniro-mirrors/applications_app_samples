@@ -33,7 +33,6 @@ NDKTextMeasurement
 │  │  │  └──sample_bitmap.h
 │  ├──ets                           // ets代码区
 │  │  ├──entryability
-│  │  │  ├──EntryAbility.ts         // 程序入口类
 |  |  |  └──EntryAbility.ets
 |  |  ├──interface
 │  │  │  └──XComponentContext.ts    // XComponentContext

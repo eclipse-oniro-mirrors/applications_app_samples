@@ -33,7 +33,6 @@ NDKThemFontAndCustomFontText
 │  │  │  └──sample_bitmap.h
 │  ├──ets                           // ets代码区
 │  │  ├──entryability
-│  │  │  ├──EntryAbility.ts         // 程序入口类
 |  |  |  └──EntryAbility.ets
 │  │  └──pages                      // 页面文件
 │  │     ├─ Index.ets               // 主界面
