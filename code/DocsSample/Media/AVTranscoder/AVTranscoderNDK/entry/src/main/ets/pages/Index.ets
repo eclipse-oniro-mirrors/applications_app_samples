@@ -14,7 +14,7 @@
  */
 
 import testNapi from 'libentry.so';
-import fs from '@ohos.file.fs';
+import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import resourceManager from '@ohos.resourceManager';
 
@@ -25,28 +25,28 @@ struct Index {
   @State progress: number = 0;
   private context: Context | undefined = this.getUIContext().getHostContext();
   private src: resourceManager.RawFileDescriptor | undefined = undefined;
-  private dst: fs.File | undefined = undefined;
+  private dst: fileIo.File | undefined = undefined;
 
   getFileFd(fileName: string) {
     let pathName = getContext().filesDir + '/' + fileName;
-    console.log('pathName is ' + pathName)
-    let file: fs.File = fs.openSync(pathName, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
+    console.info('pathName is ' + pathName);
+    let file: fileIo.File = fileIo.openSync(pathName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
     return file;
   }
 
   async start() {
     if (!this.context) {
-      console.log('context is null')
+      console.error('context is null');
       return;
     }
     this.src = this.context.resourceManager.getRawFdSync('src.mp4');
     this.dst = this.getFileFd('out.mp4');
     try {
       let errCode = testNapi.AvTranscoderNdkPlay(this.src.fd, this.src.offset, this.src.length, this.dst.fd)
-      console.log('AvTranscoderNdkPlay success: ' + JSON.stringify(errCode));
+      console.info('AvTranscoderNdkPlay success: ' + JSON.stringify(errCode));
     } catch (err) {
       let error = err as BusinessError;
-      console.log('AvTranscoderNdkPlay err:' + error);
+      console.error('AvTranscoderNdkPlay err:' + error);
       return;
     }
   }
@@ -54,10 +54,10 @@ struct Index {
   aboutToDisappear(): void {
     testNapi.AvTranscoderNdkRelease(); // 释放转码实例。
     if (this.src) {
-      fs.closeSync(this.src.fd);
+      fileIo.closeSync(this.src.fd);
     }
     if (this.dst) {
-      fs.closeSync(this.dst.fd);
+      fileIo.closeSync(this.dst.fd);
     }
   }
 
