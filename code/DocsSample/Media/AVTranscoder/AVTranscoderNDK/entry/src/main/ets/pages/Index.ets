@@ -29,24 +29,24 @@ struct Index {
 
   getFileFd(fileName: string) {
     let pathName = getContext().filesDir + '/' + fileName;
-    console.log('pathName is ' + pathName)
+    console.info('pathName is ' + pathName)
     let file: fileIo.File = fileIo.openSync(pathName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
     return file;
   }
 
   async start() {
     if (!this.context) {
-      console.log('context is null')
+      console.error('context is null')
       return;
     }
     this.src = this.context.resourceManager.getRawFdSync('src.mp4');
     this.dst = this.getFileFd('out.mp4');
     try {
       let errCode = testNapi.AvTranscoderNdkPlay(this.src.fd, this.src.offset, this.src.length, this.dst.fd)
-      console.log('AvTranscoderNdkPlay success: ' + JSON.stringify(errCode));
+      console.info('AvTranscoderNdkPlay success: ' + JSON.stringify(errCode));
     } catch (err) {
       let error = err as BusinessError;
-      console.log('AvTranscoderNdkPlay err:' + error);
+      console.error('AvTranscoderNdkPlay err:' + error);
       return;
     }
   }
