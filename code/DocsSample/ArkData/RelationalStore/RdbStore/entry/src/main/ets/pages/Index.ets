@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { common } from '@kit.AbilityKit';
+import { accessControlByDeviceAndDataLevel } from './accessControlByDeviceAndDataLevel';
 import testNapi from 'libentry.so';
 import { BusinessError } from '@kit.BasicServicesKit';
 
@@ -67,8 +69,9 @@ struct Index {
       .width('50%')
       .height('8%')
       .backgroundColor('#0D9FFB')
-      .onClick(() => {
-        testNapi.add();
+      .onClick(async () => {
+        const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+        await accessControlByDeviceAndDataLevel(context);
       })
 
       Button('encryptedEStore')
