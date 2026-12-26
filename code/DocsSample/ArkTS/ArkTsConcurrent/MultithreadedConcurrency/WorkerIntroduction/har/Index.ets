@@ -14,3 +14,4 @@
  */
 
 export { MainPage } from './src/main/ets/components/MainPage';
+export { Index } from './src/main/ets/components/mainpage/MainPage';

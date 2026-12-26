@@ -22,7 +22,14 @@
     },
     "sourceOption": {
       "workers": [
-        './src/main/ets/workers/Worker.ets'
+        './src/main/ets/workers/Worker.ets',
+        './src/main/ets/pages/ExecuteFailedTask.ets',
+        './src/main/ets/pages/ExecuteSupportTask.ets',
+        './src/main/ets/pages/SaveResult.ets',
+        './src/main/ets/pages/SolveItemInitialized.ets',
+        './src/main/ets/pages/SolveMismatchTypeTwo.ets',
+        './src/main/ets/pages/SolveMismatchTypeThree.ets',
+        './src/main/ets/pages/TestInstanceof.ets'
       ]
     }
   },
