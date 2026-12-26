@@ -63,6 +63,14 @@
     {
       "name": "persistence_v2_container_type_error_title",
       "value": "容器元素类型变更数据异常"
+    },
+    {
+      "name": "persistence_v2_undefined_default_subcreator_title",
+      "value": "未设置defaultSubCreators导致类型恢复错误"
+    },
+    {
+      "name": "persistence_v2_default_subcreator_title",
+      "value": "设置defaultSubCreators正确恢复类型"
     }
   ]
 }
