@@ -153,6 +153,7 @@ function buildData(params: Params) {
   }
   .cachedCount(5)
   .listDirection(Axis.Horizontal)
+  .id("LazyForEachList")
 }
 
 class MyNodeController extends NodeController {
