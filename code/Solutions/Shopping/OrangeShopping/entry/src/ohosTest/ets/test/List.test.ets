@@ -35,6 +35,7 @@ import checkoutBoundaryTest from './Model/CheckoutBoundaryTest.test';
 import checkoutInvariantTest from './Model/CheckoutInvariantTest.test';
 import cityIndexTest from './Model/CityIndexTest.test';
 import commentModelTest from './Model/CommentModelTest.test';
+import contentDisplayContractTest from './Model/ContentDisplayContractTest.test';
 import deepAddressDetailTest from './Model/DeepAddressDetailTest.test';
 import deepCouponCartTest from './Model/DeepCouponCartTest.test';
 import deepMoneyCartTest from './Model/DeepMoneyCartTest.test';
@@ -91,6 +92,7 @@ export const testsuiteGroups: Array<() => void> = [
   checkoutInvariantTest,
   cityIndexTest,
   commentModelTest,
+  contentDisplayContractTest,
   deepAddressDetailTest,
   deepCouponCartTest,
   deepMoneyCartTest,
@@ -148,6 +150,7 @@ export default function testsuite(): void {
   checkoutInvariantTest();
   cityIndexTest();
   commentModelTest();
+  contentDisplayContractTest();
   deepAddressDetailTest();
   deepCouponCartTest();
   deepMoneyCartTest();
