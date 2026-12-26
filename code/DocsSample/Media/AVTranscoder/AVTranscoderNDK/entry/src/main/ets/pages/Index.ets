@@ -29,14 +29,14 @@ struct Index {
 
   getFileFd(fileName: string) {
     let pathName = getContext().filesDir + '/' + fileName;
-    console.info('pathName is ' + pathName)
+    console.info('pathName is ' + pathName);
     let file: fileIo.File = fileIo.openSync(pathName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
     return file;
   }
 
   async start() {
     if (!this.context) {
-      console.error('context is null')
+      console.error('context is null');
       return;
     }
     this.src = this.context.resourceManager.getRawFdSync('src.mp4');
