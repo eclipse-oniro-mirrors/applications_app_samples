@@ -69,9 +69,8 @@ struct Index {
       .width('50%')
       .height('8%')
       .backgroundColor('#0D9FFB')
-      .onClick(async () => {
-        const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-        await accessControlByDeviceAndDataLevel(context);
+      .onClick(() => {
+        testNapi.add();
       })
 
       Button('encryptedEStore')
@@ -82,6 +81,17 @@ struct Index {
       .backgroundColor('#0D9FFB')
       .onClick(() => {
         this.routePage();
+      })
+
+      Button('Access Control (S3)')
+      .type(ButtonType.Capsule)
+      .margin({ top: 50 })
+      .width('50%')
+      .height('8%')
+      .backgroundColor('#0D9FFB')
+      .onClick(async () => {
+        const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+        await accessControlByDeviceAndDataLevel(context);
       })
     }
     .height('100%')
