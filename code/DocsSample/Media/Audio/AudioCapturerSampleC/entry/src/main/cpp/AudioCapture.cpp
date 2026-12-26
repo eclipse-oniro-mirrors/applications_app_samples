@@ -214,6 +214,7 @@ int32_t MyOnError_Legacy(
 }
 // [StartExclude SetCapturerCallback]
 
+// [Start SetRendererCallbackNew]
 // [EndExclude public_Function]
 // [Start SetRendererCallback]
 int32_t MyOnWriteData(
@@ -254,6 +255,7 @@ int32_t MyOnError_Renderer(
     return 0;
 }
 // [StartExclude SetRendererCallback]
+// [StartExclude SetRendererCallbackNew]
 
 // 创建录制音频流（新版回调）
 napi_value CreateAudioCapturer(napi_env env, napi_callback_info info)
@@ -768,7 +770,7 @@ napi_value StopUltraFastCapturer(napi_env env, napi_callback_info info)
     return CreateStringResult(env, ss.str());
 }
 
-// 创建耳返播放流
+// 创建耳返播放流（新版回调）
 napi_value CreateAudioRendererLoopback(napi_env env, napi_callback_info info)
 {
     // [Start Create_Renderer]
@@ -789,18 +791,19 @@ napi_value CreateAudioRendererLoopback(napi_env env, napi_callback_info info)
     OH_AudioStreamBuilder_SetRendererInfo(builder, AUDIOSTREAM_USAGE_MUSIC);
     // [End SetRendererInfo]
 
-    // [EndExclude SetRendererCallback]
-    OH_AudioRenderer_Callbacks callbacks;
+    // [EndExclude SetRendererCallbackNew]
+    // 配置音频中断事件回调函数。
+    OH_AudioRenderer_OnInterruptCallback OnInterruptCb = MyOnInterruptEvent_Renderer;
+    OH_AudioStreamBuilder_SetRendererInterruptCallback(builder, OnInterruptCb, nullptr);
     
-    // 配置回调函数。
-    callbacks.OH_AudioRenderer_OnWriteData = MyOnWriteData;
-    callbacks.OH_AudioRenderer_OnStreamEvent = MyOnStreamEvent_Renderer;
-    callbacks.OH_AudioRenderer_OnInterruptEvent = MyOnInterruptEvent_Renderer;
-    callbacks.OH_AudioRenderer_OnError = MyOnError_Renderer;
-
-    // 设置输出音频流的回调。
-    OH_AudioStreamBuilder_SetRendererCallback(builder, callbacks, nullptr);
-    // [End SetRendererCallback]
+    // 配置音频异常回调函数。
+    OH_AudioRenderer_OnErrorCallback OnErrorCb = MyOnError_Renderer;
+    OH_AudioStreamBuilder_SetRendererErrorCallback(builder, OnErrorCb, nullptr);
+    
+    // 配置写入音频数据回调函数。
+    OH_AudioRenderer_OnWriteDataCallback writeDataCb = MyOnWriteData;
+    OH_AudioStreamBuilder_SetRendererWriteDataCallback(builder, writeDataCb, nullptr);
+    // [End SetRendererCallbackNew]
 
     // [Start GenerateRenderer]
     OH_AudioRenderer* audioRenderer;
