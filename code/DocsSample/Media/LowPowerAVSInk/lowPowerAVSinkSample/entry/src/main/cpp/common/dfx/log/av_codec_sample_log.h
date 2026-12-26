@@ -16,7 +16,9 @@
 #ifndef AVCODEC_SAMPLE_LOG_H
 #define AVCODEC_SAMPLE_LOG_H
 
+// [Start IncludeHeaders]
 #include <hilog/log.h>
+// [End IncludeHeaders]
 #include <cinttypes>
 
 #undef LOG_DOMAIN
