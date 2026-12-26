@@ -23,10 +23,8 @@
 
 namespace {
 // ===== 配置常量 =====
-// [Start picker_event_ids]
 constexpr int32_t K_ON_CHANGE_EVENT_ID = 1000;
 constexpr int32_t K_ON_SCROLL_STOP_EVENT_ID = 1001;
-// [End picker_event_ids]
 constexpr float K_PICKER_WIDTH_RATIO = 0.7f;
 constexpr float K_TEXT_WIDTH_RATIO = 0.9f;
 constexpr float K_CONTAINER_MARGIN = 20.0f;
@@ -95,7 +93,6 @@ static void UpdateTextNodeContent(ArkUI_NodeHandle textNode, const std::string &
 }
 
 // ---------- 事件处理函数 ----------
-// [Start picker_event_handlers]
 static void OnChangeEvent(ArkUI_NodeEvent *event)
 {
     if (!g_state || !event) {
@@ -126,10 +123,7 @@ static void OnScrollStopEvent(ArkUI_NodeEvent *event)
     }
 }
 
-// [End picker_event_handlers]
-
 // ---------- 全局事件接收器 ----------
-// [Start picker_event_receiver]
 static void OnEventReceive(ArkUI_NodeEvent *event)
 {
     if (event == nullptr) {
@@ -142,8 +136,6 @@ static void OnEventReceive(ArkUI_NodeEvent *event)
         OnScrollStopEvent(event);
     }
 }
-
-// [End picker_event_receiver]
 
 // ---------- 创建Picker组件 ----------
 static ArkUI_NodeHandle CreatePicker(ArkUI_NativeNodeAPI_1 *api)
@@ -264,8 +256,6 @@ ArkUI_NodeHandle ContainerPickerEventsMaker::CreateNativeNode()
     }
     AddPickerSection(api, rootColumn);
     AddTextDisplaySection(api, rootColumn);
-    // [Start register_picker_event_receiver]
     api->registerNodeEventReceiver(&OnEventReceive);
-    // [End register_picker_event_receiver]
     return rootColumn;
 }
