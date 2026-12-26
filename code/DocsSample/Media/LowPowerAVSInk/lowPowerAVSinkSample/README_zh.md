@@ -53,7 +53,6 @@ lpp_demo-sample/entry/src/main/
 ├── ets                                # UI层
 │   ├── common                         # 公共模块
 │   │   ├── utils                      # 共用的工具类
-│   │   │   ├── DateTimeUtils.ets      # 获取当前时间
 │   │   │   └── Logger.ts              # 日志工具
 │   |   └───CommonConstants.ets        # 参数常量
 │   ├── entryability                   # 应用的入口
