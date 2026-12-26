@@ -14,7 +14,9 @@
  */
 
 // [Start input_device]
+// [Start input_device_import]
 import { inputDevice } from '@kit.InputKit';
+// [End input_device_import]
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0x0000;

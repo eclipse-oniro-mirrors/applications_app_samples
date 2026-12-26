@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
+// [Start pointer_import]
 import { pointer } from '@kit.InputKit';
+// [End pointer_import]
 import { BusinessError } from '@kit.BasicServicesKit';
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
