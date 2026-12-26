@@ -14,14 +14,11 @@
  */
 
 #include "napi/native_api.h"
-#include "cstring"
-#include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
 #include <fstream>
 #include <filemanagement/environment/oh_environment.h>
 #include <hilog/log.h>
-#include <filemanagement/fileio/oh_fileio.h>
 #include <sys/stat.h>
 
 #undef LOG_TAG
@@ -180,8 +177,8 @@ static napi_value DoGetUserDocumentDirPathExample(napi_env env, napi_callback_in
     return nullptr;
 }
 
-// [Start get_user_download_dir_size_example]
-void GetUserDownloadDirSizeExample()
+// [Start get_user_document_dir_size_example]
+void GetUserDocumentDirSizeExample()
 {
     char *documentPath = nullptr;
     FileManagement_ErrCode ret = OH_Environment_GetUserDocumentDir(&documentPath);
@@ -199,11 +196,11 @@ void GetUserDownloadDirSizeExample()
         OH_LOG_ERROR(LOG_APP, "GetDocumentPath fail, error code is %{public}d", ret);
     }
 }
-// [End get_user_download_dir_size_example]
+// [End get_user_document_dir_size_example]
 
-static napi_value DoGetUserDownloadDirSizeExample(napi_env env, napi_callback_info info)
+static napi_value DoGetUserDocumentDirSizeExample(napi_env env, napi_callback_info info)
 {
-    GetUserDownloadDirSizeExample();
+    GetUserDocumentDirSizeExample();
     return nullptr;
 }
 
@@ -222,7 +219,7 @@ static napi_value Init(napi_env env, napi_value exports)
                                         nullptr, nullptr, nullptr, napi_default, nullptr},
                                        {"doGetUserDocumentDirPathExample", nullptr, DoGetUserDocumentDirPathExample,
                                         nullptr, nullptr, nullptr, napi_default, nullptr},
-                                       {"doGetUserDownloadDirSizeExample", nullptr, DoGetUserDownloadDirSizeExample,
+                                       {"doGetUserDocumentDirSizeExample", nullptr, DoGetUserDocumentDirSizeExample,
                                         nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
