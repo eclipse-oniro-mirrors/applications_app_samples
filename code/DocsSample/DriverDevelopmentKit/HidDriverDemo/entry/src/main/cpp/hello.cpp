@@ -188,7 +188,7 @@ static napi_value GetKeyboardState(napi_env env, napi_callback_info info)
     int32_t ret = OH_Hid_GetReport(DataParser::GetInstance().getHidObject(), HID_INPUT_REPORT, dataBuff,
                                    sizeof(dataBuff));
     if (ret != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_GetReport failed. ret: %{public}u", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_GetReport failed. ret: %{public}d", ret);
         return nullptr;
     }
     // [End driver_hid_report_step4_3]
@@ -253,7 +253,7 @@ static bool SetNonBlock(napi_env env, napi_callback_info info, bool& nonblock)
         // nonblock取值：1启用非阻塞，0禁用非阻塞
         ret = OH_Hid_SetNonBlocking(DataParser::GetInstance().getHidObject(), nonblockTag);
         if (ret != HID_DDK_SUCCESS) {
-            OH_LOG_ERROR(LOG_APP, "OH_Hid_SetNonBlocking failed. ret: %{public}u", ret);
+            OH_LOG_ERROR(LOG_APP, "OH_Hid_SetNonBlocking failed. ret: %{public}d", ret);
             return false;
         }
         // [End driver_hid_report_step4_1]
@@ -410,7 +410,7 @@ static napi_value ApplyKeyboardSettings(napi_env env, napi_callback_info info)
     int32_t ret = OH_Hid_SendReport(DataParser::GetInstance().getHidObject(), HID_OUTPUT_REPORT, dataBuff,
                                     sizeof(dataBuff));
     if (ret != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_SendReport failed. ret: %{public}u", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_SendReport failed. ret: %{public}d", ret);
     }
     // [End driver_hid_report_step3_2]
 
@@ -472,7 +472,7 @@ static napi_value WriteKeyboardSettings(napi_env env, napi_callback_info info)
     // 写入报告
     int32_t ret = OH_Hid_Write(DataParser::GetInstance().getHidObject(), dataBuff, sizeof(dataBuff), &bytesWritten);
     if (ret != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_Write failed. ret: %{public}u", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_Write failed. ret: %{public}d", ret);
     }
     // [End driver_hid_report_step3_1]
     OH_LOG_INFO(LOG_APP, "bytesWritten:%{public}u", bytesWritten);
@@ -494,7 +494,7 @@ static napi_value GetKeyboardFeatures(napi_env env, napi_callback_info info)
     int32_t ret = OH_Hid_GetReport(DataParser::GetInstance().getHid2Object(), HID_FEATURE_REPORT, dataBuff,
                                    sizeof(dataBuff));
     if (ret != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_GetReport failed. ret: %{public}u", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_GetReport failed. ret: %{public}d", ret);
         return nullptr;
     }
     // [End driver_hid_report_step4_4]
@@ -575,7 +575,7 @@ static napi_value ApplyKeyboardFeatures(napi_env env, napi_callback_info info)
     int32_t ret = OH_Hid_SendReport(DataParser::GetInstance().getHid2Object(), HID_FEATURE_REPORT, dataBuff,
                                     sizeof(dataBuff));
     if (ret != HID_DDK_SUCCESS) {
-        OH_LOG_ERROR(LOG_APP, "OH_Hid_SendReport failed. ret: %{public}u", ret);
+        OH_LOG_ERROR(LOG_APP, "OH_Hid_SendReport failed. ret: %{public}d", ret);
     }
     // [End driver_hid_report_step3_3]
 
