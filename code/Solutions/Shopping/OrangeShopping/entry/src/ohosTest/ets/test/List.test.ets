@@ -31,6 +31,7 @@ import catalogImmutabilityTest from './Model/CatalogImmutabilityTest.test';
 import catalogModelTest from './Model/CatalogModelTest.test';
 import catalogPagingTest from './Model/CatalogPagingTest.test';
 import categoryGroupingTest from './Model/CategoryGroupingTest.test';
+import checkoutInvariantTest from './Model/CheckoutInvariantTest.test';
 import cityIndexTest from './Model/CityIndexTest.test';
 import commentModelTest from './Model/CommentModelTest.test';
 import deepAddressDetailTest from './Model/DeepAddressDetailTest.test';
@@ -85,6 +86,7 @@ export const testsuiteGroups: Array<() => void> = [
   catalogModelTest,
   catalogPagingTest,
   categoryGroupingTest,
+  checkoutInvariantTest,
   cityIndexTest,
   commentModelTest,
   deepAddressDetailTest,
@@ -140,6 +142,7 @@ export default function testsuite(): void {
   catalogModelTest();
   catalogPagingTest();
   categoryGroupingTest();
+  checkoutInvariantTest();
   cityIndexTest();
   commentModelTest();
   deepAddressDetailTest();
