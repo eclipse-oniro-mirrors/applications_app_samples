@@ -126,20 +126,6 @@ const expectedRawOffset = -10800000;
 const expectedOffset = -10800000;
 const expectedIds = ['America/Adak', 'Asia/Hovd', 'America/Sao_Paulo', 'Asia/Jerusalem', 'Europe/London'];
 const expectedCityIdArray = ['Auckland', 'Magadan', 'Lord Howe Island'];
-const expectedTimeZoneCityList: Item[] = [
-  {
-    cityDisplayName: resourceToString($r('app.string.Adak')),
-    timezoneId: 'America/Adak',
-    offset: 'GMT-9000000',
-    cityId: 'Adak'
-  },
-  {
-    cityDisplayName: resourceToString($r('app.string.Anchorage')),
-    timezoneId: 'America/Anchorage',
-    offset: 'GMT-8000000',
-    cityId: 'Anchorage'
-  }
-];
 const expectedTzId = 'America/Sao_Paulo';
 const expectedTimeZoneData =
   [resourceToString($r('app.string.ExpectedTimeZoneData1')), resourceToString($r('app.string.ExpectedTimeZoneData2'))];
@@ -203,21 +189,6 @@ struct TimezoneDstSetting {
               .id('cityIdArrayText')
           }
           .scrollStyle('cityIdArrayScroll')
-
-          Scroll() {
-            Column() {
-              ForEach(timezoneList, (item: Item, index: number) => {
-                Column() {
-                  Text(`${item.cityDisplayName},${item.timezoneId},${item.offset},${item.cityId}`)
-                    .textStyle()
-                    .id(`timezoneListText${index}`)
-                  Divider().margin({ top: 3, left: 30, right: 30 });
-                }
-              }, (item: Item, index: number) => `${item.cityId}-${index}`
-              );
-            }
-          }
-          .scrollStyle('timezoneListScroll')
 
           Text(assertEqualLong(JSON.stringify(timeZoneData), expectedTimeZoneData,
             $r('app.string.ResultsOfDualClockFeature')))
