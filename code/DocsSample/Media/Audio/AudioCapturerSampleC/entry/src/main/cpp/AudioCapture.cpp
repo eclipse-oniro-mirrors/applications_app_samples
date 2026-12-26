@@ -214,7 +214,6 @@ int32_t MyOnError_Legacy(
 }
 // [StartExclude SetCapturerCallback]
 
-// [Start SetRendererCallbackNew]
 // [EndExclude public_Function]
 // [Start SetRendererCallback]
 int32_t MyOnWriteData(
@@ -255,6 +254,36 @@ int32_t MyOnError_Renderer(
     return 0;
 }
 // [StartExclude SetRendererCallback]
+
+// [Start SetRendererCallbackNew]
+OH_AudioData_Callback_Result MyOnWriteData_New_Renderer(
+    OH_AudioRenderer* renderer,
+    void* userData,
+    void* audioData,
+    int32_t audioDataSize)
+{
+    return AUDIO_DATA_CALLBACK_RESULT_VALID;
+}
+// [StartExclude Render_SetRendererWriteDataCallback]
+
+// 自定义音频中断事件函数。
+void MyOnInterruptEvent_New_Renderer(
+    OH_AudioRenderer* renderer,
+    void* userData,
+    OH_AudioInterrupt_ForceType type,
+    OH_AudioInterrupt_Hint hint)
+{
+    // 根据type和hint表示的音频中断信息，更新播放器状态和界面。
+}
+
+// 自定义异常回调函数。
+void MyOnError_New_Renderer(
+    OH_AudioRenderer* renderer,
+    void* userData,
+    OH_AudioStream_Result error)
+{
+    // 根据error表示的音频异常信息，做出相应的处理。
+}
 // [StartExclude SetRendererCallbackNew]
 
 // 创建录制音频流（新版回调）
@@ -793,15 +822,15 @@ napi_value CreateAudioRendererLoopback(napi_env env, napi_callback_info info)
 
     // [EndExclude SetRendererCallbackNew]
     // 配置音频中断事件回调函数。
-    OH_AudioRenderer_OnInterruptCallback OnInterruptCb = MyOnInterruptEvent_Renderer;
+    OH_AudioRenderer_OnInterruptCallback OnInterruptCb = MyOnInterruptEvent_New_Renderer;
     OH_AudioStreamBuilder_SetRendererInterruptCallback(builder, OnInterruptCb, nullptr);
     
     // 配置音频异常回调函数。
-    OH_AudioRenderer_OnErrorCallback OnErrorCb = MyOnError_Renderer;
+    OH_AudioRenderer_OnErrorCallback OnErrorCb = MyOnError_New_Renderer;
     OH_AudioStreamBuilder_SetRendererErrorCallback(builder, OnErrorCb, nullptr);
     
     // 配置写入音频数据回调函数。
-    OH_AudioRenderer_OnWriteDataCallback writeDataCb = MyOnWriteData;
+    OH_AudioRenderer_OnWriteDataCallback writeDataCb = MyOnWriteData_New_Renderer;
     OH_AudioStreamBuilder_SetRendererWriteDataCallback(builder, writeDataCb, nullptr);
     // [End SetRendererCallbackNew]
 
