@@ -21,12 +21,11 @@
 #include "cpuinfo_aarch64.h"
 #endif
 
-#define KERNEL_GROUP_SIZE 4
-
 #undef LOG_TAG
 #define LOG_TAG "[Sample_Musl]"
 // [Start neon_call_intrinsics]
 #include "cpu_features_macros.h"
+#define KERNEL_GROUP_SIZE 4
 #define KERNEL_HALF_SIZE 2
 void CallNeonIntrinsics(short *output, const short *input, const short *kernel, int width, int kernelSize)
 {

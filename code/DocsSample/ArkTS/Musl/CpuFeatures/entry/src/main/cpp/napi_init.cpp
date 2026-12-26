@@ -27,8 +27,8 @@
 #elif defined (CPU_FEATURES_ARCH_AARCH64)
 #include "cpuinfo_aarch64.h" // 包含ARM64架构的cpuinfo头文件
 #endif
-// C++代码
-// 根据不同架构，获取相应的CPU特性信息；
+// C++代码 需要添加对应的命名空间
+// 根据不同架构，获取相应的CPU特性信息
 #if defined (CPU_FEATURES_ARCH_ARM)
 static const ArmFeatures g_features = GetArmInfo().features;
 #elif defined (CPU_FEATURES_ARCH_AARCH64)

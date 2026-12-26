@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include <hilog/log.h>
 // [Start fdsan_fopen_example]
 #include <cstdio>
 #include <cerrno>
+#include <hilog/log.h>
 #define TEMP_FILE "/data/local/tmp/test.txt"
 
 void GoodWriteFopen()
