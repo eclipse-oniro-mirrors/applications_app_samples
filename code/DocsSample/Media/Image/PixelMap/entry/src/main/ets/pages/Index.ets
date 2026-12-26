@@ -17,6 +17,7 @@ import { image } from '@kit.ImageKit';
 import { Decode } from '../common/Decode';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
+import { common } from '@kit.AbilityKit';
 import Logger from '../common/Logger';
 import { readAndEditEXIF } from '../common/EditingEXIF';
 import { encodeToStreamByPixelMap } from '../common/Encode';
@@ -127,14 +128,16 @@ struct Index {
   @State oldPixelMap: image.PixelMap | undefined = undefined;
   @State imageInfo: image.ImageInfo | undefined = undefined;
   @State changeFlag: boolean = false;
+  context = this.getUIContext().getHostContext() as common.UIAbilityContext;
   displayInfo = new DisplayInfo();
   decode = new Decode();
 
   async aboutToAppear() {
     Logger.info('aboutToAppear Start');
+    this.decode = new Decode(this.getUIContext().getHostContext());
     this.pixelMap = await this.loadPixelMap();
     this.oldPixelMap = await clonePixelMap(this.pixelMap);
-    encodeToStreamByPixelMap(this.pixelMap, false);
+    encodeToStreamByPixelMap(this.pixelMap, false, this.getUIContext().getHostContext());
     await this.updateImageInfo();
     Logger.info('aboutToAppear End');
   }
@@ -256,14 +259,14 @@ struct Index {
               this.functionButton($r('app.media.ic_save_image'), $r('app.string.save_image'),
                 (): void => {
                   if (this.pixelMap != undefined) {
-                    encodeToStreamByPixelMap(this.pixelMap, false);
+                    encodeToStreamByPixelMap(this.pixelMap, false, this.getUIContext().getHostContext());
                   }
                 })
               this.functionButton($r('app.media.ic_open_image'), $r('app.string.open_image'),
                 async (): Promise<void> => await this.openImage());
               this.functionButton($r('app.media.ic_edit_EXIF'), $r('app.string.edit_EXIF'),
                 (): void => {
-                  let fileName: string = getContext(this).cacheDir + '/pixel_map.jpg';
+                  let fileName: string = this.context.cacheDir + '/pixel_map.jpg';
                   let fd: number = fs.openSync(fileName, fs.OpenMode.READ_WRITE).fd;
                   readAndEditEXIF(fd).finally(() => fs.closeSync(fd));
                 })

@@ -68,10 +68,10 @@ entry/src/ohosTest/ets/
 
 ## 约束和限制
 
-1. 本示例支持标准系统上运行，支持设备：RK3568;
-2. 本示例支持API14版本SDK，版本号：5.0.2.57；
-3. 本示例已支持使用DevEco Studio 5.0.1 Release (构建版本：5.0.5.306，构建 2024年12月6日)编译运行
-4. 本示例相关权限为system_basic级别，需要配置高权限签名，可参考[申请使用受控权限](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/security/AccessToken/declare-permissions-in-acl.md)
+1. 本示例支持标准系统上运行，支持设备：RK3568。
+2. 当前工程的编译、兼容和目标 SDK 版本均为 26.0.0（API 26）。
+3. 请使用支持上述 SDK 的 DevEco Studio。旧版文档记录的 DevEco Studio 5.0.1 Release (构建版本：5.0.5.306，构建 2024年12月6日) 仅供历史参考，不代表当前工程的最低 IDE 版本。
+4. 本示例相关权限为 system_basic 级别，需要配置高权限签名，可参考[申请使用受控权限](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/security/AccessToken/declare-permissions-in-acl.md)。
 
 ## 下载
 

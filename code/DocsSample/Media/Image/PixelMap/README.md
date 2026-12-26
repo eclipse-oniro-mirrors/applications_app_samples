@@ -50,7 +50,7 @@ entry/src/main/ets/
 ├── pages
 │   └── Index.ets (图片编辑界面)
 ├── utils 
-│   └── DisPlayInfoUtil.ets (获取图片的长宽信息，用于适配不同的屏幕大小)
+│   └── DisplayInfoUtil.ets (获取图片的长宽信息，用于适配不同的屏幕大小)
 entry/src/main/resources/
 └── base
     └── media
@@ -84,11 +84,9 @@ entry/src/ohosTest/ets/
 
 ## 约束和限制
 
-1. 本示例支持标准系统上运行，支持设备：RK3568;
-
-2. 本示例支持API14版本SDK，版本号：5.0.2.57；
-   
-3. 本示例已支持使DevEco Studio 5.0.1 Release (构建版本：5.0.5.306，构建 2024年12月6日)编译运行
+1. 本示例支持标准系统上运行，支持设备：RK3568。
+2. 当前工程的编译、兼容和目标 SDK 版本均为 26.0.0（API 26）。
+3. 请使用支持上述 SDK 的 DevEco Studio。旧版文档记录的 DevEco Studio 5.0.1 Release (构建版本：5.0.5.306，构建 2024年12月6日) 仅供历史参考，不代表当前工程的最低 IDE 版本。
 
 ## 下载
 
