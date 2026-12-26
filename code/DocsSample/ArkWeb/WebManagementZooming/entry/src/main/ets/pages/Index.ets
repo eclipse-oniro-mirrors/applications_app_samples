@@ -39,6 +39,16 @@ struct Index {
             })
         })
 
+      Button('ControlZoomControlAccessButton')
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({
+            url: 'pages/ControlZoomControlAccess',
+          })
+            .catch((error: BusinessError) => {
+              console.error(`pushUrl failed, code is ${error.code}, message is ${error.message}`);
+            })
+        })
+
       Button('MonitorZoomRatioButton')
         .onClick(() => {
           this.getUIContext().getRouter().pushUrl({
