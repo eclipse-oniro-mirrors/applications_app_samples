@@ -299,12 +299,18 @@ PluginManager::PluginManager()
 
 // 前向声明：InspectorTreeGetter示例的宿主节点创建函数
 ArkUI_NodeHandle CreateNodeHandleForInspectorTree(const std::string &tag);
+// 前向声明：ReportNodePath示例的宿主节点创建函数
+ArkUI_NodeHandle CreateNodeHandleForReportNodePath(const std::string &tag);
 
 ArkUI_NodeHandle CreateNodeHandle(const std::string &tag)
 {
     if (tag.find("InspectorTreeGetter") != std::string::npos) {
         // InspectorTreeGetter示例使用独立的宿主节点创建流程
         return CreateNodeHandleForInspectorTree(tag);
+    }
+    if (tag.find("ReportNodePath") != std::string::npos) {
+        // ReportNodePath示例使用独立的宿主节点创建流程
+        return CreateNodeHandleForReportNodePath(tag);
     }
     ArkUI_NodeHandle column = nodeAPI->createNode(ARKUI_NODE_COLUMN);
     ArkUI_NumberValue value[] = {480};
@@ -388,6 +394,49 @@ ArkUI_NodeHandle CreateNodeHandleForInspectorTree(const std::string &tag)
     }
     OH_NativeXComponent_RegisterCallback(nativeXComponent, &PluginManager::callback_);
     PluginManager::nodeHandleMap_[tag] = hostNode; // 保存节点句柄，供注册/注销InspectorTreeGetter回调使用
+    nodeAPI->addChild(column, hostNode);
+    return column;
+}
+
+// 创建ReportNodePath示例的宿主节点，XComponent模拟第三方框架的渲染宿主
+ArkUI_NodeHandle CreateNodeHandleForReportNodePath(const std::string &tag)
+{
+    constexpr float reportXcWidth = 200;
+    constexpr float reportXcHeight = 200;
+    ArkUI_NodeHandle column = nodeAPI->createNode(ARKUI_NODE_COLUMN);
+    ArkUI_NumberValue value[] = {480};
+    ArkUI_NumberValue value1[] = {{.u32 = 15}, {.f32 = 15}};
+    ArkUI_AttributeItem item = {value, 1, "changeSize"};
+    ArkUI_AttributeItem item1 = {value1, 2};
+    nodeAPI->setAttribute(column, NODE_WIDTH, &item);
+    value[0].f32 = COLUMN_MARGIN;
+    nodeAPI->setAttribute(column, NODE_MARGIN, &item);
+    ArkUI_NodeHandle hostNode = nodeAPI->createNode(ARKUI_NODE_XCOMPONENT);
+    value[0].u32 = ARKUI_XCOMPONENT_TYPE_SURFACE;
+    nodeAPI->setAttribute(hostNode, NODE_XCOMPONENT_TYPE, &item);
+    ArkUI_AttributeItem idItem = {value, 1, "reportnodepath"};
+    nodeAPI->setAttribute(hostNode, NODE_XCOMPONENT_ID, &idItem);
+    nodeAPI->setAttribute(hostNode, NODE_XCOMPONENT_SURFACE_SIZE, &item1);
+    ArkUI_NumberValue focusable[] = {1};
+    focusable[0].i32 = 1;
+    ArkUI_AttributeItem focusableItem = {focusable, 1};
+    nodeAPI->setAttribute(hostNode, NODE_FOCUSABLE, &focusableItem);
+    ArkUI_NumberValue valueSize[] = {480};
+    ArkUI_AttributeItem itemSize = {valueSize, 1};
+    valueSize[0].f32 = reportXcWidth;
+    nodeAPI->setAttribute(hostNode, NODE_WIDTH, &itemSize);
+    valueSize[0].f32 = reportXcHeight;
+    nodeAPI->setAttribute(hostNode, NODE_HEIGHT, &itemSize);
+    nodeAPI->setAttribute(hostNode, NODE_ID, &idItem);
+    // 注册NativeXComponent生命周期回调，使用EGL绘制背景使宿主区域可见
+    auto *nativeXComponent = OH_NativeXComponent_GetNativeXComponent(hostNode);
+    if (!nativeXComponent) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "PluginManager", "GetNativeXComponent error");
+        return column;
+    }
+    OH_NativeXComponent_RegisterCallback(nativeXComponent, &PluginManager::callback_);
+    // 保存XComponent实例，供OH_ArkUI_XComponent_ReportNodePath按tag获取并调用
+    PluginManager::GetInstance()->SetNativeXComponent(tag, nativeXComponent);
     nodeAPI->addChild(column, hostNode);
     return column;
 }
@@ -1050,6 +1099,31 @@ napi_value PluginManager::EnableSurfaceLifecycle(napi_env env, napi_callback_inf
     if (ret != ARKUI_ERROR_CODE_NO_ERROR) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "EnableSurfaceLifecycle", "enable failed, error: %{public}d",
                      ret);
+    }
+    napi_create_int32(env, ret, &result);
+    return result;
+}
+
+napi_value PluginManager::ReportNodePath(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value args[2] = {nullptr, nullptr};
+    napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+    napi_value result = nullptr;
+    std::string tag = value2String(env, args[0]);
+    std::string path = value2String(env, args[1]);
+    auto *pluginManager = PluginManager::GetInstance();
+    if (pluginManager->nativeXComponentMap_.find(tag) == pluginManager->nativeXComponentMap_.end()) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "ReportNodePath", "XComponent not exist error");
+        napi_create_int32(env, ARKUI_ERROR_CODE_PARAM_INVALID, &result);
+        return result;
+    }
+    // 向ArkUI上报XComponent宿主节点的路径信息，用于点击优化等场景识别第三方框架内部节点路径
+    OH_NativeXComponent *component = pluginManager->nativeXComponentMap_[tag];
+    int32_t ret = OH_ArkUI_XComponent_ReportNodePath(component, path.c_str());
+    if (ret != ARKUI_ERROR_CODE_NO_ERROR) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "ReportNodePath",
+                     "report failed, error: %{public}d", ret);
     }
     napi_create_int32(env, ret, &result);
     return result;

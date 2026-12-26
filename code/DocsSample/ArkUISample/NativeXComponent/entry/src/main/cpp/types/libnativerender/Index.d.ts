@@ -49,3 +49,5 @@ export const registerInspectorTreeGetter: (tag: string) => number;
 export const unregisterInspectorTreeGetter: (tag: string) => number;
 
 export const enableSurfaceLifecycle: (tag: string, enable: boolean) => number;
+
+export const reportNodePath: (tag: string, path: string) => number;

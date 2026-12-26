@@ -51,7 +51,9 @@ static napi_value Init(napi_env env, napi_value exports)
         {"unregisterInspectorTreeGetter", nullptr, PluginManager::UnregisterInspectorTreeGetter, nullptr, nullptr,
          nullptr, napi_default, nullptr},
         {"enableSurfaceLifecycle", nullptr, PluginManager::EnableSurfaceLifecycle, nullptr, nullptr,
-         nullptr, napi_default, nullptr}
+         nullptr, napi_default, nullptr},
+        {"reportNodePath", nullptr, PluginManager::ReportNodePath, nullptr, nullptr, nullptr, napi_default,
+         nullptr}
     };
 
     if (napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc) != napi_ok) {
