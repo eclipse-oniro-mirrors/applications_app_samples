@@ -87,7 +87,7 @@ struct DensityStrategy {
         .fontSize(16)
         .margin({ top: 8 })
         .onClick(() => {
-          router.back();
+          this.getUIContext().getRouter().back();
         })
       // [EndExclude window_density_set_density_strategy]
     }
