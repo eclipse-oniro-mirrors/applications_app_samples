@@ -51,7 +51,7 @@ const MODULE_TITLES: string[] = [
   '普通文件脱水',
   '水合占位符',
   '注册回调表',
-  '解注册回调表',
+  '取消注册回调表',
   '响应回调请求 (OH_CloudDisk_Execute)'
 ];
 
