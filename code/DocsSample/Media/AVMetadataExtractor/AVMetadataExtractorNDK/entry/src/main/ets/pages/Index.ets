@@ -38,7 +38,7 @@ struct Index {
             .onClick(async() => {
               await this.getSelectedVideoCover();
               this.show = true;
-              promptAction.showToast({
+              this.getUIContext().getPromptAction().showToast({
                 message:$r('app.string.FetchCoverStart'),
                 duration:2000,
                 showMode: promptAction.ToastShowMode.DEFAULT,
@@ -54,7 +54,7 @@ struct Index {
               this.coverPixelMap = undefined;
               await this.getMetadata();
               this.show = false;
-              promptAction.showToast({
+              this.getUIContext().getPromptAction().showToast({
                 message:$r('app.string.FetchMetaDataStart'),
                 duration:2000,
                 showMode: promptAction.ToastShowMode.DEFAULT,
