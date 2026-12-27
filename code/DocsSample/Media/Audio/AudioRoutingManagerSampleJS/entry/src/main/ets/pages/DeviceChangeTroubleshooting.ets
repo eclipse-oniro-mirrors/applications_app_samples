@@ -1,5 +1,5 @@
 /*
-* Copyright (C) 2026 Huawei Device Co., Ltd.
+* Copyright (C) 2025 Huawei Device Co., Ltd.
 * Licensed under the Apache License, Version 2.0 (the "License");
 * you may not use this file except in compliance with the License.
 * You may obtain a copy of the License at
@@ -16,7 +16,7 @@
 // [Start subscribeCurrentRenderer]
 // [Start monitorOutputConnection]
 // [Start unsubscribeCurrentRenderer]
-import type { audio } from '@kit.AudioKit';
+import { audio } from '@kit.AudioKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 
 function audioError(operation: string, err: BusinessError): Error {
@@ -26,24 +26,19 @@ function audioError(operation: string, err: BusinessError): Error {
 // [StartExclude monitorOutputConnection]
 // [StartExclude unsubscribeCurrentRenderer]
 async function createRenderer(): Promise<audio.AudioRenderer> {
-  if (canIUse('SystemCapability.Multimedia.Audio.Core') &&
-    canIUse('SystemCapability.Multimedia.Audio.Renderer')) {
-    const audioModule = await import('@ohos.multimedia.audio');
-    const options: audio.AudioRendererOptions = {
-      streamInfo: {
-        samplingRate: audioModule.default.AudioSamplingRate.SAMPLE_RATE_48000,
-        channels: audioModule.default.AudioChannel.CHANNEL_2,
-        sampleFormat: audioModule.default.AudioSampleFormat.SAMPLE_FORMAT_S16LE,
-        encodingType: audioModule.default.AudioEncodingType.ENCODING_TYPE_RAW
-      },
-      rendererInfo: {
-        usage: audioModule.default.StreamUsage.STREAM_USAGE_MUSIC,
-        rendererFlags: 0
-      }
-    };
-    return audioModule.default.createAudioRenderer(options);
-  }
-  throw new Error('当前设备不支持音频播放');
+  const options: audio.AudioRendererOptions = {
+    streamInfo: {
+      samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_48000,
+      channels: audio.AudioChannel.CHANNEL_2,
+      sampleFormat: audio.AudioSampleFormat.SAMPLE_FORMAT_S16LE,
+      encodingType: audio.AudioEncodingType.ENCODING_TYPE_RAW
+    },
+    rendererInfo: {
+      usage: audio.StreamUsage.STREAM_USAGE_MUSIC,
+      rendererFlags: 0
+    }
+  };
+  return audio.createAudioRenderer(options);
 }
 
 // [EndExclude monitorOutputConnection]
@@ -74,7 +69,7 @@ class DeviceMonitor {
 
   // [StartExclude monitorOutputConnection]
   async switchWithoutSubscription(): Promise<void> {
-    // 错误示例：实例A已注册监听，切换到实例B时遗漏了注册。
+    // 错误示例：上一个渲染器已注册监听，切换到新渲染器时遗漏了注册。
     await this.close();
     const rendererB = await createRenderer();
     this.renderer = rendererB;
@@ -113,20 +108,15 @@ class DeviceMonitor {
 
   // [EndExclude monitorOutputConnection]
   async listenForConnections(): Promise<void> {
-    if (!canIUse('SystemCapability.Multimedia.Audio.Core') ||
-      !canIUse('SystemCapability.Multimedia.Audio.Device')) {
-      throw new Error('当前设备不支持音频设备连接状态监听');
-    }
-    const audioModule = await import('@ohos.multimedia.audio');
-    const routing = audioModule.default.getAudioManager().getRoutingManager();
+    const routing = audio.getAudioManager().getRoutingManager();
     const onConnection = (action: audio.DeviceChangeAction): void => {
-      const state = action.type === audioModule.default.DeviceChangeType.CONNECT ? '已连接' : '已断开';
+      const state = action.type === audio.DeviceChangeType.CONNECT ? '已连接' : '已断开';
       action.deviceDescriptors.forEach((device: audio.AudioDeviceDescriptor) => {
         this.log(`${state}：设备 ID ${device.id}，类型 ${device.deviceType}，名称 ${device.name}`);
       });
     };
     try {
-      routing.on('deviceChange', audioModule.default.DeviceFlag.OUTPUT_DEVICES_FLAG, onConnection);
+      routing.on('deviceChange', audio.DeviceFlag.OUTPUT_DEVICES_FLAG, onConnection);
       this.routing = routing;
       this.onConnection = onConnection;
     } catch (err) {
@@ -148,13 +138,13 @@ class DeviceMonitor {
 
   // [StartExclude monitorOutputConnection]
   async unsubscribeOther(): Promise<void> {
-    // 错误示例：在实例B上取消监听，实例A的回调仍然有效。
+    // 错误示例：在新渲染器上取消监听，原渲染器的回调仍然有效。
     const rendererB = await createRenderer();
     try {
-      this.log(`尝试取消监听，实例B的音频流 ID：${await rendererB.getAudioStreamId()}`);
+      this.log(`尝试取消监听，新渲染器的音频流 ID：${await rendererB.getAudioStreamId()}`);
       rendererB.off('outputDeviceChangeWithInfo');
     } catch (err) {
-      throw audioError('在实例B上取消监听失败', err as BusinessError);
+      throw audioError('在新渲染器上取消监听失败', err as BusinessError);
     } finally {
       await rendererB.release();
     }
@@ -319,7 +309,7 @@ struct DeviceChangeTroubleshooting {
           await this.monitor.switchWithoutSubscription();
           this.subscribed = false;
           this.playing = true;
-          this.record('新实例未注册监听');
+          this.record('新渲染器未注册监听');
         }, this.playing)
         this.action('查询音频流和输出设备', async () => {
           await this.monitor.inspect();
@@ -340,14 +330,14 @@ struct DeviceChangeTroubleshooting {
         })
         Text('3. 取消当前音频流的监听').fontWeight(FontWeight.Bold)
         Text('先播放并注册监听，分别尝试以下操作，每次取消后改变输出设备。测试音会继续播放。')
-        this.action('反例：在其他实例取消', async () => {
+        this.action('反例：在新渲染器取消', async () => {
           await this.monitor.unsubscribeOther();
-          this.record('当前音频流的监听未取消');
+          this.record('当前渲染器的监听未取消');
         }, this.playing && this.subscribed)
-        this.action('在当前实例取消', async () => {
+        this.action('在当前渲染器取消', async () => {
           this.monitor.unsubscribeCurrent();
           this.subscribed = false;
-          this.record('已取消当前实例的监听');
+          this.record('已取消当前渲染器的监听');
         }, this.playing && this.subscribed)
         this.action('停止并清理监听', async () => {
           this.playing = false;

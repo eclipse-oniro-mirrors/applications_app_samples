@@ -1,5 +1,5 @@
 /*
-* Copyright (C) 2026 Huawei Device Co., Ltd.
+* Copyright (C) 2025 Huawei Device Co., Ltd.
 * Licensed under the Apache License, Version 2.0 (the "License");
 * you may not use this file except in compliance with the License.
 * You may obtain a copy of the License at
@@ -20,7 +20,7 @@ import abilityDelegatorRegistry from '@ohos.app.ability.abilityDelegatorRegistry
 const driver = Driver.create();
 const PAGE = '音频输出设备变化回调排查';
 const QUERY = '查询音频流和输出设备';
-const CANCEL = '在当前实例取消';
+const CANCEL = '在当前渲染器取消';
 const STOP = '停止并清理监听';
 const SCROLL_ID = 'deviceChangeScroll';
 const LOG_ID = 'deviceChangeLog';
@@ -133,7 +133,7 @@ export default function deviceChangeTroubleshootingTest() {
      */
     it('DeviceChangeTroubleshooting_MissingSubscription_0001', Level.LEVEL1, async () => {
       const first = await play();
-      const logs = await operate('反例：切换后不注册', '新实例未注册监听');
+      const logs = await operate('反例：切换后不注册', '新渲染器未注册监听');
       expect(streamId(logs) === first).assertFalse();
       expect(await (await button(CANCEL)).isEnabled()).assertFalse();
     });
@@ -168,15 +168,15 @@ export default function deviceChangeTroubleshootingTest() {
     /**
      * @tc.number DeviceChangeTroubleshooting_OtherRenderer_0001
      * @tc.name DeviceChangeTroubleshooting_OtherRenderer_0001
-     * @tc.desc Check that cancelling on B leaves A active
+     * @tc.desc Check that cancelling on a new renderer leaves the original active
      * @tc.size MediumTest
      * @tc.type Function
      * @tc.level Level 1
      */
     it('DeviceChangeTroubleshooting_OtherRenderer_0001', Level.LEVEL1, async () => {
       const first = await play();
-      const logs = await operate('反例：在其他实例取消', '当前音频流的监听未取消');
-      const other = logs.split('实例B的音频流 ID：')[1].split('\n')[0];
+      const logs = await operate('反例：在新渲染器取消', '当前渲染器的监听未取消');
+      const other = logs.split('新渲染器的音频流 ID：')[1].split('\n')[0];
       expect(other.length > 0 && other !== first).assertTrue();
       expect(await (await button(CANCEL)).isEnabled()).assertTrue();
       expect(streamId(await operate(QUERY, '输出设备 ID：'))).assertEqual(first);
@@ -185,14 +185,14 @@ export default function deviceChangeTroubleshootingTest() {
     /**
      * @tc.number DeviceChangeTroubleshooting_CurrentRenderer_0001
      * @tc.name DeviceChangeTroubleshooting_CurrentRenderer_0001
-     * @tc.desc Check that cancelling on A preserves playback
+     * @tc.desc Check that cancelling on the current renderer preserves playback
      * @tc.size MediumTest
      * @tc.type Function
      * @tc.level Level 1
      */
     it('DeviceChangeTroubleshooting_CurrentRenderer_0001', Level.LEVEL1, async () => {
       const first = await play();
-      await operate(CANCEL, '已取消当前实例的监听');
+      await operate(CANCEL, '已取消当前渲染器的监听');
       expect(await (await button(CANCEL)).isEnabled()).assertFalse();
       expect(streamId(await operate(QUERY, '输出设备 ID：'))).assertEqual(first);
     });
