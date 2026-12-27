@@ -27,6 +27,7 @@ struct Index {
         this.buttonComponent('查询和监听音频输出设备页面', 'pages/FindAndListenAudioOutputDevice');
         this.buttonComponent('实现音频输入设备路由切换页面', 'pages/InputDeviceRoutingSwitching');
         this.buttonComponent('通过AudioSession查询和监听音频输出设备页面', 'pages/ListenDeviceByAudioSession');
+        this.buttonComponent('音频输出设备变化回调排查', 'pages/DeviceChangeTroubleshooting');
         this.buttonComponent('响应输出设备变更时合理暂停和实现音频输出设备路由切换页面', 'pages/OutputDeviceChangePause');
       }.size({ width: '100%', height: '100%' })
     }

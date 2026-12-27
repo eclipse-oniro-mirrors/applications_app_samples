@@ -5,6 +5,7 @@
     "pages/FindAndListenAudioOutputDevice",
     "pages/InputDeviceRoutingSwitching",
     "pages/ListenDeviceByAudioSession",
+    "pages/DeviceChangeTroubleshooting",
     "pages/OutputDeviceChangePause"
   ]
 }

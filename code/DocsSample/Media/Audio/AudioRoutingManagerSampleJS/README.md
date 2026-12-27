@@ -61,6 +61,7 @@
 │   │   └───FindAndListenAudioOutputDevice.ets               // 查询和监听音频输出设备页面。
 │   │   └───InputDeviceRoutingSwitching.ets                  // 实现音频输入设备路由切换页面。
 │   │   └───ListenDeviceByAudioSession.ets                   // 通过AudioSession查询和监听音频输出设备页。
+│   │   ├───DeviceChangeTroubleshooting.ets                 // 音频输出设备变化回调排查页。
 │   │   └───OutputDeviceChangePause.ets                      // 响应输出设备变更时合理暂停和实现音频输出设备路由切换页。
 └───entry/src/main/resources                                 // 资源目录。         
 ```
@@ -102,6 +103,14 @@
   - 点击'创建音频播放实例'按钮，首先调用`audio.createAudioRenderer`创建`AudioRenderer`实例，然后配置监听相应音频流输出设备变化及原因，回调内容在输出设备变化回调栏下方打印。
   - 点击'设置为本机扬声器'按钮，调用`audioSessionManager.setDefaultOutputDevice`设置默认输出设备为本机扬声器。
   - 点击'设置为系统默认设备'按钮，调用`audioSessionManager.setDefaultOutputDevice`设置默认输出设备为系统默认输出设备，即取消应用设置的默认设备，交由系统选择设备。
+
+### 音频输出设备变化回调排查
+
+- [示例源码](entry/src/main/ets/pages/DeviceChangeTroubleshooting.ets)对应[音频输出设备变化回调问题定位指导](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/media/audio/audio-device-change-callback-troubleshooting.md)。
+- 请先调低音量。点击“播放或切换并注册监听”播放测试音，再选择正常切换或“反例：切换后不注册”。插拔耳机并查询设备 ID。只有已注册的音频流实际改变输出设备时，才会收到输出设备变化回调。
+- 分别选择“反例：监听未播放的音频流”和“监听输出设备连接状态”，每次选择后插拔耳机。后者无需播放即可收到连接或断开通知。
+- 重新播放并注册监听。在其他实例取消后切换输出设备，原实例仍收到回调。在当前实例取消后再次切换，播放继续，回调停止。
+- 点击“停止并清理监听”或退出页面，释放播放实例并取消监听。页面下方按时间倒序显示日志。
 
 ## 相关权限
 
