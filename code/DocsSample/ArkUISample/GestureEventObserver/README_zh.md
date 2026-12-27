@@ -1,12 +1,12 @@
-# 监听全局交互事件（GestureEventObserver）
+# 监听全局手势（GestureEventObserver）
 
 ### 介绍
 
-本示例对应《监听全局交互事件》开发指南，基于[ui_info_collection.h](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/capi-ui-info-collection-h.md)中的交互事件观察者接口进行构建，展示通过Native接口注册、注销交互事件观察者，全局感知点击、长按、拖动、捏合、旋转、快滑、统一拖拽和原始触摸共9类交互事件的方法，以帮助开发者更好地理解UI信息采集C-API的用法。
+本示例对应《监听全局手势》开发指南，基于[ui_info_collection.h](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/capi-ui-info-collection-h.md)中的交互事件观察者接口进行构建，展示通过Native接口注册、注销交互事件观察者，全局感知点击、长按、拖动、捏合、旋转、快滑、统一拖拽和原始触摸共9类交互事件的方法，以帮助开发者更好地理解UI信息采集C-API的用法。
 
 ### 效果预览
 
-| 监听全局交互事件示例                                 |
+| 监听全局手势示例                                 |
 |------------------------------------|
 | <img src="screenshots/effect.png" width="320" /> |
 
