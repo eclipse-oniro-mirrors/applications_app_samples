@@ -108,6 +108,7 @@ entry/src/main/
 |---|---pages
 |---|---|---ControlMouseAndKeyBoardZooming.ets
 |---|---|---ControlWebGestureZooming.ets
+|---|---|---ControlZoomControlAccess.ets
 |---|---|---ControlZoomByFixedRatio.ets
 |---|---|---ControlZoomByInput.ets
 |---|---|---ControlZoomToFixedRatio.ets
