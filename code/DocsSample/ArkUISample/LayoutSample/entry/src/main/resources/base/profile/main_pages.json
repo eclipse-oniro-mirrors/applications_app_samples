@@ -19,6 +19,10 @@
     "pages/nodeTest/createStackExample",
     "pages/nodeTest/createLayoutPolicyExample",
     "pages/nativeTest/positionEdgesExample",
-    "pages/nativeTest/pixelRoundExample"
+    "pages/nativeTest/pixelRoundExample",
+    "pages/visibility/ExposureTracking",
+    "pages/visibility/ImageVisibility",
+    "pages/visibility/NodeRenderState",
+    "pages/layoutDebug/LayoutDebugPage"
   ]
 }
