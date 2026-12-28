@@ -193,16 +193,16 @@ struct WebIndex {
                 this.widthMap.set(componentId,  this.uiContext.px2vp(embed.info?.width));
                 this.heightMap.set(componentId,  this.uiContext.px2vp(embed.info?.height));
                 interface UpdateNodeParams {
- 	                textOne: string;
- 	                width: number;
- 	                height: number;
- 	              }
- 	              const updateParams: UpdateNodeParams = {
- 	                textOne: 'update',
- 	                width: this.uiContext.px2vp(embed.info?.width),
- 	                height: this.uiContext.px2vp(embed.info?.height)
- 	              }
- 	              nodeController?.updateNode(updateParams);
+                  textOne: string;
+                  width: number;
+                  height: number;
+                }
+                const updateParams: UpdateNodeParams = {
+                  textOne: 'update',
+                  width: this.uiContext.px2vp(embed.info?.width),
+                  height: this.uiContext.px2vp(embed.info?.height)
+                }
+                nodeController?.updateNode(updateParams);
               } else if (embed.status === NativeEmbedStatus.DESTROY) {
                 let nodeController = this.nodeControllerMap.get(componentId);
                 nodeController?.setDestroy(true);
@@ -239,14 +239,14 @@ struct WebIndex {
               this.componentIdArr.forEach((componentId: string) => {
                 let nodeController = this.nodeControllerMap.get(componentId);
                 // 将获取到的同层区域的事件发送到该区域embedId对应的nodeController上。
-                if(nodeController?.getEmbedId() === mouse.embedId) {
+                if (nodeController?.getEmbedId() === mouse.embedId) {
                   let ret = nodeController?.postInputEvent(mouse.mouseEvent);
-                  if(ret) {
+                  if (ret) {
                     console.info('onNativeEmbedMouseEvent success ' + componentId);
                   } else {
                     console.info('onNativeEmbedMouseEvent fail ' + componentId);
                   }
-                  if(mouse.result) {
+                  if (mouse.result) {
                     // 通知Web组件鼠标事件消费结果。
                     mouse.result.setMouseEventResult(ret);
                   }
