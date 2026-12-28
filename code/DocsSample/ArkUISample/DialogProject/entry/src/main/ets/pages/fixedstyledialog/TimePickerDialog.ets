@@ -31,6 +31,7 @@ export struct TimePickerDialogExample {
             .onClick(() => {
               this.getUIContext().showTimePickerDialog({
                 selected: this.selectTime,
+                disappearTextStyle: { color: '#d2d2d2', font: { size: '12fp', weight: FontWeight.Lighter } },
                 textStyle: { color: '#2787d9', font: { size: '14fp', weight: FontWeight.Normal } },
                 selectedTextStyle: { color: '#004aaf', font: { size: '18fp', weight: FontWeight.Regular } },
                 acceptButtonStyle: {
