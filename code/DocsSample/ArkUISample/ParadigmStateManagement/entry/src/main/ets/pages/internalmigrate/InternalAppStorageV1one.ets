@@ -13,7 +13,6 @@
 * limitations under the License.
 */
 // [Start Internal_AppStorage_V1_one]
-// EntryAbility Index.ets
 import { common, Want } from '@kit.AbilityKit';
 
 @Entry
