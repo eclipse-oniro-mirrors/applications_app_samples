@@ -113,7 +113,7 @@ entry/src/ohosTest/
 
 1. 本示例仅支持标准系统上运行，支持设备：RK3568。
 
-2. 本示例支持API26版本SDK，SDK版本号(API Version 26 Release)。
+2. 本示例支持API 26.1.0版本SDK。
 
 3. 本示例需要使用DevEco Studio 6.0.2 Release (Build Version: 6.0.2.640, built on January 19, 2026)以上版本才可编译运行。
 
