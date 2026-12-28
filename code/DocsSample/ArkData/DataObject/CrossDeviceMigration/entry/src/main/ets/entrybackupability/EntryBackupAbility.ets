@@ -155,26 +155,31 @@ export default class EntryAbility extends UIAbility {
     let mailInfo: ContentInfo = new ContentInfo(undefined, undefined, [], undefined, undefined, undefined, undefined);
     dataObject = distributedDataObject.create(this.context, mailInfo);
 
-    // 2.2 注册恢复状态监听。收到状态为'restored'的回调通知时，表示接收端分布式数据对象已恢复发起端保存过来的数据（有资产数据时，对应的文件也迁移过来了）
-    dataObject.on('status', (sessionId: string, networkId: string, status: string) => {
-      hilog.info(DOMAIN, TAG, `status change, sessionId:  ${sessionId}`);
-      hilog.info(DOMAIN, TAG, `status change, networkId:  ${networkId}`);
-      if (status === 'restored') { // 收到'restored'的状态通知表示已恢复发起端保存的数据
-        hilog.info(DOMAIN, TAG, `object restored`);
-        AppStorage.setOrCreate('mainTitle', dataObject['mainTitle']);
-        AppStorage.setOrCreate('textContent', dataObject['textContent']);
-        AppStorage.setOrCreate('imageUriArray', dataObject['imageUriArray']);
-        AppStorage.setOrCreate('isShowLocalInfo', dataObject['isShowLocalInfo']);
-        AppStorage.setOrCreate('isAddLocalInfo', dataObject['isAddLocalInfo']);
-        AppStorage.setOrCreate('selectLocalInfo', dataObject['selectLocalInfo']);
-        AppStorage.setOrCreate<Array<ImageInfo>>('imageUriArray', this.imageUriArray);
-      }
-    });
+    try {
+      // 2.2 注册恢复状态监听。收到状态为'restored'的回调通知时，表示接收端分布式数据对象已恢复发起端保存过来的数据（有资产数据时，对应的文件也迁移过来了）
+      dataObject.on('status', (sessionId: string, networkId: string, status: string) => {
+        hilog.info(DOMAIN, TAG, `status change, sessionId:  ${sessionId}`);
+        hilog.info(DOMAIN, TAG, `status change, networkId:  ${networkId}`);
+        if (status === 'restored') { // 收到'restored'的状态通知表示已恢复发起端保存的数据
+          hilog.info(DOMAIN, TAG, `object restored`);
+          AppStorage.setOrCreate('mainTitle', dataObject['mainTitle']);
+          AppStorage.setOrCreate('textContent', dataObject['textContent']);
+          AppStorage.setOrCreate('imageUriArray', dataObject['imageUriArray']);
+          AppStorage.setOrCreate('isShowLocalInfo', dataObject['isShowLocalInfo']);
+          AppStorage.setOrCreate('isAddLocalInfo', dataObject['isAddLocalInfo']);
+          AppStorage.setOrCreate('selectLocalInfo', dataObject['selectLocalInfo']);
+          AppStorage.setOrCreate<Array<ImageInfo>>('imageUriArray', this.imageUriArray);
+        }
+      });
 
-    // 2.3 从want.parameters中获取发起端放入的sessionId，调用setSessionId接口设置同步的sessionId
-    let sessionId = want.parameters.distributedSessionId as string;
-    hilog.info(DOMAIN, TAG, `get sessionId: ${sessionId}`);
-    dataObject.setSessionId(sessionId);
+      // 2.3 从want.parameters中获取发起端放入的sessionId，调用setSessionId接口设置同步的sessionId
+      let sessionId = want.parameters.distributedSessionId as string;
+      hilog.info(DOMAIN, TAG, `get sessionId: ${sessionId}`);
+      dataObject.setSessionId(sessionId);
+    } catch (e) {
+      let err = e as BusinessError;
+      hilog.info(DOMAIN, TAG, '%{public}s', 'setSessionId fail code:' + err.code + 'message:' + err.message);
+    }
   }
 }
 
