@@ -33,7 +33,7 @@ class TestClass {
   }
 
   toString(param: string): void {
-    console.info(' ' + param);
+    console.info(param);
   }
 }
 

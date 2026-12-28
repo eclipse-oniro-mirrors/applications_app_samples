@@ -367,7 +367,7 @@ static napi_value closeMessagePort(napi_env env, napi_callback_info info)
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
         "Native Development Kit Refresh webTag:%{public}s", webTagValue);
 
-    // 关闭端口，先调用close，再调用destroyWebMessagePorts
+    // 关闭端口
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb", "Native Development Kit closeMessagePort begin");
     if (g_web_message_port_arr == nullptr) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "ArkWeb", "webMessagePort is nullptr");
@@ -397,7 +397,7 @@ static napi_value destroyMessagePort(napi_env env, napi_callback_info info)
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
         "Native Development Kit Refresh webTag:%{public}s", webTagValue);
 
-    // 释放内存，先调用close，再调用destroyWebMessagePorts
+    // 销毁端口，释放内存
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb", "Native Development Kit destroyMessagePort begin");
     if (g_web_message_port_arr == nullptr) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "ArkWeb", "webMessagePort is nullptr");
@@ -427,7 +427,7 @@ static napi_value destroyNullMessagePort(napi_env env, napi_callback_info info)
         LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb",
         "Native Development Kit Refresh webTag:%{public}s", webTagValue);
 
-    // 释放内存，先调用close，再调用destroyWebMessagePorts
+    // 销毁端口，释放内存（未检查 g_web_message_port_arr 是否为空）
     OH_LOG_Print(LOG_APP, LOG_INFO, LOG_PRINT_DOMAIN, "ArkWeb", "Native Development Kit destroyNullMessagePort begin");
 
     controller->destroyWebMessagePorts(&g_web_message_port_arr, g_webMessagePortSize);
