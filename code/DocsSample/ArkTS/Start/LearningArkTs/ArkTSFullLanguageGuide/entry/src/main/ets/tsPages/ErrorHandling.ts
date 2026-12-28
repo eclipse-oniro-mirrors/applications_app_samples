@@ -27,14 +27,14 @@ function nestedErrorHandling(): void {
       console.info(`内层 try`);
       throw new Error('内层错误');
     } catch (innerError) {
-      console.info(`内层 catch: ${(innerError as Error).message}`);
+      console.error(`内层 catch: ${(innerError as Error).message}`);
       // 决定是否向上层抛出错误
       throw innerError as Error; // 将错误传递到外层
     }
 
     console.info(`外层 try 继续`); // 不会执行：内层catch重新抛出错误后，控制流直接进入外层catch
   } catch (outerError) {
-    console.info(`外层 catch: ${(outerError as Error).message}`);
+    console.error(`外层 catch: ${(outerError as Error).message}`);
   }
 }
 
