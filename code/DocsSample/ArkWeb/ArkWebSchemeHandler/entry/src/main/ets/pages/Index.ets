@@ -47,6 +47,24 @@ struct Index {
             console.error(`pushUrl failed, code is ${error.code}, message is ${error.message}`);
           })
         })
+      Button('SchemeHandlerErrorArkts')
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({
+            url: 'pages/SchemeHandlerErrorArkts',
+          })
+          .catch((error: BusinessError) => {
+            console.error(`pushUrl failed, code is ${error.code}, message is ${error.message}`);
+          })
+        })
+      Button('SchemeHandlerErrorNdk')
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({
+            url: 'pages/SchemeHandlerErrorNdk',
+          })
+          .catch((error: BusinessError) => {
+            console.error(`pushUrl failed, code is ${error.code}, message is ${error.message}`);
+          })
+        })
     }.height('100%')
     .width('100%')
   }

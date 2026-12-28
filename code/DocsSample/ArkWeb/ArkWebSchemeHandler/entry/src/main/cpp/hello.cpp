@@ -1,6 +1,7 @@
 #include "hilog/log.h"
 #include "napi/native_api.h"
 #include "rawfile_request.h"
+#include "scheme_handler_error.h"
 #include "rawfile/raw_file_manager.h"
 #include "web/arkweb_scheme_handler.h"
 #include "web/arkweb_net_error_list.h"
@@ -122,7 +123,8 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor desc[] = {
         {"setSchemeHandler", nullptr, SetSchemeHandler, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"initResourceManager", nullptr, InitResourceManager, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"registerCustomSchemes", nullptr, RegisterCustomSchemes, nullptr, nullptr, nullptr, napi_default, nullptr}
+        {"registerCustomSchemes", nullptr, RegisterCustomSchemes, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"setErrorSchemeHandler", nullptr, SetErrorSchemeHandler, nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
