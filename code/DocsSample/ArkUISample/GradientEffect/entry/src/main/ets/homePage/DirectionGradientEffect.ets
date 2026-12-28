@@ -70,7 +70,7 @@ struct SweepGradientDemo {
 
       GridItem() {
         Column() {
-          Text('repeat: true')
+          Text('repeating: true')
             .fontSize(15)
         }
         .width(100)
@@ -92,7 +92,7 @@ struct SweepGradientDemo {
 
       GridItem() {
         Column() {
-          Text('repeat: false')
+          Text('repeating: false')
             .fontSize(15)
         }
         .width(100)
