@@ -19,7 +19,7 @@
 #include "huks/native_huks_param.h"
 #include "huks/native_huks_external_crypto_api.h"
 #include <string.h>
-#include <securec.h>
+#include "securec.h"
 #include <cstdint>
 #include <device_certificate/certmanager/cm_native_api.h>
 #include <device_certificate/certmanager/cm_native_type.h>
@@ -200,7 +200,6 @@ static const char *CLOSE_RESOURCE_ID =
     "{\"providerName\":\"testProviderName\","
     "\"abilityName\":\"CryptoExtension\","
     "\"bundleName\":\"com.example.cryptoapplication\","
-    "\"userid\":100,"
     "\"index\":{\"key\":\"testKey\"}}";
 
 static struct OH_Huks_ExternalCryptoParam g_closeResourceParamsTest[] = {};

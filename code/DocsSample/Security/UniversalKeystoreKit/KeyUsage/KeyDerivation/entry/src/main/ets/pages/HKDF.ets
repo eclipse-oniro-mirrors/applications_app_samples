@@ -106,7 +106,7 @@ let finishOptions: huks.HuksOptions = {
   inData: new Uint8Array([])
 }
 
-function stringToUint8Array(str: String) {
+function stringToUint8Array(str: string) {
   let arr: number[] = [];
   for (let i = 0, j = str.length; i < j; ++i) {
     arr.push(str.charCodeAt(i));
