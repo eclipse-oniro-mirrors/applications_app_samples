@@ -17,7 +17,7 @@ import { DeleteItem } from './DeleteItem';
 import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 import { KeyItem } from './KeyItem';
 import { KeyItemGray } from './KeyItemGray';
-import { MenuKey, numberSourceListData, sourceListType } from '../model/KeyboardKeyData';
+import { MenuKey, numberSourceListData, SourceListType } from '../model/KeyboardKeyData';
 import { SpaceItem } from './SpaceItem';
 import { ReturnItem } from './ReturnItem';
 
@@ -26,25 +26,25 @@ import { ReturnItem } from './ReturnItem';
 export struct NumberMenu {
   @StorageLink('inputStyle') inputStyle: KeyStyle = StyleConfiguration.getSavedInputStyle();
   @Consume menuType: number;
-  private numberList: sourceListType[] = numberSourceListData;
+  private numberList: SourceListType[] = numberSourceListData;
   private spaceWidth: Resource = this.inputStyle.spaceButtonWidth2;
   private returnWidth: Resource = this.inputStyle.returnButtonWidthType2;
 
   build() {
     Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center }) {
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-        ForEach(this.numberList.slice(0, 10), (item: sourceListType) => {
+        ForEach(this.numberList.slice(0, 10), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
       }
       .width('100%')
       .height(this.inputStyle.basicButtonHeight)
       .margin({ top: this.inputStyle.paddingTop })
 
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-        ForEach(this.numberList.slice(10, 20), (item: sourceListType) => {
+        ForEach(this.numberList.slice(10, 20), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
       }
       .width('100%')
       .height(this.inputStyle.basicButtonHeight)
@@ -52,9 +52,9 @@ export struct NumberMenu {
 
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
         KeyItemGray({ keyValue: MenuKey.SPECIAL_KEY })
-        ForEach(this.numberList.slice(20), (item: sourceListType) => {
+        ForEach(this.numberList.slice(20), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
         DeleteItem()
       }
       .width('100%')
