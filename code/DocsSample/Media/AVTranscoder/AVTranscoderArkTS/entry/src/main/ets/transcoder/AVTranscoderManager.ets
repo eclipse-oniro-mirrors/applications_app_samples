@@ -18,6 +18,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
 // [End headerFile]
+export { AVTranscoderDemo as AVTranscoderCompressionDemo } from './AVTranscoderCompression';
 
 // [Start AVTranscoderDemo]
 export class AVTranscoderDemo {
@@ -45,6 +46,20 @@ export class AVTranscoderDemo {
   };
   // [End createTranscoderConfig]
   // [End createTranscoderConfigWithHdr]
+
+  setDstVideoResolution() {
+    // [Start setDstVideoResolution]
+    let avConfig: media.AVTranscoderConfig = {
+      audioBitrate: 100000, // 音频比特率。
+      audioCodec: media.CodecMimeType.AUDIO_AAC, // 音频编码格式。
+      fileFormat: media.ContainerFormatType.CFT_MPEG_4, // 封装格式。
+      videoBitrate: 2000000, // 视频比特率。
+      videoCodec: media.CodecMimeType.VIDEO_AVC, // 视频编码格式。
+      videoFrameWidth: 640, // 目标视频分辨率的宽为640。
+      videoFrameHeight: 480, // 目标视频分辨率的高为480。
+    };
+    // [End setDstVideoResolution]
+  }
 
   // [Start createCallback]
   // 注册avTranscoder回调函数。

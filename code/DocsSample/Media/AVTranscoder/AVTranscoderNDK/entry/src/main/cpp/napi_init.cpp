@@ -251,6 +251,11 @@ static OH_AVTranscoder_Config *createDefaultTransCoderConfig(int32_t dstFd)
     // [Start setVideoBitrate]
     OH_AVTranscoderConfig_SetDstVideoBitrate(config, VIDEO_BITRATE); // 视频比特率，可选。
     // [End setVideoBitrate]
+    // [Start setDstVideoResolution]
+    const std::int32_t VIDEO_WIDTH = 1280;
+    const std::int32_t VIDEO_HEIGHT = 720;
+    OH_AVTranscoderConfig_SetDstVideoResolution(config, VIDEO_WIDTH, VIDEO_HEIGHT);
+    // [End setDstVideoResolution]
     return config;
 }
 // [EndExclude setTranscoderCallback]
