@@ -14,10 +14,9 @@
  */
 
 // [Start quick_start]
-import { window } from '@kit.ArkUI';
+import { window, display } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { Callback, BusinessError } from '@kit.BasicServicesKit';
-import { display } from '@kit.ArkUI';
 
 @Entry
 @Component
