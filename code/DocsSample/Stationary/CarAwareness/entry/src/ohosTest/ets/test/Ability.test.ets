@@ -57,6 +57,36 @@ export default function abilityTest() {
     });
 
     /*
+     * 测试多目标隔空手势订阅功能
+     */
+    it('SubscribeMultiSpatialMotionTest', 0, async (done: Function) => {
+      console.info('uitest: SubscribeMultiSpatialMotionTest begin');
+      const want: Want = {
+        bundleName: bundleName,
+        abilityName: 'EntryAbility'
+      };
+      await delegator.startAbility(want);
+      await sleep(1000);
+      const ability: UIAbility = await delegator.getCurrentTopAbility();
+      expect(ability.context.abilityInfo.name).assertEqual('EntryAbility');
+      const driver = Driver.create();
+      await driver.delayMs(1000);
+
+      // 点击订阅多目标隔空手势按钮（第二个“订阅”按钮）
+      const subscribeButton = await driver.findComponent(ON.text('订阅', 1).enabled(true));
+      await subscribeButton.click();
+      await driver.delayMs(500);
+
+      // 点击取消订阅多目标隔空手势按钮（第二个“取消订阅”按钮）
+      const unsubscribeButton = await driver.findComponent(ON.text('取消订阅', 1).enabled(true));
+      await unsubscribeButton.click();
+      await driver.delayMs(500);
+
+      done();
+      console.info('uitest: SubscribeMultiSpatialMotionTest end');
+    });
+
+    /*
      * 测试实时天气订阅功能
      */
     it('SubscribeWeatherTest', 0, async (done: Function) => {
