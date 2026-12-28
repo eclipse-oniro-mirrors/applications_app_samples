@@ -50,7 +50,7 @@ import { buffer, util } from '@kit.ArkTS';
 import { fileIo } from '@kit.CoreFileKit';
 // [End External_Log_ArkTS_Header]
 // [End MainThreadJank_ArkTS_Header]
-//import { hidebug } from '@kit.PerformanceAnalysisKit';
+import { hidebug } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 // [End EventSub_EntryAbility_Header]
 // [Start EventSub_Capi_Header]
