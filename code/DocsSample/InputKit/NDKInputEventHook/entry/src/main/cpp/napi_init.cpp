@@ -109,6 +109,7 @@ static napi_value CreateAndEnableHandler(napi_env env, napi_callback_info info)
         // [StartExclude event_handler_create]
         NotifyValueChange("Query handler enabled state failed, ret=" + std::to_string(ret));
         // [EndExclude event_handler_create]
+        OH_Input_EventHandler_Enable(handler, false); // 先禁用已启用的handler，再销毁
         OH_Input_EventHandler_Destroy(handler);
         return nullptr;
     }
@@ -120,6 +121,7 @@ static napi_value CreateAndEnableHandler(napi_env env, napi_callback_info info)
         // [StartExclude event_handler_create]
         NotifyValueChange("Query handler mask failed, ret=" + std::to_string(ret));
         // [EndExclude event_handler_create]
+        OH_Input_EventHandler_Enable(handler, false); // 先禁用已启用的handler，再销毁
         OH_Input_EventHandler_Destroy(handler);
         return nullptr;
     }
