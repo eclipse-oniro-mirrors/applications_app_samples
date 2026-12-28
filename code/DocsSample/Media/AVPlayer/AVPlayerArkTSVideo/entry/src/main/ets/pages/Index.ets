@@ -151,7 +151,7 @@ struct Index {
     if (this.avPlayer) {
       try {
         console.info(`${this.tag}: videoSeek  seekTime== ${seekTime}`);
-        this.avPlayer.seek(seekTime, 2);
+        this.avPlayer.seek(seekTime, media.SeekMode.SEEK_CLOSEST);
         this.currentTime = seekTime;
       } catch (e) {
         console.error(`${this.tag}: videoSeek== ${JSON.stringify(e)}`);
