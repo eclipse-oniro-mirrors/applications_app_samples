@@ -78,6 +78,14 @@ struct Index {
       name: 'PersistenceV2ContainerTypeError',
       path: 'pages/PersistenceV2ContainerTypeError'
     },
+    {
+      name: 'PersistenceV2UndefinedDefaultSubCreator',
+      path: 'pages/PersistenceV2UndefinedDefaultSubCreator'
+    },
+    {
+      name: 'PersistenceV2DefaultSubCreator',
+      path: 'pages/PersistenceV2DefaultSubCreator'
+    },
   ]
 
   build() {

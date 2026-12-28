@@ -21,7 +21,7 @@ import { BusinessError, emitter } from '@kit.BasicServicesKit';
 // 在并发函数中模拟数据处理
 @Concurrent
 async function taskFunc(obj: Test) {
-  console.info('test task res1 is: ' + obj.data1.name + ' res2 is: ' + obj.data2.name);
+  console.info(`test task res1 is: ${obj.data1.name} res2 is: ${obj.data2.name}`);
 }
 
 async function test() {
@@ -54,18 +54,21 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .onClick(() => {
           let sensorTask = new taskpool.LongTask(sensorListener);
+          // [StartExclude across_concurrent_instance_transfer_large_data]
           emitter.on({ eventId: 0 }, (data) => {
             // Do something here
-            console.info(`Receive ACCELEROMETER data: {${data.data?.x}, ${data.data?.y}, ${data.data?.z}`);
+            console.info(`Receive ACCELEROMETER data: {${data.data?.x}, ${data.data?.y}, ${data.data?.z}}`);
           });
+          // [EndExclude across_concurrent_instance_transfer_large_data]
           taskpool.execute(sensorTask).then(() => {
             this.listenerTask = 'success';
             console.info('Add listener of ACCELEROMETER success');
           }).catch((e: BusinessError) => {
             // Process error
             this.listenerTask = 'failed';
-          })
-        })
+            console.error(`Add listener of ACCELEROMETER failed. Code: ${e.code}, message: ${e.message}`);
+          });
+        });
       Text(this.dataProcessingTask)
         .id('Data processing task')
         .fontSize(50)
@@ -76,8 +79,8 @@ struct Index {
           }).catch((e: BusinessError) => {
             this.dataProcessingTask = 'failed';
             console.error('taskpool execute failed. Code: ' + e.code + ', message: ' + e.message);
-          })
-        })
+          });
+        });
     }
     .height('100%')
     .width('100%')

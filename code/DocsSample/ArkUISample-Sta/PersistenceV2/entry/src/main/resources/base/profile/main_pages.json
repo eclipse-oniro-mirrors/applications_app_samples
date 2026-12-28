@@ -11,6 +11,8 @@
     "pages/PersistenceV2ConnectGlobalConnect",
     "pages/PersistenceV2NotifyOnError",
     "pages/PersistenceV2ConnectMigration",
-    "pages/PersistenceV2ContainerElementChange"
+    "pages/PersistenceV2ContainerElementChange",
+    "pages/PersistenceV2UndefinedDefaultSubCreator",
+    "pages/PersistenceV2DefaultSubCreator"
   ]
 }

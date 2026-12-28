@@ -17,6 +17,7 @@
 // 并发函数中返回Promise的表现需关注，其中并发同步函数会处理返回该Promise并返回结果，如下例所示。
 // [Start concurrent_taskpool_promise_return]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Concurrent
 function testPromise(args1: number, args2: number): Promise<number> {

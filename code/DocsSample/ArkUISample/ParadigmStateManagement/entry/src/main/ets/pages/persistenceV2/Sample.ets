@@ -18,7 +18,7 @@
 // Sample.ets
 import { Type } from '@kit.ArkUI';
 
-// 数据中心
+// 数据页面
 @ObservedV2
 class SampleChild {
   @Trace public p1: number = 0;

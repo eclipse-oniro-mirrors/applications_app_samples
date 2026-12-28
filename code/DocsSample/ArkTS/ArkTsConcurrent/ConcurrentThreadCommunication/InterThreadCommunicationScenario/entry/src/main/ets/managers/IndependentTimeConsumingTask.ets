@@ -15,6 +15,7 @@
 
 // [Start execute_task]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { IconItemSource } from './IconItemSource';
 import { loadPicture } from './IndependentTask';
 
@@ -32,13 +33,16 @@ struct Index {
           .onClick(() => {
             let iconItemSourceList: IconItemSource[] = [];
             // 创建Task
-            let lodePictureTask: taskpool.Task = new taskpool.Task(loadPicture, 30);
+            let loadPictureTask: taskpool.Task = new taskpool.Task(loadPicture, 30);
             // 执行Task，并返回结果
-            taskpool.execute(lodePictureTask).then((res: object) => {
+            taskpool.execute(loadPictureTask).then((res: object) => {
               // loadPicture方法的执行结果
               iconItemSourceList = res as IconItemSource[];
+              this.message = 'success';
+            }).catch((e: BusinessError) => {
+              console.error(`Failed to execute taskpool, code: ${e.code}, message: ${e.message}`);
+              this.message = 'fail';
             })
-            this.message = 'success';
           })
       }
       .width('100%')

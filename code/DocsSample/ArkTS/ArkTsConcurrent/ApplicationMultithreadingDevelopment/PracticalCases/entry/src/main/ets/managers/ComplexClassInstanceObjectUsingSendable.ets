@@ -16,6 +16,7 @@
 // [Start complex_class_instance_object_using_sendable]
 import { relationalStore, ValuesBucket } from '@kit.ArkData';
 import { collections, taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { IValueBucket, SharedValuesBucket } from './SharedValuesBucket';
 import { Material } from './Material';
 
@@ -42,7 +43,8 @@ async function create(context: Context): Promise<boolean> {
     console.info('Create table test successfully!');
     return true;
   } catch (err) {
-    console.error(`Create db failed, code: ${err.code}, message: ${err.message}`);
+    let error = err as BusinessError;
+    console.error(`Create db failed, code: ${error.code}, message: ${error.message}`);
     return false;
   }
 }
@@ -141,24 +143,32 @@ struct Index {
         .onClick(async () => {
           let context: Context = this.getUIContext().getHostContext() as Context;
           let material = initMaterial();
-          let ret = await taskpool.execute(create, context);
-          if (!ret) {
-            console.error('Create db failed.');
-            return;
+          try {
+            let ret = await taskpool.execute(create, context);
+            if (!ret) {
+              this.message = 'failed';
+              console.error('Create db failed.');
+              return;
+            }
+            await taskpool.execute(insert, context, material.getBuckets());
+            let index = 0;
+            let resultSet: collections.Array<SharedValuesBucket> =
+              await taskpool.execute(query, context) as collections.Array<SharedValuesBucket>;
+            material.setBuckets(resultSet);
+            for (let value of resultSet.values()) {
+              console.info(`Row[${index}].id = ${value.id}`);
+              console.info(`Row[${index}].name = ${value.name}`);
+              console.info(`Row[${index}].age = ${value.age}`);
+              console.info(`Row[${index}].salary = ${value.salary}`);
+              index++;
+            }
+            await taskpool.execute(deleteStore, context);
+            this.message = 'success';
+          } catch (e) {
+            let error = e as BusinessError;
+            this.message = 'failed';
+            console.error(`Batch database operations failed, code: ${error.code}, message: ${error.message}`);
           }
-          await taskpool.execute(insert, context, material.getBuckets());
-          let index = 0;
-          let resultSet: collections.Array<SharedValuesBucket> =
-            await taskpool.execute(query, context) as collections.Array<SharedValuesBucket>;
-          material.setBuckets(resultSet);
-          for (let value of resultSet.values()) {
-            console.info(`Row[${index}].id = ${value.id}`);
-            console.info(`Row[${index}].name = ${value.name}`);
-            console.info(`Row[${index}].age = ${value.age}`);
-            console.info(`Row[${index}].salary = ${value.salary}`);
-            index++;
-          }
-          await taskpool.execute(deleteStore, context);
         })
     }
     .height('100%')

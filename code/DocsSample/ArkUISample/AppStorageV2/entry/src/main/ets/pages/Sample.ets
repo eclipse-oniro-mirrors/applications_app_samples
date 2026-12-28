@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 // [Start appStorageV2_sample]
-// 数据中心
+// 数据页面
 // Sample.ets
 @ObservedV2
 export class Sample {

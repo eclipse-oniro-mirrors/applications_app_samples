@@ -50,7 +50,7 @@ export class XMPUtility {
         console.info('Succeeded in reading XMP metadata from image.');
         return xmpMetadata;
       }
-      console.info('Failed to read XMP metadata from image.');
+      console.error('Failed to read XMP metadata from image.');
       return undefined;
     } catch (error) {
       console.error(`Failed to read XMP metadata. code is ${(error as BusinessError).code}, message is ${(error as BusinessError).message}`);

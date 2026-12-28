@@ -15,6 +15,7 @@
 
 // [Start execute_task_group]
 import { taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { IconItemSource } from './IconItemSource';
 import { loadPicture } from './IndependentTask';
 
