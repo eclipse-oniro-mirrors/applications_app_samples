@@ -20,7 +20,7 @@
 // [StartExclude napi_call_threadsafe_function_cpp]
 
 static constexpr int INT_ARG_2 = 2; // 入参索引
-static constexpr int INT_BUF_32 = 32; // 入参索引
+static constexpr int INT_BUF_32 = 32; // 缓冲区大小
 
 struct CallbackData {
     napi_threadsafe_function tsfn;

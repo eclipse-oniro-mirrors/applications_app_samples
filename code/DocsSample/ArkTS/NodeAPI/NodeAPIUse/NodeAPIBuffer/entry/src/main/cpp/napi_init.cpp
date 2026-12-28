@@ -17,7 +17,7 @@
 #include "hilog/log.h"
 #include "napi/native_api.h"
 
-static constexpr int INT_ARG_5 = 5; // 入参索引
+static constexpr int INT_ARG_5 = 5; // 数组长度
 
 // napi_create_buffer
 static napi_value CreateBuffer(napi_env env, napi_callback_info info)
