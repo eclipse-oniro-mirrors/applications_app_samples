@@ -26,6 +26,7 @@
 // [Start EventSub_napi_Header]
 // [Start MainThreadJank_Config_Header]
 // [Start address_sanitizer_events_arkts_3]
+// [Start address_sanitizer_events_Header]
 #include "napi/native_api.h"
 // [StartExclude EventSub_napi_nohiappevent_Header]
 // [StartExclude MainThreadJank_Config_Header]
@@ -35,8 +36,10 @@
 // [EndExclude MainThreadJank_Config_Header]
 #include "hiappevent/hiappevent.h"
 // [StartExclude MainThreadJank_Config_Header]
+// [StartExclude address_sanitizer_events_Header]
 #include "hiappevent/hiappevent_param.h"
 // [EndExclude MainThreadJank_Config_Header]
+// [EndExclude address_sanitizer_events_Header]
 // [EndExclude EventSub_napi_nohiappevent_Header]
 #include "hilog/log.h"
 
@@ -45,6 +48,7 @@
 // [End MainThreadJank_Config_Header]
 // [End EventSub_napi_Header]
 // [End EventSub_napi_nohiappevent_Header]
+// [End address_sanitizer_events_Header]
 
 // [Start Hicollie_Set_Timer_h]
 #include <unistd.h>
@@ -1122,7 +1126,7 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
                 auto uid = eventInfo["uid"].asInt();
                 auto resourceType = eventInfo["resourceType"].asString();
                 auto bundleName = eventInfo["bundle_name"].asString();
-                auto appRunningUniqueIdId = eventInfo["app_running_unique_id"].asString();
+                auto appRunningUniqueId = eventInfo["app_running_unique_id"].asString();
                 auto bundleVersion = eventInfo["bundle_version"].asString();
                 auto memory = writer.write(eventInfo["memory"]);
                 auto externalLog = writer.write(eventInfo["external_log"]);
@@ -1135,7 +1139,7 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.bundle_name=%{public}s",
                     bundleName.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.app_running_unique_id=%{public}s",
-                    appRunningUniqueIdId.c_str());
+                    appRunningUniqueId.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.bundle_version=%{public}s",
                     bundleVersion.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.memory=%{public}s",
@@ -2239,5 +2243,8 @@ static napi_module demoModule = {
     .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterEntryModule(void) { napi_module_register(&demoModule); }
+extern "C" __attribute__((constructor)) void RegisterEntryModule(void)
+{
+   napi_module_register(&demoModule);
+}
 // [address_sanitizer_events_arkts_3]
