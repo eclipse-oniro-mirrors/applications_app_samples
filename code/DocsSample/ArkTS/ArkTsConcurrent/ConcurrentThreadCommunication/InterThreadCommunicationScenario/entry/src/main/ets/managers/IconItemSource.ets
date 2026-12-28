@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// [Start implement_child_thread_task]
+// [Start define_icon_item_source]
 export class IconItemSource {
   image: string | Resource = '';
   text: string | Resource = '';
@@ -23,4 +23,4 @@ export class IconItemSource {
     this.text = text;
   }
 }
-// [End implement_child_thread_task]
+// [End define_icon_item_source]

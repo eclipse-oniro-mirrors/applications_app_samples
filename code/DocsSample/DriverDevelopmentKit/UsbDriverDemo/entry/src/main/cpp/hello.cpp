@@ -341,7 +341,7 @@ static bool GetPipeInfo()
     }
     // 从配置描述符中找到手写板相关的接口和端点
     auto [res, interface, endpoint, maxPktSize] = GetInterfaceAndEndpoint(config);
-    OH_LOG_INFO(LOG_APP, "OH_Usb_GetConfigDescriptor ret = %{public}d", res);
+    OH_LOG_INFO(LOG_APP, "OH_Usb_GetInterfaceAndEndpoint ret = %{public}d", res);
     if (!res) {
         OH_LOG_ERROR(LOG_APP, "GetInterfaceAndEndpoint failed");
         return false;
@@ -366,7 +366,7 @@ static std::tuple<bool, UsbDeviceDescriptor> GetDeviceInfo()
     // [Start driver_usb_step1]
     // 初始化USB DDK
     int32_t ret = OH_Usb_Init();
-    OH_LOG_INFO(LOG_APP, "OH_Usb_Init ret=:%{public}d\n", ret);
+    OH_LOG_INFO(LOG_APP, "OH_Usb_Init ret=%{public}d", ret);
     // [StartExclude driver_usb_step1]
     if (ret != 0) {
         OH_LOG_ERROR(LOG_APP, "init ddk failed");

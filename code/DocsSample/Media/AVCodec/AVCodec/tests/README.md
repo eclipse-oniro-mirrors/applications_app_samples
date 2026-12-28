@@ -564,3 +564,7 @@ Muxer按本地版本保留直接调用Destroy、清空句柄并返回成功的�
 - Native 专项在 Debug、Release 和 AddressSanitizer 下通过。连续复制 60 帧时，每帧返回后待释放的元数据数组为 0。另覆盖动态元数据缺失、读取失败及窗口或 Buffer 写入失败。
 - Host 全量通过。报告导出覆盖部分写入失败、同步失败、回滚被拒绝、同一目标重试和并发写入。录制历史重载 1,001 段后再次保存，核对所有段的文件关联和汇总时长。
 - 签名 HAP 构建通过。CodeLinter 有 240 条存量告警、0 条新增。默认真机套件 49 项全部通过。专项故障注入和超长历史使用宿主替身验证。
+
+### 内嵌字幕、音频增益与多音轨、录制抓拍、回收演练
+
+`TranscodeAudioPipelineTest`新增`RunGain`，在同步和异步路径核对AAC编码前的S16LE增益。`RecorderLifecycleIntegrationTest`新增`TestVideoSnapshot`，覆盖取到NV12帧、报告宽高和无可读帧超时；`RecorderFrameEffectsTest`核对NV12到RGBA的转换。`PlaybackPageLifecycle.test.cjs`新增内嵌字幕轨的空结果、成功和过期请求检查，`TranscodeModels.test.cjs`补充多音轨与增益的队列校验。多音轨重编码尚无Native任务级替身用例，已在设备上用两条音轨的素材验证。AAC转码另外修复了起始PCM时间戳重复、编码器输入查询零超时和请求中`watermark`为undefined的问题，详见`ohosTest.md`“内嵌字幕、转码音频增益与多音轨、录制抓拍和解码器回收演练”。

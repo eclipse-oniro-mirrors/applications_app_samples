@@ -16,6 +16,22 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      "runtimeOnly": {
+        "sources": [
+          "./src/main/ets/pages/1.ets",
+          "./src/main/ets/pages/2.ets",
+          "./src/main/ets/pages/3.ets",
+          "./src/main/ets/pages/fail_example.ets",
+          "./src/main/ets/pages/index.ets",
+          "./src/main/ets/pages/innerinner.ets",
+          "./src/main/ets/pages/outer1.ets",
+          "./src/main/ets/pages/outer2.ets",
+          "./src/main/ets/pages/outer3.ets",
+          "./src/main/ets/pages/under1.ets"
+        ]
+      }
+    },
   },
   "buildOptionSet": [
     {

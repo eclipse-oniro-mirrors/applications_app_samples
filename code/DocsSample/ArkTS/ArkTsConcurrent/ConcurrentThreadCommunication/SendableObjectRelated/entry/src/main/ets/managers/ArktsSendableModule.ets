@@ -15,6 +15,7 @@
 
 // [Start multi_thread_operate_exported_obj]
 import { ArkTSUtils, taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { singletonA } from './sharedModule';
 
 // [StartExclude multi_thread_operate_exported_obj]
@@ -63,26 +64,46 @@ struct Index {
         Button(this.mainThreadPrint)
           .id('MainThread print count')
           .onClick(async () => {
-            await printCount();
-            this.mainThreadPrint = 'success';
+            try {
+              await printCount();
+              this.mainThreadPrint = 'success';
+            } catch (e) {
+              this.mainThreadPrint = 'failed';
+              console.error(`mainThreadPrint failed, code: ${(e as BusinessError).code}, message: ${(e as BusinessError).message}`);
+            }
           })
         Button(this.taskpoolPrint)
           .id('Taskpool print count')
           .onClick(async () => {
-            await taskpool.execute(printCount);
-            this.taskpoolPrint = 'success';
+            try {
+              await taskpool.execute(printCount);
+              this.taskpoolPrint = 'success';
+            } catch (e) {
+              this.taskpoolPrint = 'failed';
+              console.error(`taskpoolPrint failed, code: ${(e as BusinessError).code}, message: ${(e as BusinessError).message}`);
+            }
           })
         Button(this.mainThreadIncrease)
           .id('MainThread increase count')
           .onClick(async () => {
-            await increaseCount();
-            this.mainThreadIncrease = 'success';
+            try {
+              await increaseCount();
+              this.mainThreadIncrease = 'success';
+            } catch (e) {
+              this.mainThreadIncrease = 'failed';
+              console.error(`mainThreadIncrease failed, code: ${(e as BusinessError).code}, message: ${(e as BusinessError).message}`);
+            }
           })
         Button(this.taskpoolIncrease)
           .id('Taskpool increase count')
           .onClick(async () => {
-            await taskpool.execute(increaseCount);
-            this.taskpoolIncrease = 'success';
+            try {
+              await taskpool.execute(increaseCount);
+              this.taskpoolIncrease = 'success';
+            } catch (e) {
+              this.taskpoolIncrease = 'failed';
+              console.error(`taskpoolIncrease failed, code: ${(e as BusinessError).code}, message: ${(e as BusinessError).message}`);
+            }
           })
       }
       .width('100%')

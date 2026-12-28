@@ -16,8 +16,11 @@
 #include "CleanupProgressNapi.h"
 #include "RecorderNative.h"
 #include "RecorderOptionsParser.h"
+#include "../input/video/RecorderFrameEffects.h"
 #include <bits/alltypes.h>
 #include <cmath>
+#include <algorithm>
+#include <vector>
 
 #undef LOG_DOMAIN
 #undef LOG_TAG
@@ -30,6 +33,57 @@ constexpr int32_t AUDIO_SAMPLE_RATE = 48000;
 constexpr int32_t AUDIO_CHANNEL_COUNT = 2;
 constexpr int32_t AUDIO_BITRATE = 32000;
 constexpr double AUDIO_FRAME_DURATION_SECONDS = 0.02;
+constexpr int32_t SNAPSHOT_WAIT_MS = 1000;
+}
+
+// 抓拍结果在NAPI工作线程填充，完成回调把NV12数据复制到ArkTS缓冲区后释放。
+struct SnapshotAsyncInfo {
+    napi_async_work asyncWork = nullptr;
+    napi_deferred deferred = nullptr;
+    std::vector<uint8_t> rgba;
+    int32_t width = 0;
+    int32_t height = 0;
+    bool captured = false;
+};
+
+void NativeSnapshot(napi_env, void *data)
+{
+    auto *asyncInfo = static_cast<SnapshotAsyncInfo *>(data);
+    Recorder &recorder = Recorder::GetInstance();
+    std::vector<uint8_t> nv12;
+    // 转换在工作线程完成；ImageKit的createPixelMap在当前系统上不接受NV12输入。
+    asyncInfo->captured = recorder.RequestVideoSnapshot(nv12, asyncInfo->width, asyncInfo->height, SNAPSHOT_WAIT_MS) &&
+        RecorderFrames::Nv12ToRgba(nv12.data(), nv12.size(), asyncInfo->width, asyncInfo->height, asyncInfo->rgba);
+}
+
+void SnapshotDone(napi_env env, napi_status status, void *data)
+{
+    auto *asyncInfo = static_cast<SnapshotAsyncInfo *>(data);
+    napi_value result = nullptr;
+    napi_value pixels = nullptr;
+    void *pixelsData = nullptr;
+    napi_value width = nullptr;
+    napi_value height = nullptr;
+    if (status != napi_ok || !asyncInfo->captured) {
+        napi_value message;
+        napi_create_string_utf8(env, "Recording frame is unavailable for snapshot", NAPI_AUTO_LENGTH, &message);
+        napi_reject_deferred(env, asyncInfo->deferred, message);
+    } else if (napi_create_object(env, &result) == napi_ok &&
+        napi_create_arraybuffer(env, asyncInfo->rgba.size(), &pixelsData, &pixels) == napi_ok &&
+        napi_create_int32(env, asyncInfo->width, &width) == napi_ok &&
+        napi_create_int32(env, asyncInfo->height, &height) == napi_ok) {
+        std::copy(asyncInfo->rgba.begin(), asyncInfo->rgba.end(), static_cast<uint8_t *>(pixelsData));
+        napi_set_named_property(env, result, "width", width);
+        napi_set_named_property(env, result, "height", height);
+        napi_set_named_property(env, result, "rgba", pixels);
+        napi_resolve_deferred(env, asyncInfo->deferred, result);
+    } else {
+        napi_value failure;
+        napi_get_boolean(env, false, &failure);
+        napi_reject_deferred(env, asyncInfo->deferred, failure);
+    }
+    napi_delete_async_work(env, asyncInfo->asyncWork);
+    delete asyncInfo;
 }
 
 struct AsyncCallbackInfo {
@@ -521,6 +575,30 @@ napi_value RecorderNative::GetDiagnostics(napi_env env, napi_callback_info info)
     return result;
 }
 
+napi_value RecorderNative::CaptureFrame(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    Recorder &recorder = Recorder::GetInstance();
+    napi_value promise = nullptr;
+    napi_deferred deferred = nullptr;
+    napi_value resourceName = nullptr;
+    if (napi_create_promise(env, &deferred, &promise) != napi_ok ||
+        napi_create_string_latin1(env, "recorderSnapshot", NAPI_AUTO_LENGTH, &resourceName) != napi_ok) {
+        napi_throw_error(env, nullptr, "Create recording snapshot task failed");
+        return nullptr;
+    }
+    // asyncInfo由完成回调释放；Recorder实例在任务期间保持有效。
+    auto *asyncInfo = new SnapshotAsyncInfo();
+    asyncInfo->deferred = deferred;
+    if (napi_create_async_work(env, nullptr, resourceName, NativeSnapshot, SnapshotDone, asyncInfo,
+        &asyncInfo->asyncWork) != napi_ok || napi_queue_async_work(env, asyncInfo->asyncWork) != napi_ok) {
+        delete asyncInfo;
+        napi_throw_error(env, nullptr, "Queue recording snapshot task failed");
+        return nullptr;
+    }
+    return promise;
+}
+
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports)
 {
@@ -535,6 +613,7 @@ static napi_value Init(napi_env env, napi_value exports)
         {"setPaused", nullptr, RecorderNative::SetPaused, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stopBeginNative", nullptr, RecorderNative::StopStart, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stopEndNative", nullptr, RecorderNative::StopEnd, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"captureFrame", nullptr, RecorderNative::CaptureFrame, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
 
     napi_value RecorderNative = nullptr;

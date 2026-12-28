@@ -78,6 +78,14 @@ bool TranscodeJob::ReadAudioTrack(int32_t index, OH_AVFormat *track)
     OH_AVFormat_GetStringValue(track, OH_MD_KEY_CODEC_MIME, &mime);
     OH_AVFormat_GetIntValue(track, OH_MD_KEY_AUD_CHANNEL_COUNT, &channels);
     OH_AVFormat_GetIntValue(track, OH_MD_KEY_AUD_SAMPLE_RATE, &rate);
+    const bool encodeAll = options_.audioMode == AUDIO_MODE_AAC && options_.encodeAllAudioTracks;
+    const bool selected = encodeAll || options_.audioTrack == index + 1 ||
+        (options_.audioTrack == 0 && audioPipelineTracks_.empty());
+    if (options_.audioMode == AUDIO_MODE_AAC && selected) {
+        audioPipelineTracks_.push_back(index);
+        audioPipelineFormats_.emplace_back(OH_AVSource_GetTrackFormat(source_, index), OH_AVFormat_Destroy);
+        if (audioPipelineFormats_.back() == nullptr) { return Fail("Read audio track format"); }
+    }
     if (options_.remuxOnly && options_.remuxAllAudioTracks) {
         Format remuxFormat(OH_AVSource_GetTrackFormat(source_, index), OH_AVFormat_Destroy);
         if (remuxFormat == nullptr) {
@@ -237,6 +245,9 @@ bool TranscodeJob::ReadVideoProperties()
 bool TranscodeJob::ValidateSelectedAudioTrack()
 {
     if (options_.remuxOnly && options_.remuxAllAudioTracks) { return true; }
+    if (options_.audioMode == AUDIO_MODE_AAC && options_.encodeAllAudioTracks && audioPipelineTracks_.empty()) {
+        return Fail("No audio track is available for AAC encoding");
+    }
     if (options_.audioMode != AUDIO_MODE_NONE && options_.audioTrack > 0 && audioTrack_ < 0) {
         return Fail("Selected audio track is unavailable");
     }
@@ -260,24 +271,14 @@ bool TranscodeJob::InitializeDemuxer()
         }
         return true;
     }
+    if (options_.audioMode == AUDIO_MODE_AAC) { return InitializeAudioPipelines(); }
     if (audioTrack_ >= 0) {
         if (!Check(OH_AVDemuxer_SelectTrackByID(demuxer_, audioTrack_), "Select original audio track")) {
             return false;
         }
         audioDone_ = false;
-        if (options_.audioMode == AUDIO_MODE_AAC) {
-            audioPipeline_ = std::make_unique<TranscodeAudioPipeline>(
-                [this](const char *operation, int32_t result) { return Fail(operation, result); });
-            audioPipeline_->SetWakeSignal(&wakeSignal_);
-            if (!audioPipeline_->Configure(audioFormat_.get(), demuxer_, audioTrack_, rangeStartUs_, rangeEndUs_,
-                options_.audioSampleRate, options_.audioChannels, options_.audioBitrate,
-                options_.audioResampler == 1, options_.codecMode == 1, options_.audioSourceLayout)) {
-                return false;
-            }
-        } else {
-            audioBuffer_ = OH_AVBuffer_Create(AUDIO_BUFFER_BYTES);
-            if (audioBuffer_ == nullptr) { return Fail("Create audio remux buffer"); }
-        }
+        audioBuffer_ = OH_AVBuffer_Create(AUDIO_BUFFER_BYTES);
+        if (audioBuffer_ == nullptr) { return Fail("Create audio remux buffer"); }
     }
     // A nonzero source origin can accompany approximate TS seeks that start on a non-keyframe.
     // Decode those sources from the beginning so range filtering retains the required reference frames.
@@ -285,6 +286,44 @@ bool TranscodeJob::InitializeDemuxer()
         !Check(OH_AVDemuxer_SeekToTime(demuxer_, options_.startTimeMs,
         SEEK_MODE_PREVIOUS_SYNC), "Seek source to range start")) {
         return false;
+    }
+    return true;
+}
+
+// 每条音轨各建一套解码、重采样和AAC编码，输出到独立的MP4音轨。
+bool TranscodeJob::InitializeAudioPipelines()
+{
+    for (size_t index = 0; index < audioPipelineTracks_.size(); ++index) {
+        if (!Check(OH_AVDemuxer_SelectTrackByID(demuxer_, audioPipelineTracks_[index]), "Select audio track")) {
+            return false;
+        }
+        auto pipeline = std::make_unique<TranscodeAudioPipeline>(
+            [this](const char *operation, int32_t result) { return Fail(operation, result); });
+        pipeline->SetWakeSignal(&wakeSignal_);
+        if (!pipeline->Configure(audioPipelineFormats_[index].get(), demuxer_, audioPipelineTracks_[index],
+            rangeStartUs_, rangeEndUs_, options_.audioSampleRate, options_.audioChannels, options_.audioBitrate,
+            options_.audioResampler == 1, options_.codecMode == 1, options_.audioSourceLayout)) {
+            return false;
+        }
+        pipeline->SetGainDb(options_.audioGainDb);
+        audioPipelines_.push_back(std::move(pipeline));
+    }
+    audioDone_ = false;
+    return true;
+}
+
+bool TranscodeJob::AddEncodedAudioTracks()
+{
+    audioMuxTracks_.assign(audioPipelines_.size(), -1);
+    for (size_t index = 0; index < audioPipelines_.size(); ++index) {
+        Format aac(audioPipelines_[index]->OutputFormat(), OH_AVFormat_Destroy);
+        if (aac == nullptr ||
+            !OH_AVFormat_SetStringValue(aac.get(), OH_MD_KEY_CODEC_MIME, OH_AVCODEC_MIMETYPE_AUDIO_AAC)) {
+            return Fail("Read AAC output track format");
+        }
+        if (!Check(OH_AVMuxer_AddTrack(muxer_, &audioMuxTracks_[index], aac.get()), "Add audio track to MP4")) {
+            return false;
+        }
     }
     return true;
 }
@@ -374,13 +413,10 @@ bool TranscodeJob::StartMuxer()
     if (!Check(OH_AVMuxer_AddTrack(muxer_, &muxVideoTrack_, format.get()), "Add encoded video track")) {
         return false;
     }
-    Format aac(audioPipeline_ == nullptr ? nullptr : audioPipeline_->OutputFormat(), OH_AVFormat_Destroy);
-    if (audioPipeline_ != nullptr && (aac == nullptr ||
-        !OH_AVFormat_SetStringValue(aac.get(), OH_MD_KEY_CODEC_MIME, OH_AVCODEC_MIMETYPE_AUDIO_AAC))) {
-        return Fail("Read AAC output track format");
-    }
-    if (audioFormat_ != nullptr &&
-        !Check(OH_AVMuxer_AddTrack(muxer_, &muxAudioTrack_, aac == nullptr ? audioFormat_.get() : aac.get()),
+    if (!audioPipelines_.empty()) {
+        if (!AddEncodedAudioTracks()) { return false; }
+    } else if (audioFormat_ != nullptr &&
+        !Check(OH_AVMuxer_AddTrack(muxer_, &muxAudioTrack_, audioFormat_.get()),
                "Add audio track to MP4; for original audio try AAC conversion or no audio")) {
         return false;
     }

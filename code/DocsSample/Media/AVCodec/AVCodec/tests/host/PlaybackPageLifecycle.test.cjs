@@ -75,6 +75,7 @@ async function testSubtitleBodyBelongsToCurrentPlayback() {
       read: async () => { text = opened === 'old.srt' ? await wait.promise : 'new cue'; return text.length; } } },
     '@kit.ArkTS': { util: { TextDecoder: { create: () => ({ decodeWithStream: () => text }) } } },
     './TranscodeFileCloser': { TranscodeFileCloser: { close: async () => true } },
+    'libplayer.so': { default: { extractEmbeddedSubtitle: async () => undefined } },
     '../model/SubtitleModel': {
       SubtitleTimeline: class { setCues(cues) { this.cues = cues; } textAt() { return this.cues?.[0]?.text ?? ''; } },
       parseSubtitle: text => [{ startUs: 0, endUs: 60_000_000, text }]
@@ -94,6 +95,31 @@ async function testSubtitleBodyBelongsToCurrentPlayback() {
   await p.selectSubtitleFile();
   assert.equal(p.subtitleFileName, 'new.srt');
   assert.equal(p.subtitleText, 'new cue');
+}
+
+// 内嵌字幕轨：Native返回空值时保持原字幕，返回文本时解析，过期请求不写入。
+async function testEmbeddedSubtitleTrack() {
+  let content;
+  const opened = [], names = [];
+  const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
+    '@kit.CoreFileKit': { fileIo: { OpenMode: { READ_ONLY: 0 }, open: async uri => { opened.push(uri); return { fd: 7 }; },
+      stat: async () => ({ size: 100 }) } },
+    '@kit.BasicServicesKit': { BusinessError: class {} },
+    '@kit.ArkTS': { util: { TextDecoder: { create: () => ({ decodeWithStream: () => '' }) } } },
+    './TranscodeFileCloser': { TranscodeFileCloser: { close: async () => true } },
+    'libplayer.so': { default: { extractEmbeddedSubtitle: async () => content } },
+    '../model/SubtitleModel': { SubtitleTimeline: class { setCues(cues) { this.cues = cues; } },
+      parseSubtitle: text => [{ startUs: 0, endUs: 1000, text }] }
+  });
+  const subtitles = new PlaybackSubtitleController();
+  content = undefined;
+  assert.equal(await subtitles.loadEmbedded('/tmp/one.mp4', () => true, name => names.push(name)), '');
+  assert.equal(names.length, 0, 'A file without a text track loads nothing');
+  content = '1\n00:00:00,000 --> 00:00:01,000\ncue\n';
+  assert.equal(await subtitles.loadEmbedded('/tmp/one.mp4', () => true, name => names.push(name)), '/tmp/one.mp4');
+  assert.deepEqual(names, ['one.mp4'], 'The embedded track replaces the current cues');
+  assert.equal(await subtitles.loadEmbedded('/tmp/two.mp4', () => false, name => names.push(name)), '');
+  assert.deepEqual(opened, ['/tmp/one.mp4', '/tmp/one.mp4', '/tmp/two.mp4'], 'Each request reads its own source');
 }
 
 async function testLateResumeFeedback() {
@@ -235,6 +261,7 @@ async function testLatePipFeedback() {
   await testQueuePlayingLabel();
   await testLateSubtitleFeedback(); await testLateResumeFeedback();
   await testSubtitleBodyBelongsToCurrentPlayback();
+  await testEmbeddedSubtitleTrack();
   await testControlAdapter(); await testControlNoticeResources();
   await testRejectedStopSettlesView();
   await testFrameStepAdapter(); await testLatePipFeedback();

@@ -36,7 +36,7 @@ class StubTest extends rpc.RemoteObject {
         reply.writeString(optFir + ` World`);
       }
     } catch (err) {
-       console.info('testTag', `onRemoteMessageRequest error code is: ${err.code} with info: ${err.message}`);
+       console.error('testTag', `onRemoteMessageRequest error code is: ${err.code} with info: ${err.message}`);
     }
     return true;
   }

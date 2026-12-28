@@ -140,9 +140,14 @@ bool TranscodeJob::CheckStorage(bool initial)
     const double seconds = selectedDurationUs_ > 0 ? static_cast<double>(selectedDurationUs_) / US_PER_SECOND : -1;
     int64_t audioBitrate = 0;
     if (audioFormat_ != nullptr) { OH_AVFormat_GetLongValue(audioFormat_.get(), OH_MD_KEY_BITRATE, &audioBitrate); }
-    if (options_.audioMode == AUDIO_MODE_AAC) { audioBitrate = options_.audioBitrate; }
-    double estimate = seconds > 0 ? seconds * (options_.bitrate + std::max<int64_t>(audioBitrate,
-        audioTrack_ >= 0 ? FALLBACK_AUDIO_BITRATE : 0)) / BITS_PER_BYTE * STORAGE_ESTIMATE_MARGIN : -1;
+    int32_t audioTracks = audioTrack_ >= 0 ? 1 : 0;
+    if (options_.audioMode == AUDIO_MODE_AAC) {
+        audioBitrate = options_.audioBitrate;
+        audioTracks = std::max<size_t>(1, audioPipelineTracks_.size());
+    }
+    double estimate = seconds > 0 ?
+        seconds * (options_.bitrate + std::max<int64_t>(audioBitrate, FALLBACK_AUDIO_BITRATE) * audioTracks) /
+            BITS_PER_BYTE * STORAGE_ESTIMATE_MARGIN : -1;
     if (options_.remuxOnly) {
         struct stat source {};
         estimate = fstat(options_.inputFd, &source) == 0 ? source.st_size * STORAGE_ESTIMATE_MARGIN : -1;

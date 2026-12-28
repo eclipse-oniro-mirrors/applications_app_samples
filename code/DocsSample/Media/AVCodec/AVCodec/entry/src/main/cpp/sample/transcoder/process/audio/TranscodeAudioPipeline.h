@@ -45,6 +45,8 @@ public:
     bool Pump(OH_AVMuxer *muxer, int32_t muxTrack, bool &advanced);
     bool Ready() const { return ready_; }
     void SetWakeSignal(TranscodeWakeSignal *signal) { callbacks_.SetWakeSignal(signal); }
+    // 增益只作用于交给AAC编码器的S16LE采样。
+    void SetGainDb(int32_t gainDb) { gainDb_ = gainDb; }
     bool Done() const { return outputDone_; }
     OH_AVFormat *OutputFormat() const;
     int64_t Bytes() const { return bytes_; }
@@ -94,7 +96,9 @@ private:
     int32_t targetRate_ = 0;
     int32_t targetChannels_ = 0;
     int64_t bitrate_ = 128000;
+    int32_t gainDb_ = 0;
     int64_t pcmStartPts_ = -1;
+    int32_t pcmPrerollBuffers_ = 0;
     int64_t submittedSamples_ = 0;
     int64_t consumedSourceSamples_ = 0;
     TranscodePcmConverter converter_;

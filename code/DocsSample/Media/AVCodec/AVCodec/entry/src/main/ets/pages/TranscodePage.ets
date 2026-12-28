@@ -30,6 +30,7 @@ const BYTES_PER_MIB: number = 1048576;
 const MS_PER_SECOND: number = 1000;
 const WATERMARK_INPUT_WEIGHT: number = 2;
 const WATERMARK_MAX_LENGTH: number = 32;
+const AUDIO_GAIN_OPTIONS: number[] = [-12, -6, 0, 6, 12];
 
 @Component
 export struct TranscodePage {
@@ -65,6 +66,16 @@ export struct TranscodePage {
     const options: SelectOption[] = [{ value: $r('app.string.transcode_first_audio') }];
     this.model.analysis.audioTracks.forEach((title: string): void => { options.push({ value: title }); });
     return options;
+  }
+
+  private gainOptions(): SelectOption[] {
+    return AUDIO_GAIN_OPTIONS.map((gain: number): SelectOption => {
+      return { value: gain === 0 ? '0 dB' : (gain > 0 ? '+' : '') + gain + ' dB' };
+    });
+  }
+
+  private gainIndex(): number {
+    return Math.max(0, AUDIO_GAIN_OPTIONS.indexOf(this.quality.audioGainDb));
   }
 
   private trackIndex(): number {
@@ -222,8 +233,27 @@ export struct TranscodePage {
             .onSelect((index: number): void => {
               this.model.audioMode = index;
               if (index === TranscodeAudioMode.NONE) { this.quality.remuxAllAudioTracks = false; }
+              if (index !== TranscodeAudioMode.REENCODE) { this.quality.encodeAllAudioTracks = false; }
               void this.model.inspect(this.getUIContext());
             })
+        }
+        if (this.model.audioMode === TranscodeAudioMode.REENCODE) {
+          if (this.model.analysis.audioTracks.length > 1) {
+            Row() {
+              Text($r('app.string.transcode_encode_all_audio_tracks')).layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.quality.encodeAllAudioTracks })
+                .accessibilityText($r('app.string.transcode_encode_all_audio_tracks'))
+                .onChange((checked: boolean): void => { this.quality.encodeAllAudioTracks = checked; })
+            }
+          }
+          Row() {
+            Text($r('app.string.transcode_audio_gain')).layoutWeight(1)
+            Select(this.gainOptions()).selected(this.gainIndex())
+              .value(this.gainOptions()[this.gainIndex()].value)
+              .onSelect((index: number): void => {
+                this.quality.audioGainDb = AUDIO_GAIN_OPTIONS[index];
+              })
+          }
         }
       } else {
         Text($r('app.string.transcode_remux_hint')).fontSize(12).fontColor('#667085')
@@ -254,7 +284,8 @@ export struct TranscodePage {
           Text($r('app.string.transcode_audio_track')).layoutWeight(1)
           Select(this.trackOptions()).selected(this.trackIndex())
             .value(this.trackOptions()[this.trackIndex()].value)
-            .enabled(this.model.audioMode !== TranscodeAudioMode.NONE && !this.quality.remuxAllAudioTracks)
+            .enabled(this.model.audioMode !== TranscodeAudioMode.NONE && !this.quality.remuxAllAudioTracks &&
+              !this.quality.encodeAllAudioTracks)
             .onSelect((index: number): void => {
               this.model.audioTrack = index === 0 ? 0 : this.model.analysis.audioTrackIds[index - 1];
               this.quality.audioSourceLayout = 0;

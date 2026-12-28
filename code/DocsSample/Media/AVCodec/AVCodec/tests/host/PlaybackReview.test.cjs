@@ -75,6 +75,7 @@ function subtitleFixture() {
     read: async () => 'subtitle' };
   class Timeline { setCues(cues) { this.cues = cues; } textAt() { return ''; } }
   const { PlaybackSubtitleController } = load('controller/PlaybackSubtitleController.ets', {
+    'libplayer.so': { default: { extractEmbeddedSubtitle: async () => undefined } },
     '@kit.ArkTS': { util: { TextDecoder: { create(encoding) { f.encoding = encoding;
       return { decodeWithStream: () => 'subtitle' }; } } } },
     '@kit.BasicServicesKit': {},

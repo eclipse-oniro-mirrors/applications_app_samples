@@ -15,7 +15,7 @@
 
 // [Start Main_Index]
 import nativeNode from 'libentry.so';
-import { NodeContent, router } from '@kit.ArkUI';
+import { NodeContent } from '@kit.ArkUI';
 
 @Entry
 @Component
@@ -48,7 +48,7 @@ struct Index {
           if (this.showNative) {
             this.showNative = false;
           }
-          router.pushUrl({ url: 'pages/CrossLanguage' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/CrossLanguage' });
         })
         .id('crossLanguageBtn')
       Row() {

@@ -37,7 +37,6 @@ entry/src/main/ets
 |---tool
 |   |---GlobalContext.ets                  //用于上下文存储单例对象工具
 |   |---RpcTool.ets                        //主要封装了扩展外设相关接口，实现相关功能，如：查询设备，绑定设备，连接远程对象等
-|   |---ObserverManager.ets                //观察者管理类
 |   |---SerialPortStatusManager.ets        //串口状态管理类
 |   |---TemperatureStatusManager.ets       //温度显示管理类
 entry/src/main/cpp

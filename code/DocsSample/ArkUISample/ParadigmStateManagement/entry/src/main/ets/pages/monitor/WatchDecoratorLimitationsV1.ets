@@ -38,7 +38,7 @@ struct Index {
   build() {
     Row() {
       Column() {
-        // 对象、数组中某一单个属性或数组项变化，不会触发UI刷新
+        // 无法实现对对象、数组中某一单个属性或数组项变化的监听
         Button('change info name')
           .width(300)
           .margin(10)

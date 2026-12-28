@@ -22,7 +22,7 @@
     },
     {
       "name": "Operate_On_Proxy_Nodes_In_BuilderNode",
-      "value": "对BuilderNode中的代理节点进行操作"
+      "value": "对BuilderNode的根节点进行操作"
     },
     {
       "name": "Operate_On_Proxy_Nodes_In_System_Components",
@@ -34,7 +34,7 @@
     },
     {
       "name": "Add_Proxy_Nodes_Of_BuilderNode",
-      "value": "新增BuilderNode的代理节点"
+      "value": "新增BuilderNode的根节点"
     },
     {
       "name": "Add_Proxy_Nodes_Of_System_Components",
@@ -54,7 +54,7 @@
     },
     {
       "name": "Operate_On_Proxy_Nodes_In_BuilderNode_Again",
-      "value": "对BuilderNode中的代理节点进行操作"
+      "value": "对BuilderNode的根节点进行操作"
     },
     {
       "name": "Operate_On_Proxy_Nodes_In_System_Components_Again",

@@ -204,6 +204,7 @@ export class TranscodeModel {
     if (this.busy || this.queueRunning) { return; }
     this.quality.operation = index;
     if (index !== 1) { this.quality.remuxAllAudioTracks = false; }
+    if (index === 1) { this.quality.encodeAllAudioTracks = false; }
     if (index === 1) {
       this.modeIndex = 0; this.sizeIndex = 0; this.grayscale = false; this.resizeMode = 0;
       this.rotation = 0; this.watermarkText = '';
@@ -491,6 +492,8 @@ export class TranscodeModel {
       audioTrack: this.audioTrack,
       deepValidation: this.quality.operation === 0 && this.quality.deepValidation,
       remuxAllAudioTracks: this.quality.remuxAllAudioTracks,
+      encodeAllAudioTracks: this.quality.operation === 0 && this.quality.encodeAllAudioTracks,
+      audioGainDb: this.audioMode === TranscodeAudioMode.REENCODE ? this.quality.audioGainDb : 0,
       remuxOnly: this.quality.operation === 1,
       codecMode: this.quality.codecMode,
       scalingFilter: this.quality.filter,
@@ -538,6 +541,7 @@ export class TranscodeModel {
       ' · ' + ([2, 4, 8, 16][this.bitrateIndex] ?? 8) + ' Mbps · gray=' + this.grayscale +
       ' · edge=' + [0, 1920, 1080, 720][this.sizeIndex] + ' · resize=' + this.resizeMode +
       ' · audio=' + ['copy', 'AAC-LC', 'none'][this.audioMode] + ' · track=' + this.audioTrack +
+      ' · allAudioAac=' + this.quality.encodeAllAudioTracks + ' · gainDb=' + this.quality.audioGainDb +
       ' · deepValidation=' + this.quality.deepValidation + ' · allRemuxAudio=' + this.quality.remuxAllAudioTracks +
       ' · filter=' + ['nearest', 'bilinear', 'area'][this.quality.filter] +
       ' · fpsLimit=' + [0, 24, 30, 60, 120][this.quality.frameRate] +

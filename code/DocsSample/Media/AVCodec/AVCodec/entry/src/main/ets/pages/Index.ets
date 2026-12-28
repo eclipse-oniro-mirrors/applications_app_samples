@@ -642,6 +642,42 @@ export struct Player {
     }
   }
 
+  private async loadEmbeddedSubtitle(): Promise<void> {
+    const sourcePath: string | null = this.selectFilePath;
+    const session: number = this.playbackFlowState.session;
+    if (sourcePath === null) {
+      this.showNoMediaSelectedPrompt();
+      return;
+    }
+    const isCurrent: () => boolean = (): boolean => this.pageActive && session === this.playbackFlowState.session &&
+      this.selectFilePath === sourcePath;
+    try {
+      const loaded: string = await this.subtitles.loadEmbedded(sourcePath, isCurrent, (subtitleName: string): void => {
+        this.subtitleFileName = subtitleName;
+        this.subtitleSourcePath = sourcePath;
+        this.updateSubtitle(this.playbackViewModel.positionUs);
+        this.getUIContext().getPromptAction().showToast({
+          message: $r('app.string.playback_subtitle_loaded'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
+        });
+      });
+      if (!loaded && isCurrent()) {
+        this.getUIContext().getPromptAction().showToast({
+          message: $r('app.string.playback_subtitle_track_missing'),
+          duration: Const.DURATION,
+          bottom: Const.BOTTOM
+        });
+      }
+    } catch (error) {
+      if (!isCurrent()) { return; }
+      Logger.error(TAG, 'Load embedded subtitle failed: ' + (error as Error).message);
+      this.getUIContext().getPromptAction().showToast({
+        message: $r('app.string.playback_subtitle_failed'), duration: Const.DURATION, bottom: Const.BOTTOM
+      });
+    }
+  }
+
   private clearSubtitle(): void {
     this.subtitles.clear();
     this.subtitleText = '';
@@ -1758,6 +1794,9 @@ export struct Player {
     } else if (action === PlaybackMoreAction.SELECT_SUBTITLE_FILE) {
       this.closePlaybackTools()
       this.selectSubtitleFile()
+    } else if (action === PlaybackMoreAction.LOAD_EMBEDDED_SUBTITLE) {
+      this.closePlaybackTools()
+      void this.loadEmbeddedSubtitle()
     } else if (action === PlaybackMoreAction.SELECT_SUBTITLE_DELAY) {
       this.closePlaybackTools()
       this.selectSubtitleDelay()

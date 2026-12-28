@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// [Start example_pass_obj]
+// [Start load_pixel_map_concurrent]
 import { image } from '@kit.ImageKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -35,4 +35,4 @@ export async function loadPixelMap(rawFileDescriptor: resourceManager.RawFileDes
   // 返回pixelMap给主线程。
   return pixelMap;
 }
-// [End example_pass_obj]
+// [End load_pixel_map_concurrent]

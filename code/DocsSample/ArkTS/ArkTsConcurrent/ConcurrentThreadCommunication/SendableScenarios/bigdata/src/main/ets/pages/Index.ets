@@ -66,6 +66,7 @@ struct Index {
           }).catch((e: BusinessError) => {
             // Process error
             this.listenerTask = 'failed';
+            console.error(`Add listener of ACCELEROMETER failed. Code: ${e.code}, message: ${e.message}`);
           });
         });
       Text(this.dataProcessingTask)

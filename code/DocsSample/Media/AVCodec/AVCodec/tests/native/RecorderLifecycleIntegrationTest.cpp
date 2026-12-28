@@ -118,11 +118,24 @@ bool g_inputCancelled = false;
 std::thread::id g_inputThread;
 std::thread::id g_eosThread;
 OH_AVBuffer g_inputBuffer;
+std::vector<uint8_t> g_inputPixels;
+bool g_snapshotPixels = false;
+bool g_snapshotResult = false;
+int32_t g_snapshotWidth = 0;
+int32_t g_snapshotHeight = 0;
 OH_AVBuffer g_tailBuffer;
 OH_AVFormat g_inputFormat;
 OH_ImageNative g_cameraImage;
 OH_AVBuffer g_audioBuffer;
 constexpr int32_t AUDIO_EOS_SAMPLE_BYTES = 16;
+constexpr int32_t SNAPSHOT_CHROMA_SUBSAMPLING = 2;
+constexpr int32_t SNAPSHOT_LUMA_RANGE = 251;
+constexpr int32_t SNAPSHOT_CHROMA_BASE = 200;
+constexpr int32_t SNAPSHOT_CHROMA_RANGE = 50;
+constexpr int32_t SNAPSHOT_REQUEST_SETTLE_MS = 100;
+constexpr int32_t SNAPSHOT_TIMEOUT_MS = 3000;
+constexpr int32_t SNAPSHOT_FEED_INTERVAL_MS = 20;
+constexpr int32_t SNAPSHOT_FEED_ATTEMPTS = 50;
 constexpr int64_t AUDIO_EOS_PTS_US = 20'000;
 bool g_audioEosHasSample = false;
 int32_t g_audioEosWrites = 0;
@@ -208,6 +221,71 @@ void TestBufferInputStop(bool synchronous, bool paused, bool withFrame)
     Require(g_inputFrames == (withFrame ? 1 : 0) && g_videoWrites == g_inputFrames && g_videoFrees == g_inputFrames,
         "Ordinary video frames remain written and returned once");
     Require(!recorder.IsSessionActive(), "Buffer recording releases all workers");
+}
+
+// 抓拍取下一帧的紧凑NV12数据；没有新帧时在超时后返回，Surface输入直接拒绝。
+// 亮度按行取模，色度行从固定基数开始递增，用来核对抓拍保留的Y和UV平面。
+size_t FillSnapshotPixels()
+{
+    const size_t yBytes = static_cast<size_t>(INPUT_WIDTH) * INPUT_HEIGHT;
+    g_inputPixels.assign(yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING, 0);
+    for (int32_t row = 0; row < INPUT_HEIGHT; ++row) {
+        const size_t rowOffset = static_cast<size_t>(row) * INPUT_WIDTH;
+        std::fill_n(g_inputPixels.begin() + rowOffset, INPUT_WIDTH, row % SNAPSHOT_LUMA_RANGE);
+    }
+    for (int32_t row = 0; row < INPUT_HEIGHT / SNAPSHOT_CHROMA_SUBSAMPLING; ++row) {
+        std::fill_n(g_inputPixels.begin() + yBytes + static_cast<size_t>(row) * INPUT_WIDTH, INPUT_WIDTH,
+            static_cast<uint8_t>(SNAPSHOT_CHROMA_BASE + row % SNAPSHOT_CHROMA_RANGE));
+    }
+    return yBytes;
+}
+
+void TestVideoSnapshot(bool synchronous, bool withFrame)
+{
+    ResetBufferInput();
+    g_snapshotPixels = withFrame;
+    g_snapshotWidth = 0;
+    g_snapshotHeight = 0;
+    const size_t yBytes = FillSnapshotPixels();
+    Recorder recorder;
+    SampleInfo info;
+    info.audio.enabled = false;
+    info.video.bufferInput = true;
+    info.video.videoWidth = INPUT_WIDTH;
+    info.video.videoHeight = INPUT_HEIGHT;
+    info.codec.codecSyncMode = synchronous;
+    Require(recorder.Init(info) == 0 && recorder.Start() == 0, "Start recording for snapshot");
+    std::vector<uint8_t> frame;
+    std::atomic<bool> requestDone {false};
+    std::thread request([&recorder, &frame, &requestDone]() {
+        g_snapshotResult = recorder.RequestVideoSnapshot(frame, g_snapshotWidth, g_snapshotHeight, SNAPSHOT_TIMEOUT_MS);
+        requestDone = true;
+    });
+    // 抓拍请求登记前到达的帧不会被取走；替身图像的时间戳不变，第二帧会被丢弃，因此先等请求线程登记。
+    std::this_thread::sleep_for(std::chrono::milliseconds(SNAPSHOT_REQUEST_SETTLE_MS));
+    for (int attempt = 0; attempt < SNAPSHOT_FEED_ATTEMPTS && !requestDone; ++attempt) {
+        {
+            std::lock_guard<std::mutex> lock(g_inputMutex);
+            g_frameReady = true;
+        }
+        g_inputCond.notify_all();
+        std::this_thread::sleep_for(std::chrono::milliseconds(SNAPSHOT_FEED_INTERVAL_MS));
+    }
+    request.join();
+
+    Require(g_snapshotResult == withFrame, "Snapshot needs a Buffer input frame");
+    Require(frame.size() == (withFrame ? yBytes + yBytes / SNAPSHOT_CHROMA_SUBSAMPLING : 0),
+        "Snapshot removes stride padding");
+    Require(g_snapshotWidth == (withFrame ? INPUT_WIDTH : 0) && g_snapshotHeight == (withFrame ? INPUT_HEIGHT : 0),
+        "Snapshot reports the configured size");
+    if (withFrame) {
+        Require(frame[0] == 0 && frame[INPUT_WIDTH] == 1 && frame[yBytes] == SNAPSHOT_CHROMA_BASE &&
+            frame[yBytes + INPUT_WIDTH] == SNAPSHOT_CHROMA_BASE + 1,
+            "Snapshot keeps Y and UV planes");
+    }
+    Require(recorder.StopStart() == 0 && recorder.StopEnd() == 0, "Stop after snapshot");
+    g_snapshotPixels = false;
+    g_inputPixels.clear();
 }
 
 // EOS取Buffer或提交失败时停止录制，不重发EOS，也不继续等待输出排空。
@@ -585,12 +663,14 @@ void FakeAvFormatDestroy(OH_AVFormat *)
 uint8_t *FakeAvBufferGetAddr(OH_AVBuffer *) __asm__("OH_AVBuffer_GetAddr");
 uint8_t *FakeAvBufferGetAddr(OH_AVBuffer *buffer)
 {
-    return buffer == &g_audioBuffer ? g_audioStorage.data() : nullptr;
+    if (buffer == &g_audioBuffer) { return g_audioStorage.data(); }
+    return g_snapshotPixels ? g_inputPixels.data() : nullptr;
 }
 int32_t FakeAvBufferGetCapacity(OH_AVBuffer *) __asm__("OH_AVBuffer_GetCapacity");
 int32_t FakeAvBufferGetCapacity(OH_AVBuffer *buffer)
 {
-    return buffer == &g_audioBuffer ? AUDIO_INPUT_BYTES : FRAME_BYTES;
+    return buffer == &g_audioBuffer ? AUDIO_INPUT_BYTES :
+        (g_snapshotPixels ? static_cast<int32_t>(g_inputPixels.size()) : FRAME_BYTES);
 }
 bool FakeAvFormatGetIntValue(OH_AVFormat *format, const char *key, int32_t *value)
     __asm__("OH_AVFormat_GetIntValue");
@@ -1070,6 +1150,8 @@ int main()
         TestBufferInputEosFailure(synchronous, false);
         TestBufferInputEosFailure(synchronous, true);
         TestBufferInputAbort(synchronous);
+        TestVideoSnapshot(synchronous, true);
+        TestVideoSnapshot(synchronous, false);
     }
     std::cout << "Recorder production lifecycle integration passed" << std::endl;
 }

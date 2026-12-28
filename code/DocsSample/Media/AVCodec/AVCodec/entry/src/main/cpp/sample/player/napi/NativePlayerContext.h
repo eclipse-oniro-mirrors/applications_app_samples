@@ -97,6 +97,10 @@ napi_value SeekToAsync(napi_env env, napi_callback_info info);
 napi_value SelectAudioTrackAsync(napi_env env, napi_callback_info info);
 // 在工作线程上用独立解码器生成缩略图，完成后释放本次请求的文件描述符。
 napi_value FetchSeekPreview(napi_env env, napi_callback_info info);
+// 在工作线程上读取容器内的文本字幕轨并转换为SRT，完成后释放本次请求的文件描述符。
+napi_value ExtractEmbeddedSubtitle(napi_env env, napi_callback_info info);
+// 在工作线程上逐个启动硬件解码器并统计被系统回收的实例数。
+napi_value RunDecoderReclaimDrill(napi_env env, napi_callback_info info);
 int32_t StartPlayerPlayback(NativePlayerSession &session, SampleInfo &info,
     PlaybackCompletionCallback callback, void *data);
 

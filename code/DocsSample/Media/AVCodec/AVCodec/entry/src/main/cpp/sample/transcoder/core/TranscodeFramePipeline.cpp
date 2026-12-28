@@ -336,7 +336,7 @@ bool TranscodeJob::SubmitBufferFrame(bool eos, bool sendEmptyEos, bool &advanced
 
 bool TranscodeJob::DrainEncoder(bool &advanced)
 {
-    if (audioPipeline_ != nullptr && !audioPipeline_->Ready()) { return true; }
+    if (!AudioPipelinesReady()) { return true; }
     if (encoderOutputDone_) {
         return true;
     }
@@ -416,11 +416,10 @@ bool TranscodeJob::CopyAudio(bool &advanced)
     if (options_.remuxOnly && options_.remuxAllAudioTracks) {
         return CopyRemuxAudio(advanced);
     }
-    if (audioPipeline_ != nullptr) {
-        const bool result = diagnostics_.Measure(TranscodeMetrics::Stage::AUDIO, [&]() {
-            return audioPipeline_->Pump(muxStarted_ ? muxer_ : nullptr, muxAudioTrack_, advanced);
-        });
-        audioDone_ = audioPipeline_->Done();
+    if (!audioPipelines_.empty()) {
+        const bool result = PumpAudio(advanced);
+        audioDone_ = std::all_of(audioPipelines_.begin(), audioPipelines_.end(),
+            [](const std::unique_ptr<TranscodeAudioPipeline> &pipeline) { return pipeline->Done(); });
         return result;
     }
     if (audioDone_ || !muxStarted_ || (!encoderOutputDone_ && audioPositionUs_ > videoPositionUs_ + AUDIO_LEAD_US)) {
@@ -449,6 +448,26 @@ bool TranscodeJob::CopyAudio(bool &advanced)
     }
     advanced = advanced || !options_.remuxOnly || attr.size > 0 || audioDone_;
     return true;
+}
+
+// 编码器首帧输出前封装器尚未启动，此时只推进解码和编码，不写封装。
+bool TranscodeJob::PumpAudio(bool &advanced)
+{
+    for (size_t index = 0; index < audioPipelines_.size(); ++index) {
+        if (audioPipelines_[index]->Done()) { continue; }
+        const bool result = diagnostics_.Measure(TranscodeMetrics::Stage::AUDIO, [&]() {
+            return audioPipelines_[index]->Pump(
+                muxStarted_ ? muxer_ : nullptr, muxStarted_ ? audioMuxTracks_[index] : -1, advanced);
+        });
+        if (!result) { return false; }
+    }
+    return true;
+}
+
+bool TranscodeJob::AudioPipelinesReady() const
+{
+    return std::all_of(audioPipelines_.begin(), audioPipelines_.end(),
+        [](const std::unique_ptr<TranscodeAudioPipeline> &pipeline) { return pipeline->Ready(); });
 }
 
 bool TranscodeJob::WriteCopiedAudioSample(OH_AVCodecBufferAttr &attr)

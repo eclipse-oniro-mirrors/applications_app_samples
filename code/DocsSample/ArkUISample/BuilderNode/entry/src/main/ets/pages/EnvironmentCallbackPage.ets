@@ -105,6 +105,7 @@ struct Index {
   @State message: string = 'hello';
   private textNodeController: TextNodeController = new TextNodeController(this.message);
   private count = 0;
+  private environmentCallbackId: number = -1;
 
   aboutToAppear(): void {
     let environmentCallback: EnvironmentCallback = {
@@ -116,13 +117,25 @@ struct Index {
         updateColorMode();
       }
     };
-    // 注册监听回调
-    this.getUIContext().getHostContext()?.getApplicationContext().on('environment', environmentCallback);
+    // 注册监听回调，并保存返回的callbackId用于后续解注册
+    this.environmentCallbackId = this.getUIContext().getHostContext()?.getApplicationContext()
+      .on('environment', environmentCallback) ?? -1;
     // 创建自定义节点并添加至map
     this.textNodeController.createNode(this.getUIContext());
   }
 
   aboutToDisappear(): void {
+    // 取消对系统环境变化的监听
+    if (this.environmentCallbackId !== -1) {
+      this.getUIContext().getHostContext()?.getApplicationContext()
+        .off('environment', this.environmentCallbackId, (error) => {
+          if (error) {
+            hilog.error(0xF811, 'testTag',
+              'Failed to unregister environment callback. Code: %{public}d, message: %{public}s',
+              error.code, error.message);
+          }
+        });
+    }
     // 移除map中的引用，并将自定义节点释放
     this.textNodeController.deleteNode();
   }

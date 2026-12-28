@@ -221,7 +221,7 @@ void* DetachCallback(napi_env env, void *value, void *hint)
     // 加锁保护 isDetached_ 的读取，与 SetTransferDetached 的写入互斥
     bool isDetached = false;
     {
-        std::lock_guard<std::mutex> lock(obj->numberSetMutex_); // 需要std::mutex numberSetMutex_{};改为public
+        std::lock_guard<std::mutex> lock(obj->numberSetMutex_);
         isDetached = obj->isDetached_;
     }
     if (isDetached) {

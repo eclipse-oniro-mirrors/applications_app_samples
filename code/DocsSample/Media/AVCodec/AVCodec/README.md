@@ -79,6 +79,7 @@ The sample connects file selection, demuxing, four video output paths, A/V synch
 | Resources and threads | Distinguishes codec/window Buffers, GPU references, fences and descriptors | [Ownership and handoff](#buffer-ownership) |
 | Metrics and baselines | Separates media time, call durations and waits; compares completed sessions with matching configurations | [Metric definitions](#diagnostic-definitions) |
 | Device capability comparison | Saves/imports codec snapshots and reports added, removed or changed capabilities | [Capability snapshots](#capability-snapshots) |
+| Decoder reclaim drill | Starts hardware H.264 decoders one by one, counts the instances the system reclaims and reports the stage and error code of the first session that fails | [Reclaim drill](#decoder-reclaim-drill) |
 
 #### Playback Features
 
@@ -100,6 +101,7 @@ The sample connects file selection, demuxing, four video output paths, A/V synch
 | Multi-track audio | Lists codec, sample rate, channels, and bitrate; validates a candidate before switching without restarting video | [Audio decoding and playback](#audio-playback) |
 | Mute | Mutes or restores the configured volume during playback | [Audio decoding and playback](#audio-playback) |
 | External SRT / WebVTT subtitles | Selects an `.srt` or `.vtt` file, displays the cue matching playback position, and supports timing, visibility, size, color, background, and position settings | [External subtitles](#subtitle-playback) |
+| Embedded subtitle track | Reads the first plain-text subtitle track in the container (SRT, WebVTT or tx3g), converts it to SRT and reuses the external subtitle delay, style and stale-request checks | [External subtitles](#subtitle-playback) |
 | Press-and-hold speed | Press and hold the playback window for X2; release to return to X1 | [Variable-speed playback](#playback-speed) |
 | Speed menu | Select X1, X2, or X3 during playback | [Variable-speed playback](#playback-speed) |
 | Smart fluency | Uses ADAPTIVE frame retention at X2/X3 and FULL at X1; thermal events may switch to UNIFORM | [Smart fluency](#smart-fluency) |
@@ -125,6 +127,7 @@ The sample connects file selection, demuxing, four video output paths, A/V synch
 | Camera preview and page navigation | Initializes the encoder or ImageReceiver input Surface, passes its SurfaceId to the recording page, and creates camera output streams | [Camera capture and recording](#camera-recording) |
 | Video encoding | Camera Surface input or YUV copied into encoder Buffers; both support synchronous/asynchronous scheduling, H.264/H.265, bitrate and key-frame settings | [Video encoding](#video-encoding) |
 | Camera Buffer encoding | Native ImageReceiver supplies YUV frames to encoder input Buffers while reusing audio, muxing, Dump and segment recording | [Buffer recording](#recorder-buffer-input) |
+| Recording frame capture | During Buffer input recording, copies the next NV12 frame from the encoder input Buffer, removes stride padding, encodes it as JPEG and lets the user choose where to save it; Surface input has no readable frame, so the control is hidden | [Buffer recording](#recorder-buffer-input) |
 | SDR recording color | Camera, NativeBuffer checks and encoder metadata use BT.709 limited range | [Color configuration](#recorder-color) |
 | Pause and resume | Pause single-output SDR Buffer recording within one file, excluding paused time | [Recording pause](#recorder-pause) |
 | Encoded video stream dump | Optionally saves the encoder's raw H.264/H.265 output to the app's private files directory; dual-output recording saves each video stream separately | [Video encoding](#video-encoding) |
@@ -199,7 +202,7 @@ Recording also depends on device capability. The camera profile, encoder's suppo
 | MP4 remux | Copy original video and one or all audio tracks without codecs; detect but report unsupported subtitle tracks | [Remux](#transcode-remux), [Audio](#transcode-audio) |
 | Output verification | Reopen MP4 for metadata checks; optionally decode samples near the start, middle and end and report failed PTS | [Lifecycle and validation](#transcode-lifecycle) |
 | Preflight and diagnostics | Source/track analysis, codec limits, stage timings and Buffer waits | [Diagnostics](#transcode-diagnostics) |
-| Audio policy | Selected original track, AAC-LC conversion, or no audio | [Audio pipeline](#transcode-audio) |
+| Audio policy | Selected original track, AAC-LC conversion (every track or with gain), or no audio | [Audio pipeline](#transcode-audio) |
 | Results and storage | History, playback, report export, storage reserve, private usage, per-item deletion and orphan-temp cleanup | [Results](#transcode-results) |
 | Implementation walkthrough | Page-to-worker flow, per-frame handoff, EOS, cancellation, remux and preview | [Function-level flow](#transcode-call-flow) |
 
@@ -223,7 +226,7 @@ The page uses a separate `libtranscoder.so`; it does not start the Player or Rec
 | Scaling filter | Nearest/bilinear; area sampling for Buffer downscaling |
 | Grayscale | Buffer neutral chroma or GPU RGB luma conversion |
 | Encoder selection | Automatic, hardware or software; the checked codec name is also used to create the instance |
-| Audio | Selected original track, configurable AAC-LC conversion or no audio |
+| Audio | Selected original track, configurable AAC-LC conversion (all tracks in AAC mode) or no audio |
 | Time range | Buffer and GPU paths; start time with an optional end defaulting to source end |
 
 The size limit describes the long edge, not the vertical resolution. A 1920 × 1080 source capped at 720 becomes 720 × 404; portrait video becomes 404 × 720. Dimensions are rounded down to even values for YUV 4:2:0. Smaller sources are not enlarged.
@@ -394,9 +397,9 @@ The OpenGL path can rotate the picture clockwise by 0°, 90°, 180° or 270° an
 
 #### Audio selection and AAC conversion
 
-Normal re-encoding copies the first audio track by default, or one selected track. Remux can copy the first, one selected or all audio tracks. Entries show container track number, MIME, channels and sample rate. No-audio mode creates no audio codec and adds no audio muxer track. Subtitle tracks are reported when found, but are not written to MP4 because the documented native muxer API accepts audio/video tracks only.
+Normal re-encoding copies the first audio track by default, or one selected track. With **Encode all audio tracks to AAC** enabled, each source track gets its own decoder, resampler and AAC encoder and is written to a separate MP4 audio track; the option is available in AAC mode only. Remux can copy the first, one selected or all audio tracks. Entries show container track number, MIME, channels and sample rate. No-audio mode creates no audio codec and adds no audio muxer track. Subtitle tracks are reported when found, but are not written to MP4 because the documented native muxer API accepts audio/video tracks only.
 
-Passthrough remuxes compressed samples. AAC conversion uses separate audio decoder/encoder instances in the selected synchronous or asynchronous mode and requests interleaved S16LE PCM. Output rate follows the source or uses 44.1/48 kHz; output channels follow the source where supported or use mono/stereo. Six-channel input defaults to stereo output and requires the user to declare 5.1 side or 5.1 rear channel order. The source format does not expose a reliable layout through the SDK key used for encoder configuration, so channel count alone is not treated as proof of speaker order. The selection is an explicit assumption and does not verify decoded order; missing or unsupported layouts fail before codec startup. Bitrate choices are 64, 128 and 192 kbps. Capability inspection uses the selected output values. Unsupported capability or an unexpected decoded PCM format fails explicitly.
+Passthrough remuxes compressed samples. AAC conversion uses separate audio decoder/encoder instances in the selected synchronous or asynchronous mode and requests interleaved S16LE PCM. Output rate follows the source or uses 44.1/48 kHz; output channels follow the source where supported or use mono/stereo. Six-channel input defaults to stereo output and requires the user to declare 5.1 side or 5.1 rear channel order. The source format does not expose a reliable layout through the SDK key used for encoder configuration, so channel count alone is not treated as proof of speaker order. The selection is an explicit assumption and does not verify decoded order; missing or unsupported layouts fail before codec startup. Bitrate choices are 64, 128 and 192 kbps. Before AAC encoding, a gain from -12 to +12 dB can be applied to the S16LE samples; Native accepts -24 to +24 dB and rejects other values before startup. Each sample is scaled and clamped to the int16 range; loudness normalization is not performed. Some AAC decoders first deliver samples from before the timeline start (the encoder delay); the pipeline discards up to four such PCM blocks so audio and video keep the same origin, while later forward or backward jumps still fail. Capability inspection uses the selected output values. Unsupported capability or an unexpected decoded PCM format fails explicitly.
 
 **Codec scheduling** controls video and AAC together. Audio owns a separate `TranscodeCodecCallbacks` instance, so its events do not share the video queues. Callbacks enqueue borrowed Buffers and their indices; the transcode worker performs media processing.
 
@@ -413,7 +416,7 @@ Decoder PCM buffers need not match AAC frame lengths. `TranscodePcmConverter.h` 
 
 `TranscodeAudioPipeline` retains one borrowed decoded output and one 1024-sample-per-channel AAC-LC assembly frame. Output PTS uses the first retained PCM timestamp and an integer output-sample clock. Source timestamp discontinuities greater than the larger of 2 ms and two source sample intervals fail explicitly instead of silently closing gaps. EOS flushes the fractional resampling tail by holding the last source sample, then zero-pads a short final AAC frame. Tail silence remains shorter than one AAC frame; an empty EOS follows separately and encoded output drains to EOS.
 
-Muxing starts only after video and AAC descriptions are ready; the first audio packet is retained while waiting. Backpressure does not build an unbounded PCM queue. Cancellation/failure releases both audio codecs. Re-encoding does not produce multiple audio tracks. Subtitle muxing, loudness processing and gapless tail trimming are not implemented.
+Muxing starts only after video and AAC descriptions are ready; the first audio packet is retained while waiting. Backpressure does not build an unbounded PCM queue. Cancellation/failure releases every audio pipeline. When all tracks are encoded, the pipelines take turns on the same worker; a failure in any pipeline fails the job, and the job completes only after every pipeline has written EOS. The storage estimate adds the AAC budget per track. Subtitle muxing, loudness normalization and gapless tail trimming are not implemented.
 
 <a id="transcode-results"></a>
 
@@ -993,6 +996,8 @@ These are the main entry points to follow in code. Besides logs, Media informati
 
 12. **State, recovery, and release order.** `PlayerStateMachine` rejects illegal calls such as a repeated Start or Seek in an error state, while `Player` exposes the resulting state for UI controls. After output has started, the page may restore the same file once after a runtime error. Diagnostics retain the recovery reason, attempt count, and result; startup failures, manual Stop, and page exit never count as recovery. `ReleaseWorker` sets stop flags and notifies every condition variable, joins video/audio workers, marks `CodecUserData` as destroying, and then releases AudioRenderer, its builder, decoders, BufferRenderer, and dump files. The completion callback is posted to ArkTS outside the player lock, so immediately selecting the next item, refreshing UI, or destroying the page cannot deadlock with Native cleanup.
 
+<a id="decoder-reclaim-drill"></a>
+
 #### Codec Capability Checks and Configuration Feedback
 
 Before writing supported codec parameters to an `OH_AVFormat`, the sample queries the capability of the codec that will actually be used. `OH_AVCodec_GetCapability()` is used for the recommended codec; selecting a hardware or software video decoder uses `OH_AVCodec_GetCapabilityByCategory()` with the matching category. The shared `CodecCapability` module checks video size, size/frame-rate combinations, pixel formats, encoder bitrate mode/range and profile, plus audio sample-rate lists and channel-count ranges.
@@ -1015,6 +1020,8 @@ The player calls `OH_VideoDecoder_RegisterReclaimCallback` directly. Both synchr
 Both synchronous and asynchronous decoders register before `Prepare`. The reclaim callback marks the instance as reclaimed, sets the playback failure flag, and wakes workers waiting on codec buffers. The release worker checks the failure flag on wakeup or after its 100 ms wait. It waits for in-flight decoder work to exit, then calls `OH_VideoDecoder_Destroy` directly. The instance's Buffers are discarded with the instance. A retry creates a new decoder, configures it, and registers the callback again. SDK errors, including `AV_ERR_RECLAIM` (13), follow each operation's usual error handling. When the callback triggers cleanup, the playback report can identify it as `video.decoder.reclaim`.
 
 <a id="playback-entry"></a>
+
+**Decoder reclaim drill** creates, configures and starts hardware H.264 decoders one by one on a worker thread, waiting 200 ms after each start, up to 64 instances, without feeding any bitstream. Each instance registers the reclaim callback; the drill counts the instances the system reclaimed and records the stage and error code of the first session that fails to create, configure or start. Whether the system reclaims depends on current load and policy, so zero reclaims is a valid result and does not prove that the device lacks reclaim support. Playback and recording stay idle during the drill and all instances are released afterwards.
 
 #### Playback Entry and Structured Configuration
 
@@ -1594,6 +1601,8 @@ The UI calls `updateParameters(sessionId, primary, bitrate, requestKeyFrame)`. N
 
 Success means that the encoder accepted the request. Diagnostics show the accepted target, recent one-second output bitrate, and session average separately. Use the recent output to observe a change; the session average still includes earlier output. Key-frame detection uses output Buffer flags. A key frame observed after an accepted request may also be a periodic key frame, so it does not establish causation. Unsupported or stale requests show a failure without stopping recording. Request values and return codes remain in the live recording diagnostics only.
 
+**Embedded subtitle track** reads the first plain-text subtitle track inside the current file. `extractEmbeddedSubtitle()` opens an independent source and demuxer on a NAPI worker thread and accepts the SRT, WebVTT and tx3g MIME types only. Samples that already contain a time line are concatenated; otherwise each sample becomes an SRT cue that ends at the next sample PTS, and the last cue lasts two seconds. Bitmap subtitles and ASS/SSA are out of scope. The read is limited to 1 MiB and 100000 samples and fails beyond that. The result goes through the same parsing, delay, style and stale-request checks as external subtitles; a file without a usable track shows a notice and keeps the current subtitles.
+
 <a id="recording-session-results"></a>
 
 #### Recording timeline, results, and history
@@ -1843,6 +1852,8 @@ For video-only playback or unavailable audio timestamps, `VideoFramePacer` ancho
 `OH_ImageReceiverNative_OnImageArrive` only updates independent notification state and wakes the receiver worker. That worker replaces the pending Image with `ReadLatestImage` and wakes encoder input. Empty waits retain a timeout for stall detection, while frame arrival wakes them immediately. Stop cancels input waits. Release closes notification state, unregisters and removes the callback entry, joins the worker, then releases Images and the Receiver. In-flight callbacks hold shared notification state and never access the recorder object.
 
 **Video encoder input** in recording settings selects Surface (the default) or Buffer. Surface connects the camera directly to the encoder window. Buffer demonstrates acquiring raw camera images, filling encoder-owned `OH_AVBuffer` objects and calling `PushInputBuffer()`. Synchronous/asynchronous scheduling is a separate setting.
+
+During Buffer input recording the page offers **Capture frame**. `captureFrame()` registers a request on a NAPI worker thread; the video input thread copies the NV12 pixels from the encoder input Buffer before submitting the next frame, removes stride padding and wakes the waiter. The wait is limited to one second and fails immediately while paused, stopping or using Surface input. Native converts it to opaque RGBA on the worker thread; ArkTS creates a PixelMap from that data and encodes a quality-92 JPEG and lets the user choose the destination. The copy happens before the encoder input Buffer is returned, so the pixels sent to the encoder and the recording timeline are unchanged.
 
 ```text
 CameraKit VideoSession

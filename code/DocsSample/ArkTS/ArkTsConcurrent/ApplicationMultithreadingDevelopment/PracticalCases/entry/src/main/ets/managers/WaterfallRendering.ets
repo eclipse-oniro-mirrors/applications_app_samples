@@ -71,7 +71,7 @@ struct WaterFlowDemo {
     Column({ space: 2 }) {
       Text('ArkUI WaterFlow Demo')
         .onAppear(() => {
-          getImgFromDB();
+          getImgFromDB(fillImg);
         })
       WaterFlow() {
         LazyForEach(this.dataSource, (item: number) => {

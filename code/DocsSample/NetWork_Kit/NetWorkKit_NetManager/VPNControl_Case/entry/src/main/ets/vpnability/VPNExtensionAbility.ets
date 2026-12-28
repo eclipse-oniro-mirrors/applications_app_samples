@@ -75,12 +75,12 @@ export default class MyVpnExtAbility extends VpnExtensionAbility {
   }
 
   Destroy() {
-    hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Destroy');
+    hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Destroy');
     // 关闭VPN
     this.vpnConnection.destroy().then(() => {
-      hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Destroy Success');
+      hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Destroy Success');
     }).catch((err: Error) => {
-      hilog.error(0x0000, 'testTag', 'developTag', 'vpn Destroy Failed: %{public}s', JSON.stringify(err) ?? '');
+      hilog.error(0x0000, 'testTag', 'vpn Destroy Failed: %{public}s', JSON.stringify(err) ?? '');
     });
   }
 
@@ -102,19 +102,19 @@ export default class MyVpnExtAbility extends VpnExtensionAbility {
   // 保护隧道的方法
   Protect() {
     hilog.info(0x0000, 'testTag', 'step2');
-    hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Protect');
+    hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Protect');
     this.vpnConnection.protect(gTunnelFd).then(() => {
-      hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn Protect Success');
+      hilog.info(0x0000, 'testTag', '%{public}s', 'vpn Protect Success');
       this.SetupVpn();
     }).catch((err: Error) => {
-      hilog.error(0x0000, 'testTag', 'developTag', 'vpn Protect Failed %{public}s', JSON.stringify(err) ?? '');
+      hilog.error(0x0000, 'testTag', 'vpn Protect Failed %{public}s', JSON.stringify(err) ?? '');
     })
   }
 
   // 设置VPN网络配置的方法
   SetupVpn() {
     hilog.info(0x0000, 'testTag', 'step3');
-    hilog.info(0x0000, 'testTag', 'developTag', '%{public}s', 'vpn SetupVpn');
+    hilog.info(0x0000, 'testTag', '%{public}s', 'vpn SetupVpn');
 
     class Address {
       public address: string;
@@ -159,12 +159,12 @@ export default class MyVpnExtAbility extends VpnExtensionAbility {
       // [StartExclude vpn_control_case_extention_ability]
         .then((data) => {
           gTunFd = data;
-          hilog.error(0x0000, 'testTag', 'developTag', 'tunfd: %{public}s', JSON.stringify(data) ?? '');
+          hilog.error(0x0000, 'testTag', 'tunfd: %{public}s', JSON.stringify(data) ?? '');
           vpn_client.startVpn(gTunFd, gTunnelFd);
         })
       // [EndExclude vpn_control_case_extention_ability]
     } catch (error) {
-      hilog.error(0x0000, 'testTag', 'developTag', 'vpn setUp fail: %{public}s', JSON.stringify(error) ?? '');
+      hilog.error(0x0000, 'testTag', 'vpn setUp fail: %{public}s', JSON.stringify(error) ?? '');
     }
   }
 }

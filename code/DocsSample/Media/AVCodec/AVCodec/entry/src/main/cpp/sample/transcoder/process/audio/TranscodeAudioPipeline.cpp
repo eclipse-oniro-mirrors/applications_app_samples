@@ -15,8 +15,8 @@
 
 #include "TranscodeAudioPipeline.h"
 #include <algorithm>
-#include <cstring>
 #include <cmath>
+#include <cstring>
 #include <multimedia/player_framework/native_avcodec_base.h>
 #include <multimedia/player_framework/native_averrors.h>
 #include <multimedia/native_audio_channel_layout.h>
@@ -24,8 +24,30 @@
 namespace {
 constexpr int64_t PCM_TIMESTAMP_TOLERANCE_US = 2000;
 constexpr int32_t PCM_TIMESTAMP_FRAME_TOLERANCE = 2;
+constexpr int32_t MAX_PREROLL_BUFFERS = 4;
+constexpr int64_t ENCODER_INPUT_WAIT_US = 10000;
 constexpr int32_t AAC_SAMPLES = 1024;
 constexpr int32_t PCM_BYTES = 2;
+constexpr uint32_t BITS_PER_BYTE = 8;
+constexpr double DECIBEL_SCALE = 20.0;
+constexpr double MINIMUM_SAMPLE = -32768.0;
+constexpr double MAXIMUM_SAMPLE = 32767.0;
+
+// S16LE低字节在前，逐采样缩放后截断到int16范围。
+void ApplyGain(std::vector<uint8_t> &frame, int32_t gainDb)
+{
+    if (gainDb == 0) { return; }
+    const double scale = std::pow(10.0, gainDb / DECIBEL_SCALE);
+    for (size_t offset = 0; offset + PCM_BYTES <= frame.size(); offset += PCM_BYTES) {
+        const auto raw = static_cast<uint16_t>(frame[offset]) |
+            static_cast<uint16_t>(static_cast<uint16_t>(frame[offset + 1]) << BITS_PER_BYTE);
+        const double scaled = static_cast<double>(static_cast<int16_t>(raw)) * scale;
+        const auto value = static_cast<uint16_t>(static_cast<int16_t>(std::clamp(std::round(scaled),
+            MINIMUM_SAMPLE, MAXIMUM_SAMPLE)));
+        frame[offset] = static_cast<uint8_t>(value);
+        frame[offset + 1] = static_cast<uint8_t>(value >> BITS_PER_BYTE);
+    }
+}
 constexpr int64_t AAC_BITRATE = 128000;
 constexpr int32_t MAX_SOURCE_CHANNELS = 6;
 constexpr int32_t MAX_OUTPUT_CHANNELS = 2;
@@ -75,13 +97,16 @@ bool ConfigureEncoderFormat(OH_AVFormat *encoded, int32_t channels, int64_t bitr
 bool TranscodeAudioPipeline::Check(int32_t result, const char *operation)
 {
     if (result == AV_ERR_OK) { return true; }
+
     bool encoderError = false;
     const int32_t callbackError = asynchronous_ ? callbacks_.Error(encoderError) : AV_ERR_OK;
+    // 失败详情带上返回码，便于区分设备codec错误与参数问题。
+    const std::string detail = std::string(operation) + " (ret=" + std::to_string(result) + ")";
     if (callbackError != AV_ERR_OK) {
         return error_(encoderError ? "Asynchronous AAC encoder callback" : "Asynchronous audio decoder callback",
             callbackError);
     }
-    return error_(operation, result);
+    return error_(detail.c_str(), result);
 }
 
 int64_t TranscodeAudioPipeline::TargetBitrate()
@@ -322,15 +347,24 @@ bool TranscodeAudioPipeline::TrimPcm()
 
 bool TranscodeAudioPipeline::CheckPcmTimestampContinuity()
 {
-    if (pcmConsumed_ != 0 || pcmStartPts_ < 0) {
-        return true;
-    }
-    const int64_t expected = pcmStartPts_ + consumedSourceSamples_ / sampleRate_ * US_PER_SECOND +
-        consumedSourceSamples_ % sampleRate_ * US_PER_SECOND / sampleRate_;
-    const int64_t tolerance = std::max<int64_t>(PCM_TIMESTAMP_TOLERANCE_US,
-        PCM_TIMESTAMP_FRAME_TOLERANCE * US_PER_SECOND / sampleRate_);
-    if (std::abs(static_cast<double>(pcmAttr_.pts) - expected) > tolerance) {
-        return error_("Discontinuous PCM timestamps; conversion will not compress timeline gaps", -1);
+    if (pcmConsumed_ != 0) { return true; }
+    if (pcmStartPts_ >= 0) {
+        const int64_t expected = pcmStartPts_ + consumedSourceSamples_ / sampleRate_ * US_PER_SECOND +
+            consumedSourceSamples_ % sampleRate_ * US_PER_SECOND / sampleRate_;
+        const int64_t tolerance = std::max<int64_t>(PCM_TIMESTAMP_TOLERANCE_US,
+            PCM_TIMESTAMP_FRAME_TOLERANCE * US_PER_SECOND / sampleRate_);
+        if (pcmAttr_.pts < expected - tolerance && pcmPrerollBuffers_ < MAX_PREROLL_BUFFERS) {
+            // 解码器交出了时间轴之前的样本（编码器延时对应的起始帧），整块丢弃以保持音画起点一致。
+            ++pcmPrerollBuffers_;
+            pcmConsumed_ = pcmAttr_.size;
+            return true;
+        }
+        if (std::abs(static_cast<double>(pcmAttr_.pts) - expected) > tolerance) {
+            // 带上实际值，便于对照源文件判断是编码器延时还是时间轴跳变。
+            const std::string detail = "Discontinuous PCM timestamps: pts=" + std::to_string(pcmAttr_.pts) +
+                " expected=" + std::to_string(expected) + "; conversion will not compress timeline gaps";
+            return error_(detail.c_str(), -1);
+        }
     }
     return true;
 }
@@ -343,6 +377,11 @@ bool TranscodeAudioPipeline::ConsumePcmSample(bool &advanced)
     }
     if (!CheckPcmTimestampContinuity()) {
         return false;
+    }
+    // 时间轴之前的样本已在连续性检查中整块跳过。
+    if (pcmConsumed_ >= pcmAttr_.size) {
+        advanced = true;
+        return true;
     }
     if (pcmStartPts_ < 0) {
         pcmStartPts_ = pcmAttr_.pts;
@@ -397,7 +436,8 @@ bool TranscodeAudioPipeline::EncodeSync(bool &advanced)
     if (!FillPcmFrame(advanced)) { return false; }
     if (sentEos_ || (frame_.size() < frameBytes && !decodedDone_)) { return true; }
     uint32_t index = 0;
-    const int32_t result = OH_AudioCodec_QueryInputBuffer(encoder_, &index, 0);
+    // 部分设备的AAC编码器在Start后短暂返回参数错误，用有界等待代替零超时轮询。
+    const int32_t result = OH_AudioCodec_QueryInputBuffer(encoder_, &index, ENCODER_INPUT_WAIT_US);
     if (result == AV_ERR_TRY_AGAIN_LATER) { return true; }
     if (!Check(result, "Query AAC encoder input")) { return false; }
     OH_AVBuffer *input = OH_AudioCodec_GetInputBuffer(encoder_, index);
@@ -435,6 +475,7 @@ bool TranscodeAudioPipeline::SubmitPcm(uint32_t index, OH_AVBuffer *input, bool 
         if (target == nullptr || OH_AVBuffer_GetCapacity(input) < attr.size) {
             return error_("AAC encoder input is smaller than one PCM frame", -1);
         }
+        ApplyGain(frame_, gainDb_);
         std::copy(frame_.begin(), frame_.end(), target);
     } else {
         attr.flags = AVCODEC_BUFFER_FLAGS_EOS;

@@ -1255,3 +1255,19 @@ Host全量及3组入口检查通过，Native共23项Debug、Release通过，失�
 前次4条告警复验：全量Host及3组入口检查、两项播放生命周期测试与NativeCheckTest的Debug和Release构建均通过，负向控制按预期退出1；等待谓词32种状态组合的结果与读取顺序一致。CodeLinter为245条存量、0条新增，HAP构建及签名Pass。该次未重跑设备测试或检测器，历史设备Pass记录不作为该次执行结果；余下命令名称的文档处理见上一段。
 
 本次余下1条词语告警仅修改执行说明：引用官方命令指南并列出6组项目参数，参数与原执行命令及连接设备的工具帮助一致，素材准备顺序和结果判定要求保留。文档围栏和本地链接检查通过；检查记录为`.validation/warning-195324-doc-check.json`。本次未执行测试或构建，未再次执行原告警平台扫描，不增加新的设备Pass记录。
+
+## 内嵌字幕、转码音频增益与多音轨、录制抓拍和解码器回收演练
+
+| 编号 | 检查对象与步骤 | 本轮结果 | 验证边界 |
+|---|---|---|---|
+| EMBEDDED-SUBTITLE-001 | Host加载`PlaybackSubtitleController`：Native返回空值时保持原字幕，返回SRT文本时解析并回调文件名，过期请求不写入；每次请求各自打开源文件。 | Host Pass | `libplayer.so`为替身，Native读取由构建和`TranscodeAudioPipelineTest`之外的编译检查覆盖。 |
+| AUDIO-GAIN-001 | `TranscodeAudioPipelineTest`在同步和异步模式下对采样值257施加+6 dB，交给AAC编码器的采样为513；0 dB时保持257。 | Native Pass（Debug、Release） | 宿主替身codec，未测量设备成品响度。 |
+| AUDIO-TRACKS-001 | Host校验队列项：AAC模式允许“全部音轨编码”并带增益，复制模式拒绝该组合，增益超出-24到24 dB拒绝。 | Host Pass | 队列快照的参数校验。 |
+| AUDIO-TRACKS-002 | 真机用一段含两条AAC音轨（440 Hz、880 Hz）的12秒MP4执行“全部音轨编码为AAC”并加+6 dB：任务完成，360帧，成品校验通过；ffprobe看到1条视频轨和2条AAC轨，两条音轨的主频分别为440 Hz和880 Hz。 | 真机Pass | 素材由ffmpeg生成，经应用沙箱队列执行；成品从沙箱取回后检查。 |
+| AUDIO-GAIN-002 | 真机对同一素材加+12 dB转码：源文件平均电平-24.1 dB，成品-12.1 dB。 | 真机Pass | 电平由ffmpeg volumedetect测量，未做听感评估。 |
+| EMBEDDED-SUBTITLE-002 | 真机播放MP4（tx3g字幕轨）和MKV（SRT字幕轨），点击“内嵌字幕轨”后拖到开头：分别在3秒和4秒显示“First embedded cue”“Second embedded cue”。 | 真机Pass | 素材由ffmpeg生成；位图字幕和ASS/SSA未验证。 |
+| TRANSCODE-REGRESSION-001 | 本轮真机验证发现并修复的问题：ArkTS请求把未赋值的`watermark`保留为undefined导致参数被拒；AAC模式校验早于`audioMode`赋值；解码器起始PCM的PTS重复导致AAC转码失败；AAC编码器输入查询用零超时偶发返回参数错误；多管线在重复清理时访问空指针；成品校验按单音轨计数。 | 真机Pass | 修复后上述转码与播放用例通过，Host和Native回归见REGRESSION-001。 |
+| RECORDER-CAPTURE-001 | `RecorderLifecycleIntegrationTest`在同步和异步Buffer输入下请求抓拍：取到去掉跨距填充的NV12并报告配置宽高；没有可读帧时超时返回。`RecorderFrameEffectsTest`核对NV12转RGBA的红、绿、蓝、白色块及尺寸不足时的拒绝。 | Native Pass（Debug、Release） | 宿主替身相机图像。 |
+| RECORDER-CAPTURE-002 | 真机切换到Buffer输入后录制1080p，点击“抓拍”：系统保存选择器弹出`avcodec-recording.jpg`，录制继续并在结束后完成收尾校验。 | 真机Pass（到选择器为止） | 该镜像的保存选择器不响应注入点击，未完成写入JPEG后的落盘校验；Surface输入下不显示该按钮。 |
+| RECLAIM-DRILL-001 | 真机设备页点击“解码器回收演练”：启动32个硬件H.264解码器，回收0个，第33个在配置阶段失败（错误码-1），耗时10006 ms；页面显示统计和阶段说明。 | 真机Pass | 0个回收是本次负载下的观测结果，不能据此判断系统是否支持回收。 |
+| REGRESSION-001 | 全量Host、Native Debug与Release（30个可执行文件）、CodeLinter、签名HAP构建，以及默认Hypium套件。 | Pass | 设备套件不覆盖本轮新增入口，新增入口按上表逐项验证；最终一轮的结果见`tests/README.md`对应记录。 |

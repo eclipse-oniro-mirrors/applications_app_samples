@@ -52,6 +52,7 @@ struct TranscodeOptions {
     int32_t encoderCategory = 0;
     int32_t audioMode = 0;
     int32_t audioTrack = 0;
+    int32_t audioGainDb = 0;
     int64_t startTimeMs = 0;
     int64_t endTimeMs = 0;
     bool inspectOnly = false;
@@ -71,6 +72,7 @@ struct TranscodeOptions {
     int32_t audioResampler = 0;
     bool deepValidation = false;
     bool remuxAllAudioTracks = false;
+    bool encodeAllAudioTracks = false;
 };
 
 struct TranscodeSnapshot {
@@ -164,6 +166,8 @@ private:
     bool ValidateSelectedAudioTrack();
     void UpdateVideoProgress(const OH_AVCodecBufferAttr &attr);
     bool InitializeDemuxer();
+    bool InitializeAudioPipelines();
+    bool AddEncodedAudioTracks();
     bool ConfigureCodecs();
     bool ConfigureEncoderFormat();
     bool StartCodecs();
@@ -181,6 +185,8 @@ private:
     bool SubmitBufferFrame(bool eos, bool sendEmptyEos, bool &advanced);
     bool DrainEncoder(bool &advanced);
     bool CopyAudio(bool &advanced);
+    bool PumpAudio(bool &advanced);
+    bool AudioPipelinesReady() const;
     bool CopyRemuxAudio(bool &advanced);
     bool CopyRemuxAudioSample(size_t index, bool &advanced);
     bool InitializeRemuxAudioTracks();
@@ -246,6 +252,9 @@ private:
     std::vector<uint8_t> remuxAudioDone_;
     int32_t muxVideoTrack_ = -1;
     int32_t muxAudioTrack_ = -1;
+    std::vector<int32_t> audioPipelineTracks_;
+    std::vector<Format> audioPipelineFormats_;
+    std::vector<int32_t> audioMuxTracks_;
     int64_t durationUs_ = 0;
     int64_t sourceStartUs_ = 0;
     int64_t rangeStartUs_ = 0;
@@ -280,6 +289,6 @@ private:
     TranscodeMetrics::Clock::time_point startedAt_ {};
     TranscodeMetrics::Clock::time_point publishedAt_ {};
     TranscodeMetrics::Clock::time_point storageCheckedAt_ {};
-    std::unique_ptr<TranscodeAudioPipeline> audioPipeline_;
+    std::vector<std::unique_ptr<TranscodeAudioPipeline>> audioPipelines_;
 };
 #endif

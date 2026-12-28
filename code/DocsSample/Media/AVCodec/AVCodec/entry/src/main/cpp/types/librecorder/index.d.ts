@@ -88,6 +88,15 @@ export const stopBeginNative: () => Promise<Response>;
 export const stopEndNative: () => Promise<Response>;
 export const bindCameraInput: (sessionId: string) => boolean;
 
+/** Buffer输入录制中抓拍：返回由NV12转换的不透明RGBA像素，宽度与高度取自当前录制配置。 */
+export interface RecorderFrameCapture {
+  width: number;
+  height: number;
+  rgba: ArrayBuffer;
+}
+
+export const captureFrame: () => Promise<RecorderFrameCapture>;
+
 export interface RecorderStageTiming {
   count: number;
   averageMs: number;

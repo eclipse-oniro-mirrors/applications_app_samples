@@ -119,13 +119,13 @@ void TranscodeJob::Cleanup()
 {
     // Reject late events before Stop, but retain callback contexts until both codecs are destroyed.
     codecCallbacks_.Close();
-    if (audioPipeline_ != nullptr) {
-        const int32_t result = audioPipeline_->Close();
-        const bool unconfirmed = audioPipeline_->IsDestroyUnconfirmed();
+    for (auto &pipeline : audioPipelines_) {
+        // Cleanup可能再次执行；已确认关闭的管线在上一轮已置空。
+        if (pipeline == nullptr) { continue; }
+        const int32_t result = pipeline->Close();
+        const bool unconfirmed = pipeline->IsDestroyUnconfirmed();
         RecordCleanup("audio.pipeline.close", result, unconfirmed);
-        if (!unconfirmed) {
-            audioPipeline_.reset();
-        }
+        if (!unconfirmed) { pipeline.reset(); }
     }
     ReleaseCodecs();
     if (muxer_ != nullptr) {

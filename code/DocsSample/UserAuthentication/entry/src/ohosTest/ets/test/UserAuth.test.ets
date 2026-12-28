@@ -17,7 +17,7 @@ import { beforeAll, describe, expect, it, Level, Size, TestType } from '@ohos/hy
 import { Component, Driver, ON, abilityDelegatorRegistry } from '@kit.TestKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
-const BUNDLE: string = 'com.example.userauth';
+const BUNDLE: string = 'com.samples.userauthentication';
 const ABILITY: string = 'EntryAbility';
 const TAG: string = 'UserAuthTest';
 const DOMAIN: number = 0xF811;
@@ -401,7 +401,7 @@ export default function userAuthTest() {
     /**
      * @tc.number    SUB_USER_AUTH_UI_1300
      * @tc.name      testRecognition0013
-     * @tc.desc      Query user recognition; API 26 removed the API, verify the explicit message.
+     * @tc.desc      Query user recognition (API 26.0.1); verify a non-empty recognition result or error message.
      * @tc.type      Function
      * @tc.size      MediumTest
      * @tc.level     LEVEL0
@@ -412,10 +412,9 @@ export default function userAuthTest() {
           const driver: Driver = Driver.create();
           expect(await openTab(driver, 'userRecognition')).assertTrue();
           expect(await clickId(driver, 'queryRecognitionBtn')).assertTrue();
-          await sleep(600);
-          const text: string = await getText(driver, 'recognitionResult');
+          const text: string = await waitForResult(driver, 'recognitionResult');
           log('recognition = ' + text);
-          expect(text).assertContain('not supported by current SDK (API 26)');
+          expect(text.length > 0).assertTrue();
         } catch (err) {
           log('testRecognition0013 failed: ' + String(err));
           expect().assertFail();

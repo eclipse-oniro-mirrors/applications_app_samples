@@ -738,6 +738,14 @@ async function testQueue() {
     quality: { operation: 1, filter: 0, frameRate: 0, bitrateMode: 0, keyFrame: 1,
       audioRate: 0, audioChannels: 0, audioBitrate: 1, remuxAllAudioTracks: true } };
   assert.equal(TranscodeQueueModel.validated([invalidRange, surfaceRange, allAudioWithoutAudio]).length, 0);
+  const aacQuality = { operation: 0, filter: 0, frameRate: 0, bitrateMode: 0, keyFrame: 1, audioRate: 0, audioChannels: 0,
+    audioBitrate: 1, encodeAllAudioTracks: true, audioGainDb: 6 };
+  const allAac = { ...legacyItem, id: 'queue_7_8', options: [0, 0, 0, 2, 0, 1, 0, 0], quality: aacQuality };
+  assert.equal(TranscodeQueueModel.validated([allAac]).length, 1, 'AAC jobs may encode every audio track with gain');
+  assert.equal(TranscodeQueueModel.validated([{ ...allAac, id: 'queue_7_9', options: [0, 0, 0, 2, 0, 0, 0, 0] }]).length, 0,
+    'Encoding every audio track requires AAC output');
+  assert.equal(TranscodeQueueModel.validated([{ ...allAac, id: 'queue_7_10', quality: { ...aacQuality, audioGainDb: 25 } }]).length, 0,
+    'Gain outside the native range is rejected before dispatch');
   const gpuOverlay = { ...legacyItem, id: 'queue_7_5', options: [0, 2, 0, 2, 0, 0, 0, 0],
     rotation: 1, watermarkText: 'AVCodec' };
   assert.equal(TranscodeQueueModel.validated([gpuOverlay]).length, 1, 'OpenGL entries keep rotation and watermark');

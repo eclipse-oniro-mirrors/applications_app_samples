@@ -41,7 +41,7 @@ async function create(context: Context) {
 }
 
 @Concurrent
-async function insert(context: Context, valueBucketArray: Array<relationalStore.ValuesBucket>) {
+async function insert(context: Context, valueBucketArray: collections.Array<SharedValuesBucket | undefined>) {
   const CONFIG: relationalStore.StoreConfig = {
     name: 'Store.db',
     securityLevel: relationalStore.SecurityLevel.S1,

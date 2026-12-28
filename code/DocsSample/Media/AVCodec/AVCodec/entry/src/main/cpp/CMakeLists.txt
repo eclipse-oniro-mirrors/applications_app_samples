@@ -51,6 +51,8 @@ add_library(player SHARED sample/player/napi/PlayerNative.cpp
                           sample/player/napi/DeviceCodecCapabilityNative.cpp
                           sample/player/napi/PlayerAsyncSeek.cpp
                           sample/player/napi/PlayerSeekPreview.cpp
+                          sample/player/napi/PlayerSubtitleTrack.cpp
+                          sample/player/napi/DecoderReclaimDrill.cpp
                           sample/player/napi/PlayerStartup.cpp
                           sample/player/napi/PlayerNapiParser.cpp
                           sample/player/napi/PlayerControlParser.cpp

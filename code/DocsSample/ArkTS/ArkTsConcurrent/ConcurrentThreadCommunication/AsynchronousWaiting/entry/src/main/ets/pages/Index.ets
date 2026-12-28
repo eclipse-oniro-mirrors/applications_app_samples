@@ -14,6 +14,7 @@
 */
 // [Start sendable_object]
 import { ArkTSUtils, taskpool } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @Concurrent
 function notifyAll(conditionVariable: ArkTSUtils.locks.ConditionVariable) {
@@ -54,11 +55,15 @@ struct Index {
             // 创建conditionVariable对象。
             const conditionVariable: ArkTSUtils.locks.ConditionVariable = new ArkTSUtils.locks.ConditionVariable();
             // 将实例conditionVariable传递给wait线程。
-            taskpool.execute(wait, conditionVariable);
+            taskpool.execute(wait, conditionVariable).catch((e: BusinessError) => {
+              console.error(`wait task failed, code: ${e.code}, message: ${e.message}`);
+            });
             // 将实例conditionVariable传递给notifyAll线程，唤醒wait线程，日志输出"TaskPool Thread Wait: success"。
             await taskpool.execute(notifyAll, conditionVariable);
             // 将实例conditionVariable传递给waitFor线程。
-            taskpool.execute(waitFor, conditionVariable);
+            taskpool.execute(waitFor, conditionVariable).catch((e: BusinessError) => {
+              console.error(`waitFor task failed, code: ${e.code}, message: ${e.message}`);
+            });
             // 将实例conditionVariable传递给notifyOne线程，唤醒waitFor线程，日志输出"TaskPool Thread WaitFor: success"。
             await taskpool.execute(notifyOne, conditionVariable);
 
@@ -66,11 +71,15 @@ struct Index {
             const conditionVariableRequest: ArkTSUtils.locks.ConditionVariable =
               ArkTSUtils.locks.ConditionVariable.request('Request1');
             // 将实例conditionVariableRequest传递给wait线程。
-            taskpool.execute(wait, conditionVariableRequest);
+            taskpool.execute(wait, conditionVariableRequest).catch((e: BusinessError) => {
+              console.error(`wait task failed, code: ${e.code}, message: ${e.message}`);
+            });
             // 将实例conditionVariableRequest传递给notifyAll线程，唤醒wait线程，日志输出"TaskPool Thread Wait: success"。
             await taskpool.execute(notifyAll, conditionVariableRequest);
             // 将实例conditionVariableRequest传递给waitFor线程。
-            taskpool.execute(waitFor, conditionVariableRequest);
+            taskpool.execute(waitFor, conditionVariableRequest).catch((e: BusinessError) => {
+              console.error(`waitFor task failed, code: ${e.code}, message: ${e.message}`);
+            });
             // 将实例conditionVariableRequest传递给notifyOne线程，唤醒waitFor线程，日志输出"TaskPool Thread WaitFor: success"。
             await taskpool.execute(notifyOne, conditionVariableRequest);
           })

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "DefineclasswithoptionsAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "DefineclasswithoptionsAbility_label",
+      "value": "JsvmAboutClass"
+    }
+  ]
+}

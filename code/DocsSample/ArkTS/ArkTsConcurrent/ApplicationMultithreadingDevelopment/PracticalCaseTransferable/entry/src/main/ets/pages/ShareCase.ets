@@ -13,7 +13,6 @@
 * limitations under the License.
 */
 // [Start load_share]
-// Index.ets
 import testNapi from 'libentry.so';
 import { taskpool } from '@kit.ArkTS';
 

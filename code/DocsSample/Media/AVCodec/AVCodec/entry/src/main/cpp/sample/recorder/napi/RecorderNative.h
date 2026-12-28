@@ -40,6 +40,8 @@ public:
     // 异步等待资源释放完成，Promise返回后可以开始下一次录制。
     static napi_value StopEnd(napi_env env, napi_callback_info info);
     static napi_value BindCameraInput(napi_env env, napi_callback_info info);
+    // 等待下一帧并返回紧凑NV12数据，供ArkTS编码为JPEG。
+    static napi_value CaptureFrame(napi_env env, napi_callback_info info);
 };
 
 #endif

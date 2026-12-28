@@ -55,6 +55,10 @@ export interface TranscodeRequest {
   previewTimeMs?: number;
   deepValidation?: boolean;
   remuxAllAudioTracks?: boolean;
+  /** AAC重编码时把全部音轨各编码为一条MP4音轨。 */
+  encodeAllAudioTracks?: boolean;
+  /** AAC编码前的音频增益，单位dB，范围[-24,24]。 */
+  audioGainDb?: number;
 }
 
 export interface TranscodeMeasurement {

@@ -110,16 +110,14 @@ function example(context: common.UIAbilityContext): string {
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // 将 jpeg 和 mp4 打包为单文件动态照片。
     let output: string = photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
       paths.imageUri, paths.videoUri, paths.outputFolderUri);
     console.info(`packingSingleFileMovingPhoto result: ${output}`);
     result += `[case 1] result: ${output}\n`;
-    result += `  generated file: ${SingleFileTestUtil.describeFile(output)}\n`;
-    result += `  source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
-    result += `  source video: ${SingleFileTestUtil.describeFile(paths.videoPath)}\n`;
+    result += ` generated file: ${SingleFileTestUtil.describeFile(output)}\n`;
+    result += ` source image: ${SingleFileTestUtil.describeFile(paths.imagePath)}\n`;
+    result += ` source video: ${SingleFileTestUtil.describeFile(paths.videoPath)}\n`;
 
-    // jpeg 不是有效的视频格式，预期错误码 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
         paths.imageUri, paths.imageUri, paths.outputFolderUri);
@@ -129,7 +127,6 @@ function example(context: common.UIAbilityContext): string {
         'expect code 23800151\n';
     }
 
-    // 输出目录为空会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.packingSingleFileMovingPhoto(
         paths.imageUri, paths.videoUri, '');

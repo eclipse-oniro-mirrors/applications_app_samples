@@ -18,6 +18,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { parseSubtitle, SubtitleTimeline } from '../model/SubtitleModel';
 import { TranscodeFileCloser } from './TranscodeFileCloser';
+import player from 'libplayer.so';
 
 const MAX_SUBTITLE_BYTES: number = 4 * 1024 * 1024;
 
@@ -83,6 +84,33 @@ export class PlaybackSubtitleController {
     this.timeline.setCues(cues);
     onLoaded(name);
     return name;
+  }
+
+  // 读取容器内的文本字幕轨并按SRT解析；没有字幕轨或转换失败时返回空串。
+  async loadEmbedded(path: string, isCurrent: () => boolean, onLoaded: (name: string) => void): Promise<string> {
+    const request: number = ++this.revision;
+    let file: fileIo.File | undefined = undefined;
+    let content: string | undefined = '';
+    try {
+      file = await fileIo.open(path, fileIo.OpenMode.READ_ONLY);
+      if (request !== this.revision || !isCurrent()) { return ''; }
+      const stat: fileIo.Stat = await fileIo.stat(file.fd);
+      const pending: Promise<string | undefined> = player.extractEmbeddedSubtitle(file.fd, 0, stat.size);
+      content = await pending;
+    } catch (error) {
+      if (request !== this.revision || !isCurrent()) { return ''; }
+      throw new Error('Unable to read embedded subtitle: ' + describeError(error));
+    } finally {
+      await TranscodeFileCloser.close(file, 'subtitle.track.read');
+    }
+    if (request !== this.revision || !isCurrent() || content === undefined || content.length === 0) { return ''; }
+    const cues = parseSubtitle(content, 'embedded.srt');
+    if (cues.length === 0 || cues.length > PlaybackSubtitleController.MAX_CUES) {
+      throw new Error('Invalid embedded subtitle cue count: ' + cues.length);
+    }
+    this.timeline.setCues(cues);
+    onLoaded(path.substring(path.lastIndexOf('/') + 1));
+    return path;
   }
 
   textAt(positionUs: number, delayMs: number): string {

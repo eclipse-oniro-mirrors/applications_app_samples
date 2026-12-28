@@ -162,7 +162,9 @@ void TranscodeJob::PublishDiagnostics()
     snapshot_.encoderOutputWaitMs = diagnostics_.WaitMs(WaitChannel::ENCODER_OUTPUT);
     snapshot_.fileBytes = fileBytes;
     snapshot_.audioMode = options_.audioMode;
-    if (audioPipeline_ != nullptr) { snapshot_.audioBytes = audioPipeline_->Bytes(); }
+    for (const auto &pipeline : audioPipelines_) {
+        if (pipeline != nullptr) { snapshot_.audioBytes += pipeline->Bytes(); }
+    }
     snapshot_.diagnostics = diagnostics_.Snapshot();
     publishedAt_ = now;
 }

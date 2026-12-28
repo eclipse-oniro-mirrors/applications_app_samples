@@ -171,18 +171,14 @@ class CameraService {
   }
 
   // [Start camera_getSupportedSceneMode]
-  getSupportedSceneMode(cameraDevice: camera.CameraDevice,
-    cameraManager: camera.CameraManager): camera.SceneMode[] {
-    // 获取相机设备支持的模式列表。
-    let sceneModeArray: camera.SceneMode[] = cameraManager.getSupportedSceneModes(cameraDevice);
-    if (sceneModeArray != undefined && sceneModeArray.length > 0) {
-      for (let index = 0; index < sceneModeArray.length; index++) {
-        console.info(`Camera SceneMode : ${sceneModeArray[index]}`);
-      }
-      return sceneModeArray;
-    } else {
-      console.error(`getSupportedSceneModes error`);
-      return [];
+  isCaptureModeSupported(cameraManager: camera.CameraManager, cameraDevice: camera.CameraDevice): boolean {
+    try {
+      let modeArray = cameraManager.getSupportedSceneModes(cameraDevice);
+      return modeArray.includes(camera.SceneMode.NORMAL_PHOTO);
+    } catch (error) {
+      let err = error as BusinessError;
+      console.error(`failed to getSupportedSceneModes, err code: ${err.code}`);
+      return false;
     }
   }
   // [End camera_getSupportedSceneMode]
@@ -559,7 +555,7 @@ class CameraService {
       cameraArray = cameraArray.filter((item: camera.CameraDevice) => !item.isLogicalCamera);
       return cameraArray;
     } else {
-      console.error(`cameraManager.getSupportedCameras error`);
+      console.error(`cameraManager.getCameraDevices error`);
       return [];
     }
   }
@@ -1297,7 +1293,7 @@ class CameraService {
         }
       }
     }
-    // 判断是否支持连续自动变焦模式。
+    // 判断是否支持连续自动对焦模式。
     let focusModeStatus: boolean = false;
     try {
       focusModeStatus = photoSession?.isFocusModeSupported(camera.FocusMode.FOCUS_MODE_CONTINUOUS_AUTO);
@@ -1306,7 +1302,7 @@ class CameraService {
       console.error(`Failed to check whether the focus mode is supported. error: ${err}`);
     }
     if (focusModeStatus) {
-      // 设置连续自动变焦模式。
+      // 设置连续自动对焦模式。
       try {
         photoSession?.setFocusMode(camera.FocusMode.FOCUS_MODE_CONTINUOUS_AUTO);
       } catch (error) {

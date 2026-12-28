@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
+// [Start annotation_statement_example]
 import { Retention, RetentionPolicy } from '@kit.ArkTS';
 
+// [StartExclude annotation_statement_example]
 // [Start annotation_import_example]
 // Annotation.ets
 import { Anno } from './MyAnno';
@@ -44,7 +46,7 @@ class MyClass {
   // ...
 }
 // [End annotation_statement]
-// [Start annotation_statement_example]
+// [EndExclude annotation_statement_example]
 @interface ClassPreamble {
   authorName: string;
   revision: number = 1;

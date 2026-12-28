@@ -14,13 +14,13 @@
  */
 
 // Sendable class和Sendable function不能使用除了@Sendable的其它装饰器
-// [Start counter_example]
+// [Start cannotbeused_positive]
 // 正例：
 @Sendable
 class A {
   num: number = 1;
 }
-// [End counter_example]
+// [End cannotbeused_positive]
 
 // 反例：
 // @Sendable
