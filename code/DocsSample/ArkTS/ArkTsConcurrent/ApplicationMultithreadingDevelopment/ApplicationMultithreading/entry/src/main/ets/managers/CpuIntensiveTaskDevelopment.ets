@@ -15,11 +15,13 @@
 
 // [Start process_image_histogram]
 import { taskpool } from '@kit.ArkTS';
-import { BusinessError } from '@kit.BasicServicesKit';
 // [StartExclude process_image_histogram]
 // [Start call_worker_message]
 import { worker } from '@kit.ArkTS';
+// [EndExclude process_image_histogram]
+import { BusinessError } from '@kit.BasicServicesKit';
 
+// [StartExclude process_image_histogram]
 const workerInstance: worker.ThreadWorker = new worker.ThreadWorker('entry/ets/workers/MyWorker1.ts');
 
 let done = false;
