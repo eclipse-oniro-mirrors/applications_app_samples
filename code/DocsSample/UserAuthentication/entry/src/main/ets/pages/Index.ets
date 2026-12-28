@@ -590,20 +590,20 @@ struct Index {
   async obtainingUserRecognitionResult(): Promise<string> {
     try {
       // 获取实例
-      const mgr = userAuth.getUserRecognitionMgr();
+      let mgr = userAuth.getUserRecognitionMgr();
       if (!mgr) {
         Logger.error('the device does not support user recognition.');
         return 'the device does not support user recognition.';
       }
       // 获取最新识别结果
-      const result = await mgr.getUserRecognitionResult();
+      let result = await mgr.getUserRecognitionResult();
       Logger.info(`status: ${result.status}, userId: ${result.userId}`);
       // 订阅识别结果变化
-      const callback: userAuth.UserRecognitionResultCallback = (recognitionResult: userAuth.UserRecognitionResult) => {
+      let callback: userAuth.UserRecognitionResultCallback = (recognitionResult: userAuth.UserRecognitionResult) => {
         Logger.info(`status: ${recognitionResult.status}, userId: ${recognitionResult.userId}`);
       };
       mgr.onUserRecognitionChange(callback);
-      // 取消订阅（示例仅展示注册/反注册的调用顺序，实际使用时应按需保留订阅）
+      // 取消订阅
       mgr.offUserRecognitionChange(callback);
       return `status: ${result.status}, userId: ${result.userId}`;
     } catch (error) {
