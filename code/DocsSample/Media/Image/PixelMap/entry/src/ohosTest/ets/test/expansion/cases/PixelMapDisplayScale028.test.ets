@@ -15,7 +15,7 @@
 
 import { expect } from '@ohos/hypium';
 import { display } from '@kit.ArkUI';
-import { DisplayInfo } from '../../../../../main/ets/utils/DisPlayInfoUtil';
+import { DisplayInfo } from '../../../../../main/ets/utils/DisplayInfoUtil';
 /**
  * @tc.number EXP_PM_DISPLAY_028
  * @tc.name EXP_PM_DISPLAY_028

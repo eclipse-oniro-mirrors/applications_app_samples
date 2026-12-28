@@ -199,7 +199,7 @@ export class Decode {
   public async decodeByFormat(): Promise<image.PixelMap> {
     Logger.info('getPixelMap DecodeByFormat Start');
     // [Start pixelmap_decode_using_RGBA_8888_format]
-    let img = await resolveImageContext(this.runtimeContext).resourceManager.getMediaContent($r('app.media.image'));
+    let img = await resolveImageContext(this.runtimeContext).resourceManager.getMediaContent($r('app.media.image').id);
     let imageSource: image.ImageSource = image.createImageSource(img.buffer.slice(0));
     let decodingOptions: image.DecodingOptions = {
       editable: true,
@@ -228,7 +228,7 @@ export class Decode {
    **/
   public async decodeByAuto(): Promise<image.PixelMap> {
     // [Start pixelmap_decode_using_auto_format]
-    let img = await resolveImageContext(this.runtimeContext).resourceManager.getMediaContent($r('app.media.CUVAHdr'));
+    let img = await resolveImageContext(this.runtimeContext).resourceManager.getMediaContent($r('app.media.CUVAHdr').id);
     let imageSource: image.ImageSource = image.createImageSource(img.buffer.slice(0));
     let decodingOptions: image.DecodingOptions = {
       //设置为AUTO会根据图片资源格式解码，如果图片资源为HDR资源则会解码为HDR的pixelmap。
