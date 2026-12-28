@@ -40,9 +40,9 @@ class Params {
   }
 }
 
-// 定义一个buildNodeChild组件。
+// 定义一个BuildNodeChild组件。
 @ComponentV2({ freezeWhenInactive: true }) // BuilderNode下面的子组件开启冻结。
-struct buildNodeChild {
+struct BuildNodeChild {
   // 使用Params实例作为storage属性。
   storage: Params = Params.instance();
   @Param index: number = 0;
@@ -50,7 +50,7 @@ struct buildNodeChild {
   // 使用@Monitor装饰器监听storage.message的变化。
   @Monitor('storage.message')
   onMessageChange(monitor: IMonitor) {
-    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode buildNodeChild message callback func ${this.storage.message}, index:${this.index}`);
+    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode BuildNodeChild message callback func ${this.storage.message}, index:${this.index}`);
   }
 
   build() {
@@ -62,7 +62,7 @@ struct buildNodeChild {
 @Builder
 function buildText(params: Params) {
   Column() {
-    buildNodeChild({ index: params.index })
+    BuildNodeChild({ index: params.index })
   }
 }
 
