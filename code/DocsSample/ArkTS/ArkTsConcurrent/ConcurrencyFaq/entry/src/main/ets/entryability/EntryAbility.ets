@@ -17,7 +17,6 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { NormalItem as UiNormalItem } from '../pages/ui';
 import { printArgs } from '../pages/utils';
-import { NormalItem as ExportNormalItem, SendableItem } from '../pages/ExportItem';
 import { A, B } from '../pages/SolveMismatchTypeOne';
 
 const DOMAIN = 0x0000;

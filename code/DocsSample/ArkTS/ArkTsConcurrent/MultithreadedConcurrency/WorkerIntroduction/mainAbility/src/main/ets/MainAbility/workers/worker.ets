@@ -14,10 +14,8 @@
  */
 
 import { ErrorEvent, MessageEvents, ThreadWorkerGlobalScope, worker } from '@kit.ArkTS';
-import '../ThreadFile/workers/worker.ets';
 import '../../workers/ChildWorker.ets';
 import '../../workers/ParentWorker.ets';
-import '../../workers/worker.ets';
 
 const workerPort: ThreadWorkerGlobalScope = worker.workerPort;
 
