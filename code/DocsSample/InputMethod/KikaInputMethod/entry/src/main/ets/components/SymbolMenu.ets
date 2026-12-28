@@ -18,7 +18,7 @@ import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 import { KeyItem } from './KeyItem';
 import { KeyItemGray } from './KeyItemGray';
 import { ReturnItem } from './ReturnItem';
-import { MenuKey, symbolSourceListData, sourceListType } from '../model/KeyboardKeyData';
+import { MenuKey, symbolSourceListData, SourceListType } from '../model/KeyboardKeyData';
 import { SpaceItem } from './SpaceItem';
 
 // 符号键盘
@@ -26,25 +26,25 @@ import { SpaceItem } from './SpaceItem';
 export struct SymbolMenu {
   @StorageLink('inputStyle') inputStyle: KeyStyle = StyleConfiguration.getSavedInputStyle();
   @Consume menuType: number;
-  private symbolList: sourceListType[] = symbolSourceListData;
+  private symbolList: SourceListType[] = symbolSourceListData;
   private spaceWidth: Resource = this.inputStyle.spaceButtonWidth2;
   private returnWidth: Resource = this.inputStyle.returnButtonWidthType2;
 
   build() {
     Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center }) {
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-        ForEach(this.symbolList.slice(0, 10), (item: sourceListType) => {
+        ForEach(this.symbolList.slice(0, 10), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
       }
       .width('100%')
       .height(this.inputStyle.basicButtonHeight)
       .margin({ top: this.inputStyle.paddingTop })
 
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-        ForEach(this.symbolList.slice(10, 20), (item: sourceListType) => {
+        ForEach(this.symbolList.slice(10, 20), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
       }
       .width('100%')
       .height(this.inputStyle.basicButtonHeight)
@@ -52,9 +52,9 @@ export struct SymbolMenu {
 
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
         KeyItemGray({ keyValue: MenuKey.NUMBER_KEY })
-        ForEach(this.symbolList.slice(20), (item: sourceListType) => {
+        ForEach(this.symbolList.slice(20), (item: SourceListType) => {
           KeyItem({ keyValue: { content: item.content, title: item.content, upperContent: item.content } })
-        }, (item: sourceListType) => item.content)
+        }, (item: SourceListType) => item.content)
         DeleteItem()
       }
       .width('100%')

@@ -14,7 +14,7 @@
  */
 
 import { DeleteItem } from './DeleteItem';
-import { MenuKey, KeyState, keySourceListType, keySourceListData } from '../model/KeyboardKeyData';
+import { MenuKey, KeyState, KeySourceListType, keySourceListData } from '../model/KeyboardKeyData';
 import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 import { KeyItem } from './KeyItem';
 import { KeyItemGray } from './KeyItemGray';
@@ -37,7 +37,7 @@ export struct KeyMenu {
   @StorageLink('inputStyle') inputStyle: KeyStyle = StyleConfiguration.getSavedInputStyle();
   @Consume menuType: number;
   @Provide keyState: number = KeyState.LOWER_CASE;
-  private keyList: keySourceListType[] = keySourceListData;
+  private keyList: KeySourceListType[] = keySourceListData;
   private spaceWidth: Resource = this.inputStyle.spaceButtonWidth1;
   private returnWidth: Resource = this.inputStyle.returnButtonWidthType1;
   @State styleMode: number = 1;
@@ -58,9 +58,9 @@ export struct KeyMenu {
   build() {
     Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center }) {
       Flex({ justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-        ForEach(this.keyList.slice(0, 10), (item: keySourceListType) => {
+        ForEach(this.keyList.slice(0, 10), (item: KeySourceListType) => {
           KeyItemNumber({ keyValue: item })
-        }, (item: keySourceListType) => item.content)
+        }, (item: KeySourceListType) => item.content)
       }
       .width('100%')
       .height(this.inputStyle.basicButtonHeight)
@@ -70,9 +70,9 @@ export struct KeyMenu {
         Stack() {
         }.width('4%').height(0)
 
-        ForEach(this.keyList.slice(10, 19), (item: keySourceListType) => {
+        ForEach(this.keyList.slice(10, 19), (item: KeySourceListType) => {
           KeyItemNumber({ keyValue: item })
-        }, (item: keySourceListType) => item.content)
+        }, (item: KeySourceListType) => item.content)
         Stack() {
         }.width('4%').height(0)
       }
@@ -104,9 +104,9 @@ export struct KeyMenu {
           normal: normalStyles, pressed: pressedStyles
         })
 
-        ForEach(this.keyList.slice(19), (item: keySourceListType) => {
+        ForEach(this.keyList.slice(19), (item: KeySourceListType) => {
           KeyItemNumber({ keyValue: item })
-        }, (item: keySourceListType) => item.content)
+        }, (item: KeySourceListType) => item.content)
         DeleteItem()
       }
       .width('100%')
