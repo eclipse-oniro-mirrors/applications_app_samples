@@ -18,23 +18,23 @@ import { UIContext } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 export function getUIContextByAtomicInterface(): UIContext {
-  let callingScopeUIContext = UIContext.getCallingScopeUIContext();
+  const callingScopeUIContext = UIContext.getCallingScopeUIContext();
   if (callingScopeUIContext) {
     hilog.info(0x00, 'testTag', `Get UIContext of calling scope.`);
     return callingScopeUIContext;
   }
-  let allContexts = UIContext.getAllUIContexts();
-  let length = allContexts.length;
+  const allContexts = UIContext.getAllUIContexts();
+  const length = allContexts.length;
   if (length === 1) {
     hilog.info(0x00, 'testTag', `Get UIContext of unique UI instance.`);
     return allContexts[0];
   }
-  let lastFocusedUIContext = UIContext.getLastFocusedUIContext();
+  const lastFocusedUIContext = UIContext.getLastFocusedUIContext();
   if (lastFocusedUIContext) {
     hilog.info(0x00, 'testTag', `Get UIContext of last focused instance.`);
     return lastFocusedUIContext;
   }
-  let lastForegroundUIContext = UIContext.getLastForegroundUIContext();
+  const lastForegroundUIContext = UIContext.getLastForegroundUIContext();
   if (lastForegroundUIContext) {
     hilog.info(0x00, 'testTag', `Get UIContext of last foregrounded instance.`);
     return lastForegroundUIContext;
@@ -47,4 +47,3 @@ export function getUIContextByAtomicInterface(): UIContext {
   return new UIContext();
 }
 // [End Common_Utils]
-
