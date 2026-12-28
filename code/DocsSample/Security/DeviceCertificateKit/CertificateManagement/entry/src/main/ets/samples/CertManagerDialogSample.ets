@@ -30,7 +30,7 @@ async function certificateManagerDialogSample(): Promise<void> {
     }).catch((error: Error) => {
       let err = error as BusinessError;
       console.error(`Failed to open certificate manager dialog. Code: ${err.code}, message: ${err.message}`);
-    })
+    });
   } catch (error) {
     console.error(`Failed to open certificate manager dialog. Code: ${error.code}, message: ${error.message}`);
   }

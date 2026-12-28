@@ -50,30 +50,6 @@ let availableIDs = i18n.TimeZone.getAvailableIDs(); // availableIDs = ['America/
 // 系统支持的时区城市ID列表
 let cityIDs = i18n.TimeZone.getAvailableZoneCityIDs(); // cityIDs = ['Auckland', 'Magadan', ...]
 
-// 遍历时区城市ID列表
-let timezoneList: object[] = []; // 呈现给用户的时区列表
-
-class Item {
-  public cityDisplayName = '';
-  public timezoneId = '';
-  public offset = '';
-  public cityId = '';
-};
-
-for (let i = 0; i < cityIDs.length; i++) {
-  let cityId = cityIDs[i];
-  let timezone: i18n.TimeZone = i18n.TimeZone.getTimezoneFromCity(cityId); // 城市ID对应的时区对象
-  let cityDisplayName = i18n.TimeZone.getCityDisplayName(cityId, 'zh-CN'); // 本地化城市名称
-  let timestamp = (new Date()).getTime();
-  let item: Item = {
-    cityDisplayName: cityDisplayName,
-    timezoneId: timezone.getID(),
-    offset: 'GMT' + (timezone.getOffset(timestamp) / 3600 * 1000),
-    cityId: cityId
-  };
-  timezoneList.push(item);
-}
-
 // 指定地理坐标所在的时区对象数组
 let timezoneArray: i18n.TimeZone[] = i18n.TimeZone.getTimezonesByLocation(-43.1, -22.5);
 
@@ -150,20 +126,6 @@ const expectedRawOffset = -10800000;
 const expectedOffset = -10800000;
 const expectedIds = ['America/Adak', 'Asia/Hovd', 'America/Sao_Paulo', 'Asia/Jerusalem', 'Europe/London'];
 const expectedCityIdArray = ['Auckland', 'Magadan', 'Lord Howe Island'];
-const expectedTimeZoneCityList: Item[] = [
-  {
-    cityDisplayName: resourceToString($r('app.string.Adak')),
-    timezoneId: 'America/Adak',
-    offset: 'GMT-9000000',
-    cityId: 'Adak'
-  },
-  {
-    cityDisplayName: resourceToString($r('app.string.Anchorage')),
-    timezoneId: 'America/Anchorage',
-    offset: 'GMT-8000000',
-    cityId: 'Anchorage'
-  }
-];
 const expectedTzId = 'America/Sao_Paulo';
 const expectedTimeZoneData =
   [resourceToString($r('app.string.ExpectedTimeZoneData1')), resourceToString($r('app.string.ExpectedTimeZoneData2'))];
@@ -227,21 +189,6 @@ struct TimezoneDstSetting {
               .id('cityIdArrayText')
           }
           .scrollStyle('cityIdArrayScroll')
-
-          Scroll() {
-            Column() {
-              ForEach(timezoneList, (item: Item, index: number) => {
-                Column() {
-                  Text(`${item.cityDisplayName},${item.timezoneId},${item.offset},${item.cityId}`)
-                    .textStyle()
-                    .id(`timezoneListText${index}`)
-                  Divider().margin({ top: 3, left: 30, right: 30 });
-                }
-              }, (item: Item, index: number) => `${item.cityId}-${index}`
-              );
-            }
-          }
-          .scrollStyle('timezoneListScroll')
 
           Text(assertEqualLong(JSON.stringify(timeZoneData), expectedTimeZoneData,
             $r('app.string.ResultsOfDualClockFeature')))

@@ -70,9 +70,7 @@ async function scrollOuterBottomView(scrollId: string) {
 
 const expectedIdsText = ['America/Adak', 'Asia/Hovd', 'America/Sao_Paulo', 'Asia/Jerusalem', 'Europe/London'];
 const expectedCityIdArrayText = ['Auckland', 'Magadan', 'Lord Howe Island'];
-const expectedTimezoneListText = [resourceToString($r('app.string.Yerevan')), 'Asia/Yerevan', 'GMT4000000', 'Yerevan'];
 const expectedTransIdsText = ['ASCII-Latin', 'Accents-Any'];
-const LAST_INDEX = 23;
 
 export default function abilityTest() {
   describe('I18nTestSuite', () => {
@@ -247,7 +245,6 @@ export default function abilityTest() {
         ON.text(`${resourceToString($r('app.string.GetAvailableZoneCityIDs'), context)}passed`));
       await scrollView('cityIdArrayScroll', 'cityIdArrayText', expectedCityIdArrayText);
       await scrollOuterBottomView('outerScrollInTimezone');
-      await scrollView('timezoneListScroll', `timezoneListText${LAST_INDEX}`, expectedTimezoneListText);
       await goBack();
       done();
       hilog.info(DOMAIN, TAG, BUNDLE + 'TimezoneDstSetting_006, end');
