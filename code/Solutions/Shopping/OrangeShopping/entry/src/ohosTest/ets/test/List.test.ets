@@ -51,6 +51,7 @@ import moneyArithmeticTest from './Model/MoneyArithmeticTest.test';
 import moneyFormatTest from './Model/MoneyFormatTest.test';
 import moneySpecialValuesTest from './Model/MoneySpecialValuesTest.test';
 import navigationModelTest from './Model/NavigationModelTest.test';
+import operationReplayContractTest from './Model/OperationReplayContractTest.test';
 import orderCenterTest from './Model/OrderCenterTest.test';
 import orderRefundTest from './Model/OrderRefundTest.test';
 import orderSortingTest from './Model/OrderSortingTest.test';
@@ -108,6 +109,7 @@ export const testsuiteGroups: Array<() => void> = [
   moneyFormatTest,
   moneySpecialValuesTest,
   navigationModelTest,
+  operationReplayContractTest,
   orderCenterTest,
   orderRefundTest,
   orderSortingTest,
@@ -166,6 +168,7 @@ export default function testsuite(): void {
   moneyFormatTest();
   moneySpecialValuesTest();
   navigationModelTest();
+  operationReplayContractTest();
   orderCenterTest();
   orderRefundTest();
   orderSortingTest();
