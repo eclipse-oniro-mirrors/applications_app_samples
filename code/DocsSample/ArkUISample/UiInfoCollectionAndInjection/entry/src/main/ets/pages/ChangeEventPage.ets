@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { router, LengthMetrics } from '@kit.ArkUI';
+import { LengthMetrics } from '@kit.ArkUI';
 import type { UIContext } from '@kit.ArkUI';
 import {
   registerContentChange,
@@ -273,7 +273,7 @@ struct ChangeEventPage {
           Button($r('app.string.change_push_page_button'))
             .id('changePushPageButton')
             .onClick(() => {
-              router.pushUrl({ url: 'pages/ChangeSubPage' });
+              this.getUIContext().getRouter().pushUrl({ url: 'pages/ChangeSubPage' });
             })
           Text($r('app.string.change_scenario_scroll_caption'))
             .fontSize(12)

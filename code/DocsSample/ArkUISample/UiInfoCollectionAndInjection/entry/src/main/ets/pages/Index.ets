@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI';
-
 @Entry
 @Component
 struct Index {
@@ -30,25 +28,25 @@ struct Index {
         .width('80%')
         .id('navTreeButton')
         .onClick(() => {
-          router.pushUrl({ url: 'pages/TreePage' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/TreePage' });
         })
       Button($r('app.string.nav_command'))
         .width('80%')
         .id('navCommandButton')
         .onClick(() => {
-          router.pushUrl({ url: 'pages/CommandPage' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/CommandPage' });
         })
       Button($r('app.string.nav_image'))
         .width('80%')
         .id('navImageButton')
         .onClick(() => {
-          router.pushUrl({ url: 'pages/ImagePage' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/ImagePage' });
         })
       Button($r('app.string.nav_change'))
         .width('80%')
         .id('navChangeButton')
         .onClick(() => {
-          router.pushUrl({ url: 'pages/ChangeEventPage' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/ChangeEventPage' });
         })
     }
     .width('100%')
