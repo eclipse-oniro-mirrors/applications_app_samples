@@ -97,7 +97,7 @@ struct Index {
             // [StartExclude process_image_histogram]
             // 销毁Worker线程
             workerInstance.terminate();
-// [EndExclude process_image_histogram]
+            // [EndExclude process_image_histogram]
           })
       }
       .width('100%')
