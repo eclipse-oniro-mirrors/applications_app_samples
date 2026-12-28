@@ -1654,5 +1654,535 @@ export default function crossModuleFlowContractTest() {
       expect(book.validate(createAddress(1, 'Alice', '00000000000', 'Anhui', 'Anqing',
         'Downtown', '100 Main Road'))).assertEqual('PHONE_INVALID');
     });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0770
+     * @tc.name      cross_module_flow_city_index_letter_a_round_trip_077
+     * @tc.desc      Verify every city under letter A maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_a_round_trip_077', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_a_round_trip_077');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('A');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('A');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('A');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0780
+     * @tc.name      cross_module_flow_city_index_letter_b_round_trip_078
+     * @tc.desc      Verify every city under letter B maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_b_round_trip_078', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_b_round_trip_078');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('B');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('B');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('B');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0790
+     * @tc.name      cross_module_flow_city_index_letter_c_round_trip_079
+     * @tc.desc      Verify every city under letter C maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_c_round_trip_079', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_c_round_trip_079');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('C');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('C');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('C');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0800
+     * @tc.name      cross_module_flow_city_index_letter_f_round_trip_080
+     * @tc.desc      Verify every city under letter F maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_f_round_trip_080', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_f_round_trip_080');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('F');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('F');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('F');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0810
+     * @tc.name      cross_module_flow_city_index_letter_g_round_trip_081
+     * @tc.desc      Verify every city under letter G maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_g_round_trip_081', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_g_round_trip_081');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('G');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('G');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('G');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0820
+     * @tc.name      cross_module_flow_city_index_letter_h_round_trip_082
+     * @tc.desc      Verify every city under letter H maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_h_round_trip_082', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_h_round_trip_082');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('H');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('H');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('H');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0830
+     * @tc.name      cross_module_flow_city_index_letter_j_round_trip_083
+     * @tc.desc      Verify every city under letter J maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_j_round_trip_083', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_j_round_trip_083');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('J');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('J');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('J');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0840
+     * @tc.name      cross_module_flow_city_index_letter_l_round_trip_084
+     * @tc.desc      Verify every city under letter L maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_l_round_trip_084', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_l_round_trip_084');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('L');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('L');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('L');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0850
+     * @tc.name      cross_module_flow_city_index_letter_n_round_trip_085
+     * @tc.desc      Verify every city under letter N maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_n_round_trip_085', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_n_round_trip_085');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('N');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('N');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('N');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0860
+     * @tc.name      cross_module_flow_city_index_letter_q_round_trip_086
+     * @tc.desc      Verify every city under letter Q maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_q_round_trip_086', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_q_round_trip_086');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('Q');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('Q');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('Q');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0870
+     * @tc.name      cross_module_flow_city_index_letter_s_round_trip_087
+     * @tc.desc      Verify every city under letter S maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_s_round_trip_087', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_s_round_trip_087');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('S');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('S');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('S');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0880
+     * @tc.name      cross_module_flow_city_index_letter_t_round_trip_088
+     * @tc.desc      Verify every city under letter T maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_t_round_trip_088', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_t_round_trip_088');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('T');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('T');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('T');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0890
+     * @tc.name      cross_module_flow_city_index_letter_x_round_trip_089
+     * @tc.desc      Verify every city under letter X maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_x_round_trip_089', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_x_round_trip_089');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('X');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('X');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('X');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0900
+     * @tc.name      cross_module_flow_city_index_letter_y_round_trip_090
+     * @tc.desc      Verify every city under letter Y maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_y_round_trip_090', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_y_round_trip_090');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('Y');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('Y');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('Y');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0910
+     * @tc.name      cross_module_flow_city_index_letter_z_round_trip_091
+     * @tc.desc      Verify every city under letter Z maps back to the same letter.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_city_index_letter_z_round_trip_091', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_city_index_letter_z_round_trip_091');
+      let index: CityIndex = defaultCityIndex();
+      let root: CityNode | undefined = index.rootOf('Z');
+      expect(root !== undefined).assertTrue();
+      let cities: string[] = index.citiesOf('Z');
+      expect(cities.length > 0).assertTrue();
+      for (let item: number = 0; item < cities.length; item++) {
+        expect(index.findLetterOf(cities[item])).assertEqual('Z');
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0920
+     * @tc.name      cross_module_flow_live_goods_00_links_to_catalog_092
+     * @tc.desc      Verify live rooms reference catalogue goods and live room flags agree.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_live_goods_00_links_to_catalog_092', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_live_goods_00_links_to_catalog_092');
+      let catalog: Catalog = defaultCatalog();
+      let center: LiveCenter = new LiveCenter(LIVE_ROOMS);
+      let goods: Goods | undefined = catalog.byId(0);
+      expect(goods !== undefined).assertTrue();
+      if (goods !== undefined) {
+        expect(goods.hasLiveRoom()).assertTrue();
+        expect(goods.liveRoomId).assertEqual(0);
+      }
+      let room: LiveRoom | undefined = center.byGoods(0);
+      expect(room !== undefined).assertTrue();
+      if (room !== undefined) {
+        expect(room.id).assertEqual(0);
+        expect(room.viewers).assertEqual(520);
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0930
+     * @tc.name      cross_module_flow_live_goods_01_links_to_catalog_093
+     * @tc.desc      Verify live rooms reference catalogue goods and live room flags agree.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_live_goods_01_links_to_catalog_093', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_live_goods_01_links_to_catalog_093');
+      let catalog: Catalog = defaultCatalog();
+      let center: LiveCenter = new LiveCenter(LIVE_ROOMS);
+      let goods: Goods | undefined = catalog.byId(1);
+      expect(goods !== undefined).assertTrue();
+      if (goods !== undefined) {
+        expect(goods.hasLiveRoom()).assertTrue();
+        expect(goods.liveRoomId).assertEqual(1);
+      }
+      let room: LiveRoom | undefined = center.byGoods(1);
+      expect(room !== undefined).assertTrue();
+      if (room !== undefined) {
+        expect(room.id).assertEqual(1);
+        expect(room.viewers).assertEqual(1200);
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0940
+     * @tc.name      cross_module_flow_live_goods_02_links_to_catalog_094
+     * @tc.desc      Verify live rooms reference catalogue goods and live room flags agree.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_live_goods_02_links_to_catalog_094', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_live_goods_02_links_to_catalog_094');
+      let catalog: Catalog = defaultCatalog();
+      let center: LiveCenter = new LiveCenter(LIVE_ROOMS);
+      let goods: Goods | undefined = catalog.byId(2);
+      expect(goods !== undefined).assertTrue();
+      if (goods !== undefined) {
+        expect(goods.hasLiveRoom()).assertTrue();
+        expect(goods.liveRoomId).assertEqual(2);
+      }
+      let room: LiveRoom | undefined = center.byGoods(2);
+      expect(room !== undefined).assertTrue();
+      if (room !== undefined) {
+        expect(room.id).assertEqual(2);
+        expect(room.viewers).assertEqual(9800);
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0950
+     * @tc.name      cross_module_flow_live_goods_05_links_to_catalog_095
+     * @tc.desc      Verify live rooms reference catalogue goods and live room flags agree.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_live_goods_05_links_to_catalog_095', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_live_goods_05_links_to_catalog_095');
+      let catalog: Catalog = defaultCatalog();
+      let center: LiveCenter = new LiveCenter(LIVE_ROOMS);
+      let goods: Goods | undefined = catalog.byId(5);
+      expect(goods !== undefined).assertTrue();
+      if (goods !== undefined) {
+        expect(goods.hasLiveRoom()).assertTrue();
+        expect(goods.liveRoomId).assertEqual(3);
+      }
+      let room: LiveRoom | undefined = center.byGoods(5);
+      expect(room !== undefined).assertTrue();
+      if (room !== undefined) {
+        expect(room.id).assertEqual(3);
+        expect(room.viewers).assertEqual(15300);
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0960
+     * @tc.name      cross_module_flow_live_goods_03_links_to_catalog_096
+     * @tc.desc      Verify live rooms reference catalogue goods and live room flags agree.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_live_goods_03_links_to_catalog_096', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_live_goods_03_links_to_catalog_096');
+      let catalog: Catalog = defaultCatalog();
+      let center: LiveCenter = new LiveCenter(LIVE_ROOMS);
+      let goods: Goods | undefined = catalog.byId(3);
+      expect(goods !== undefined).assertTrue();
+      if (goods !== undefined) {
+        expect(goods.hasLiveRoom()).assertFalse();
+        expect(goods.liveRoomId).assertEqual(-1);
+      }
+      let room: LiveRoom | undefined = center.byGoods(3);
+      expect(room !== undefined).assertTrue();
+      if (room !== undefined) {
+        expect(room.id).assertEqual(4);
+        expect(room.viewers).assertEqual(75);
+      }
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0970
+     * @tc.name      cross_module_flow_address_fixture_alice_validates_097
+     * @tc.desc      Verify fixture address for Alice passes validation and formats full text.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_address_fixture_alice_validates_097', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_address_fixture_alice_validates_097');
+      let address: Address = ADDRESSES[0];
+      let book: AddressBook = new AddressBook();
+      expect(book.validate(address)).assertEqual('');
+      expect(address.name).assertEqual('Alice');
+      expect(address.fullAddress()).assertEqual(
+        address.province + address.city + address.district + address.detail);
+      expect(address.copy().fullAddress()).assertEqual(address.fullAddress());
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0980
+     * @tc.name      cross_module_flow_address_fixture_bob_validates_098
+     * @tc.desc      Verify fixture address for Bob passes validation and formats full text.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_address_fixture_bob_validates_098', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_address_fixture_bob_validates_098');
+      let address: Address = ADDRESSES[1];
+      let book: AddressBook = new AddressBook();
+      expect(book.validate(address)).assertEqual('');
+      expect(address.name).assertEqual('Bob');
+      expect(address.fullAddress()).assertEqual(
+        address.province + address.city + address.district + address.detail);
+      expect(address.copy().fullAddress()).assertEqual(address.fullAddress());
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_0990
+     * @tc.name      cross_module_flow_address_fixture_carol_validates_099
+     * @tc.desc      Verify fixture address for Carol passes validation and formats full text.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_address_fixture_carol_validates_099', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_address_fixture_carol_validates_099');
+      let address: Address = ADDRESSES[2];
+      let book: AddressBook = new AddressBook();
+      expect(book.validate(address)).assertEqual('');
+      expect(address.name).assertEqual('Carol');
+      expect(address.fullAddress()).assertEqual(
+        address.province + address.city + address.district + address.detail);
+      expect(address.copy().fullAddress()).assertEqual(address.fullAddress());
+    });
+
+    /**
+     * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_FLOW_1000
+     * @tc.name      cross_module_flow_address_fixture_david_validates_100
+     * @tc.desc      Verify fixture address for David passes validation and formats full text.
+     * @tc.size      MEDIUM
+     * @tc.type      FUNCTION
+     * @tc.level     LEVEL1
+     */
+    it('cross_module_flow_address_fixture_david_validates_100', 0, async () => {
+      hilog.info(DOMAIN, TAG, '%{public}s',
+        'CASE: cross_module_flow_address_fixture_david_validates_100');
+      let address: Address = ADDRESSES[3];
+      let book: AddressBook = new AddressBook();
+      expect(book.validate(address)).assertEqual('');
+      expect(address.name).assertEqual('David');
+      expect(address.fullAddress()).assertEqual(
+        address.province + address.city + address.district + address.detail);
+      expect(address.copy().fullAddress()).assertEqual(address.fullAddress());
+    });
   });
 }
