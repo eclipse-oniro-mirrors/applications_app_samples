@@ -33,7 +33,7 @@ export class AVTranscoderDemo {
     };
     // 注册avTranscoder回调函数。
     setAVTranscoderCallback() {
-        if (canIUse("SystemCapability.Multimedia.Media.AVTranscoder")) {
+        if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
             if (this.avTranscoder != undefined) {
                 // 转码完成回调函数。
                 this.avTranscoder.on('complete', async () => {
@@ -49,7 +49,7 @@ export class AVTranscoderDemo {
     }
     // 开始转码对应的流程。
     async startTranscoderProcess() {
-        if (canIUse("SystemCapability.Multimedia.Media.AVTranscoder") && this.context != undefined) {
+        if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder') && this.context != undefined) {
             if (this.avTranscoder != undefined) {
                 await this.avTranscoder.release();
                 this.avTranscoder = undefined;
@@ -60,7 +60,7 @@ export class AVTranscoderDemo {
             // 2.获取转码源文件fd和目标文件fd赋予avTranscoder；参考FilePicker文档。
             let fileDescriptor = await this.context.resourceManager.getRawFd('H264_AAC.mp4');
             this.avTranscoder.fdSrc = fileDescriptor;
-            let outputFilePath = this.context.filesDir + "/output.mp4";
+            let outputFilePath = this.context.filesDir + '/output.mp4';
             let file = fileIo.openSync(outputFilePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
             this.avTranscoder.fdDst = file.fd;
             // 3.配置转码参数完成准备工作。
@@ -71,7 +71,7 @@ export class AVTranscoderDemo {
     }
     // 暂停转码对应的流程。
     async pauseTranscoderProcess() {
-        if (canIUse("SystemCapability.Multimedia.Media.AVTranscoder")) {
+        if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
             if (this.avTranscoder != undefined) { // 仅在调用start返回后调用pause为合理调用。
                 await this.avTranscoder.pause();
             }
@@ -79,7 +79,7 @@ export class AVTranscoderDemo {
     }
     // 恢复对应的转码流程。
     async resumeTranscoderProcess() {
-        if (canIUse("SystemCapability.Multimedia.Media.AVTranscoder")) {
+        if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
             if (this.avTranscoder != undefined) { // 仅在调用pause返回后调用resume为合理调用。
                 await this.avTranscoder.resume();
             }
@@ -87,7 +87,7 @@ export class AVTranscoderDemo {
     }
     // 释放转码流程。
     async releaseTranscoderProcess() {
-        if (canIUse("SystemCapability.Multimedia.Media.AVTranscoder")) {
+        if (canIUse('SystemCapability.Multimedia.Media.AVTranscoder')) {
             if (this.avTranscoder != undefined) {
                 // 1.释放转码实例。
                 await this.avTranscoder.release();
