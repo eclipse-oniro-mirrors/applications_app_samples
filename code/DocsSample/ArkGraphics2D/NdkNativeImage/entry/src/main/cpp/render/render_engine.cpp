@@ -26,6 +26,11 @@
 namespace {
     constexpr int FRAME_RATE = 60;  // 目标帧率
     constexpr int NANOSECONDS_IN_A_SECOND = 1000000000;  // 一秒中的纳秒数
+    // [Start set_expected_frame_rate_range]
+    constexpr int32_t MIN_FRAME_RATE = 60;  // 最低帧率60fps
+    constexpr int32_t MAX_FRAME_RATE = 120;  // 最高帧率120fps
+    constexpr int32_t EXPECTED_FRAME_RATE = 90;  // 期望帧率90fps
+    // [StartExclude set_expected_frame_rate_range]
 }
 
 RenderEngine::RenderEngine(std::shared_ptr<ImageRender> imageRender, uint64_t width, uint64_t height, void *window)
@@ -163,6 +168,17 @@ bool RenderEngine::InitNativeVsync()
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderEngine", "Create NativeVSync failed.");
         return false;
     }
+    // [EndExclude set_expected_frame_rate_range]
+    OH_NativeVSync_ExpectedRateRange range;
+    range.min = MIN_FRAME_RATE;
+    range.max = MAX_FRAME_RATE;
+    range.expected = EXPECTED_FRAME_RATE;
+    int32_t ret = OH_NativeVSync_SetExpectedFrameRateRange(nativeVsync_, &range);
+    if (ret != 0) {
+        OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "RenderEngine",
+                     "OH_NativeVSync_SetExpectedFrameRateRange failed, ret: %{public}d", ret);
+    }
+    // [End set_expected_frame_rate_range]
     (void)OH_NativeVSync_RequestFrame(nativeVsync_, &RenderEngine::OnVsync, this);
     return true;
 }
