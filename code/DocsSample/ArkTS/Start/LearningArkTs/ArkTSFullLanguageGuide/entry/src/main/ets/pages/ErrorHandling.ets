@@ -670,7 +670,7 @@ async function retryExampleAsyncOperation<T>(
       return result;
     } catch (error) {
       lastError = error as Error;
-      console.info(`第${attempt + 1}次尝试失败: ${lastError.message}`);
+      console.warn(`第${attempt + 1}次尝试失败: ${lastError.message}`);
       
       if (attempt < options.maxRetries) {
         // 计算等待时间
@@ -747,7 +747,7 @@ class ResilientDataFetcher {
       // 尝试使用主服务
       return await this.primaryService.getData();
     } catch (error) {
-      console.info(`主服务失败，切换到备用服务: ${(error as Error).message}`);
+      console.warn(`主服务失败，切换到备用服务: ${(error as Error).message}`);
       
       try {
         // 使用备用服务
@@ -969,7 +969,7 @@ function safeParseJSON(jsonStr: string, defaultValue: FallbackData | null = null
     let parsed: Object = JSON.parse(jsonStr);
     return parsed as FallbackData;
   } catch (error) {
-    console.info(`JSON解析失败，使用默认值: ${(error as Error).message}`);
+    console.warn(`JSON解析失败，使用默认值: ${(error as Error).message}`);
     return defaultValue;
   }
 }
@@ -987,7 +987,7 @@ function safeArrayAccess<T>(arr: T[], index: number, defaultValue: T): T {
     }
     throw new Error('索引超出范围');
   } catch (error) {
-    console.info(`数组访问失败，使用默认值: ${(error as Error).message}`);
+    console.warn(`数组访问失败，使用默认值: ${(error as Error).message}`);
     return defaultValue;
   }
 }
@@ -1026,7 +1026,7 @@ class ApiClient {
         lastError = error as Error;
 
         if (attempt < this.maxRetries) {
-          console.info(`请求失败，第${attempt + 1}次重试...`);
+          console.warn(`请求失败，第${attempt + 1}次重试...`);
           await this.delay(1000 * (attempt + 1));
         }
       }
