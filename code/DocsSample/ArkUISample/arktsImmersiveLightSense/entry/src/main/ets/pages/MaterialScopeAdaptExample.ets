@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 // [Start material_scope_adapt]
-import { CircleShape, TitleBarType, uiMaterial } from '@kit.ArkUI';
+import { CircleShape, uiMaterial } from '@kit.ArkUI';
 
 @Entry
 @Component
