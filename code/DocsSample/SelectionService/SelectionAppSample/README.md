@@ -26,7 +26,6 @@
 entry/src/main
  │── ets
  │   ├── entryability
- │   ├── entrybackupability
  │   ├── models
  │   │   └── SelectionModel.ets               // 划词内容管理
  │   ├── pages
