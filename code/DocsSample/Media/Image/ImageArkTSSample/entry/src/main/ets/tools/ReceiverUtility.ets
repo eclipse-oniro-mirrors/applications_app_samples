@@ -87,7 +87,7 @@ function onImageArrival(receiver: image.ImageReceiver) {
             });
           }
           const info = pixelMap.getImageInfoSync();
-          console.info(`createPixelMap success, size: ${info.size.width}x${info.size.height}`);
+          console.info(`createPixelMap successfully, size: ${info.size.width}x${info.size.height}`);
         } catch (error) {
           console.error('getComponent failed');
         } finally {
