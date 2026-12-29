@@ -61,32 +61,28 @@ void OnErrorRequestStop(const ArkWeb_SchemeHandler *schemeHandler,
     }
 }
 
-void HandleOfflineRequest(const ArkWeb_ResourceHandler *resourceHandler)
-{
-    // [Start did_fail_with_error_v2_cpp]
-    // 场景1：检测到网络不可达/离线请求时，直接返回网络错误码结束请求，无需先构造Response。
-    OH_ArkWebResourceHandler_DidFailWithErrorV2(resourceHandler, ARKWEB_ERR_CONNECTION_FAILED, true);
-    // [End did_fail_with_error_v2_cpp]
-}
-
 void HandleBlockedRequest(const ArkWeb_ResourceHandler *resourceHandler)
 {
-    // [Start did_fail_with_error_info_cpp]
     // 场景3：请求被本地风控拦截、无服务端响应时，直接通过ArkWeb_ErrorInfo携带业务错误码结束请求。
+    // [Start did_fail_with_error_info_cpp]
+    // 创建一个ArkWeb_ErrorInfo对象。
     ArkWeb_ErrorInfo *errorInfo = nullptr;
     OH_ArkWeb_CreateErrorInfo(&errorInfo);
+    // [StartExclude did_fail_with_error_info_cpp]
     if (!errorInfo) {
         OH_LOG_ERROR(LOG_APP, "create error info failed.");
         return;
     }
+    // [EndExclude did_fail_with_error_info_cpp]
 
     // 设置网络错误码，用于结束当前请求并触发onErrorReceive。
     OH_ArkWebErrorInfo_SetErrorCode(errorInfo, ARKWEB_ERR_FAILED);
-    // 设置业务自定义错误码（1002：风控拦截），Web内核仅透传给应用。
+    // 设置自定义错误码，Web内核不解析该错误码，仅通过onErrorReceive事件透传给应用。
     OH_ArkWebErrorInfo_SetCustomErrorCode(errorInfo, BUSINESS_ERROR_ACCESS_DENIED);
     // 设置为true时，无需先调用OH_ArkWebResourceHandler_DidReceiveResponse。
     OH_ArkWebErrorInfo_SetCompleteIfNoResponse(errorInfo, true);
 
+    // 结束当前请求并携带错误信息，Web内核触发onErrorReceive事件时将自定义错误码透传给应用。
     OH_ArkWebResourceHandler_DidFailWithErrorInfo(resourceHandler, errorInfo);
 
     // ArkWeb_ErrorInfo不再使用时需要销毁，避免内存泄漏。
@@ -97,6 +93,7 @@ void HandleBlockedRequest(const ArkWeb_ResourceHandler *resourceHandler)
 void HandleAuthExpiredRequest(ArkWeb_ResourceRequest *resourceRequest,
                               const ArkWeb_ResourceHandler *resourceHandler)
 {
+    // 场景2：服务端/网关返回登录态失效（401 + 业务错误码1001）时，将ArkWeb_ErrorInfo关联到Response。
     ArkWeb_ErrorInfo *errorInfo = nullptr;
     OH_ArkWeb_CreateErrorInfo(&errorInfo);
     if (!errorInfo) {
@@ -117,20 +114,26 @@ void HandleAuthExpiredRequest(ArkWeb_ResourceRequest *resourceRequest,
     OH_ArkWebResourceRequest_SetUserData(resourceRequest, userData);
 
     // [Start response_set_error_info_cpp]
-    // 场景2：服务端/网关返回登录态失效（401 + 业务错误码1001）时，将ArkWeb_ErrorInfo关联到Response。
+    // 创建一个ArkWeb_Response对象。
     ArkWeb_Response *response = nullptr;
     OH_ArkWeb_CreateResponse(&response);
+    // [StartExclude response_set_error_info_cpp]
     if (!response) {
         OH_LOG_ERROR(LOG_APP, "create response failed.");
         return;
     }
-
     OH_ArkWebResponse_SetStatus(response, HTTP_STATUS_UNAUTHORIZED);
     OH_ArkWebResponse_SetCharset(response, "UTF-8");
     OH_ArkWebResponse_SetHeaderByName(response, "x-biz-error", "token-expired", false);
+    // [EndExclude response_set_error_info_cpp]
+
+    // 将携带网络错误码与自定义错误码的错误信息设置到Response。
     OH_ArkWebResponse_SetErrorInfo(response, errorInfo);
 
+    // 将Response传递给Web内核。
     OH_ArkWebResourceHandler_DidReceiveResponse(resourceHandler, response);
+
+    // 使用网络错误码结束当前请求。
     OH_ArkWebResourceHandler_DidFailWithError(resourceHandler, ARKWEB_ERR_FAILED);
 
     // ArkWeb_Response不再使用时需要销毁，避免内存泄漏。
@@ -138,11 +141,11 @@ void HandleAuthExpiredRequest(ArkWeb_ResourceRequest *resourceRequest,
     // [End response_set_error_info_cpp]
 }
 
-void OnErrorURLRequestStart(const ArkWeb_SchemeHandler *schemeHandler,
-                            ArkWeb_ResourceRequest *resourceRequest,
-                            const ArkWeb_ResourceHandler *resourceHandler,
-                            bool *intercept)
+// [Start did_fail_with_error_v2_cpp]
+void OnURLRequestStart(const ArkWeb_SchemeHandler *schemeHandler, ArkWeb_ResourceRequest *resourceRequest,
+                       const ArkWeb_ResourceHandler *resourceHandler, bool *intercept)
 {
+    // [StartExclude did_fail_with_error_v2_cpp]
     char *url = nullptr;
     OH_ArkWebResourceRequest_GetUrl(resourceRequest, &url);
     if (!url) {
@@ -154,20 +157,27 @@ void OnErrorURLRequestStart(const ArkWeb_SchemeHandler *schemeHandler,
     OH_ArkWeb_ReleaseString(url);
     OH_LOG_INFO(LOG_APP, "intercept request url: %{public}s", urlStr.c_str());
 
-    if (urlStr.find(PATH_OFFLINE) != std::string::npos) {
-        *intercept = true;
-        HandleOfflineRequest(resourceHandler);
-    } else if (urlStr.find(PATH_BLOCKED) != std::string::npos) {
-        *intercept = true;
-        HandleBlockedRequest(resourceHandler);
-    } else if (urlStr.find(PATH_AUTH_EXPIRED) != std::string::npos) {
+    if (urlStr.find(PATH_AUTH_EXPIRED) != std::string::npos) {
         *intercept = true;
         HandleAuthExpiredRequest(resourceRequest, resourceHandler);
-    } else {
+        return;
+    }
+    if (urlStr.find(PATH_BLOCKED) != std::string::npos) {
+        *intercept = true;
+        HandleBlockedRequest(resourceHandler);
+        return;
+    }
+    if (urlStr.find(PATH_OFFLINE) == std::string::npos) {
         // 正常页面不拦截，交由Web内核加载。
         *intercept = false;
+        return;
     }
+    // [EndExclude did_fail_with_error_v2_cpp]
+    *intercept = true;
+    // 直接返回网络错误码ARKWEB_ERR_CONNECTION_FAILED结束该请求。
+    OH_ArkWebResourceHandler_DidFailWithErrorV2(resourceHandler, ARKWEB_ERR_CONNECTION_FAILED, true);
 }
+// [End did_fail_with_error_v2_cpp]
 
 } // namespace
 
@@ -184,7 +194,7 @@ napi_value SetErrorSchemeHandler(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    OH_ArkWebSchemeHandler_SetOnRequestStart(g_errorSchemeHandler, OnErrorURLRequestStart);
+    OH_ArkWebSchemeHandler_SetOnRequestStart(g_errorSchemeHandler, OnURLRequestStart);
     OH_ArkWebSchemeHandler_SetOnRequestStop(g_errorSchemeHandler, OnErrorRequestStop);
     OH_ArkWeb_SetSchemeHandler("https", "scheme-handler-error", g_errorSchemeHandler);
     return nullptr;
