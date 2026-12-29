@@ -25,5 +25,5 @@ napi_value CreateNodeTreeOnMultiThread(napi_env env, napi_callback_info info);
 napi_value DisposeNodeTree(napi_env env, napi_callback_info info);
 } // namespace NativeModule
 
-#endif //MYAPPLICATION_CREATENODE_H
+#endif // MYAPPLICATION_CREATENODE_H
 // [End create_node_h_start]

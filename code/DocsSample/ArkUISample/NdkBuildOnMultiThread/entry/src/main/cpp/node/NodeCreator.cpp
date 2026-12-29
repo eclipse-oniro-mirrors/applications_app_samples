@@ -25,7 +25,7 @@
 #include "data/MockData.h"
 
 namespace NativeModule {
-#define CHILD_NODE_TREE_NUMBER 200 //多线程创建组件树的数量
+#define CHILD_NODE_TREE_NUMBER 200 // 多线程创建组件树的数量
 struct AsyncData {
     napi_env env;
     std::shared_ptr<ArkUINode> parent = nullptr;
@@ -36,7 +36,7 @@ namespace {
 constexpr int32_t NODE_MARGIN = 8;
 }
 
-// 保存ArkTs侧NodeContent指针与Native侧节点树根节点的对应关系。
+// 保存ArkTS侧NodeContent指针与Native侧节点树根节点的对应关系。
 std::map<ArkUI_NodeContentHandle, std::shared_ptr<ArkUIBaseNode>> g_nodeMap;
 
 void CreateCardNodeTree(void *asyncUITaskData)
@@ -64,7 +64,10 @@ void MountNodeTree(void *asyncUITaskData)
     }
     auto parent = asyncData->parent;
     auto child = asyncData->child;
-    parent->AddChild(child);
+    // 卡片类型不支持时child为nullptr，挂载前需要做非空判断，避免空指针挂载。
+    if (child) {
+        parent->AddChild(child);
+    }
     delete asyncData;
 }
 

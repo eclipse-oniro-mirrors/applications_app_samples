@@ -1,3 +1,5 @@
+# [Start ndkembedarktscomponents_cmake_start]
+
 # the minimum version of CMake.
 cmake_minimum_required(VERSION 3.5.0)
 project(NdkEmbedArktsComponents)
@@ -45,3 +47,5 @@ add_library(entry SHARED NapiInit.cpp NativeEntry.cpp ArkUIMixedRefresh.cpp UITi
 
   target_link_libraries(entry PUBLIC
        ${hilog-lib} ${libace-lib} ${libnapi-lib} ${libuv-lib} )
+# [End ndkembedarktscomponents_cmake_start]
+

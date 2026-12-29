@@ -15,10 +15,10 @@
 
 // [Start ndknodequeryoperate8_start]
 import { NodeController, FrameNode, UIContext, BuilderNode, ExpandMode, LengthUnit } from '@kit.ArkUI';
-import hilog from '@ohos.hilog';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 const TEST_TAG: string = 'FrameNode';
 const LOG_PRINT_DOMAIN: number = 0xFF00;
-const PREFIX: string = '[Sample]'
+const PREFIX: string = '[Sample]';
 
 // BasicDataSource实现了IDataSource接口，用于管理listener监听，以及通知LazyForEach数据更新
 class BasicDataSource implements IDataSource {
@@ -137,7 +137,7 @@ function buildData(params: Params) {
           Text(item)
             .fontSize(20)
             .onAppear(() => {
-              hilog.info(LOG_PRINT_DOMAIN, PREFIX, `$(TEST_TAG) + " node appear: %{public}s"`, item);
+              hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} node appear: %{public}s`, item);
             })
             .backgroundColor(Color.Pink)
             .margin({
@@ -195,13 +195,13 @@ class MyNodeController extends NodeController {
   getChildWithNotExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.NOT_EXPAND);
     hilog.info(LOG_PRINT_DOMAIN, PREFIX,
-      `${TEST_TAG} + " getChild(3, ExpandMode.NOT_EXPAND): %{public}s"`, childNode?.getId());
+      `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND): %{public}s`, childNode?.getId());
     if (childNode?.getId() === 'N9') {
       hilog.info(LOG_PRINT_DOMAIN, PREFIX,
-        `${TEST_TAG} + " getChild(3, ExpandMode.NOT_EXPAND)  result: success."`);
+        `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND)  result: success.`);
     } else {
       hilog.info(LOG_PRINT_DOMAIN, PREFIX,
-        `${TEST_TAG} + " getChild(3, ExpandMode.NOT_EXPAND)  result: fail."`);
+        `${TEST_TAG} getChild(3, ExpandMode.NOT_EXPAND)  result: fail.`);
     }
   }
 
@@ -209,22 +209,22 @@ class MyNodeController extends NodeController {
   getChildWithExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.EXPAND);
     hilog.info(LOG_PRINT_DOMAIN, PREFIX,
-      `${TEST_TAG} + " getChild(3, ExpandMode.EXPAND): %{public}s"`, childNode?.getId());
+      `${TEST_TAG} getChild(3, ExpandMode.EXPAND): %{public}s`, childNode?.getId());
     if (childNode?.getId() === 'N3') {
-      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} + " getChild(3, ExpandMode.EXPAND)  result: success."`);
+      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} getChild(3, ExpandMode.EXPAND)  result: success.`);
     } else {
-      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} + " getChild(3, ExpandMode.EXPAND)  result: fail."`);
+      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} getChild(3, ExpandMode.EXPAND)  result: fail.`);
     }
   }
 
   getChildWithLazyExpand() {
     const childNode = this.rootNode!.getChild(3, ExpandMode.LAZY_EXPAND);
     hilog.info(LOG_PRINT_DOMAIN, PREFIX,
-      `${TEST_TAG} + " getChild(3, ExpandMode.EXPAND): %{public}s"`, childNode?.getId());
+      `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND): %{public}s`, childNode?.getId());
     if (childNode?.getId() === 'N3') {
-      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} + " getChild(3, ExpandMode.LAZY_EXPAND)  result: success."`);
+      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND)  result: success.`);
     } else {
-      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} + " getChild(3, ExpandMode.LAZY_EXPAND)  result: fail."`);
+      hilog.info(LOG_PRINT_DOMAIN, PREFIX, `${TEST_TAG} getChild(3, ExpandMode.LAZY_EXPAND)  result: fail.`);
     }
   }
 }
