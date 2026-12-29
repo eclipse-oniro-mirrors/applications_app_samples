@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI'
-
 @Entry
 @Component
 struct MainPage {
@@ -45,7 +43,7 @@ struct MainPage {
       .margin({ top: '15%' })
       .borderRadius(22)
       .onClick(() => {
-        router.pushUrl({ url: 'pages/RedirectorPage' });
+        this.getUIContext().getRouter().pushUrl({ url: 'pages/RedirectorPage' });
       })
 
       Button({ type: ButtonType.Normal }) {
@@ -65,7 +63,7 @@ struct MainPage {
       .margin({ top: 20 })
       .borderRadius(22)
       .onClick(() => {
-        router.pushUrl({ url: 'pages/QueryProcessPage' });
+        this.getUIContext().getRouter().pushUrl({ url: 'pages/QueryProcessPage' });
       })
     }
     .linearGradient({
