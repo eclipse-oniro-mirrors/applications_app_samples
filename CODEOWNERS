@@ -717,3 +717,5 @@ code/DocsSample/Form/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/Stationary/LiveAssistant/ @baiddkk @lixiangpeng221366
 code/DocsSample/StartUp/Init @chenjinxiang3 @zl_startup
+code/DocsSample/Media/AVTranscoder/AVTranscoderNDK/ @hanzhengshi @xchaosioda @yangde_dy
+code/DocsSample/Media/AVTranscoder/AVTranscoderArkTS/ @hanzhengshi @xchaosioda @yangde_dy
