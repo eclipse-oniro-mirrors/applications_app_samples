@@ -77,7 +77,7 @@ export default class EntryAbility extends UIAbility {
           fileIo.unlinkSync(file);
           hilog.info(0x0000, 'testTag', `[MyLogManager] 已删除: ${file}`);
         } catch (e) {
-          hilog.info(0x0000, 'testTag', `[MyLogManager] 删除失败: ${file}, error: ${e}`);
+          hilog.error(0x0000, 'testTag', `[MyLogManager] 删除失败: ${file}, error: ${e}`);
         }
       }
     };
@@ -133,7 +133,7 @@ export default class EntryAbility extends UIAbility {
       hiAppEvent.registerExternalLogManager(myLogManager);
       hilog.info(0x0000, 'testTag', '[MyLogManager] ExternalLogManager 注册成功');
     } catch (e) {
-      hilog.info(0x0000, 'testTag', `[MyLogManager] 注册失败: ${e.code}, ${e.message}`);
+      hilog.error(0x0000, 'testTag', `[MyLogManager] 注册失败: ${e.code}, ${e.message}`);
     }
 
     // 检查是否已注册

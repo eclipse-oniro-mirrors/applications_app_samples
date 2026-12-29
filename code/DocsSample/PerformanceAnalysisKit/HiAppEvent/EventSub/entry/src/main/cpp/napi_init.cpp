@@ -1953,7 +1953,7 @@ static napi_value RegisterExternalLogMgr(napi_env env, napi_callback_info info)
     if (ret == HIAPPEVENT_SUCCESS) {
         OH_LOG_INFO(LogType::LOG_APP, "[ExternalLogMgr_c] RegExternalLogMgr succeeded");
     } else {
-        OH_LOG_INFO(LogType::LOG_APP, "[ExternalLogMgr_c] RegExternalLogMgr failed, ret %{public}d", ret);
+        OH_LOG_ERROR(LogType::LOG_APP, "[ExternalLogMgr_c] RegExternalLogMgr failed, ret %{public}d", ret);
     }
 
     return {};
