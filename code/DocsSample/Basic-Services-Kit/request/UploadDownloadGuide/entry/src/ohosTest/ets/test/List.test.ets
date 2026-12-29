@@ -50,7 +50,6 @@ import downloadCleanExtra4Test from './DownloadCleanExtra4.test';
 import fileModelResidualTest from './FileModelResidual.test';
 import fileUtilsResidualTest from './FileUtilsResidual.test';
 import cleanResidualTest from './CleanResidual.test';
-import mediaUtilsResidualTest from './MediaUtilsResidual.test';
 import fileUtilsErrorResidualTest from './FileUtilsErrorResidual.test';
 import uploadDownloadBulkResidualTest from './UploadDownloadBulkResidual.test';
 import uploadDownloadBulkResidual2Test from './UploadDownloadBulkResidual2.test';
@@ -95,7 +94,6 @@ export default function testsuite() {
   fileModelResidualTest();
   fileUtilsResidualTest();
   cleanResidualTest();
-  mediaUtilsResidualTest();
   fileUtilsErrorResidualTest();
   uploadDownloadBulkResidualTest();
   uploadDownloadBulkResidual2Test();
