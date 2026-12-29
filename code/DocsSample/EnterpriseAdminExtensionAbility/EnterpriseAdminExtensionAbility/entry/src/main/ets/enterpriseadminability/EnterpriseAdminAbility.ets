@@ -176,7 +176,7 @@ export default class EnterpriseAdminAbility extends EnterpriseAdminExtensionAbil
     // [EndExclude enterprise_admin_extension_ability]
   }
 
-  // 设备管理器应用去激活回调方法，应用可在此回调函数中通知企业管理员设备已脱管。
+  // 设备管理器应用解除激活回调方法，应用可在此回调函数中通知企业管理员设备已脱管。
   onAdminDisabled() {
     console.info('onAdminDisabled');
     // [StartExclude enterprise_admin_extension_ability]
