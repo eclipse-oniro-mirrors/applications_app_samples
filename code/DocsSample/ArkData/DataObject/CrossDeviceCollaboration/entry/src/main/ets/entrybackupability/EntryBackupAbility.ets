@@ -99,10 +99,15 @@ export default class EntryAbility extends UIAbility {
     let data = new Data('The title', 'The text');
     dataObject = distributedDataObject.create(this.context, data);
 
-    // 2.2 注册数据变更监听
-    dataObject.on('change', changeCallBack);
-    // 2.3 设置同步sessionId加入组网
-    dataObject.setSessionId(sessionId);
+    try {
+      // 2.2 注册数据变更监听
+      dataObject.on('change', changeCallBack);
+      // 2.3 设置同步sessionId加入组网
+      dataObject.setSessionId(sessionId);
+    } catch (e) {
+      let err = e as BusinessError;
+      hilog.info(DOMAIN, TAG, '%{public}s', 'setSessionId fail code:' + err.code + 'message:' + err.message);
+    }
   }
 
   // 3. 被调用端被拉起后创建和恢复分布式数据对象
@@ -112,12 +117,17 @@ export default class EntryAbility extends UIAbility {
       let data = new Data(undefined, undefined);
       dataObject = distributedDataObject.create(this.context, data);
 
-      // 3.2 注册数据变更监听
-      dataObject.on('change', changeCallBack);
-      // 3.3 从want中获取源端放入的sessionId，使用这个sessionId加入组网
-      let sessionId = want.parameters.distributedSessionId as string;
-      hilog.info(DOMAIN, TAG, `onCreate get sessionId: ${sessionId}`);
-      dataObject.setSessionId(sessionId);
+      try {
+        // 3.2 注册数据变更监听
+        dataObject.on('change', changeCallBack);
+        // 3.3 从want中获取源端放入的sessionId，使用这个sessionId加入组网
+        let sessionId = want.parameters.distributedSessionId as string;
+        hilog.info(DOMAIN, TAG, `onCreate get sessionId: ${sessionId}`);
+        dataObject.setSessionId(sessionId);
+      } catch (e) {
+        let err = e as BusinessError;
+        hilog.info(DOMAIN, TAG, '%{public}s', 'setSessionId fail code:' + err.code + 'message:' + err.message);
+      }
     }
   }
 }
