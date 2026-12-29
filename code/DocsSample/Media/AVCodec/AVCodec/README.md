@@ -1021,7 +1021,9 @@ Both synchronous and asynchronous decoders register before `Prepare`. The reclai
 
 <a id="playback-entry"></a>
 
-**Decoder reclaim drill** creates, configures and starts hardware H.264 decoders one by one on a worker thread, waiting 200 ms after each start, up to 64 instances, without feeding any bitstream. Each instance registers the reclaim callback; the drill counts the instances the system reclaimed and records the stage and error code of the first session that fails to create, configure or start. Whether the system reclaims depends on current load and policy, so zero reclaims is a valid result and does not prove that the device lacks reclaim support. Playback and recording stay idle during the drill and all instances are released afterwards.
+**Decoder reclaim drill** creates, configures and starts hardware H.264 decoders one by one on a worker thread, waiting 200 ms after each start, up to 64 instances, without feeding any bitstream. Each instance registers the reclaim callback; the drill counts the instances the system reclaimed and records the stage and error code of the first session that fails to create, configure or start. After the instances are created they are kept for the selected duration: 15, 30, 45 or 60 seconds, or a custom value from 10 to 600 seconds, 30 by default. A bottom sheet shows the hold duration, the numbered steps and the meaning of both results before the drill starts.
+
+Reclaim needs three conditions: this app holds decoders and goes to the background, another foreground app needs decoders, and the system picks those background instances. Start the drill, wait until the page reports that the decoders are ready, press Home, play a video in another app such as Gallery, then return to the device page. A reclaimed count above 0 means the system reclaimed background instances; 0 means no reclaim was triggered this time and does not prove that the device lacks reclaim support. Playback and recording stay idle during the drill and all instances are released afterwards.
 
 #### Playback Entry and Structured Configuration
 
@@ -1236,7 +1238,7 @@ When a video track is labeled `image/jpeg` or `image/mjpeg`, the player uses the
 For uncompressed RAWVIDEO tracks, `Demuxer` reads the input pixel format from the track metadata and `VideoDecoder` passes it to the decoder. The output pixel format still follows the selected presentation path.
 
 - Async mode registers callbacks. Input/output buffer notifications are queued in `CodecUserData`, then consumed by worker threads.
-- Sync mode queries input and output buffers with a bounded wait. When the decoder reports a format change, the output thread updates the width, height, stride, slice height and pixel format before processing the next frame. Repeated notifications share the same wait budget.
+- Sync mode queries input and output buffers with a bounded wait. When the decoder reports a format change, the output thread updates the width, height, stride, slice height and pixel format before processing the next frame. When the decoder reports a format change, the wrapper first reads and logs the new width, height, stride and slice height, then returns the notice to the output thread. The thread updates the layout and queries again with the same timeout.
 - SurfaceMode binds the XComponent NativeWindow before the decoder starts.
 - BufferMode leaves `sampleInfo.video.window` null and routes decoded pixels to `BufferRenderer`.
 - Output release is centralized so rendering, dropping, dump, HDR propagation, playback position, and error handling remain consistent.
@@ -2585,7 +2587,7 @@ Run the sample on a standard-system device with system API version `26.1.0` or l
 
 - `ohos.permission.CAMERA` gives access to the camera for preview and recording. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissioncamera)
 - `ohos.permission.MICROPHONE` allows audio capture when audio recording is enabled. [Permission reference](https://gitcode.com/openharmony/docs/blob/master/en/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissionmicrophone)
-- `ohos.permission.FILE_ACCESS_PERSIST` retains document access granted by the picker so the app can reopen entries from playback history. [Playback URI access](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
+- Access to documents chosen with the picker is granted for the current process only; the sample does not request permission to persist it. After the app restarts, reopening a history entry fails and the page asks the user to select the file again. [Playback URI access](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
 - `ohos.permission.INTERNET` supports network media through `inputUri` at the Native playback entry. The File Manager and Gallery pickers use local media. [Playback request types](entry/src/main/cpp/types/libplayer/index.d.ts)
 
 ### Dependencies

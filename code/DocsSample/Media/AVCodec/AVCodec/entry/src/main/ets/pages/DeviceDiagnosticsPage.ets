@@ -30,6 +30,13 @@ const VIDEO_DECODER_TYPE: number = 1;
 const VIDEO_ENCODER_TYPE: number = 0;
 const AUDIO_DECODER_TYPE: number = 3;
 const AUDIO_ENCODER_TYPE: number = 2;
+const RECLAIM_HOLD_OPTIONS: number[] = [15, 30, 45, 60];
+const RECLAIM_DEFAULT_HOLD_INDEX: number = 1;
+const RECLAIM_CUSTOM_HOLD_INDEX: number = RECLAIM_HOLD_OPTIONS.length;
+const RECLAIM_MIN_HOLD_SECONDS: number = 10;
+const RECLAIM_MAX_HOLD_SECONDS: number = 600;
+const RECLAIM_DEFAULT_CUSTOM_SECONDS: number = 90;
+const MS_PER_SECOND: number = 1000;
 
 @Component
 export struct DeviceDiagnosticsPage {
@@ -60,11 +67,23 @@ export struct DeviceDiagnosticsPage {
   @State private timelineExpanded: boolean = false;
   @State private reclaimText: string = '';
   @State private reclaimRunning: boolean = false;
+  @State private reclaimExpanded: boolean = false;
+  @State private reclaimConfirmVisible: boolean = false;
+  @State private reclaimHoldIndex: number = RECLAIM_DEFAULT_HOLD_INDEX;
+  @State private reclaimCustomSeconds: string = RECLAIM_DEFAULT_CUSTOM_SECONDS.toString();
+  @State private reclaimRemaining: number = -1;
+  @State private reclaimReady: boolean = false;
+  @State private reclaimLiveCount: number = 0;
+  private reclaimTimer: number = -1;
 
   aboutToAppear(): void {
     this.refreshCapabilities();
     this.failureText = this.failureSummary(player.getPlaybackInfo());
     this.refreshTimeline();
+  }
+
+  aboutToDisappear(): void {
+    this.stopReclaimCountdown();
   }
 
   private refreshTimeline(): void {
@@ -125,19 +144,174 @@ export struct DeviceDiagnosticsPage {
     return text;
   }
 
-  // 演练在Native工作线程逐个启动硬件解码器，页面只在结束后显示统计结果。
+  // 自定义时长只接受10到600的整数，输入不合法时回退到默认保持时长。
+  private reclaimHoldSeconds(): number {
+    if (this.reclaimHoldIndex !== RECLAIM_CUSTOM_HOLD_INDEX) {
+      return RECLAIM_HOLD_OPTIONS[this.reclaimHoldIndex] ?? RECLAIM_HOLD_OPTIONS[RECLAIM_DEFAULT_HOLD_INDEX];
+    }
+    const seconds: number = Number(this.reclaimCustomSeconds);
+    const valid: boolean = Number.isInteger(seconds) && seconds >= RECLAIM_MIN_HOLD_SECONDS &&
+      seconds <= RECLAIM_MAX_HOLD_SECONDS;
+    return valid ? seconds : RECLAIM_HOLD_OPTIONS[RECLAIM_DEFAULT_HOLD_INDEX];
+  }
+
+  private reclaimHoldText(): string {
+    const resource: Resource = this.reclaimHoldIndex === RECLAIM_CUSTOM_HOLD_INDEX ?
+      $r('app.string.diagnostics_reclaim_hold_custom_text') : $r('app.string.diagnostics_reclaim_hold_option');
+    return LocalizedText.format(resource, this.reclaimHoldSeconds().toString());
+  }
+
+  private reclaimHoldOptions(): SelectOption[] {
+    const options: SelectOption[] = RECLAIM_HOLD_OPTIONS.map((seconds: number): SelectOption => {
+      return { value: LocalizedText.format($r('app.string.diagnostics_reclaim_hold_option'), seconds.toString()) };
+    });
+    options.push({ value: LocalizedText.get($r('app.string.diagnostics_reclaim_hold_custom')) });
+    return options;
+  }
+
+  private stopReclaimCountdown(): void {
+    if (this.reclaimTimer >= 0) {
+      clearInterval(this.reclaimTimer);
+      this.reclaimTimer = -1;
+    }
+  }
+
+  // 每秒轮询一次：创建阶段显示已启动数量，就绪后提示退后台并开始倒计时。
+  private pollReclaimProgress(): void {
+    const progress = player.getReclaimDrillProgress();
+    if (progress === undefined) { return; }
+    if (progress.ready === 0) {
+      this.reclaimText = LocalizedText.format($r('app.string.diagnostics_reclaim_creating'),
+        progress.started.toString());
+      return;
+    }
+    if (!this.reclaimReady) {
+      this.reclaimReady = true;
+      this.reclaimRemaining = this.reclaimHoldSeconds();
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.diagnostics_reclaim_ready_toast') });
+    } else {
+      this.reclaimRemaining = Math.max(0, this.reclaimRemaining - 1);
+    }
+    this.reclaimLiveCount = progress.reclaimed;
+    this.reclaimText = LocalizedText.format($r('app.string.diagnostics_reclaim_running'),
+      this.reclaimRemaining.toString(), this.reclaimLiveCount.toString());
+  }
+
+  // 演练在Native工作线程逐个启动硬件解码器并保持到设定时长，页面只负责进度、倒计时和最终统计。
   private async runReclaimDrill(): Promise<void> {
     if (this.reclaimRunning) { return; }
     this.reclaimRunning = true;
-    this.reclaimText = LocalizedText.get($r('app.string.diagnostics_reclaim_running'));
+    this.reclaimReady = false;
+    this.reclaimLiveCount = 0;
+    this.reclaimRemaining = -1;
+    this.reclaimText = LocalizedText.format($r('app.string.diagnostics_reclaim_creating'), '0');
+    this.reclaimTimer = setInterval((): void => { this.pollReclaimProgress(); }, MS_PER_SECOND);
     try {
-      const pending: Promise<DecoderReclaimDrillResult> = player.runDecoderReclaimDrill();
+      const pending: Promise<DecoderReclaimDrillResult> = player.runDecoderReclaimDrill(this.reclaimHoldSeconds());
       this.reclaimText = this.describeReclaimDrill(await pending);
     } catch (_error) {
       this.reclaimText = LocalizedText.get($r('app.string.diagnostics_reclaim_error'));
     } finally {
+      this.stopReclaimCountdown();
+      this.reclaimRemaining = -1;
+      this.reclaimReady = false;
       this.reclaimRunning = false;
     }
+  }
+
+  @Builder
+  private reclaimDrillCard() {
+    Column({ space: '8vp' }) {
+      Row() {
+        Text($r('app.string.diagnostics_reclaim_drill')).fontSize('14fp').fontWeight(FontWeight.Medium)
+          .fontColor('#344054')
+        Blank()
+        Text(this.reclaimExpanded ? '⌃' : '⌄').fontSize('16fp').fontColor('#667085')
+      }.width('100%').onClick((): void => { this.reclaimExpanded = !this.reclaimExpanded; })
+      if (this.reclaimExpanded) {
+        Text($r('app.string.diagnostics_reclaim_description')).fontSize(12).fontColor('#667085').width('100%')
+        Row({ space: '8vp' }) {
+          Text($r('app.string.diagnostics_reclaim_hold')).fontSize(13).layoutWeight(1)
+          Select(this.reclaimHoldOptions()).selected(this.reclaimHoldIndex)
+            .value(this.reclaimHoldOptions()[this.reclaimHoldIndex].value)
+            .enabled(!this.reclaimRunning)
+            .onSelect((index: number): void => { this.reclaimHoldIndex = index; })
+        }.width('100%')
+        if (this.reclaimHoldIndex === RECLAIM_CUSTOM_HOLD_INDEX) {
+          Row({ space: '8vp' }) {
+            Text($r('app.string.diagnostics_reclaim_hold_custom_input')).fontSize(13).fontColor('#475467')
+              .layoutWeight(1)
+            TextInput({ text: this.reclaimCustomSeconds, placeholder: RECLAIM_DEFAULT_CUSTOM_SECONDS.toString() })
+              .type(InputType.Number).maxLength(3).layoutWeight(1).enabled(!this.reclaimRunning)
+              .onChange((value: string): void => { this.reclaimCustomSeconds = value; })
+          }.width('100%')
+        }
+        Row({ space: '8vp' }) {
+          Button($r('app.string.diagnostics_reclaim_start')).fontSize(13).layoutWeight(1).enabled(!this.reclaimRunning)
+            .onClick((): void => { this.reclaimConfirmVisible = true; })
+        }.width('100%')
+      }
+      if (this.reclaimReady) {
+        Text($r('app.string.diagnostics_reclaim_ready')).fontSize(13).fontColor('#B54708').width('100%')
+          .padding(10).backgroundColor('#FFFAEB').borderRadius(10)
+      }
+      if (this.reclaimText.length > 0) {
+        Text(this.reclaimText).fontSize(12).fontColor('#475467').width('100%')
+      }
+    }.width('100%').padding(14).backgroundColor('#F8FAFC').borderRadius(16)
+    .bindSheet($$this.reclaimConfirmVisible, this.reclaimConfirmSheet(), {
+      height: SheetSize.FIT_CONTENT, showClose: true, backgroundColor: '#FFFFFF'
+    })
+  }
+
+  @Builder
+  private reclaimStep(index: Resource, text: Resource) {
+    Row({ space: '10vp' }) {
+      Text(index).width('24vp').height('24vp').borderRadius(12).fontSize(12).fontWeight(FontWeight.Medium)
+        .fontColor(Color.White).backgroundColor('#175CD3').textAlign(TextAlign.Center)
+      Text(text).fontSize(13).fontColor('#344054').layoutWeight(1)
+    }.width('100%').alignItems(VerticalAlign.Top)
+  }
+
+  // 开始前用底部面板说明保持时长、操作步骤和两种结果的含义。
+  @Builder
+  private reclaimConfirmSheet() {
+    Column({ space: '12vp' }) {
+      Column({ space: '4vp' }) {
+        Text($r('app.string.diagnostics_reclaim_confirm_title')).fontSize('17fp').fontWeight(FontWeight.Medium)
+          .fontColor('#1D2939').width('100%')
+        Row({ space: '8vp' }) {
+          Text($r('app.string.diagnostics_reclaim_hold')).fontSize(13).fontColor('#475467')
+          Text(this.reclaimHoldText()).fontSize(13).fontColor('#175CD3')
+            .padding({ left: 10, right: 10, top: 3, bottom: 3 }).backgroundColor('#EAF1FF').borderRadius(8)
+        }.width('100%')
+        Text($r('app.string.diagnostics_reclaim_description')).fontSize(12).fontColor('#667085').width('100%')
+      }.width('100%').alignItems(HorizontalAlign.Start)
+      Column({ space: '10vp' }) {
+        this.reclaimStep($r('app.string.diagnostics_reclaim_step_index_1'), $r('app.string.diagnostics_reclaim_step_1'))
+        this.reclaimStep($r('app.string.diagnostics_reclaim_step_index_2'), $r('app.string.diagnostics_reclaim_step_2'))
+        this.reclaimStep($r('app.string.diagnostics_reclaim_step_index_3'), $r('app.string.diagnostics_reclaim_step_3'))
+      }.width('100%').padding(12).backgroundColor('#F8FAFC').borderRadius(12)
+      Column({ space: '6vp' }) {
+        Row({ space: '8vp' }) {
+          Text('').width(8).height(8).borderRadius(4).backgroundColor('#027A48').margin({ top: 5 })
+          Text($r('app.string.diagnostics_reclaim_result_reclaimed')).fontSize(12).fontColor('#475467').layoutWeight(1)
+        }.width('100%').alignItems(VerticalAlign.Top)
+        Row({ space: '8vp' }) {
+          Text('').width(8).height(8).borderRadius(4).backgroundColor('#98A2B3').margin({ top: 5 })
+          Text($r('app.string.diagnostics_reclaim_result_none')).fontSize(12).fontColor('#475467').layoutWeight(1)
+        }.width('100%').alignItems(VerticalAlign.Top)
+      }.width('100%')
+      Row({ space: '10vp' }) {
+        Button($r('app.string.action_cancel')).fontSize(14).layoutWeight(1).fontColor('#344054')
+          .backgroundColor('#F2F4F7').onClick((): void => { this.reclaimConfirmVisible = false; })
+        Button($r('app.string.diagnostics_reclaim_start')).fontSize(14).layoutWeight(2)
+          .onClick((): void => {
+            this.reclaimConfirmVisible = false;
+            void this.runReclaimDrill();
+          })
+      }.width('100%')
+    }.width('100%').padding({ left: 20, right: 20, top: 8, bottom: 24 }).alignItems(HorizontalAlign.Start)
   }
 
   private refreshCapabilities(): void {
@@ -613,11 +787,6 @@ export struct DeviceDiagnosticsPage {
             Text(LocalizedText.get($r('app.string.diagnostics_decoder_prefix')) + (this.selectedDecoder || LocalizedText.get($r('app.string.configuration_auto'))) + LocalizedText.get($r('app.string.diagnostics_encoder_line_prefix')) +
               (this.selectedEncoder || LocalizedText.get($r('app.string.configuration_auto')))).fontSize(12).width('100%').fontColor('#475467')
             Button(LocalizedText.get($r('app.string.diagnostics_restore_auto'))).fontSize(12).onClick((): void => this.onClearCodecs())
-            Button($r('app.string.diagnostics_reclaim_drill')).fontSize(12).enabled(!this.reclaimRunning)
-              .onClick((): void => { void this.runReclaimDrill(); })
-            if (this.reclaimText.length > 0) {
-              Text(this.reclaimText).fontSize(12).fontColor('#475467').width('100%')
-            }
             if (this.checkResult.length > 0) {
               Text(this.checkResult).fontSize(12).fontColor('#175CD3').width('100%')
             }
@@ -672,6 +841,7 @@ export struct DeviceDiagnosticsPage {
               }
             }
             .width('100%').padding(14).backgroundColor('#F8FAFC').borderRadius(16)
+            this.reclaimDrillCard()
           }.width('100%')
         }
         .layoutWeight(1)

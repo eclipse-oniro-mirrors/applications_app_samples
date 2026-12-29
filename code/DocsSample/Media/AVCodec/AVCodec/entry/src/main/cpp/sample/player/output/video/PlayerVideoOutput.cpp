@@ -449,14 +449,22 @@ bool Player::ProcessVideoOutput(CodecBufferInfo &bufferInfo, VideoFramePacer &pa
         ProcessVideoWithAudio(bufferInfo, pacer);
 }
 
+bool Player::HandleVideoOutputNotice(int32_t result)
+{
+    if (result == AVCODEC_SAMPLE_ERR_CHANGED) {
+        // 解码器封装层只记录新尺寸；布局的更新在这里完成，格式对象读取后立即销毁。
+        std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)> format(
+            videoDecoder_->GetOutputDescription(), OH_AVFormat_Destroy);
+        UpdateVideoOutputLayout(format.get(), true);
+    }
+    return result == AVCODEC_SAMPLE_ERR_CHANGED;
+}
+
 void Player::VideoDecOutputSyncThread()
 {
     sampleInfo_.video.frameInterval = US_PER_SECOND / sampleInfo_.video.frameRate;
     VideoFramePacer pacer(sampleInfo_.video.frameRate);
     bool reachedEos = false;
-    const VideoDecoder::OutputFormatCallback onFormatChanged = [this](OH_AVFormat *format) {
-        UpdateVideoOutputLayout(format, true);
-    };
     // [Start decoder_sync_output_buffer]
     while (isStarted_) {
         // [StartExclude decoder_sync_output_buffer]
@@ -464,12 +472,13 @@ void Player::VideoDecOutputSyncThread()
         CHECK_AND_BREAK_LOG(isStarted_, "VD Decoder output thread out");
         // [EndExclude decoder_sync_output_buffer]
         CodecBufferInfo bufferInfo;
-        const int32_t ret = videoDecoder_->GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US, onFormatChanged);
+        const int32_t ret = videoDecoder_->GetOutputBuffer(bufferInfo, CODEC_BUFFER_TIMEOUT_US);
         if (!isStarted_) {
             // 停止或Seek结束本轮输出，Buffer由后续Destroy或Flush统一回收。
             break;
         }
         CHECK_AND_CONTINUE_LOG(ret != AVCODEC_SAMPLE_ERR_AGAIN, "Get output buffer timeout, retry");
+        if (HandleVideoOutputNotice(ret)) { continue; }
         if (ret != AVCODEC_SAMPLE_ERR_OK) {
             AVCODEC_SAMPLE_LOGE("Get video output buffer failed, ret: %{public}d", ret);
             playbackFailed_ = true;

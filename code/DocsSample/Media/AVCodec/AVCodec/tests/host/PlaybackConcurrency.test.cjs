@@ -492,13 +492,12 @@ async function testSourceSelections() {
     assert.equal(f.plays.length, 0); assert.equal(f.prompts, 0);
   }
   for (const kind of ['document', 'queue']) {
-    const f = sourceFixture(), permission = deferred(); f.permissions.push(permission);
+    const f = sourceFixture();
     const request = kind === 'document' ? f.controller.selectDocument() : f.controller.selectQueueFiles();
     f.documents[0].resolve(['old']);
-    while (f.permissions.length) { await Promise.resolve(); }
     f.controller.playRecentEntry({ uri: 'recent' });
-    permission.resolve(); await request; f.runTimers();
-    assert.equal(f.path, 'recent', 'Late permission result does not overwrite a recent selection');
+    await request; f.runTimers();
+    assert.equal(f.path, 'recent', 'A late picker result does not overwrite a recent selection');
     assert.equal(f.queue.paths.join(','), 'recent'); assert.equal(f.plays.length, 1);
   }
   const cross = sourceFixture();

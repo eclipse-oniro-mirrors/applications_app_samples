@@ -118,8 +118,8 @@ constexpr int32_t CHANGED_WIDTH = 4;
 constexpr int32_t CHANGED_HEIGHT = 6;
 constexpr int32_t CHANGED_STRIDE = 16;
 constexpr int32_t CHANGED_SLICE_HEIGHT = 8;
-constexpr uint32_t FORMAT_CHANGE_INDEX = 1;
-constexpr uint32_t STRIDE_CHANGE_INDEX = 2;
+constexpr uint32_t FORMAT_NOTICE_INDEX = 1000;
+constexpr uint32_t STRIDE_NOTICE_INDEX = 1001;
 constexpr size_t RENDERED_LAYOUT_FIELDS = 5;
 using RenderedLayout = std::array<int32_t, RENDERED_LAYOUT_FIELDS>;
 
@@ -135,6 +135,7 @@ struct VideoBoundary {
     std::vector<BufferReturn> returns;
     std::vector<uint32_t> rendered;
     bool changeLayout = false;
+    std::shared_ptr<OH_AVFormat> pendingDescription;
     std::vector<RenderedLayout> renderedLayouts;
 } g_video;
 
@@ -384,6 +385,14 @@ void ResetVideoBoundary()
     g_video.renderedLayouts.clear();
 }
 
+// 格式变化通知只进入输出队列，不占用帧索引，也不参与归还统计。
+void QueueVideoNotice(uint32_t noticeIndex)
+{
+    auto notice = std::make_shared<CodecBufferInfo>();
+    notice->bufferIndex = noticeIndex;
+    g_video.context->outputBufferQueue.Enqueue(notice);
+}
+
 uint32_t QueueVideoFrame(int64_t ptsUs, VideoOutput outputKind = VideoOutput::FRAME)
 {
     std::lock_guard<std::mutex> lock(g_video.mutex);
@@ -552,8 +561,10 @@ void TestSyncVideoOutputLayoutChange()
     g_boundary.audio->outputBufferQueue.Enqueue(audioEos);
     const uint32_t first = QueueVideoFrame(0);
     WaitForVideoReturn(first);
+    QueueVideoNotice(FORMAT_NOTICE_INDEX);
     const uint32_t changed = QueueVideoFrame(LAST_TAIL_PTS_US - FIRST_TAIL_PTS_US);
     WaitForVideoReturn(changed);
+    QueueVideoNotice(STRIDE_NOTICE_INDEX);
     const uint32_t last = QueueVideoFrame(2 * (LAST_TAIL_PTS_US - FIRST_TAIL_PTS_US), VideoOutput::FRAME_WITH_EOS);
     done.Wait();
     const std::vector<RenderedLayout> expected = {
@@ -1350,25 +1361,33 @@ int32_t VideoDecoder::PushInputBuffer(CodecBufferInfo &)
 {
     return AVCODEC_SAMPLE_ERR_OK;
 }
-int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs,
-    const OutputFormatCallback &onFormatChanged)
+int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &output, int64_t timeoutUs)
 {
     const auto result = g_video.context->outputBufferQueue.Dequeue(static_cast<int32_t>(timeoutUs / MILLISECOND_US));
     if (result == nullptr) {
         return AVCODEC_SAMPLE_ERR_AGAIN;
     }
-    if (g_video.changeLayout && onFormatChanged && result->bufferIndex == FORMAT_CHANGE_INDEX) {
-        OH_AVFormat format {CHANGED_WIDTH, CHANGED_HEIGHT, CHANGED_STRIDE, CHANGED_SLICE_HEIGHT, AV_PIXEL_FORMAT_NV21};
-        onFormatChanged(&format);
-    } else if (g_video.changeLayout && onFormatChanged && result->bufferIndex == STRIDE_CHANGE_INDEX) {
-        OH_AVFormat format {CHANGED_WIDTH, CHANGED_HEIGHT, 0, 0, AV_PIXEL_FORMAT_NV21};
-        onFormatChanged(&format);
+    // 格式变化通知不带帧：记下新布局并返回CHANGED，由播放线程通过GetOutputDescription读取。
+    if (g_video.changeLayout && result->bufferIndex == FORMAT_NOTICE_INDEX) {
+        g_video.pendingDescription = std::make_shared<OH_AVFormat>(OH_AVFormat {CHANGED_WIDTH, CHANGED_HEIGHT,
+            CHANGED_STRIDE, CHANGED_SLICE_HEIGHT, AV_PIXEL_FORMAT_NV21});
+        return AVCODEC_SAMPLE_ERR_CHANGED;
+    }
+    if (g_video.changeLayout && result->bufferIndex == STRIDE_NOTICE_INDEX) {
+        g_video.pendingDescription = std::make_shared<OH_AVFormat>(
+            OH_AVFormat {CHANGED_WIDTH, CHANGED_HEIGHT, 0, 0, AV_PIXEL_FORMAT_NV21});
+        return AVCODEC_SAMPLE_ERR_CHANGED;
     }
     output = *result;
     return AVCODEC_SAMPLE_ERR_OK;
 }
 OH_AVFormat *VideoDecoder::GetOutputDescription()
 {
+    if (g_video.pendingDescription != nullptr) {
+        auto *format = new OH_AVFormat {*g_video.pendingDescription};
+        g_video.pendingDescription.reset();
+        return format;
+    }
     if (!g_video.changeLayout) {
         return nullptr;
     }

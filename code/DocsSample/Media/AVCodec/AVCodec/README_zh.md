@@ -481,7 +481,9 @@ OpenGL处理路径可以按顺时针选择0°、90°、180°或270°旋转，并
 
 <a id="configuration-presets"></a>
 
-“解码器回收演练”在工作线程上逐个创建、配置并启动硬件H.264解码器，每个实例启动后等待200 ms，最多64个，不送入码流。实例注册了回收回调，结束时统计被系统回收的数量；创建、配置或启动失败时记录第一个失败会话的阶段和错误码。系统是否回收取决于当前负载和策略，未回收也是有效结果，不能据此断言设备不支持回收。演练期间不播放、不录制，结束后释放全部实例。
+“解码器回收演练”在工作线程上逐个创建、配置并启动硬件H.264解码器，每个实例启动后等待200 ms，最多64个，不送入码流。实例注册了回收回调，结束时统计被系统回收的数量；创建、配置或启动失败时记录第一个失败会话的阶段和错误码。实例创建完毕后按设定的时长保持，可选15、30、45、60秒或自定义10到600秒，默认30秒。开始前会弹出底部面板，显示保持时长、分步操作和两种结果的含义。
+
+触发回收需要三个条件：本应用持有解码器并退到后台，另一个前台应用需要解码器，并且系统选择回收这些后台实例。操作时先开始演练，页面显示创建进度并提示“解码器已就绪”后，按Home键退到后台，再在图库等前台应用播放一段视频，最后回到设备页查看结果。回收数量大于0说明系统回收了后台实例；为0表示本次没有触发回收，不能据此断言设备不支持回收。演练期间不播放、不录制，结束后释放全部实例。
 
 #### 配置持久化与预设
 
@@ -1305,7 +1307,7 @@ SurfaceMode 还支持“停止时保留最后一帧”设置。开启时下发 `
 输入线程通过 Demuxer 读取压缩帧并调用 `OH_VideoDecoder_PushInputBuffer()`。输出路径根据 Codec 模式分为两种：
 
 - ASYNC：注册 `OnNeedInputBuffer()` 和 `OnNewOutputBuffer()`，回调只把 Buffer 放入线程安全队列，工作线程再执行解封装输入、音画同步和送显；
-- SYNC：输入和输出线程主动查询 Buffer。收到格式变化通知时，输出线程先更新宽高、跨距、切片高度和像素格式，再处理下一帧。连续格式通知共用本次取帧的等待预算。
+- SYNC：输入和输出线程主动查询 Buffer。收到格式变化通知时，输出线程先更新宽高、跨距、切片高度和像素格式，再处理下一帧。收到格式变化通知时，解码器封装层先读取并记录新的宽高、行跨度和切片高度，再把通知交回输出线程；输出线程更新布局后用同一超时重新取帧。
 
 两种模式在取得输出 Buffer 后都进入 `ProcessVideoWithoutAudio()` 或 `ProcessVideoWithAudio()`，最终由 `PresentAndReleaseVideoBuffer()` 统一完成 Dump、Surface/BufferMode 送显和解码 Buffer 归还，因此功能行为保持一致。
 
@@ -2993,7 +2995,7 @@ GPU 后端的每帧回调只应通知送显线程“有新帧”，不应在 cod
 
 - `ohos.permission.CAMERA` 用于相机预览和录制。[权限说明](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissioncamera)
 - `ohos.permission.MICROPHONE` 用于开启录音时采集声音。[权限说明](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-all-user.md#ohospermissionmicrophone)
-- `ohos.permission.FILE_ACCESS_PERSIST` 用于保留经文件选择器授予的文档访问权限，以便从历史记录重新打开。[播放文件授权](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
+- 文件选择器授予的文档访问权限只在本次运行内有效，示例不申请持久化权限。应用重启后从历史记录打开文件会失败，页面提示重新选择文件。[播放文件授权](entry/src/main/ets/controller/PlaybackUriAccessController.ets)
 - `ohos.permission.INTERNET` 用于 Native 播放入口通过 `inputUri` 打开网络媒体。首页的文件管理和图库入口使用本地媒体。[播放参数声明](entry/src/main/cpp/types/libplayer/index.d.ts)
 
 ### 依赖

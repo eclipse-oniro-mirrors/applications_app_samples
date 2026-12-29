@@ -408,18 +408,14 @@ OH_AVBuffer *VideoDecoder::GetOutputBuffer(uint32_t bufferIndex)
 }
 
 // [Start decoder_sync_get_outputbuffer]
-int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs,
-    const OutputFormatCallback &onFormatChanged)
+int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs)
 {
     info.buffer = nullptr;
     CHECK_AND_RETURN_RET_LOG(decoder_ != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Decoder is null.");
 
-    // 一次取帧共用同一份等待预算，用单调时钟累计查询和读取格式的耗时。
-    const auto started = std::chrono::steady_clock::now();
-    int64_t remainingUs = timeoutUs;
-    do {
-        const int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &info.bufferIndex, remainingUs);
-        if (ret == AV_ERR_OK) {
+    int32_t ret = OH_VideoDecoder_QueryOutputBuffer(decoder_, &info.bufferIndex, timeoutUs);
+    switch (ret) {
+        case AV_ERR_OK: {
             OH_AVBuffer *buffer = OH_VideoDecoder_GetOutputBuffer(decoder_, info.bufferIndex);
             CHECK_AND_RETURN_RET_LOG(buffer != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Output buffer is null");
             OH_AVErrCode getBufferRet = OH_AVBuffer_GetBufferAttr(buffer, &info.attr);
@@ -429,46 +425,33 @@ int32_t VideoDecoder::GetOutputBuffer(CodecBufferInfo &info, int64_t timeoutUs,
             // 开发者可根据业务需要，对输出数据进行送显/保存/释放处理。
             return AVCODEC_SAMPLE_ERR_OK;
         }
-        if (ret == AV_ERR_TRY_AGAIN_LATER) {
+        case AV_ERR_TRY_AGAIN_LATER: {
             return AVCODEC_SAMPLE_ERR_AGAIN;
         }
-        if (ret == AV_ERR_STREAM_CHANGED) {
-            // 格式变化通知没有可用的输出索引，读完新格式后继续查询。
+        case AV_ERR_STREAM_CHANGED: {
+            // 格式变化通知不带输出帧。开发者需要先读取新的输出描述，再继续取帧。
+            // Buffer模式下后续拷贝像素要按新的宽高、行跨度和切片高度计算，不能沿用变化前的布局。
+            std::unique_ptr<OH_AVFormat, decltype(&OH_AVFormat_Destroy)> description(
+                OH_VideoDecoder_GetOutputDescription(decoder_), OH_AVFormat_Destroy);
+            CHECK_AND_RETURN_RET_LOG(description != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Get output description failed");
             int32_t width = 0;
             int32_t height = 0;
-            auto format =
-                std::shared_ptr<OH_AVFormat>(OH_VideoDecoder_GetOutputDescription(decoder_), OH_AVFormat_Destroy);
-            CHECK_AND_RETURN_RET_LOG(format != nullptr, AVCODEC_SAMPLE_ERR_ERROR, "Format is nullptr.");
-            // 获取到变化后的视频宽、高、跨距。
-            bool getIntRet = OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_PIC_WIDTH, &width) &&
-                             OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_PIC_HEIGHT, &height);
-            /**
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_STRIDE, &widthStride);
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_SLICE_HEIGHT, &heightStride);
-             * 获取裁剪矩形信息可选。
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_TOP, &cropTop);
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_BOTTOM, &cropBottom);
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_LEFT, &cropLeft);
-             * OH_AVFormat_GetIntValue(format.get(), OH_MD_KEY_VIDEO_CROP_RIGHT, &cropRight);
-             */
-            CHECK_AND_RETURN_RET_LOG(getIntRet, AVCODEC_SAMPLE_ERR_ERROR, "Decoder get int value failed.");
-            AVCODEC_SAMPLE_LOGI("Stream Changed. Width: %{public}i, height: %{public}i", width, height);
-            if (onFormatChanged) {
-                onFormatChanged(format.get());
-            }
-        } else {
+            int32_t stride = 0;
+            int32_t sliceHeight = 0;
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_PIC_WIDTH, &width);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_PIC_HEIGHT, &height);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_STRIDE, &stride);
+            OH_AVFormat_GetIntValue(description.get(), OH_MD_KEY_VIDEO_SLICE_HEIGHT, &sliceHeight);
+            AVCODEC_SAMPLE_LOGI("Stream changed. Width: %{public}d, height: %{public}d, stride: %{public}d, "
+                "slice height: %{public}d", width, height, stride, sliceHeight);
+            // 把格式变化交回调用方，由调用方更新布局后用同一超时重新取帧。
+            return AVCODEC_SAMPLE_ERR_CHANGED;
+        }
+        default: {
             AVCODEC_SAMPLE_LOGE("Query output buffer failed, ret: %{public}d", ret);
             return AVCODEC_SAMPLE_ERR_ERROR;
         }
-        // SDK约定负值表示无限等待。有限等待只把剩余时间传给下一次查询。
-        if (timeoutUs >= 0) {
-            const auto elapsedUs = std::chrono::duration_cast<std::chrono::microseconds>(
-                std::chrono::steady_clock::now() - started).count();
-            remainingUs = timeoutUs - elapsedUs;
-        }
-    } while (timeoutUs < 0 || remainingUs > 0);
-    // 交回输出线程，先检查停止或Seek，再决定是否重试。
-    return AVCODEC_SAMPLE_ERR_AGAIN;
+    }
 }
 // [End decoder_sync_get_outputbuffer]
 

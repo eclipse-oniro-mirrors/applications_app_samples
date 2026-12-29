@@ -22,7 +22,6 @@ import { PlaybackQueueController } from './PlaybackQueueController';
 import { LocalizedText } from '../common/LocalizedText';
 import Logger from '../common/utils/Logger';
 import { getPickerSelectedIndex } from '../common/utils/MediaUtils';
-import { PlaybackUriAccessController } from './PlaybackUriAccessController';
 
 const TAG: string = 'PlaybackSourceController';
 const PICKER_LAYOUT_SETTLE_DELAY_MS: number = 100;
@@ -204,8 +203,6 @@ export class PlaybackSourceController {
         this.callbacks.showNoMediaSelected();
         return;
       }
-      await Promise.all(result.map((uri: string): Promise<boolean> =>
-        PlaybackUriAccessController.persistDocumentUri(uri)));
       if (!this.isCurrentSelection(revision)) {
         return;
       }
@@ -269,7 +266,6 @@ export class PlaybackSourceController {
         return;
       }
       const path: string = result[0];
-      await PlaybackUriAccessController.persistDocumentUri(path);
       if (!this.isCurrentSelection(revision)) {
         return;
       }

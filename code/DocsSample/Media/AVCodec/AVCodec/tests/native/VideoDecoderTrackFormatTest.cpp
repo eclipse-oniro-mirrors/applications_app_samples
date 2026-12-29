@@ -82,6 +82,7 @@ bool g_rejectBufferAttributes = false;
 OH_AVErrCode g_decoderStartResult = AV_ERR_OK;
 std::vector<int64_t> g_outputTimeouts;
 unsigned int g_pendingFormatChanges = 0;
+bool g_outputIdle = false;
 OH_AVBuffer g_outputBuffer;
 std::optional<OH_AVCodecBufferAttr> g_containerSample;
 struct ReclaimStub {
@@ -319,35 +320,37 @@ void TestDecoderStartError()
     Require(decoder.Start() == AVCODEC_SAMPLE_ERR_OK, "Successful SDK startup keeps the sample success code");
 }
 
-void TestOutputQueryBudget()
+// 格式变化通知直接交回调用方，每次通知只查询一次，由输出线程读取新格式后重新取帧。
+void TestOutputFormatChange()
 {
     constexpr int64_t queryTimeoutUs = 1'000'000;
     constexpr unsigned int formatChangesBeforeOutput = 2;
     VideoDecoder decoder;
     Require(decoder.Create(TEST_COMPRESSED_VIDEO_MIME, AUTO) == AVCODEC_SAMPLE_ERR_OK, "Create sync decoder");
     CodecBufferInfo output;
-    size_t formatCount = 0;
-    const auto onFormatChanged = [&formatCount](OH_AVFormat *format) {
-        int32_t width = 0;
-        Require(OH_AVFormat_GetIntValue(format, OH_MD_KEY_VIDEO_PIC_WIDTH, &width) && width == VIDEO_WIDTH,
-            "Deliver the new description while its fields are available");
-        ++formatCount;
-    };
     g_pendingFormatChanges = formatChangesBeforeOutput;
     g_outputTimeouts.clear();
-    Require(decoder.GetOutputBuffer(output, queryTimeoutUs, onFormatChanged) == AVCODEC_SAMPLE_ERR_OK,
-        "A frame still arrives after format changes");
+    for (unsigned int notice = 0; notice < formatChangesBeforeOutput; ++notice) {
+        Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_CHANGED &&
+            output.buffer == nullptr,
+            "Report each format notice without an output frame");
+    }
+    Require(g_outputTimeouts.size() == formatChangesBeforeOutput &&
+        std::all_of(g_outputTimeouts.begin(), g_outputTimeouts.end(),
+            [queryTimeoutUs](int64_t timeout) { return timeout == queryTimeoutUs; }),
+        "Each notice uses one query with the caller timeout");
+    Require(decoder.GetOutputBuffer(output, queryTimeoutUs) == AVCODEC_SAMPLE_ERR_OK,
+        "A frame arrives once the format notices are consumed");
     Require(output.buffer == &g_outputBuffer && g_outputTimeouts.size() == formatChangesBeforeOutput + 1,
-        "Return the frame after handling both notices");
-    Require(g_outputTimeouts[0] == queryTimeoutUs && g_outputTimeouts[1] < g_outputTimeouts[0] &&
-        g_outputTimeouts.back() < g_outputTimeouts[1], "Each query consumes the same deadline");
-    g_pendingFormatChanges = formatChangesBeforeOutput;
+        "Return the frame after both notices");
+    g_pendingFormatChanges = 1;
+    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_CHANGED,
+        "Forward a notice even with a zero timeout");
+    g_outputIdle = true;
     g_outputTimeouts.clear();
-    Require(formatCount == formatChangesBeforeOutput, "Forward both format notices in the same query budget");
-    Require(decoder.GetOutputBuffer(output, 0, onFormatChanged) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
-        "An exhausted budget returns control to the output worker");
-    Require(g_outputTimeouts.size() == 1 && formatCount == formatChangesBeforeOutput + 1,
-        "Forward a format notice even when the query budget expires before a frame");
+    Require(decoder.GetOutputBuffer(output, 0) == AVCODEC_SAMPLE_ERR_AGAIN && output.buffer == nullptr,
+        "An idle query returns control to the output worker");
+    g_outputIdle = false;
 }
 
 void TestDecoderReclaim(bool synchronous)
@@ -878,6 +881,9 @@ OH_AVErrCode FakeVideoDecoderQueryOutputBuffer(OH_AVCodec *, uint32_t *index, in
     if (g_reclaim.failOutputQuery) {
         return AV_ERR_INVALID_STATE;
     }
+    if (g_outputIdle) {
+        return AV_ERR_TRY_AGAIN_LATER;
+    }
     if (g_pendingFormatChanges > 0) {
         --g_pendingFormatChanges;
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -925,7 +931,7 @@ int main()
     TestRawVideoMetadata(true);
     TestRejectedInputPixelFormat();
     TestDecoderStartError();
-    TestOutputQueryBudget();
+    TestOutputFormatChange();
     TestDecoderReclaim(true);
     TestDecoderReclaim(false);
     TestReclaimRegistrationFailure();
