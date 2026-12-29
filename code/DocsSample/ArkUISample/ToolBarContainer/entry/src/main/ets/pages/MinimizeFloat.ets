@@ -18,12 +18,13 @@ import {
   ToolBarFloatingConfigs, ToolBarMinimizeConfigs,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct MinimizeFloat {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private controller = new ToolBarController();
 
   @Local
@@ -31,21 +32,21 @@ struct MinimizeFloat {
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     groupID: 'edit',
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local
   private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Favorite' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.heart')) }),
     groupID: 'edit',
-    action: () => { promptAction.showToast({ message: 'Favorite' }); }
+    action: () => { this.promptAction.showToast({ message: 'Favorite' }); }
   })
   @Local
   private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     groupID: 'edit',
-    action: () => { promptAction.showToast({ message: 'Delete' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete' }); }
   })
 
   build() {

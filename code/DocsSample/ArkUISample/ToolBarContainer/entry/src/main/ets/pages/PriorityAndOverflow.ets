@@ -18,12 +18,13 @@ import {
   ToolBarContainer, ToolBarConfigs, DockArea, ToolBarState,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier, ToolBarV2StyleConfigs,
   ToolBarV2ItemPlacement, ToolBarV2ItemText, ToolBarV2ItemGroupStyle,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct PriorityAndOverflow {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private modifier: AdvancedToolBarV2Modifier = new AdvancedToolBarV2Modifier()
     // 初始主轴长度
     .mainAxisLength(LengthMetrics.vp(300))
@@ -53,7 +54,7 @@ struct PriorityAndOverflow {
     isShowText: false,
     // 显示优先级，值越小越先折叠
     displayPriority: 10,
-    action: () => { promptAction.showToast({ message: 'Favorite (Priority 10 · folds last)' }); }
+    action: () => { this.promptAction.showToast({ message: 'Favorite (Priority 10 · folds last)' }); }
   })
   @Local private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
@@ -62,7 +63,7 @@ struct PriorityAndOverflow {
     groupID: 'actions',
     isShowText: false,
     displayPriority: 5,
-    action: () => { promptAction.showToast({ message: 'Edit (Priority 5)' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit (Priority 5)' }); }
   })
   @Local private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Share' }),
@@ -72,7 +73,7 @@ struct PriorityAndOverflow {
     isShowText: false,
     // 优先级最低，最先折叠
     displayPriority: 1,
-    action: () => { promptAction.showToast({ message: 'Share (Priority 1 · folds first)' }); }
+    action: () => { this.promptAction.showToast({ message: 'Share (Priority 1 · folds first)' }); }
   })
   @Local private item4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
@@ -81,7 +82,7 @@ struct PriorityAndOverflow {
     groupID: 'actions',
     isShowText: false,
     displayPriority: 3,
-    action: () => { promptAction.showToast({ message: 'Delete (Priority 3)' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete (Priority 3)' }); }
   })
   @Local private item5: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Settings' }),
@@ -91,7 +92,7 @@ struct PriorityAndOverflow {
     isShowText: false,
     // 0表示始终收纳至溢出菜单
     displayPriority: 0,
-    action: () => { promptAction.showToast({ message: 'Settings (Priority 0 · always collapsed)' }); }
+    action: () => { this.promptAction.showToast({ message: 'Settings (Priority 0 · always collapsed)' }); }
   })
   @Local private item6: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),

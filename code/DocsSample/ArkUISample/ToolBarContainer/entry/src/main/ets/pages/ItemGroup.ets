@@ -19,7 +19,7 @@ import {
   ToolBarV2ItemGroupStyle,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
@@ -29,6 +29,7 @@ import {
 @Entry
 @ComponentV2
 struct ItemGroup {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local private searchText: string = '';
 
   // 第一组：编辑/删除/分享
@@ -45,7 +46,7 @@ struct ItemGroup {
       stateEffect: true
     }),
     action: () => {
-      promptAction.showToast({ message: 'Edit' });
+      this.promptAction.showToast({ message: 'Edit' });
     }
   })
   // [End groupStyle]
@@ -54,7 +55,7 @@ struct ItemGroup {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     groupID: 'edit-group',
     action: () => {
-      promptAction.showToast({ message: 'Delete' });
+      this.promptAction.showToast({ message: 'Delete' });
     }
   })
   @Local private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -62,7 +63,7 @@ struct ItemGroup {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.share')) }),
     groupID: 'edit-group',
     action: () => {
-      promptAction.showToast({ message: 'Share' });
+      this.promptAction.showToast({ message: 'Share' });
     }
   })
 

@@ -100,7 +100,7 @@ struct Index {
       Button($r('app.string.ClearPictures'), { type: ButtonType.Normal })
         .onClick(() => {
           this.pixelMap = undefined;
-          promptAction.showToast({
+          this.getUIContext().getPromptAction().showToast({
             message:$r('app.string.ClearPicturesFinish'),
             duration:2000,
             showMode: promptAction.ToastShowMode.DEFAULT,

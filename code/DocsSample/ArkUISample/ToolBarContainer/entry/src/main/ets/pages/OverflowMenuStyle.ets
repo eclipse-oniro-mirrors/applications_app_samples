@@ -17,19 +17,20 @@ import {
   ToolBarContainer, ToolBarConfigs, DockArea, ToolBarState,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement, ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct OverflowMenuStyle {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Favorite' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.heart')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     displayPriority: 10,
-    action: () => { promptAction.showToast({ message: 'Favorite' }); }
+    action: () => { this.promptAction.showToast({ message: 'Favorite' }); }
   })
   @Local
   private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -37,7 +38,7 @@ struct OverflowMenuStyle {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     displayPriority: 1,
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local
   private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -45,7 +46,7 @@ struct OverflowMenuStyle {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.gearshape')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     displayPriority: 0,
-    action: () => { promptAction.showToast({ message: 'Settings' }); }
+    action: () => { this.promptAction.showToast({ message: 'Settings' }); }
   })
   @Local
   private item4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -53,7 +54,7 @@ struct OverflowMenuStyle {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.message')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     displayPriority: 0,
-    action: () => { promptAction.showToast({ message: 'Message' }); }
+    action: () => { this.promptAction.showToast({ message: 'Message' }); }
   })
   @Local
   private item5: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({

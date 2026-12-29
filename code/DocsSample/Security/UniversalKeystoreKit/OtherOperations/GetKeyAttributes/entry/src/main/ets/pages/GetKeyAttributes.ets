@@ -82,10 +82,10 @@ async function testGenKey(): Promise<string> {
   return ret;
 }
 
-function check(): string {
+async function check(): Promise<string> {
   try {
     /* 1. 生成密钥 */
-    testGenKey();
+    await testGenKey();
     /* 2. 获取密钥属性 */
     huks.getKeyItemProperties(keyAlias, emptyOptions, (error, data) => {
       if (error) {
@@ -123,8 +123,9 @@ struct Index {
         .fontSize('14sp')
         .fontColor('#ffffff')
         .onClick(() => {
-          let ret: string = check();
-          this.message = 'GetKeyAttributes Result: ' + ret;
+          check().then((ret: string) => {
+            this.message = 'GetKeyAttributes Result: ' + ret;
+          });
         })
     }
     .height('100%')

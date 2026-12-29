@@ -29,7 +29,7 @@ import {
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
   ToolBarV2TitleConfigs,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
@@ -39,6 +39,7 @@ import {
 @Entry
 @ComponentV2
 struct AutoHideReading {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private scroller: Scroller = new Scroller();
   // 滚动隐藏控制器：向上滚动时隐藏工具栏
   private topScrollController: ToolBarScrollController =
@@ -59,7 +60,7 @@ struct AutoHideReading {
     placement: ToolBarV2ItemPlacement.LEADING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Back' });
+      this.promptAction.showToast({ message: 'Back' });
     }
   })
   @Local
@@ -83,7 +84,7 @@ struct AutoHideReading {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Refresh' });
+      this.promptAction.showToast({ message: 'Refresh' });
     }
   })
   @Local
@@ -93,7 +94,7 @@ struct AutoHideReading {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Purchase' });
+      this.promptAction.showToast({ message: 'Purchase' });
     }
   })
   @Local
@@ -103,7 +104,7 @@ struct AutoHideReading {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Favorite' });
+      this.promptAction.showToast({ message: 'Favorite' });
     }
   })
   @Local
@@ -113,7 +114,7 @@ struct AutoHideReading {
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Bookmark' });
+      this.promptAction.showToast({ message: 'Bookmark' });
     }
   })
   @Local
@@ -143,7 +144,7 @@ struct AutoHideReading {
     }),
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Settings' });
+      this.promptAction.showToast({ message: 'Settings' });
     }
   })
   @Local
@@ -154,7 +155,7 @@ struct AutoHideReading {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Switch' });
+      this.promptAction.showToast({ message: 'Switch' });
     }
   })
   @Local
@@ -165,7 +166,7 @@ struct AutoHideReading {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Read Aloud' });
+      this.promptAction.showToast({ message: 'Read Aloud' });
     }
   })
   @Local
@@ -176,7 +177,7 @@ struct AutoHideReading {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Catalog' });
+      this.promptAction.showToast({ message: 'Catalog' });
     }
   })
 

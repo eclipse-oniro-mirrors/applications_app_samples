@@ -28,7 +28,7 @@ import {
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
   ToolBarV2TitleConfigs,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics,
@@ -38,6 +38,7 @@ import {
 @Entry
 @ComponentV2
 struct AdaptiveCollapse {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private topBar = new ToolBarConfigs({
     toolBarList: [
       // 左侧：返回键
@@ -47,7 +48,7 @@ struct AdaptiveCollapse {
         placement: ToolBarV2ItemPlacement.LEADING,
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Back' });
+          this.promptAction.showToast({ message: 'Back' });
         }
       }),
       // 左侧：标题（含副标题）
@@ -70,7 +71,7 @@ struct AdaptiveCollapse {
         placement: ToolBarV2ItemPlacement.TRAILING,
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Edit' });
+          this.promptAction.showToast({ message: 'Edit' });
         }
       }),
       // 成组项（组首项，定义groupStyle）
@@ -90,7 +91,7 @@ struct AdaptiveCollapse {
         }),
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Font' });
+          this.promptAction.showToast({ message: 'Font' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -99,7 +100,7 @@ struct AdaptiveCollapse {
         groupID: 'edit-group',
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Options' });
+          this.promptAction.showToast({ message: 'Options' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -108,7 +109,7 @@ struct AdaptiveCollapse {
         groupID: 'edit-group',
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Insert Table' });
+          this.promptAction.showToast({ message: 'Insert Table' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -117,7 +118,7 @@ struct AdaptiveCollapse {
         groupID: 'edit-group',
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Insert Attachment' });
+          this.promptAction.showToast({ message: 'Insert Attachment' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -126,7 +127,7 @@ struct AdaptiveCollapse {
         groupID: 'edit-group',
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Pencil' });
+          this.promptAction.showToast({ message: 'Pencil' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -136,7 +137,7 @@ struct AdaptiveCollapse {
         placement: ToolBarV2ItemPlacement.TRAILING,
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Search' });
+          this.promptAction.showToast({ message: 'Search' });
         }
       }),
       new AdvancedToolBarV2Item({
@@ -145,7 +146,7 @@ struct AdaptiveCollapse {
         placement: ToolBarV2ItemPlacement.TRAILING,
         isShowText: false,
         action: () => {
-          promptAction.showToast({ message: 'Share' });
+          this.promptAction.showToast({ message: 'Share' });
         }
       }),
       new AdvancedToolBarV2Item({

@@ -18,13 +18,14 @@ import {
   ToolBarContainer, ToolBarConfigs, DockArea, ToolBarState,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier, ToolBarV2StyleConfigs,
   ToolBarV2ItemPlacement, ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics,
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics,
   uiMaterial
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct SystemMaterial {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local private styleIndex: number = 0;
   private styleNames: string[] = ['ULTRA_THIN', 'THIN', 'REGULAR', 'THICK', 'ULTRA_THICK'];
   // 可切换的系统材质样式
@@ -56,21 +57,21 @@ struct SystemMaterial {
     placement: ToolBarV2ItemPlacement.MAIN,
     // 仅显示图标
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local private item2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Delete' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete' }); }
   })
   @Local private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Share' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.share')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Share' }); }
+    action: () => { this.promptAction.showToast({ message: 'Share' }); }
   })
   @Local private item4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),

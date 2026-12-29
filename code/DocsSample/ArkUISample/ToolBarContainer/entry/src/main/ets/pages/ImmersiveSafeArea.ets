@@ -25,7 +25,6 @@ import {
   AdvancedToolBarV2Modifier,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  promptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';

@@ -78,10 +78,10 @@ async function testGenKey(): Promise<string> {
   return ret;
 }
 
-function check(): string {
+async function check(): Promise<string> {
   try {
     /* 1. 生成密钥 */
-    testGenKey()
+    await testGenKey();
     /* 2. 导出密钥 */
     huks.exportKeyItem(keyAlias, emptyOptions, (error, data) => {
       if (error) {
@@ -119,8 +119,9 @@ struct Index {
         .fontSize('14sp')
         .fontColor('#ffffff')
         .onClick(() => {
-          let ret: string = check();
-          this.message = 'KeyExport Result: ' + ret;
+          check().then((ret: string) => {
+            this.message = 'KeyExport Result: ' + ret;
+          });
         })
     }
     .height('100%')

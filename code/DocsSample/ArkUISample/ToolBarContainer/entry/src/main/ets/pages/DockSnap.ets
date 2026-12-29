@@ -23,7 +23,7 @@ import {
   AdvancedToolBarV2Item,
   AdvancedToolBarV2Modifier,
   ToolBarV2ItemText,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
@@ -31,13 +31,14 @@ import {
 @Entry
 @ComponentV2
 struct DockSnap {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     groupID: 'edit',
     action: () => {
-      promptAction.showToast({ message: 'Edit' });
+      this.promptAction.showToast({ message: 'Edit' });
     }
   })
   @Local
@@ -46,7 +47,7 @@ struct DockSnap {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     groupID: 'edit',
     action: () => {
-      promptAction.showToast({ message: 'Delete' });
+      this.promptAction.showToast({ message: 'Delete' });
     }
   })
 

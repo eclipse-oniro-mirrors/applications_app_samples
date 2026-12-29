@@ -86,10 +86,11 @@ struct WebComponent {
         this.controller.backward();
         return true;
       }
-    } catch (err) {
-      console.error(`onBackPress failed with error: ${err.code}, ${err.message}`);
+    } catch (error) {
+      console.error('onBackPress failed: ' + error);
     }
     return false;
   }
 }
+
 // [End web_BindSelectionMenu_Text]

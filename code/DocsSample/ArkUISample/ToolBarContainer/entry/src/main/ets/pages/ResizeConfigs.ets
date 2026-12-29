@@ -22,7 +22,7 @@ import {
   ToolBarV2ItemText,
   ToolBarV2ResizeConfigs,
   ToolBarV2ResizeMode,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics
@@ -31,6 +31,7 @@ import {
 @Entry
 @ComponentV2
 struct ResizeConfigs {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   private modifier: AdvancedToolBarV2Modifier =
     // [Start resizeConfigs]
     new AdvancedToolBarV2Modifier()
@@ -54,7 +55,7 @@ struct ResizeConfigs {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Back' });
+      this.promptAction.showToast({ message: 'Back' });
     }
   })
   @Local private mainItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -63,7 +64,7 @@ struct ResizeConfigs {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Edit' });
+      this.promptAction.showToast({ message: 'Edit' });
     }
   })
   @Local private mainItem2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -72,7 +73,7 @@ struct ResizeConfigs {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Search' });
+      this.promptAction.showToast({ message: 'Search' });
     }
   })
   @Local private mainItem3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
@@ -81,7 +82,7 @@ struct ResizeConfigs {
     groupID: 'edit',
     isShowText: false,
     action: () => {
-      promptAction.showToast({ message: 'Favorite' });
+      this.promptAction.showToast({ message: 'Favorite' });
     }
   })
   @Local private trailingItem: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({

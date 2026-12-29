@@ -17,12 +17,13 @@ import {
   ToolBarContainer, ToolBarConfigs, ToolBarController, DockArea, ToolBarState,
   ToolBarV2ItemState, AdvancedToolBarV2Item, AdvancedToolBarV2Modifier,
   ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct FloatingAndPin {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local private callbackLog: string = 'Callback log will appear here';
   // [Start pinUnpin]
   private controller = new ToolBarController();
@@ -56,14 +57,14 @@ struct FloatingAndPin {
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     groupID: 'edit-group',
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local
   private item3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     groupID: 'edit-group',
-    action: () => { promptAction.showToast({ message: 'Delete' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete' }); }
   })
 
   build() {

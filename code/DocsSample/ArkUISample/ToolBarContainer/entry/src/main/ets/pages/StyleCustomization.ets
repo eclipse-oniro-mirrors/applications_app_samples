@@ -23,7 +23,7 @@ import {
   ToolBarV2StyleConfigs,
   ToolBarV2ItemPlacement,
   ToolBarV2ItemText,
-  promptAction,
+  PromptAction,
   SymbolGlyphModifier,
   ToolBarV2SymbolGlyph,
   LengthMetrics
@@ -32,13 +32,14 @@ import {
 @Entry
 @ComponentV2
 struct StyleCustomization {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   @Local
   private item1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Edit' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.cut')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     action: () => {
-      promptAction.showToast({ message: 'Edit' });
+      this.promptAction.showToast({ message: 'Edit' });
     }
   })
   @Local
@@ -47,7 +48,7 @@ struct StyleCustomization {
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     placement: ToolBarV2ItemPlacement.MAIN,
     action: () => {
-      promptAction.showToast({ message: 'Delete' });
+      this.promptAction.showToast({ message: 'Delete' });
     }
   })
   // [Start separator]
@@ -61,7 +62,7 @@ struct StyleCustomization {
     // 在该子项后显示分割线
     isShowSeparator: true,
     action: () => {
-      promptAction.showToast({ message: 'Share' });
+      this.promptAction.showToast({ message: 'Share' });
     }
   })
   @Local
@@ -71,7 +72,7 @@ struct StyleCustomization {
     // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     action: () => {
-      promptAction.showToast({ message: 'More' });
+      this.promptAction.showToast({ message: 'More' });
     }
   })
 
