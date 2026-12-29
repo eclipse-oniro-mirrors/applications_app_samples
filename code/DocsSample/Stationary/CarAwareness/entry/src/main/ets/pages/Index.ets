@@ -107,6 +107,21 @@ function unsubscribeSpatialMotion(): void {
 }
 // [End spatialMotion_unsubscribe]
 
+// [Start multi_spatialMotion_query]
+async function queryMultiSpatialMotionCapability(): Promise<boolean> {
+  try {
+    const capabilityList = await carAwareness.getAllCapabilityList();
+    const isSupported = capabilityList.includes(carAwareness.Capability.MULTI_SPATIAL_MOTION);
+    hilog.info(DOMAIN, TAG, 'Multi Spatial motion supported: %{public}s', isSupported);
+    return isSupported;
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    hilog.error(DOMAIN, TAG, 'Failed to get capability list, error code: %{public}d', err.code);
+    return false;
+  }
+}
+// [End multi_spatialMotion_query]
+
 // [Start multi_spatialMotion_subscribe]
 function subscribeMultiSpatialMotion(onUpdate: (data: string) => void): boolean {
   try {
