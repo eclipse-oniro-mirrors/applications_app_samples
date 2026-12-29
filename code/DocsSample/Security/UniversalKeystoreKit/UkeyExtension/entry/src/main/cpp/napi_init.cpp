@@ -291,7 +291,7 @@ static void ExtractPropertyResult(OH_Huks_ExternalCryptoParamSet *paramSetOut)
         if (outStr == nullptr) {
             continue;
         }
-        if (memcpy_s(outStr, param->blob.size + 1, param->blob.data, param->blob.size) == EOK) {
+        if (memcpy_s(outStr, param->blob.size + 1, param->blob.data, param->blob.size) == 0) {
             outStr[param->blob.size] = '\0';
         }
         free(outStr);
