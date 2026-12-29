@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI';
-
 // Secondary page used by the content change event demo: pushing and returning
 // this page produces PAGE_CHANGE_START and PAGE_CHANGE_END events.
 @Entry
@@ -34,7 +32,7 @@ struct ChangeSubPage {
         .id('changeSubBack')
         .width('60%')
         .onClick(() => {
-          router.back();
+          this.getUIContext().getRouter().back();
         })
     }
     .width('100%')
