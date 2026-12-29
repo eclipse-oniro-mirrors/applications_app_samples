@@ -107,6 +107,61 @@ function unsubscribeSpatialMotion(): void {
 }
 // [End spatialMotion_unsubscribe]
 
+// [Start multi_spatialMotion_query]
+async function queryMultiSpatialMotionCapability(): Promise<boolean> {
+  try {
+    const capabilityList = await carAwareness.getAllCapabilityList();
+    const isSupported = capabilityList.includes(carAwareness.Capability.MULTI_SPATIAL_MOTION);
+    hilog.info(DOMAIN, TAG, 'Multi spatial motion supported: %{public}s', isSupported);
+    return isSupported;
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    hilog.error(DOMAIN, TAG, 'Failed to get capability list, error code: %{public}d', err.code);
+    return false;
+  }
+}
+// [End multi_spatialMotion_query]
+
+// [Start multi_spatialMotion_subscribe]
+function subscribeMultiSpatialMotion(onUpdate: (data: string) => void): boolean {
+  try {
+    carAwareness.onMultiSpatialMotion((motionInfoList: carAwareness.SpatialMotionInfo[]) => {
+      const dataStr: string = motionInfoList.map((motionInfo: carAwareness.SpatialMotionInfo) => {
+        const eventType: string = getSpatialMotionEventType(motionInfo.event);
+        const retStr: string =
+          `HandId: ${motionInfo.handId}, Event: ${eventType}, Position: (${motionInfo.pointX}, ${motionInfo.pointY})`;
+        return retStr;
+      }).join('; ');
+      motionInfoList.forEach((motionInfo: carAwareness.SpatialMotionInfo) => {
+        hilog.info(DOMAIN, TAG, 'Hand id: %{public}d', motionInfo.handId);
+        hilog.info(DOMAIN, TAG, 'Spatial motion event: %{public}d', motionInfo.event);
+        hilog.info(DOMAIN, TAG, 'Hand coordinate: (%{public}d, %{public}d)', motionInfo.pointX, motionInfo.pointY);
+      });
+      hilog.info(DOMAIN, TAG, 'Multi spatial motion event count: %{public}d', motionInfoList.length);
+      onUpdate(dataStr);
+    });
+    hilog.info(DOMAIN, TAG, 'Succeeded in subscribing multi spatial motion.');
+    return true;
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    hilog.error(DOMAIN, TAG, 'Failed to subscribe multi spatial motion, error code: %{public}d', err.code);
+    return false;
+  }
+}
+// [End multi_spatialMotion_subscribe]
+
+// [Start multi_spatialMotion_unsubscribe]
+function unsubscribeMultiSpatialMotion(): void {
+  try {
+    carAwareness.offMultiSpatialMotion();
+    hilog.info(DOMAIN, TAG, 'Succeeded in unsubscribing multi spatial motion.');
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    hilog.error(DOMAIN, TAG, 'Failed to unsubscribe multi spatial motion, error code: %{public}d', err.code);
+  }
+}
+// [End multi_spatialMotion_unsubscribe]
+
 // [Start realTimeWeather_subscribe]
 function subscribeWeather(onUpdate: (data: string) => void): void {
   try {
@@ -168,9 +223,11 @@ function unsubscribeRefueling(): void {
 export struct CarAwareness {
   @State capabilityList: string[] = [];
   @State spatialMotionSubscribed: boolean = false;
+  @State multiSpatialMotionSubscribed: boolean = false;
   @State weatherSubscribed: boolean = false;
   @State refuelingSubscribed: boolean = false;
   @State spatialMotionData: string = 'N/A';
+  @State multiSpatialMotionData: string = 'N/A';
   @State weatherData: string = 'N/A';
   @State refuelingData: string = 'N/A';
   @State logs: string[] = [];
@@ -219,6 +276,30 @@ export struct CarAwareness {
       this.spatialMotionSubscribed = false;
       this.spatialMotionData = 'N/A';
       this.removeSubscription('SpatialMotion');
+    }
+  }
+
+  handleSubscribeMultiSpatialMotion(): void {
+    if (!this.multiSpatialMotionSubscribed) {
+      const success: boolean = subscribeMultiSpatialMotion((data: string) => {
+        this.multiSpatialMotionData = data;
+        this.log(`[多目标隔空手势] ${data}`);
+      });
+      if (success) {
+        this.multiSpatialMotionSubscribed = true;
+        this.addSubscription('MultiSpatialMotion');
+      } else {
+        this.log('[多目标隔空手势] 订阅失败');
+      }
+    }
+  }
+
+  handleUnsubscribeMultiSpatialMotion(): void {
+    if (this.multiSpatialMotionSubscribed) {
+      unsubscribeMultiSpatialMotion();
+      this.multiSpatialMotionSubscribed = false;
+      this.multiSpatialMotionData = 'N/A';
+      this.removeSubscription('MultiSpatialMotion');
     }
   }
 
@@ -385,6 +466,29 @@ export struct CarAwareness {
           .onClick((): void => {
             this.log('取消订阅隔空手势');
             this.handleUnsubscribeSpatialMotion();
+          })
+          .fontSize(10)
+          .width(90)
+      }
+      .width('100%')
+      .padding({ top: 6, bottom: 6 })
+
+      Row() {
+        Text('多目标隔空手势')
+          .fontSize(12)
+          .layoutWeight(1)
+        Button('订阅')
+          .onClick((): void => {
+            this.log('订阅多目标隔空手势');
+            this.handleSubscribeMultiSpatialMotion();
+          })
+          .fontSize(10)
+          .width(90)
+        Blank().width(8)
+        Button('取消订阅')
+          .onClick((): void => {
+            this.log('取消订阅多目标隔空手势');
+            this.handleUnsubscribeMultiSpatialMotion();
           })
           .fontSize(10)
           .width(90)
