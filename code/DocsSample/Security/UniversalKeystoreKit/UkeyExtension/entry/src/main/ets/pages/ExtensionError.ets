@@ -41,7 +41,7 @@ async function testExtensionError(): Promise<void> {
     }
   ];
   
-  /* 3.验证PIN码失败后获取错误信息 */
+  /* 3.查询PIN码认证状态，操作失败后获取错误信息 */
   try {
     await huksExternalCrypto.getUkeyPinAuthState(testResourceId, params);
   } catch (error) {

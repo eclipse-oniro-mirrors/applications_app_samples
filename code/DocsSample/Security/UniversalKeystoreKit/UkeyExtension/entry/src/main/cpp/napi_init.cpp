@@ -18,7 +18,7 @@
 #include "huks/native_huks_type.h"
 #include "huks/native_huks_param.h"
 #include "huks/native_huks_external_crypto_api.h"
-#include <string.h>
+#include <cstring>
 #include <securec.h>
 #include <cstdint>
 #include <device_certificate/certmanager/cm_native_api.h>
@@ -200,7 +200,6 @@ static const char *CLOSE_RESOURCE_ID =
     "{\"providerName\":\"testProviderName\","
     "\"abilityName\":\"CryptoExtension\","
     "\"bundleName\":\"com.example.cryptoapplication\","
-    "\"userid\":100,"
     "\"index\":{\"key\":\"testKey\"}}";
 
 static struct OH_Huks_ExternalCryptoParam g_closeResourceParamsTest[] = {};
@@ -292,7 +291,7 @@ static void ExtractPropertyResult(OH_Huks_ExternalCryptoParamSet *paramSetOut)
         if (outStr == nullptr) {
             continue;
         }
-        if (memcpy_s(outStr, param->blob.size + 1, param->blob.data, param->blob.size) == EOK) {
+        if (memcpy_s(outStr, param->blob.size + 1, param->blob.data, param->blob.size) == 0) {
             outStr[param->blob.size] = '\0';
         }
         free(outStr);
