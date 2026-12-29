@@ -21,6 +21,8 @@
 ### 工程目录
 ```
 entry/src/main/ets/
+|---common
+|   |---Utils.ets                           // 通过原子接口获取UIContext的工具类
 |---entryability
 |   |---EntryAbility.ets                    // 在启动流程中通过resolveUIContext获取UIContext
 |---pages
@@ -58,7 +60,7 @@ entry/src/main/ets/
 ````
 git init
 git config core.sparsecheckout true
-echo code/DocsSample/ArkUISample/ResolveUIContext > .git/info/sparse-checkout
+echo code/DocsSample/ArkUISample/ResolvedUIContext/ > .git/info/sparse-checkout
 git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
 git pull origin master
 ````

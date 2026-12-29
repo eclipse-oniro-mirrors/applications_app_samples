@@ -427,7 +427,7 @@ int32_t AccessibilityMaker::GetAccessibilityProvider(ArkUI_NodeHandle* customNod
     AccessibilityMaker::accessibilityProviderCallbacksWithInstance_.getAccessibilityNodeCursorPosition =
         GetAccessibilityNodeCursorPosition;
 
-    // 获取 native 层提供的 accessibility provider，并为其注册回调
+    // 获取native层提供的accessibility provider，并为其注册回调
     OH_ArkUI_NativeModule_GetNativeAccessibilityProvider(customNode, &accessibilityProvider_);
     if (accessibilityProvider_ == nullptr) {
         OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "AccessibilityMaker", "accessibilityProvider_ is null");
