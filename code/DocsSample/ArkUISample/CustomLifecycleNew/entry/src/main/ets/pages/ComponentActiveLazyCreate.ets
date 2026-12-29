@@ -14,7 +14,6 @@
  */
 
 // [Start ComponentActiveLazyCreate]
-// Index.ets
 @Entry
 @Component
 struct Index {

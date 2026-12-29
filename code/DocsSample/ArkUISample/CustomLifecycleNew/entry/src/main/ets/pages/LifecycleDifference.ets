@@ -14,7 +14,6 @@
  */
 
 // [Start LifecycleDifference]
-// Index.ets
 import { SwiperExample } from './SwiperPage';
 
 @Entry
