@@ -14,8 +14,7 @@
  */
 
 // [Start custom_theme]
-import { CustomColors, CustomTheme, Theme } from '@kit.ArkUI';
-import { common } from '@kit.AbilityKit';
+import { CustomColors, CustomTheme } from '@kit.ArkUI';
 // 请将$r('app.color.xxx')替换为实际资源文件
 class AppColors implements CustomColors {
   public fontPrimary: ResourceColor = $r('app.color.brand_purple');
