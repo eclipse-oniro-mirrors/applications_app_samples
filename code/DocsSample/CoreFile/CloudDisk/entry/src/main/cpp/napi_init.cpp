@@ -1188,7 +1188,7 @@ static napi_value CreatePlaceholderFile(napi_env env, napi_callback_info info)
     // 解析可选入参：自定义信息（不传或空串时置NULL，表示不写入自定义信息）
     char* customInfo = nullptr;
     OH_CloudDisk_PlaceholderCustomInfo customInfoValue = {};
-    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = NULL;
+    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = nullptr;
     if (MakeCustomInfoArg(env, args[ARG_INDEX_CUSTOM_INFO], &customInfoValue, &customInfo)) {
         customInfoPtr = &customInfoValue;  // data指向customInfo内存，生命周期覆盖本次调用
     }
@@ -1328,7 +1328,7 @@ static napi_value UpdatePlaceholder(napi_env env, napi_callback_info info)
     // 解析可选入参：自定义信息（不传或空串时置NULL，SDK语义为保留原有自定义信息）
     char* customInfo = nullptr;
     OH_CloudDisk_PlaceholderCustomInfo customInfoValue = {};
-    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = NULL;
+    OH_CloudDisk_PlaceholderCustomInfo* customInfoPtr = nullptr;
     if (MakeCustomInfoArg(env, args[ARG_INDEX_CUSTOM_INFO], &customInfoValue, &customInfo)) {
         customInfoPtr = &customInfoValue;  // data指向customInfo内存，生命周期覆盖本次调用
     }
