@@ -15,7 +15,7 @@
 
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { InputHandler } from '../InputMethodExtensionAbility/model/KeyboardController';
-import { KeyState, keySourceListType } from '../model/KeyboardKeyData';
+import { KeyState, KeySourceListType } from '../model/KeyboardKeyData';
 import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 
 @Styles function pressedStyles() {
@@ -31,7 +31,7 @@ import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 export struct KeyItemNumber {
   @StorageLink('inputStyle') inputStyle: KeyStyle = StyleConfiguration.getSavedInputStyle();
   @Consume keyState: number;
-  keyValue: keySourceListType | undefined = undefined;
+  keyValue: KeySourceListType | undefined = undefined;
 
   build() {
     Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center }) {

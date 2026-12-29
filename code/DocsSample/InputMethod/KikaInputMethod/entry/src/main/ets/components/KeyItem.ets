@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { keySourceListType, } from '../model/KeyboardKeyData';
+import { KeySourceListType, } from '../model/KeyboardKeyData';
 import { KeyStyle, StyleConfiguration } from '../common/StyleConfiguration';
 import { InputHandler } from '../InputMethodExtensionAbility/model/KeyboardController';
 
@@ -29,7 +29,7 @@ import { InputHandler } from '../InputMethodExtensionAbility/model/KeyboardContr
 // 无大小写的按键组件
 @Component
 export struct KeyItem {
-  keyValue: keySourceListType | undefined = undefined;
+  keyValue: KeySourceListType | undefined = undefined;
   @StorageLink('inputStyle') inputStyle: KeyStyle = StyleConfiguration.getSavedInputStyle();
 
   build() {

@@ -14,13 +14,13 @@
  */
 
 // [Start input_case_input_KeyboardKeyData016]
-export interface keySourceListType {
+export interface KeySourceListType {
   title: string,
   content: string,
   upperContent: string
 }
 
-export interface sourceListType {
+export interface SourceListType {
   content: string
 }
 
@@ -48,7 +48,7 @@ export enum KeyState {
   UPPER_CASE = 2
 }
 
-export let keySourceListData: keySourceListType[] = [
+export let keySourceListData: KeySourceListType[] = [
   {
     title: '1',
     content: 'q',
@@ -184,7 +184,7 @@ export let keySourceListData: keySourceListType[] = [
 // [End input_case_input_KeyboardKeyData016]
 
 // [Start input_case_input_KeyboardKeyData186]
-export let numberSourceListData: sourceListType[] = [
+export let numberSourceListData: SourceListType[] = [
   {
     content: '1'
   },
@@ -269,7 +269,7 @@ export let numberSourceListData: sourceListType[] = [
 
 ]
 
-export let symbolSourceListData: sourceListType[] = [
+export let symbolSourceListData: SourceListType[] = [
   {
     content: '~'
   },
