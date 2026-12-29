@@ -204,31 +204,33 @@ napi_value AudioSessionDeactive(napi_env env, napi_callback_info info)
     // [Start cdeactive_audiosession]
     OH_AudioCommon_Result result;
     // [StartExclude cdeactive_audiosession]
+    // [EndExclude clistencallback_process]
+    // 取消监听音频会话状态变化事件。
+    result = OH_AudioSessionManager_UnregisterStateChangeCallback(audioSessionManager,
+                                                                  AudioSessionStateChangedCallback);
+    // [StartExclude clistencallback_process]
+    OH_LOG_Print(LOG_APP, LOG_INFO, g_audioSessionVariable->globalResmgr, SESSION_TAG,
+                 " OH_AudioSessionManager_UnregisterStateChangeCallback return: %{public}d! ", result);
     // [EndExclude csessionactive_process]
     // 取消监听音频会话停用事件。
-    result = OH_AudioSessionManager_UnregisterSessionDeactivatedCallback(audioSessionManager,
-                                                                  MyAudioSessionStateChangedCallback);
+    // [Start cunregist_deacticatedcallback]
+    OH_AudioCommon_Result resultUnregister = OH_AudioSessionManager_UnregisterSessionDeactivatedCallback(
+        audioSessionManager, MyAudioSessionDeactivatedCallback);
+    // [End cunregist_deacticatedcallback]
     // [StartExclude csessionactive_process]
     OH_LOG_Print(LOG_APP, LOG_INFO, g_audioSessionVariable->globalResmgr, SESSION_TAG,
-                 " OH_AudioSessionManager_UnregisterSessionDeactivatedCallback return: %{public}d! ", result);
+                 " OH_AudioSessionManager_UnregisterSessionDeactivatedCallback return: %{public}d ! ",
+                 resultUnregister);
     // [EndExclude csessionactive_process]
     // 停用音频会话。
     // [EndExclude cdeactive_audiosession]
     // [EndExclude clistencallback_process]
     result = OH_AudioSessionManager_DeactivateAudioSession(audioSessionManager);
-    // [StartExclude clistencallback_process]
+    // [End clistencallback_process]
     // [End cdeactive_audiosession]
     // [End csessionactive_process]
     OH_LOG_Print(LOG_APP, LOG_INFO, g_audioSessionVariable->globalResmgr, SESSION_TAG,
                  " OH_AudioSessionManager_DeactivateAudioSession return: %{public}d! ", result);
-    // [EndExclude clistencallback_process]
-    // [Start cunregist_deacticatedcallback]
-    OH_AudioCommon_Result resultUnregister = OH_AudioSessionManager_UnregisterSessionDeactivatedCallback(
-        audioSessionManager, MyAudioSessionDeactivatedCallback);
-    // [End cunregist_deacticatedcallback]
-    // [End clistencallback_process]
-    OH_LOG_Print(LOG_APP, LOG_INFO, g_audioSessionVariable->globalResmgr, SESSION_TAG,
-                 " OH_AudioSessionManager_UnregisterSessionDeactivatedCallback return: %{public}d ! ", result);
     std::stringstream ss;
     ss << "取消监听音频会话停用事件成功\n";
     napi_value retVal;
