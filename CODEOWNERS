@@ -89,6 +89,12 @@ code/DocsSample/ArkGraphics2D/TextEngine/SimpleTextDrawing/ @KejiePeng @LiTonggu
 code/DocsSample/ArkGraphics2D/TextEngine/SystemFontInfoGet/ @KejiePeng @LiTongguan2026 @oh_wangxk
 code/DocsSample/ArkGraphics2D/TextEngine/TextMetrics/ @KejiePeng @LiTongguan2026 @oh_wangxk
 code/DocsSample/ArkGraphics2D/TextEngine/ThemeFont/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/ComplexTextDrawing/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/CustomFont/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/SimpleTextDrawing/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/SystemFontInfoGet/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/TextMetrics/ @KejiePeng @LiTongguan2026 @oh_wangxk
+code/DocsSample/ArkGraphics2D/TextEngineSta/ThemeFont/ @KejiePeng @LiTongguan2026 @oh_wangxk
 code/DocsSample/ArkGraphics3D/ @dongchao01 @jason_stark @zdustc
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkBytecode/FundamentalsAndNamingConventions/ @huyunhui1 @jokerxd-liu @oatuwwutao @zmw1 @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForBytecodeObfuscation/ArkGuardBytecodeObfuscation/ @Graceunderpressure @oatuwwutao @zsw_zhushiwei
