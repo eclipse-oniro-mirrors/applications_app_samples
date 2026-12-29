@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 // [Start arkts_custom_components_freeze9]
-// index.ets
 import { hilog } from '@kit.PerformanceAnalysisKit';
 const DOMAIN = 0x0001;
 const TAG = 'FreezeChild';
