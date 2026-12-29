@@ -603,7 +603,7 @@ struct Index {
     try {
       // 获取实例
       let mgr = userAuth.getUserRecognitionMgr();
-      if (mgr == null) {
+      if (!mgr) {
         Logger.error('the device does not support user recognition.');
         return 'the device does not support user recognition.';
       }
@@ -620,7 +620,7 @@ struct Index {
       return `status: ${result.status}, userId: ${result.userId}`;
     } catch (error) {
       const err: BusinessError = error as BusinessError;
-      const errMessage: string = `getUserRecognitionResult failed, Code: ${err.code}, message: ${err.message}`;
+      const errMessage: string = `getUserRecognitionResult failed, Code: ${err?.code}, message: ${err?.message}`;
       Logger.error(errMessage);
       return errMessage;
     }
