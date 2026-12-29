@@ -14,7 +14,6 @@
  */
 
 // [Start fdsan_fd_usage]
-#define TEMP_FILE "/data/local/tmp/test.txt"
 
 void GoodWriteFdsanFd()
 {
