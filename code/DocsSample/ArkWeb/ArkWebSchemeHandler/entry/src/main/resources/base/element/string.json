@@ -19,6 +19,18 @@
     {
       "name": "example_url",
       "value": "https://www.example.com"
+    },
+    {
+      "name": "error_offline_url",
+      "value": "https://www.example.com/offline"
+    },
+    {
+      "name": "error_auth_expired_url",
+      "value": "https://www.example.com/auth-expired"
+    },
+    {
+      "name": "error_blocked_url",
+      "value": "https://www.example.com/blocked"
     }
   ]
 }
