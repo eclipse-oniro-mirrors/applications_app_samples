@@ -136,7 +136,7 @@ struct BuildNodeChild {
   // 使用@Monitor装饰器监听storage.bgColor的变化。
   @Monitor('storage.bgColor')
   onBgColorChange(monitor: IMonitor) {
-    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode buildNodeChild bgColor change from ${monitor.value()?.before} to ${monitor.value()?.now}`);
+    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode BuildNodeChild bgColor change from ${monitor.value()?.before} to ${monitor.value()?.now}`);
   }
 
   build() {

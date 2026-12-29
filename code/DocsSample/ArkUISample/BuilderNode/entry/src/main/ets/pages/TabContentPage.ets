@@ -28,7 +28,7 @@ class Params {
 @Builder
 function buildText(params: Params) {
   Column() {
-    buildNodeChild({ message: params.message});
+    BuildNodeChild({ message: params.message});
   }
 }
 
@@ -112,12 +112,12 @@ struct FreezeBuildNode {
 }
 
 @ComponentV2({ freezeWhenInactive: true }) // BuilderNode下面的子组件开启冻结。
-struct buildNodeChild {
+struct BuildNodeChild {
   @Param message: number = 0;
   @Param index: number = 0;
 
   @Monitor('message') onMessageUpdated(mon: IMonitor) {
-    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode buildNodeChild message callback func ${this.message}`);
+    hilog.info(0xF811, 'testTag', '%{public}s',`FreezeBuildNode BuildNodeChild message callback func ${this.message}`);
   }
 
   build() {

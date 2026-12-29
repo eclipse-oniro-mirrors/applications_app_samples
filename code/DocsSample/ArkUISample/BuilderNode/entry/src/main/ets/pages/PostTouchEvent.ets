@@ -63,7 +63,7 @@ class MyNodeController extends NodeController {
 
 @Entry
 @Component
-struct postTouchEventPage {
+struct PostTouchEventPage {
   private nodeController: MyNodeController = new MyNodeController();
   @State bgColor: Color = Color.Pink;
 
