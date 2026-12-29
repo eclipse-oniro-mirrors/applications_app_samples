@@ -112,7 +112,7 @@ async function queryMultiSpatialMotionCapability(): Promise<boolean> {
   try {
     const capabilityList = await carAwareness.getAllCapabilityList();
     const isSupported = capabilityList.includes(carAwareness.Capability.MULTI_SPATIAL_MOTION);
-    hilog.info(DOMAIN, TAG, 'Multi Spatial motion supported: %{public}s', isSupported);
+    hilog.info(DOMAIN, TAG, 'Multi spatial motion supported: %{public}s', isSupported);
     return isSupported;
   } catch (error) {
     const err: BusinessError = error as BusinessError;
