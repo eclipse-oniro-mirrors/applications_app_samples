@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI';
-
 interface Ary {
   path: string,
   name: string
@@ -47,7 +45,7 @@ struct Index {
               .fontSize(18)
               .margin(10)
               .onClick(() => {
-                router.pushUrl({ url: item.path });
+                this.getUIContext().getRouter().pushUrl({ url: item.path });
               })
           }
         }, (item: Ary) => item.name)
