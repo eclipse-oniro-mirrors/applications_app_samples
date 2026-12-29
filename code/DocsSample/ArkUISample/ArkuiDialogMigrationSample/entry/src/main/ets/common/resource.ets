@@ -13,9 +13,17 @@
  * limitations under the License.
  */
 
+import { UIContext } from '@kit.ArkUI';
+
 export class P2PManager {
   public resourceToString(resource: Resource): string {
-    return getContext(this).resourceManager.getStringSync(resource);
+    let uiContext = UIContext.getCallingScopeUIContext();
+    try {
+      return uiContext?.getHostContext()?.resourceManager.getStringSync(resource.id)!;
+    } catch (error) {
+      // TODO: Implement error handling.
+      return '';
+    }
   }
 }
 
