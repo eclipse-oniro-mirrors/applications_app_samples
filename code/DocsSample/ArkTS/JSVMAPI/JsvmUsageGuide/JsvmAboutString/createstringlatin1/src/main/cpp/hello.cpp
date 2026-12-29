@@ -64,7 +64,6 @@ static int g_aa = 0;
 #define JSVM_CALL(theCall) JSVM_CALL_BASE(env, theCall, nullptr)
 // [EndExclude oh_jsvm_create_string_latin1]
 
-// CreateStringLatin1注册回调
 // 定义字符串缓冲区的最大长度
 static const int MAX_BUFFER_SIZE = 128;
 // OH_JSVM_CreateStringLatin1的样例方法
@@ -84,6 +83,7 @@ static JSVM_Value CreateStringLatin1(JSVM_Env env, JSVM_CallbackInfo info)
     }
     return result;
 }
+// CreateStringLatin1注册回调
 static JSVM_CallbackStruct param[] = {
     {.data = nullptr, .callback = CreateStringLatin1},
 };
