@@ -72,6 +72,8 @@ code/DocsSample/ArkData/Udmf/VirtualFileDrag_C/ @piggyguy @songyanhong @zhou-cha
 code/DocsSample/ArkData/VectorStore/ @baijidong @htt1997 @logic42 @widecode
 code/DocsSample/ArkGraphics2D/DisplaySoloist/ @wh_qwe @yhl0101
 code/DocsSample/ArkGraphics2D/DisplaySync/ @wh_qwe @yhl0101
+code/DocsSample/ArkGraphics2D/Drawing/ArkTSDrawing/ @wangliangjiang
+code/DocsSample/ArkGraphics2D/Drawing/NDKDrawing/ @wangliangjiang
 code/DocsSample/ArkGraphics2D/Drawing/ArkTSGraphicsDraw/ @hangmengxin @nobuggers @wanyanglan
 code/DocsSample/ArkGraphics2D/Drawing/NDKGraphicsDraw/ @hangmengxin @nobuggers @wanyanglan
 code/DocsSample/ArkGraphics2D/NdkNativeFence/ @Felix-fangyang @conan13234 @nobuggers
