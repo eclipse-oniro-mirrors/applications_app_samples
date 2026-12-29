@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { router, PromptAction } from '@kit.ArkUI';
+import { PromptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { InterruptMode, SCENARIO_LIST, ScenarioItem } from '../common/constants/AudioConstants';
 
@@ -126,7 +126,7 @@ struct Index {
                 .fontColor('#FFFFFF')
                 .borderRadius(18)
                 .onClick(() => {
-                  router.pushUrl({
+                  this.getUIContext().getRouter().pushUrl({
                     url: item.page,
                     params: { interruptMode: this.currentMode }
                   }).catch((err: BusinessError) => {

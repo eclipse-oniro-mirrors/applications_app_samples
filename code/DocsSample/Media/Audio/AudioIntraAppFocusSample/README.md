@@ -36,7 +36,6 @@
 ```
 entry/src/main/ets/
 |--- common/constants/AudioConstants.ets          # 音频枚举定义及场景列表
-|--- common/constants/CommonConstants.ets         # 应用通用常量
 |--- common/utils/Logger.ets                      # 日志工具
 |--- common/utils/AudioStreamController.ets       # 音频播放控制器, 封装 AudioRenderer 创建、中断处理及正弦波生成
 |--- pages/Index.ets                              # 主页面, 提供场景入口及中断模式选择
