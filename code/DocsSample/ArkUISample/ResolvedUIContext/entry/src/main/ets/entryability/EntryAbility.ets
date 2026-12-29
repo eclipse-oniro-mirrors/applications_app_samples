@@ -42,6 +42,7 @@ export default class EntryAbility extends UIAbility {
     let resolvedUIContext = UIContext.resolveUIContext();
     let pxValue = resolvedUIContext.vp2px(20);
     hilog.info(DOMAIN, 'testTag', `20vp equals to ${pxValue}px`);
+    // loadContent是异步接口，在调用loadContent之后的同步代码中调用vp2px等依赖UI实例的函数，可能因实例不正确导致结果不符合预期。
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
@@ -53,7 +54,6 @@ export default class EntryAbility extends UIAbility {
       let pxValue = resolvedUIContext.vp2px(20);
       hilog.info(DOMAIN, 'testTag', `20vp equals to ${pxValue}px`);
     });
-    // loadContent是异步接口，在此处调用不能保证UI实例已经创建成功。
   }
 
   onWindowStageDestroy(): void {

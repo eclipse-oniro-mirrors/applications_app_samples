@@ -70,6 +70,7 @@ export default class EntryAbility extends UIAbility {
     // 在loadContent前调用getUIContext时，UI实例未创建，存在异常。
     // [EndExclude Common_LocalStorage]
     // 调用loadContent后，UI实例的创建与初始化为异步进行。因此，UIContext的获取应在loadContent的完成回调中，而不是在调用loadContent之后。
+    // 在调用loadContent之后的同步代码中调用vp2px等依赖UI实例的函数，可能因实例不正确导致结果不符合预期。
     windowStage.loadContent('pages/Index', localStorage, (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
@@ -91,7 +92,6 @@ export default class EntryAbility extends UIAbility {
       } catch (e) {
         hilog.error(DOMAIN, 'testTag', `Can't get UIContext, ${e}`);
       }
-      // loadContent是异步接口，在loadContent之后并不能保证UI实例已经创建并初始化。此时调用例如vp2px等依赖UI实例的函数，可能因实例不正确导致结果不符合预期。
       // [EndExclude Common_LocalStorage]
     });
   }
