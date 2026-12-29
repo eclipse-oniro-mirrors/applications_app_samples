@@ -29,7 +29,6 @@ import {
   Coupon,
   CouponBook,
   DetailModel,
-  EmitterEvent,
   Goods,
   LiveCenter,
   LiveRoom,
@@ -38,7 +37,6 @@ import {
   OrderCenter,
   OrderCounts,
   OrderState,
-  PagedResult,
   ProductFilter,
   SearchEngine,
   ShopUrl,
@@ -1777,7 +1775,8 @@ export default function crossModuleInvariantContractTest() {
     /**
      * @tc.number    SUB_SAMPLE_ORANGE_SHOPPING_CROSS_MODULE_INVARIANT_0730
      * @tc.name      cross_module_invariant_end_to_end_purchase_pipeline_073
-     * @tc.desc      Verify catalogue, cart, coupon, order, account, address and live data stay consistent in one purchase flow.
+     * @tc.desc      Verify catalogue, cart, coupon, order, account, address and live data stay
+     *               consistent in one purchase flow.
      * @tc.size      MEDIUM
      * @tc.type      FUNCTION
      * @tc.level     LEVEL0
