@@ -39,7 +39,7 @@ export struct DialogNavDestination {
     .mode(NavDestinationMode.DIALOG)
     .onWillAppear(() => {
       // 启动时候蒙层渐现
-      this.getUIContext().animateTo({ duration:450 }, () => {
+      this.getUIContext().animateTo({ duration: 450 }, () => {
         this.backColor = '#66000000';
       });
     })
