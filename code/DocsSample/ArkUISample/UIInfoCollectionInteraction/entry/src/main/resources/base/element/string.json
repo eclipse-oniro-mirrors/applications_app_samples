@@ -1,0 +1,600 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "UI info collection and interaction injection"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "UI info collection and interaction injection"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "UIInfoInteraction"
+    },
+    {
+      "name": "index_title",
+      "value": "UI Info Collection and Interaction"
+    },
+    {
+      "name": "index_intro",
+      "value": "This sample drives UI info collection, command injection and content rebuild through ArkUI NDK C APIs only. The end-to-end demo injects clicks and text instead of manual operations. Use it together with the development guides."
+    },
+    {
+      "name": "nav_tree",
+      "value": "Collect UI Tree"
+    },
+    {
+      "name": "nav_command",
+      "value": "Inject Commands"
+    },
+    {
+      "name": "nav_image",
+      "value": "Capture Node Images"
+    },
+    {
+      "name": "nav_text",
+      "value": "Collect Page Text"
+    },
+    {
+      "name": "nav_gesture",
+      "value": "Observe Global Gestures"
+    },
+    {
+      "name": "nav_change",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "nav_demo",
+      "value": "Run End-to-End Auto Demo"
+    },
+    {
+      "name": "tree_page_title",
+      "value": "Collect UI Tree"
+    },
+    {
+      "name": "tree_input_placeholder",
+      "value": "Target input"
+    },
+    {
+      "name": "tree_hidden_node",
+      "value": "Hidden node"
+    },
+    {
+      "name": "option_visible_only",
+      "value": "Visible tree only"
+    },
+    {
+      "name": "option_filter_occluded",
+      "value": "Filter occluded nodes"
+    },
+    {
+      "name": "option_occlusion_threshold",
+      "value": "Occluder opacity threshold"
+    },
+    {
+      "name": "occlusion_hint",
+      "value": "Occlusion filtering needs a visible tree; a lower threshold lets more nodes count as occluders."
+    },
+    {
+      "name": "occlusion_demo_title",
+      "value": "Occlusion filtering demo: the next two rows are covered by an opaque layer and a 0.5 opacity layer"
+    },
+    {
+      "name": "occluded_opaque_label",
+      "value": "Occluded by an opaque layer"
+    },
+    {
+      "name": "occluded_faint_label",
+      "value": "Occluded by a 0.5 opacity layer"
+    },
+    {
+      "name": "option_filter_layout",
+      "value": "Filter pure layout nodes"
+    },
+    {
+      "name": "option_interaction",
+      "value": "Interaction info"
+    },
+    {
+      "name": "option_accessibility",
+      "value": "Accessibility info"
+    },
+    {
+      "name": "option_visual",
+      "value": "Advanced visual properties"
+    },
+    {
+      "name": "option_functional",
+      "value": "Advanced functional properties"
+    },
+    {
+      "name": "tree_sync_button",
+      "value": "Collect synchronously"
+    },
+    {
+      "name": "tree_async_button",
+      "value": "Collect asynchronously"
+    },
+    {
+      "name": "tree_config_caption",
+      "value": "The result reports the effective configuration and node statistics, so different switches show their impact directly."
+    },
+    {
+      "name": "command_page_title",
+      "value": "Inject Commands"
+    },
+    {
+      "name": "target_input",
+      "value": "Input"
+    },
+    {
+      "name": "command_input_placeholder",
+      "value": "Text editing target"
+    },
+    {
+      "name": "command_input_state",
+      "value": "Target text: %s"
+    },
+    {
+      "name": "command_swiper_state",
+      "value": "Current Swiper index: %d"
+    },
+    {
+      "name": "command_tabs_state",
+      "value": "Current Tabs index: %d"
+    },
+    {
+      "name": "command_json_placeholder",
+      "value": "Command JSON"
+    },
+    {
+      "name": "preset_set_text",
+      "value": "setText"
+    },
+    {
+      "name": "preset_add_text",
+      "value": "addText"
+    },
+    {
+      "name": "preset_delete_text",
+      "value": "deleteText"
+    },
+    {
+      "name": "preset_select_text",
+      "value": "selectText"
+    },
+    {
+      "name": "preset_copy",
+      "value": "copy"
+    },
+    {
+      "name": "preset_swiper_switch",
+      "value": "swiperSwitch"
+    },
+    {
+      "name": "preset_tabs_switch",
+      "value": "tabsSwitch"
+    },
+    {
+      "name": "command_submit",
+      "value": "Submit"
+    },
+    {
+      "name": "target_swiper",
+      "value": "Swiper"
+    },
+    {
+      "name": "target_tabs",
+      "value": "Tabs"
+    },
+    {
+      "name": "swiper_item_0",
+      "value": "Swiper 0"
+    },
+    {
+      "name": "swiper_item_1",
+      "value": "Swiper 1"
+    },
+    {
+      "name": "swiper_item_2",
+      "value": "Swiper 2"
+    },
+    {
+      "name": "tabs_item_0",
+      "value": "Tabs 0"
+    },
+    {
+      "name": "tabs_item_1",
+      "value": "Tabs 1"
+    },
+    {
+      "name": "tabs_item_2",
+      "value": "Tabs 2"
+    },
+    {
+      "name": "tree_target_a11y",
+      "value": "Tree collection target input"
+    },
+    {
+      "name": "image_page_title",
+      "value": "Capture Node Images"
+    },
+    {
+      "name": "image_card_label",
+      "value": "Container"
+    },
+    {
+      "name": "image_text_label",
+      "value": "Text"
+    },
+    {
+      "name": "capture_image_button",
+      "value": "Capture Image"
+    },
+    {
+      "name": "capture_batch_button",
+      "value": "Capture 3 nodes"
+    },
+    {
+      "name": "capture_stale_button",
+      "value": "Capture with a removed node"
+    },
+    {
+      "name": "image_ghost_label",
+      "value": "To remove"
+    },
+    {
+      "name": "text_page_title",
+      "value": "Collect Page Text"
+    },
+    {
+      "name": "text_page_intro",
+      "value": "Switch the sample text first, then collect the page text. The result lists each text item with its node id, rect and content."
+    },
+    {
+      "name": "text_switch_button",
+      "value": "Switch sample text"
+    },
+    {
+      "name": "text_collect_button",
+      "value": "Collect page text"
+    },
+    {
+      "name": "text_sample_initial",
+      "value": "Sample text"
+    },
+    {
+      "name": "text_sample_updated",
+      "value": "Sample text updated"
+    },
+    {
+      "name": "gesture_page_title",
+      "value": "Observe Global Gestures"
+    },
+    {
+      "name": "gesture_page_intro",
+      "value": "Register an interaction observer, then tap, long press or drag inside the panel. Each reported event is copied and forwarded to this page."
+    },
+    {
+      "name": "gesture_register_button",
+      "value": "Register"
+    },
+    {
+      "name": "gesture_unregister_button",
+      "value": "Unregister"
+    },
+    {
+      "name": "gesture_area_hint",
+      "value": "Interact inside this panel after registering"
+    },
+    {
+      "name": "gesture_event_count",
+      "value": "Received events: %d"
+    },
+    {
+      "name": "gesture_clear_log_button",
+      "value": "Clear"
+    },
+    {
+      "name": "change_page_title",
+      "value": "Observe Content Change Events"
+    },
+    {
+      "name": "change_page_intro",
+      "value": "Register a content change subscription, trigger common page, scroll, overlay, Swiper and Tabs changes, and check the reported events."
+    },
+    {
+      "name": "change_page_hilog_hint",
+      "value": "Native logs of registration and each event are printed with the UiInfoCollection hilog tag."
+    },
+    {
+      "name": "change_section_register",
+      "value": "Registration options"
+    },
+    {
+      "name": "change_option_with_start",
+      "value": "Report start events"
+    },
+    {
+      "name": "change_event_mask_caption",
+      "value": "Event categories (eventMask): PAGE=1, SCROLL=2, OVERLAY=4"
+    },
+    {
+      "name": "change_category_page",
+      "value": "Page changes"
+    },
+    {
+      "name": "change_category_scroll",
+      "value": "Scroll changes"
+    },
+    {
+      "name": "change_category_overlay",
+      "value": "Overlay changes"
+    },
+    {
+      "name": "change_ignore_mask_caption",
+      "value": "Ignored sources (ignoreMask): SCROLL_BY=1, SCROLL_TO=2, TOAST=4"
+    },
+    {
+      "name": "change_ignore_scrollby",
+      "value": "Ignore scrollBy"
+    },
+    {
+      "name": "change_ignore_scrollto",
+      "value": "Ignore scrollTo"
+    },
+    {
+      "name": "change_ignore_toast",
+      "value": "Ignore toast"
+    },
+    {
+      "name": "change_register_button",
+      "value": "Register"
+    },
+    {
+      "name": "change_unregister_button",
+      "value": "Unregister"
+    },
+    {
+      "name": "change_section_scenario",
+      "value": "Common scenarios"
+    },
+    {
+      "name": "change_scenario_page_caption",
+      "value": "Router push and back report PAGE_CHANGE events"
+    },
+    {
+      "name": "change_push_page_button",
+      "value": "Push secondary page"
+    },
+    {
+      "name": "change_scenario_scroll_caption",
+      "value": "Animated scrollTo and scrollBy report SCROLL events"
+    },
+    {
+      "name": "change_scroll_down_button",
+      "value": "Scroll down"
+    },
+    {
+      "name": "change_scroll_top_button",
+      "value": "Back to top"
+    },
+    {
+      "name": "change_scroll_by_button",
+      "value": "Scroll by step"
+    },
+    {
+      "name": "change_scroll_row",
+      "value": "Row %d"
+    },
+    {
+      "name": "change_scenario_overlay_caption",
+      "value": "Dialog, toast and popup report OVERLAY events"
+    },
+    {
+      "name": "change_dialog_button",
+      "value": "Show dialog"
+    },
+    {
+      "name": "change_dialog_title",
+      "value": "Dialog"
+    },
+    {
+      "name": "change_dialog_message",
+      "value": "A dialog has finished appearing."
+    },
+    {
+      "name": "change_dialog_confirm",
+      "value": "Close"
+    },
+    {
+      "name": "change_toast_button",
+      "value": "Show toast"
+    },
+    {
+      "name": "change_toast_message",
+      "value": "Toast of the sample"
+    },
+    {
+      "name": "change_popup_button",
+      "value": "Show popup"
+    },
+    {
+      "name": "change_popup_message",
+      "value": "Popup"
+    },
+    {
+      "name": "change_scenario_swiper_caption",
+      "value": "Swiper switching reports SWIPER events"
+    },
+    {
+      "name": "change_swiper_next_button",
+      "value": "Next page"
+    },
+    {
+      "name": "change_swiper_state",
+      "value": "Current Swiper index: %d"
+    },
+    {
+      "name": "change_scenario_tabs_caption",
+      "value": "Tabs switching reports TABS events"
+    },
+    {
+      "name": "change_tabs_next_button",
+      "value": "Next tab"
+    },
+    {
+      "name": "change_section_log",
+      "value": "Reported events"
+    },
+    {
+      "name": "change_event_count",
+      "value": "Received events: %d"
+    },
+    {
+      "name": "change_clear_log_button",
+      "value": "Clear"
+    },
+    {
+      "name": "change_sub_title",
+      "value": "Secondary page"
+    },
+    {
+      "name": "change_sub_intro",
+      "value": "Pushing and returning this page reports PAGE_CHANGE events."
+    },
+    {
+      "name": "change_sub_back",
+      "value": "Back"
+    },
+    {
+      "name": "demo_start_title",
+      "value": "End-to-End Auto Demo"
+    },
+    {
+      "name": "demo_start_intro",
+      "value": "Press start once. The demo collects the tree, locates the jump button, injects the click, waits for the page change event, recognizes the new page, injects setText, collects text and images, then rebuilds the same content with native nodes. No further manual operation is needed."
+    },
+    {
+      "name": "demo_start_button",
+      "value": "Start"
+    },
+    {
+      "name": "demo_stop_button",
+      "value": "Stop"
+    },
+    {
+      "name": "demo_nav_target",
+      "value": "Jump to the demo stage"
+    },
+    {
+      "name": "demo_start_status",
+      "value": "Demo result: %s"
+    },
+    {
+      "name": "demo_stage_title",
+      "value": "Demo Stage"
+    },
+    {
+      "name": "demo_stage_intro",
+      "value": "The injected click navigated here. The demo continues on this page and rebuilds the collected text and images below."
+    },
+    {
+      "name": "demo_input_placeholder",
+      "value": "setText target"
+    },
+    {
+      "name": "demo_text_headline",
+      "value": "Rebuild source texts"
+    },
+    {
+      "name": "demo_text_line1",
+      "value": "Collected text line 1"
+    },
+    {
+      "name": "demo_text_line2",
+      "value": "Collected text line 2"
+    },
+    {
+      "name": "demo_section_steps",
+      "value": "Demo steps"
+    },
+    {
+      "name": "demo_section_compare",
+      "value": "Collected vs Rebuilt"
+    },
+    {
+      "name": "demo_section_rebuild",
+      "value": "Rebuilt content (native nodes)"
+    },
+    {
+      "name": "demo_step1_operation",
+      "value": "Step 1: Collect the UI tree and locate the jump target"
+    },
+    {
+      "name": "demo_step2_operation",
+      "value": "Step 2: Inject the click"
+    },
+    {
+      "name": "demo_step3_operation",
+      "value": "Step 3: Wait for the page change event"
+    },
+    {
+      "name": "demo_step4_operation",
+      "value": "Step 4: Recollect and recognize the new page"
+    },
+    {
+      "name": "demo_step5_operation",
+      "value": "Step 5: Inject the setText command"
+    },
+    {
+      "name": "demo_step6_operation",
+      "value": "Step 6: Collect the page text"
+    },
+    {
+      "name": "demo_step7_operation",
+      "value": "Step 7: Collect the node images"
+    },
+    {
+      "name": "demo_step8_operation",
+      "value": "Step 8: Rebuild with native nodes"
+    },
+    {
+      "name": "demo_step1_expectation",
+      "value": "Expected: the jump target's window coordinates are resolved from the collected tree"
+    },
+    {
+      "name": "demo_step2_expectation",
+      "value": "Expected: the click hits the jump button and triggers the navigation"
+    },
+    {
+      "name": "demo_step3_expectation",
+      "value": "Expected: the stage page mounts and confirms the navigation"
+    },
+    {
+      "name": "demo_step4_expectation",
+      "value": "Expected: the page mark appears in the recollected tree"
+    },
+    {
+      "name": "demo_step5_expectation",
+      "value": "Expected: the input box content becomes the injected text"
+    },
+    {
+      "name": "demo_step6_expectation",
+      "value": "Expected: the page text JSON is returned"
+    },
+    {
+      "name": "demo_step7_expectation",
+      "value": "Expected: the full source image of the target node is returned"
+    },
+    {
+      "name": "demo_step8_expectation",
+      "value": "Expected: the rebuild panel shows the same texts and image"
+    },
+    {
+      "name": "demo_nav_trace",
+      "value": "[navTarget] onClick fired: injected click took effect, navigating to the demo stage page"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/TreePage",
+    "pages/CommandPage",
+    "pages/ImagePage",
+    "pages/TextPage",
+    "pages/GesturePage",
+    "pages/ChangeEventPage",
+    "pages/ChangeSubPage",
+    "pages/DemoStartPage",
+    "pages/DemoStagePage"
+  ]
+}
