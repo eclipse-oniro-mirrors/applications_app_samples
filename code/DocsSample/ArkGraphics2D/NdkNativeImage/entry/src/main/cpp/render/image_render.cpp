@@ -31,7 +31,7 @@ namespace {
     constexpr uint32_t POSITION_COMPONENT_COUNT = 3;
     constexpr uint32_t TEX_COORD_COMPONENT_COUNT = 2;
     constexpr uint32_t STRIDE = (POSITION_COMPONENT_COUNT + TEX_COORD_COMPONENT_COUNT) * sizeof(GLfloat);
-    const char* g_vertexShaderSource = R"(
+    const char* VERTEX_SHADER_SOURCE = R"(
         attribute vec4 aPosition;
         attribute vec2 aTexCoord;
         varying vec2 vTexCoord;
@@ -42,7 +42,7 @@ namespace {
         }
     )";
 
-    const char* g_fragmentShaderSource = R"(
+    const char* FRAGMENT_SHADER_SOURCE = R"(
         #extension GL_OES_EGL_image_external : require
         precision mediump float;
         uniform samplerExternalOES uTexture;
@@ -175,12 +175,12 @@ void ImageRender::UpdateViewport()
 
 bool ImageRender::CompileAndLinkShaders()
 {
-    GLuint vertexShader = CompileShader(GL_VERTEX_SHADER, g_vertexShaderSource);
+    GLuint vertexShader = CompileShader(GL_VERTEX_SHADER, VERTEX_SHADER_SOURCE);
     if (vertexShader == 0) {
         return false;
     }
 
-    GLuint fragmentShader = CompileShader(GL_FRAGMENT_SHADER, g_fragmentShaderSource);
+    GLuint fragmentShader = CompileShader(GL_FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
     if (fragmentShader == 0) {
         glDeleteShader(vertexShader);
         return false;
