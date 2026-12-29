@@ -18,8 +18,8 @@
       {
         "name": "default",
         "signingConfig": "default",
-        "targetSdkVersion": "5.0.2(14)",
-        "compatibleSdkVersion": "5.0.2(14)",
+        "compileSdkVersion": "26.1.0",
+        "compatibleSdkVersion": "26.0.0",
         "runtimeOS": "OpenHarmony",
         "buildOption": {
           "externalNativeOptions": {
