@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <native_image/native_image.h>
+#include <native_window/graphic_error_code.h>
 #include <poll.h>
 #include <unistd.h>
 #include <cerrno>
