@@ -16,16 +16,21 @@
 // [Start observer_comm]
 import { UIContext, uiObserver } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { Context } from '@kit.AbilityKit';
 const DOMAIN = 0xF811;
 const TAG = '[Sample_ArkTSRouter]';
 
-function callbackFunc(info: uiObserver.RouterPageInfo) {
-  hilog.info(DOMAIN, TAG,'RouterPageInfo is : ' + JSON.stringify(info));
+export function callbackFunc(info: uiObserver.RouterPageInfo) {
+  hilog.info(DOMAIN, TAG, 'RouterPageInfo is : ' + JSON.stringify(info));
 }
 
 // 在abilityContext中使用
-uiObserver.on('routerPageUpdate', this.context, callbackFunc);
+export function registerRouterPageUpdateWithAbility(context: Context): void {
+  uiObserver.on('routerPageUpdate', context, callbackFunc);
+}
 
 // 在UIContext中使用
-uiObserver.on('routerPageUpdate', this.getUIContext(), callbackFunc);
+export function registerRouterPageUpdateWithUIContext(uiContext: UIContext): void {
+  uiObserver.on('routerPageUpdate', uiContext, callbackFunc);
+}
 // [End observer_comm]
