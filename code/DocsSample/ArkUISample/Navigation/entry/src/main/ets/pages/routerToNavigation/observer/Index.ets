@@ -14,7 +14,6 @@
  */
 
 // [Start observer_index]
-// EntryAbility.ets
 import { BusinessError } from '@kit.BasicServicesKit';
 import { UIObserver, window } from '@kit.ArkUI';
 import { UIAbility } from '@kit.AbilityKit';
@@ -22,22 +21,14 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 const DOMAIN = 0xF811;
 const TAG = '[Sample_ArkTSRouter]';
 
-export default class EntryAbility extends UIAbility {
-  // ...
+export class ObserverEntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    // ...
     windowStage.getMainWindow((err: BusinessError, data) => {
-      // ...
       let windowClass = data;
-      // 获取UIContext实例。
       let uiContext: UIContext = windowClass.getUIContext();
-      // 获取UIObserver实例。
-      let uiObserver : UIObserver = uiContext.getUIObserver();
-      // 注册DevNavigation的状态监听.
-      uiObserver.on('navDestinationUpdate',(info) => {
-        // NavDestinationState.ON_SHOWN = 0, NavDestinationState.ON_HIDE = 1
-        if (info.state == 0) {
-          // NavDestination组件显示时操作
+      let uiObserver: UIObserver = uiContext.getUIObserver();
+      uiObserver.on('navDestinationUpdate', (info) => {
+        if (info.state === 0) {
           hilog.info(DOMAIN, TAG, 'page ON_SHOWN:' + info.name.toString());
         }
       });
