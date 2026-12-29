@@ -154,31 +154,74 @@
 
 1. 通过点击主页的“测试读取chunked类型http body stream”链接，跳转至pchunked_post_stream.html，通过"test post chunked http body"按键，创建chunked类型的请求，并以POST方式发送至服务端，在设备日志中可查看发送结果。
 
+### SchemeHandlerErrorArkts
+
+#### 介绍
+
+1. 本示例基于ArkTS侧SchemeHandler接口演示「网络请求拦截与业务错误码透传」场景，涵盖API version 20的`didFail(code, completeIfNoResponse)`与API version 26.0.1的自定义错误码能力。
+2. 支持按请求路径模拟三类错误拦截，并在页面顶部实时展示请求地址、网络错误码、业务自定义错误码和友好提示。
+
+#### 使用说明
+
+1. 点击主页的 `SchemeHandlerErrorArkts` 按钮进入页面。
+2. 分别点击页面上方按钮触发不同场景：
+   - **断网失败**：拦截 `/offline` 请求，调用 `didFail(WebNetErrorList.ERR_CONNECTION_FAILED, true)` 直接结束请求，无需先构造Response。
+   - **登录失效**：拦截 `/auth-expired` 请求，构造Response并调用 `setCustomErrorCode(1001)`，调用 `didReceiveResponse` 后以 `ERR_FAILED` 结束请求。
+   - **风控拦截**：拦截 `/blocked` 请求，直接调用 `didFail(WebNetErrorList.ERR_FAILED, true, 1002)` 结束请求并携带自定义错误码。
+   - **正常加载**：不拦截 `example_url`，交由Web内核正常加载。
+3. 在 `onErrorReceive` 回调中读取 `getErrorCode()` 和 `getCustomErrorCode()` 并更新页面提示。
+
+### SchemeHandlerErrorNdk
+
+#### 介绍
+
+1. 本示例基于NDK侧SchemeHandler接口演示与ArkTS侧相同的三类错误拦截与自定义错误码透传场景。
+2. 在C++侧根据请求URL路径分发处理，并确保 `ArkWeb_ErrorInfo` 在 `ArkWeb_OnRequestStop` 触发前保持有效且及时释放。
+
+#### 使用说明
+
+1. 点击主页的 `SchemeHandlerErrorNdk` 按钮进入页面。
+2. 分别点击页面上方按钮触发不同场景：
+   - **断网失败**：拦截 `/offline` 请求，调用 `OH_ArkWebResourceHandler_DidFailWithErrorV2` 直接结束请求。
+   - **登录失效**：拦截 `/auth-expired` 请求，通过 `OH_ArkWebResponse_SetErrorInfo` 将携带业务错误码 `1001` 的 `ArkWeb_ErrorInfo` 关联到Response后结束请求。
+   - **风控拦截**：拦截 `/blocked` 请求，通过 `OH_ArkWebResourceHandler_DidFailWithErrorInfo` 直接携带业务错误码 `1002` 结束请求。
+   - **正常加载**：设置 `*intercept = false`，交由Web内核正常加载。
+3. 在ArkTS侧 `onErrorReceive` 回调中查看透传的网络错误码、自定义错误码及页面提示。
+
 ### 工程目录
 
 ```
 ├── entry
 │   └── src
-│       └── main
-│           ├── cpp                                 // C++代码区
-│           │   ├── CMakeLists.txt                  // CMAKE配置文件
-│           │   ├── hello.cpp                       // Native业务代码实现
-│           │   ├── rawfile_request.cpp             // RawfileRequest实现
-│           │   ├── rawfile_request.h               // RawfileRequest类
-│           │   └── types
-│           │       └── libentry                    // C++接口导出
-│           │           ├── Index.d.ts
-│           │           └── oh-package.json5
-│           ├── ets                                 // ArkTS代码区
-│           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
-│           │   ├── entrybackupability
-│           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
-│           │   └── pages
-│           │       └── Index.ets                   // 主页
-|           |       |── SchemeHandlerArkts.ets
-|           |       |── SchemeHandlerNdk.ets
-│           └── resources                           // 应用资源文件
+│       ├── main
+│       │   ├── cpp                                 // C++代码区
+│       │   │   ├── CMakeLists.txt                  // CMAKE配置文件
+│       │   │   ├── hello.cpp                       // Native业务代码实现
+│       │   │   ├── rawfile_request.cpp             // RawfileRequest实现
+│       │   │   ├── rawfile_request.h               // RawfileRequest类
+│       │   │   ├── scheme_handler_error.cpp        // 错误码与DidFailWithErrorV2场景实现
+│       │   │   ├── scheme_handler_error.h          // 错误码场景接口声明
+│       │   │   └── types
+│       │   │       └── libentry                    // C++接口导出
+│       │   │           ├── Index.d.ts
+│       │   │           └── oh-package.json5
+│       │   ├── ets                                 // ArkTS代码区
+│       │   │   ├── entryability
+│       │   │   │   └── EntryAbility.ets            // 入口类
+│       │   │   ├── entrybackupability
+│       │   │   │   └── EntryBackupAbility.ets      // 备份恢复框架
+│       │   │   └── pages
+│       │   │       ├── CustomizeSchemes.ets        // 自定义scheme注册示例
+│       │   │       ├── Index.ets                   // 主页
+│       │   │       ├── SchemeHandlerArkts.ets      // ArkTS拦截响应示例
+│       │   │       ├── SchemeHandlerErrorArkts.ets // ArkTS错误码场景示例
+│       │   │       ├── SchemeHandlerErrorNdk.ets   // NDK错误码场景页面
+│       │   │       └── SchemeHandlerNdk.ets        // NDK拦截响应示例
+│       │   └── resources                           // 应用资源文件
+│       └── ohosTest
+│           └── ets
+│               └── test
+│                   └── Ability.test.ets            // 自动化测试用例
 ```
 
 ### 具体实现
@@ -187,6 +230,7 @@
     * 为Web组件设置SchemeHandler：通过SchemeHandler拦截Web组件或者ServiceWorker发出的HTTP(s)或者自定义协议的请求。Ndk源码参考[hello.cpp](./entry/src/main/cpp/hello.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
     * 获取被拦截请求的信息：在请求开始的回调中，应用可以获取请求的基本信息。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
     * 拦截Web内核的请求，并为被拦截的请求提供自定义的响应体：网络拦截支持在worker线程以流方式为被拦截的请求提供自定义的响应体。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
+    * 为被拦截的请求返回网络错误与业务自定义错误码：通过 `didFail` / `OH_ArkWebResourceHandler_DidFailWithErrorV2` 在无Response时直接结束请求，通过 `setCustomErrorCode` / `ArkWeb_ErrorInfo` 在 `onErrorReceive` 事件中透传业务自定义错误码。Ndk源码参考[scheme_handler_error.cpp](./entry/src/main/cpp/scheme_handler_error.cpp)，ArkTS源码参考[SchemeHandlerErrorArkts.ets](./entry/src/main/ets/pages/SchemeHandlerErrorArkts.ets)和[SchemeHandlerErrorNdk.ets](./entry/src/main/ets/pages/SchemeHandlerErrorNdk.ets)
 
 ### 相关权限
 
@@ -199,8 +243,8 @@
 ### 约束与限制
 
 1. 本示例仅支持标准系统上运行，支持设备：RK3568。
-2. 本示例支持API14版本SDK，SDK版本号(API Version 14 Release)。
-3. 本示例需要使用DevEco Studio 版本号(5.0.1Release)才可编译运行。
+2. 本示例支持API 26.0.1版本SDK（`compatibleSdkVersion` / `targetSdkVersion` 为 `26.0.1`，`compileSdkVersion` 为 `26.1.0`）。
+3. 本示例需要使用支持API 26.0.1及以上版本的DevEco Studio编译运行。
 
 ### 下载
 
