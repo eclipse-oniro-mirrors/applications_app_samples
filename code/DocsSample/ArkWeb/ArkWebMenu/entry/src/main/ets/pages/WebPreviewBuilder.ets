@@ -174,8 +174,8 @@ struct SelectionMenuLongPress {
         this.controller.backward();
         return true;
       }
-    } catch (err) {
-      console.error(`onBackPress failed with error: ${err.code}, ${err.message}`);
+    } catch (error) {
+      console.error('onBackPress failed');
     }
     return false;
   }
