@@ -1,0 +1,17 @@
+{
+  "src": [
+    "pages/Index",
+    "scenes/Background",
+    "scenes/VideoArea",
+    "scenes/SystemArea",
+    "scenes/AdjacentArea",
+    "scenes/NavigationBars",
+    "scenes/TabsArea",
+    "scenes/CustomTabs",
+    "scenes/Rolling",
+    "scenes/DynamicBar",
+    "scenes/Columns",
+    "scenes/Rotation",
+    "scenes/Strategy"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "string": [
+    {
+      "name": "hide_route_details",
+      "value": "Hide route details",
+      "description": "Sample display text"
+    },
+    {
+      "name": "module_description",
+      "value": "Dynamic edge action area",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_distance",
+      "value": "Distance: 3 km",
+      "description": "Sample display text"
+    },
+    {
+      "name": "show_route_details",
+      "value": "Show route details",
+      "description": "Sample display text"
+    },
+    {
+      "name": "trail_number",
+      "value": "Trail %d",
+      "description": "Sample display text"
+    }
+  ]
+}
