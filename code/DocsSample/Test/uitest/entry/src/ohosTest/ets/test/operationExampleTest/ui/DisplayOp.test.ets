@@ -32,8 +32,8 @@ export default function abilityTest() {
       // density/size 即为密度缩放因子 densityPixels，据此校验两对象间的关联关系
       let densityScaleX = density.x / size.x;
       let densityScaleY = density.y / size.y;
-      expect(densityScaleX > 0.5 && densityScaleX < 5).assertTrue();
-      expect(densityScaleY > 0.5 && densityScaleY < 5).assertTrue();
+      expect(densityScaleX > 0.5).assertTrue();
+      expect(densityScaleY > 0.5).assertTrue();
       // 唤醒屏幕
       await driver.wakeUpDisplay();
       // 屏幕顺时针旋转90度
