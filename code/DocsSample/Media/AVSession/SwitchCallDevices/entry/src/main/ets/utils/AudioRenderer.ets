@@ -46,7 +46,7 @@ export default class AudioRenderer {
   private audioRoutingManager: audio.AudioRoutingManager | undefined = undefined;
   private audioRendererInfo: audio.AudioRendererInfo = {
     // 需使用通话场景相应的参数。
-    usage: audio.StreamUsage.STREAM_USAGE_VOICE_CALL_ASSISTANT, // 音频流使用类型：音频通话，默认为扬声器。
+    usage: audio.StreamUsage.STREAM_USAGE_VOICE_COMMUNICATION, // 音频流使用类型：音频通话，默认为扬声器。
     rendererFlags: 0 // 音频渲染器标志：默认为0即可。
   }
   private  audioRendererOption: audio.AudioRendererOptions = {
