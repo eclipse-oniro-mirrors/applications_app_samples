@@ -22,6 +22,6 @@
 
 | 测试功能 | 预置条件 | 输入 | 预期输出 | 是否自动 | 测试结果 |
 | --- | --- | --- | --- | --- | --- |
-| NDK断网失败（`DidFailWithErrorV2`） | 设备运转正常 | 进入`SchemeHandlerErrorNdk`，点击“断网失败” | 提示“网络连接失败，请检查网络设置”，网络错误码为`-104` | Yes | Pass |
-| NDK登录失效（`OH_ArkWebResponse_SetErrorInfo`） | 设备运转正常 | 点击“登录失效” | 提示“登录态已过期，请重新登录”，自定义错误码为`1001` | Yes | Pass |
-| NDK风控拦截（`DidFailWithErrorInfo`） | 设备运转正常 | 点击“风控拦截” | 提示“访问被风控策略拦截，请稍后重试”，自定义错误码为`1002` | Yes | Pass |
+| Native侧断网失败（`DidFailWithErrorV2`） | 设备运转正常 | 进入`SchemeHandlerErrorNdk`，点击“断网失败” | 提示“网络连接失败，请检查网络设置”，网络错误码为`-104` | Yes | Pass |
+| Native侧登录失效（`OH_ArkWebResponse_SetErrorInfo`） | 设备运转正常 | 点击“登录失效” | 提示“登录态已过期，请重新登录”，自定义错误码为`1001` | Yes | Pass |
+| Native侧风控拦截（`DidFailWithErrorInfo`） | 设备运转正常 | 点击“风控拦截” | 提示“访问被风控策略拦截，请稍后重试”，自定义错误码为`1002` | Yes | Pass |

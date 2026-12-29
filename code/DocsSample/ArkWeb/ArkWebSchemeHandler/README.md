@@ -175,7 +175,7 @@
 
 #### 介绍
 
-1. 本示例基于NDK侧SchemeHandler接口演示与ArkTS侧相同的三类错误拦截与自定义错误码透传场景。
+1. 本示例基于Native侧SchemeHandler接口演示与ArkTS侧相同的三类错误拦截与自定义错误码透传场景。
 2. 在C++侧根据请求URL路径分发处理，并确保 `ArkWeb_ErrorInfo` 在 `ArkWeb_OnRequestStop` 触发前保持有效且及时释放。
 
 #### 使用说明
@@ -215,8 +215,8 @@
 │       │   │       ├── Index.ets                   // 主页
 │       │   │       ├── SchemeHandlerArkts.ets      // ArkTS拦截响应示例
 │       │   │       ├── SchemeHandlerErrorArkts.ets // ArkTS错误码场景示例
-│       │   │       ├── SchemeHandlerErrorNdk.ets   // NDK错误码场景页面
-│       │   │       └── SchemeHandlerNdk.ets        // NDK拦截响应示例
+│       │   │       ├── SchemeHandlerErrorNdk.ets   // Native侧错误码场景页面
+│       │   │       └── SchemeHandlerNdk.ets        // Native侧拦截响应示例
 │       │   └── resources                           // 应用资源文件
 │       └── ohosTest
 │           └── ets
@@ -230,7 +230,7 @@
     * 为Web组件设置SchemeHandler：通过SchemeHandler拦截Web组件或者ServiceWorker发出的HTTP(s)或者自定义协议的请求。Ndk源码参考[hello.cpp](./entry/src/main/cpp/hello.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
     * 获取被拦截请求的信息：在请求开始的回调中，应用可以获取请求的基本信息。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
     * 拦截Web内核的请求，并为被拦截的请求提供自定义的响应体：网络拦截支持在worker线程以流方式为被拦截的请求提供自定义的响应体。Ndk源码参考[rawfile_request.cpp](./entry/src/main/cpp/rawfile_request.cpp)，ArkTS源码参考[SchemeHandlerArkts.ets](./entry/src/main/ets/pages/SchemeHandlerArkts.ets)
-    * 为被拦截的请求返回网络错误与业务自定义错误码：通过 `didFail` / `OH_ArkWebResourceHandler_DidFailWithErrorV2` 在无Response时直接结束请求，通过 `setCustomErrorCode` / `ArkWeb_ErrorInfo` 在 `onErrorReceive` 事件中透传业务自定义错误码。Ndk源码参考[scheme_handler_error.cpp](./entry/src/main/cpp/scheme_handler_error.cpp)，ArkTS源码参考[SchemeHandlerErrorArkts.ets](./entry/src/main/ets/pages/SchemeHandlerErrorArkts.ets)和[SchemeHandlerErrorNdk.ets](./entry/src/main/ets/pages/SchemeHandlerErrorNdk.ets)
+    * 为被拦截的请求返回网络错误与业务自定义错误码：通过 `didFail` / `OH_ArkWebResourceHandler_DidFailWithErrorV2` 在无Response时直接结束请求，通过 `setCustomErrorCode` / `ArkWeb_ErrorInfo` 在 `onErrorReceive` 事件中透传业务自定义错误码。Native侧源码参考[scheme_handler_error.cpp](./entry/src/main/cpp/scheme_handler_error.cpp)，ArkTS源码参考[SchemeHandlerErrorArkts.ets](./entry/src/main/ets/pages/SchemeHandlerErrorArkts.ets)和[SchemeHandlerErrorNdk.ets](./entry/src/main/ets/pages/SchemeHandlerErrorNdk.ets)
 
 ### 相关权限
 

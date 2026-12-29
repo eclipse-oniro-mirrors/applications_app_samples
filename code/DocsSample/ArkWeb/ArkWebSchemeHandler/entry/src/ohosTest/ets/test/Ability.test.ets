@@ -163,7 +163,7 @@ export default function abilityTest() {
 
     /*
      * 打开应用，点击 SchemeHandlerErrorNdk 按钮
-     * 依次验证NDK侧断网失败、登录失效(1001)、风控拦截(1002)三种业务错误码透传场景。
+     * 依次验证Native侧断网失败、登录失效(1001)、风控拦截(1002)三种业务错误码透传场景。
      */
     it('SchemeHandlerErrorNdk', 0, async (done: Function) => {
       console.info('uitest: SchemeHandlerErrorNdk begin');

@@ -26,7 +26,7 @@ struct SchemeHandlerErrorNdk {
   @State lastRequestUrl: string = '';
   @State lastNetworkErrorCode: number = 0;
   @State lastCustomErrorCode: number = 0;
-  @State errorTip: string = '点击上方按钮模拟不同NDK拦截错误场景';
+  @State errorTip: string = '点击上方按钮模拟不同Native侧拦截错误场景';
 
   private getErrorTip(networkCode: number, customCode: number): string {
     if (customCode === BUSINESS_ERROR_TOKEN_EXPIRED) {
