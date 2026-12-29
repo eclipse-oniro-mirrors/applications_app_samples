@@ -20,7 +20,7 @@
 static constexpr int INT_ARG_2 = 2; // 入参索引
 // [StartExclude napi_set_element]
 // [Start napi_create_array]
-static constexpr int INT_NUM_5 = 5; // 入参索引 数组长度
+static constexpr int INT_NUM_5 = 5; // 数组长度
 
 // 使用Node-API接口进行array相关开发 napi_create_array
 static napi_value CreateArray(napi_env env, napi_callback_info info)

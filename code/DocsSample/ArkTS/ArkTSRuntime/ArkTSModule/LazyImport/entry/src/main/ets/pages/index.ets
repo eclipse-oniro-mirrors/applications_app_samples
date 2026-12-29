@@ -16,7 +16,7 @@
 // [Start testing_principle01]
 import { a } from './A';
 import { func } from './B';
-func(); // 使用B文件变量
+func(); // 使用B文件函数
 export function myFunc() {
   return a; // a变量未被使用
 }
