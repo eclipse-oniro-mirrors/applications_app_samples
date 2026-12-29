@@ -14,14 +14,20 @@
  */
 #include "napi/native_api.h"
 
+// [Start IncludeHeaders1]
 #include <multimedia/image_framework/image/pixelmap_native.h>
+// [End IncludeHeaders1]
 #include <multimedia/player_framework/avmetadata_extractor.h>
 #include <multimedia/player_framework/avmetadata_extractor_base.h>
 #include <multimedia/player_framework/native_averrors.h>
+// [Start IncludeHeaders2]
 #include <multimedia/player_framework/native_avformat.h>
+// [End IncludeHeaders2]
 #include <string>
 
+// [Start IncludeHeaders3]
 #include <hilog/log.h>
+// [End IncludeHeaders3]
 
 #define LOG_PRINT_DOMAIN 0xFF00
 #define APP_LOG_DOMAIN 0x0001

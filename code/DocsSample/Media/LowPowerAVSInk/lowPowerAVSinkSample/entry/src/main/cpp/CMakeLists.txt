@@ -13,13 +13,6 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/sample/player
 )
 
-set(BASE_LIBRARY
-    libace_napi.z.so libEGL.so libGLESv3.so libace_ndk.z.so libuv.so libhilog_ndk.z.so
-    libnative_media_codecbase.so libnative_media_core.so libnative_media_vdec.so libnative_window.so
-    libnative_media_venc.so libnative_media_acodec.so libnative_media_avdemuxer.so libnative_media_avsource.so libnative_media_avmuxer.so
-    libohaudio.so
-    liblowpower_avsink.so
-)
 add_library(player SHARED sample/player/PlayerNative.cpp
                           sample/player/Player.cpp
                           capabilities/demuxer.cpp
@@ -31,4 +24,30 @@ add_library(player SHARED sample/player/PlayerNative.cpp
                           common/lppCallback.cpp
 )
 
-target_link_libraries(player PUBLIC ${BASE_LIBRARY})
+# [Start TargetLinkLibraries1]
+target_link_libraries(player PUBLIC liblowpower_avsink.so)
+# [End TargetLinkLibraries1]
+# [Start TargetLinkLibraries2]
+target_link_libraries(player PUBLIC libhilog_ndk.z.so)
+# [End TargetLinkLibraries2]
+# [Start TargetLinkLibraries3]
+target_link_libraries(player PUBLIC
+    libnative_media_codecbase.so
+    libnative_media_core.so
+    libnative_media_vdec.so
+    libnative_window.so
+    libnative_media_venc.so
+    libnative_media_acodec.so
+    libnative_media_avdemuxer.so
+    libnative_media_avsource.so
+    libohaudio.so
+)
+# [End TargetLinkLibraries3]
+target_link_libraries(player PUBLIC
+    libace_napi.z.so
+    libEGL.so
+    libGLESv3.so
+    libace_ndk.z.so
+    libuv.so
+    libnative_media_avmuxer.so
+)
