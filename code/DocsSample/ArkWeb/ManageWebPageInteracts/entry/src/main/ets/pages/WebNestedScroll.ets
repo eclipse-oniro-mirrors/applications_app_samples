@@ -65,12 +65,17 @@ struct Index {
           src: $rawfile('scroll.html'),
           controller: this.webController,
         }).height('100%')
+          // [Start nested_scrolling_bypass_vsync]
           .bypassVsyncCondition(WebBypassVsyncCondition.SCROLLBY_FROM_ZERO_OFFSET)
+          // [End nested_scrolling_bypass_vsync]
           .onPageEnd(() => {
+            // [Start nested_scrolling_set_scrollable]
             this.webController.setScrollable(false, webview.ScrollType.EVENT);
+            // [End nested_scrolling_set_scrollable]
             this.getWebHeight();
           })
           // 在识别器即将要成功时，根据当前组件状态，设置识别器使能状态
+          // [Start nested_scrolling_on_gesture_judge]
           .onGestureRecognizerJudgeBegin((event: BaseGestureEvent, current: GestureRecognizer,
             others: Array<GestureRecognizer>) => {
             if (current.isBuiltIn() && current.getType() == GestureControl.GestureType.PAN_GESTURE) {
@@ -78,6 +83,7 @@ struct Index {
             }
             return GestureJudgeResult.CONTINUE;
           })
+          // [End nested_scrolling_on_gesture_judge]
         List({ scroller: this.listScroller }) {
           Repeat<number>(this.arr)
             .each((item: RepeatItem<number>) => {
@@ -92,17 +98,23 @@ struct Index {
             })
         }.height('100%')
         .maintainVisibleContentPosition(true)
+        // [Start nested_scrolling_disable_list_gesture]
         .enableScrollInteraction(false)
+        // [End nested_scrolling_disable_list_gesture]
       }
     }
     .onScrollFrameBegin((offset: number, state: ScrollState) => {
       this.checkScrollBottom();
       if (offset > 0) {
         if (!this.isWebAtEnd) {
+          // [Start nested_scrolling_web_scroll_by]
           this.webController.scrollBy(0, offset)
+          // [End nested_scrolling_web_scroll_by]
           return { offsetRemain: 0 }
         } else if (this.scroller.isAtEnd()) {
+          // [Start nested_scrolling_list_scroll_by]
           this.listScroller.scrollBy(0, offset)
+          // [End nested_scrolling_list_scroll_by]
           return { offsetRemain: 0 }
         }
       } else if (offset < 0) {
