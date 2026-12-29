@@ -718,3 +718,5 @@ code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu
 code/DocsSample/Stationary/LiveAssistant/ @baiddkk @lixiangpeng221366
 code/DocsSample/StartUp/Init @chenjinxiang3 @zl_startup
 code/DocsSample/ArkUISample/ArkuiDialogMigrationSample @liyi0309
+code/DocsSample/Media/AVTranscoder/AVTranscoderNDK/ @hanzhengshi @xchaosioda @yangde_dy
+code/DocsSample/Media/AVTranscoder/AVTranscoderArkTS/ @hanzhengshi @xchaosioda @yangde_dy
