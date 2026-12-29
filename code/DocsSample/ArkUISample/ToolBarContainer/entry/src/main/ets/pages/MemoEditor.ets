@@ -19,19 +19,20 @@ import {
   ToolBarSafeAreaMode,
   AdvancedToolBarV2Item, AdvancedToolBarV2Modifier, ToolBarV2StyleConfigs, ToolBarV2ItemGroupStyle,
   ToolBarV2ItemPlacement, ToolBarV2ItemText,
-  promptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics, ToolBarFloatingConfigs
+  PromptAction, SymbolGlyphModifier, ToolBarV2SymbolGlyph, LengthMetrics, ToolBarFloatingConfigs
 } from '@kit.ArkUI';
 
 @Entry
 @ComponentV2
 struct MemoEditor {
+  promptAction: PromptAction = this.getUIContext().getPromptAction();
   // 上方工具栏：返回(leading) + 收藏/分享/删除/溢出菜单(trailing)
   @Local private topItem1: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Back' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.chevron_left')) }),
     placement: ToolBarV2ItemPlacement.LEADING,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Back' }); }
+    action: () => { this.promptAction.showToast({ message: 'Back' }); }
   })
   @Local private topItem2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Favorite' }),
@@ -39,21 +40,21 @@ struct MemoEditor {
     // 尾随区域
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Favorite' }); }
+    action: () => { this.promptAction.showToast({ message: 'Favorite' }); }
   })
   @Local private topItem3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Share' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.share')) }),
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Share' }); }
+    action: () => { this.promptAction.showToast({ message: 'Share' }); }
   })
   @Local private topItem4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Delete' }),
     icon: new ToolBarV2SymbolGlyph({ normal: new SymbolGlyphModifier($r('sys.symbol.trash')) }),
     placement: ToolBarV2ItemPlacement.TRAILING,
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Delete' }); }
+    action: () => { this.promptAction.showToast({ message: 'Delete' }); }
   })
   @Local private topItem5: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'More' }),
@@ -76,7 +77,7 @@ struct MemoEditor {
       stateEffect: false
     }),
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Edit' }); }
+    action: () => { this.promptAction.showToast({ message: 'Edit' }); }
   })
   @Local private bottomItem2: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Insert Image' }),
@@ -84,7 +85,7 @@ struct MemoEditor {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'edit',
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Insert Image' }); }
+    action: () => { this.promptAction.showToast({ message: 'Insert Image' }); }
   })
   @Local private bottomItem3: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Insert Attachment' }),
@@ -92,7 +93,7 @@ struct MemoEditor {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'edit',
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Insert Attachment' }); }
+    action: () => { this.promptAction.showToast({ message: 'Insert Attachment' }); }
   })
   @Local private bottomItem4: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Insert Table' }),
@@ -100,7 +101,7 @@ struct MemoEditor {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'edit',
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Insert Table' }); }
+    action: () => { this.promptAction.showToast({ message: 'Insert Table' }); }
   })
   @Local private bottomItem5: AdvancedToolBarV2Item = new AdvancedToolBarV2Item({
     content: new ToolBarV2ItemText({ text: 'Pencil' }),
@@ -108,7 +109,7 @@ struct MemoEditor {
     placement: ToolBarV2ItemPlacement.MAIN,
     groupID: 'edit',
     isShowText: false,
-    action: () => { promptAction.showToast({ message: 'Pencil' }); }
+    action: () => { this.promptAction.showToast({ message: 'Pencil' }); }
   })
 
   build() {
