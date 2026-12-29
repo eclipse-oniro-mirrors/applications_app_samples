@@ -58,9 +58,9 @@ entry/src/ohosTest/ets/
 
 ## 相关权限
 
-[ohos.permission.READ_IMAGEVIDEO](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionread_imagevideo)
+[ohos.permission.READ_IMAGEVIDEO](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionread_imagevideo)
 
-[ohos.permission.WRITE_IMAGEVIDEO](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionread_imagevideo)
+[ohos.permission.WRITE_IMAGEVIDEO](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionwrite_imagevideo)
 
 ## 依赖
 
@@ -68,7 +68,7 @@ entry/src/ohosTest/ets/
 
 ## 约束和限制
 
-1. 本示例支持标准系统上运行，支持设备：RK3568。
+1. 本示例支持标准系统上运行，支持设备：RK3568、P7885。
 2. 当前工程的编译、兼容和目标 SDK 版本均为 26.0.0（API 26）。
 3. 请使用支持上述 SDK 的 DevEco Studio。旧版文档记录的 DevEco Studio 5.0.1 Release (构建版本：5.0.5.306，构建 2024年12月6日) 仅供历史参考，不代表当前工程的最低 IDE 版本。
 4. 本示例相关权限为 system_basic 级别，需要配置高权限签名，可参考[申请使用受控权限](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/security/AccessToken/declare-permissions-in-acl.md)。
