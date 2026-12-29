@@ -38,7 +38,6 @@ const SCENES: SceneCheck[] = [
   { page: 'TabsArea', id: 'route-tabs' },
   { page: 'CustomTabs', id: 'custom-explore' },
   { page: 'Rolling', id: 'chat-list' },
-  { page: 'DynamicBar', id: 'dynamic-scroll' },
   { page: 'Columns', id: 'map-toggle' },
   { page: 'Rotation', id: 'window-size' }
 ];
@@ -165,27 +164,6 @@ export default function safeAreaExpandTest(): void {
       check(caseName, firstSize !== nextSize, 'Reported content size changed');
       await driver.pressBack();
       await requireComponent(driver, 'scene-list', caseName);
-      log(caseName, 'end');
-    });
-
-    /** Expand the dynamic bottom bar and verify that safeAreaPadding shrinks the Scroll bottom edge. */
-    it(CASE_PREFIX + 'DynamicBar_005', Level.LEVEL0, async () => {
-      const caseName = CASE_PREFIX + 'DynamicBar_005';
-      log(caseName, 'begin');
-      const driver = Driver.create();
-      await openScene(driver, { page: 'DynamicBar', id: 'dynamic-scroll' }, caseName);
-      const scroll = await requireComponent(driver, 'dynamic-scroll', caseName);
-      const toggle = await requireComponent(driver, 'toggle-details', caseName);
-      const before = await scroll.getBounds();
-      const label = await toggle.getText();
-      await toggle.click();
-      await driver.delayMs(300);
-      const updated = await requireComponent(driver, 'toggle-details', caseName);
-      const after = await (await requireComponent(driver, 'dynamic-scroll', caseName)).getBounds();
-      check(caseName, (await updated.getText()) !== label, 'Action label changed');
-      check(caseName, after.bottom < before.bottom, 'Expanded bar reduced the Scroll bottom edge');
-      await updated.click();
-      await driver.pressBack();
       log(caseName, 'end');
     });
   });

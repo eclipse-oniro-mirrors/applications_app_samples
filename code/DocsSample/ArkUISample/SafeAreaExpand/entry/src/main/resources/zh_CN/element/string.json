@@ -261,11 +261,6 @@
       "description": "示例显示文本"
     },
     {
-      "name": "scene_dynamic_bar",
-      "value": "动态边缘操作区",
-      "description": "示例显示文本"
-    },
-    {
       "name": "scene_navigation_bars",
       "value": "Navigation 栏位",
       "description": "示例显示文本"

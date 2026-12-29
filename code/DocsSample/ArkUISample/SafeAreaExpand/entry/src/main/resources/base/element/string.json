@@ -261,11 +261,6 @@
       "description": "Sample display text"
     },
     {
-      "name": "scene_dynamic_bar",
-      "value": "Dynamic edge action bar",
-      "description": "Sample display text"
-    },
-    {
       "name": "scene_navigation_bars",
       "value": "Navigation bars",
       "description": "Sample display text"
