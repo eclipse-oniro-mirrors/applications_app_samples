@@ -91,7 +91,8 @@ async function enable(updateCallback?: (msg: string, isError: boolean) => void):
 }
 
 // 查询返听器调试信息。
-function printLoopbackInfo(updateCallback?: (msg: string, isError: boolean) => void): void {
+function printLoopbackInfo(context: common.UIAbilityContext,
+  updateCallback?: (msg: string, isError: boolean) => void): void {
   if (audioLoopback === undefined) {
     console.error('Audio loopback not created.');
     const errorMsg = 'Audio loopback not created.';
@@ -109,7 +110,7 @@ function printLoopbackInfo(updateCallback?: (msg: string, isError: boolean) => v
   debugManager.printLoopbackInfo(audioLoopback, -1);
 
   // 输出到文件。
-  let filePath = getContext().filesDir + '/audio_loopback_debug.txt';
+  let filePath = context.filesDir + '/audio_loopback_debug.txt';
   let file = fileio.openSync(filePath, fileio.OpenMode.READ_WRITE | fileio.OpenMode.CREATE);
   try {
     debugManager.printLoopbackInfo(audioLoopback, file.fd);
@@ -243,7 +244,8 @@ struct Index {
           .justifyContent(FlexAlign.Center)
           .alignItems(HorizontalAlign.Center)
           .onClick((): void => {
-            printLoopbackInfo((msg, isError) => this.updateLogInfo(msg, isError));
+            let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+            printLoopbackInfo(context, (msg, isError) => this.updateLogInfo(msg, isError));
           });
         }
       }

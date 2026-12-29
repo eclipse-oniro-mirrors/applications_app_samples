@@ -119,7 +119,7 @@ struct GamePage {
           this.listVisible = Visibility.Visible
           return
         }
-        this.titleHeight = (curOffset - this.titleEnd) / (this.titleHeight - this.titleEnd)
+        this.titleHeight = (curOffset - this.titleEnd) / (this.titleStart - this.titleEnd)
       })
     }.onShown(() => {
       let titleInfo = this.getUIContext().getComponentUtils().getRectangleById('text')

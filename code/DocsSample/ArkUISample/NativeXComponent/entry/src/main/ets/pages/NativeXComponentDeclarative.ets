@@ -13,7 +13,16 @@
  * limitations under the License.
  */
 
-import XComponentContext from '../interface/XComponentContext';
+interface XComponentContext {
+  drawPatternX(): void;
+
+  getStatusX(): XComponentContextStatus;
+}
+
+interface XComponentContextStatus {
+  hasDraw: boolean;
+  hasChangeColor: boolean;
+}
 
 @Builder
 export function NativeXComponentDeclarativeBuilder(name: string, param: Object) {

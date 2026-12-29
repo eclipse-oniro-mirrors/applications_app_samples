@@ -28,6 +28,22 @@ struct Index {
       title: 'Node测试',
       page: 'pages/node'
     },
+    {
+      title: '组件曝光统计',
+      page: 'pages/visibility/ExposureTracking'
+    },
+    {
+      title: '资源按需加载',
+      page: 'pages/visibility/ImageVisibility'
+    },
+    {
+      title: '渲染状态监听',
+      page: 'pages/visibility/NodeRenderState'
+    },
+    {
+      title: 'UI显示异常调试',
+      page: 'pages/layoutDebug/LayoutDebugPage'
+    },
   ]
 
   build() {

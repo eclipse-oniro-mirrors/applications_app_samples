@@ -53,7 +53,7 @@ struct WindowAnimationDemo {
     // [EndExclude window_animation_complete_transition]
     try {
       // 设置窗口显示过程动画效果
-      animationConfig?.ShowWindowWithCustomAnimation(systemTypeWindow, (context : window.TransitionContext)=>{
+      animationConfig?.showWindowWithCustomAnimation(systemTypeWindow, (context : window.TransitionContext)=>{
         let toWindow = context.toWindow;
         let sysWindowUIContext = systemTypeWindow.getUIContext();
         // 2.配置具体的属性动画
@@ -103,7 +103,7 @@ struct WindowAnimationDemo {
         console.info('complete transition end');
       });
     } catch (error) {
-      console.error(`ShowWindowWithCustomAnimation error code: ${error.code}, message: ${error.message}` );
+      console.error(`showWindowWithCustomAnimation error code: ${error.code}, message: ${error.message}` );
     }
   }
   // [StartExclude window_animation_show]
@@ -113,7 +113,7 @@ struct WindowAnimationDemo {
     let systemTypeWindow = window.findWindow('dynamicWindow'); // 此处需要获取一个系统类型窗口。
     try {
       // 设置窗口隐藏过程动画效果
-      animationConfig?.HideWindowWithCustomAnimation(systemTypeWindow, (context : window.TransitionContext)=>{
+      animationConfig?.hideWindowWithCustomAnimation(systemTypeWindow, (context : window.TransitionContext)=>{
         let toWindow = context.toWindow;
         let sysWindowUIContext = systemTypeWindow.getUIContext();
         sysWindowUIContext?.animateTo({
@@ -155,7 +155,7 @@ struct WindowAnimationDemo {
         });
       });
     } catch (error) {
-      console.error(`HideWindowWithCustomAnimation error code: ${error.code}, message: ${error.message}` );
+      console.error(`hideWindowWithCustomAnimation error code: ${error.code}, message: ${error.message}` );
     }
   }
   build() {

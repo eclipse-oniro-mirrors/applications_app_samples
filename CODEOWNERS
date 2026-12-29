@@ -95,14 +95,14 @@ code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForBytecodeObfuscation/B
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/ArkGuardObfuscationAbility/ @oatuwwutao @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/CodeObfuscationIssues/ @oatuwwutao @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkoptionsGuide/ @huyunhui1 @jokerxd-liu @liyancheng @zmw1 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/ArkModuleSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/expandPath/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/expandPathSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/ArkModuleSideEffects/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPath/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPathSideEffects/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArkTSGC/ @dwhuawei @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/ArktsImportNativeModule/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/ArktsImportNativeModule/ @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/DynamicImport/ @huyunhui1 @jokerxd-liu @zmw1 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/JsApisLoadNativeModule/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/LazyImport/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/JsApisLoadNativeModule/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/LazyImport/ @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArktsRuntimeFag/ @xiongluo96 @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/LinearContainers/ @wang_zhaoyong @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/NonlinearContainers/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
@@ -151,28 +151,28 @@ code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmLifeCycle/ @lijin1039
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsOne/ @lijin1039
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsTwo/ @lijin1039
 code/DocsSample/ArkTS/Musl/ @da_wei_li11
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArray/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArraybuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBasicDataTypes/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBigint/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIClass/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICleanuphook/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICustomAsynchronousOperations/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIDate/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIEnvironmentalLifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIError/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIExtendCapabilities/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIFunction/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPILifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIObject/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPrimitive/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPromise/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIProperty/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIString/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArray/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArraybuffer/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBasicDataTypes/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBigint/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBuffer/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIClass/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICleanuphook/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICustomAsynchronousOperations/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIDate/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIEnvironmentalLifeCycle/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIError/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIExtendCapabilities/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIFunction/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPILifeCycle/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIObject/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPrimitive/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPromise/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIProperty/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIString/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/LearningArkTS/ArkTSMigration/MigrationBackground/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/LearningArkTS/CodingStyleGuide/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
@@ -717,5 +717,4 @@ code/DocsSample/Form/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/Stationary/LiveAssistant/ @baiddkk @lixiangpeng221366
 code/DocsSample/StartUp/Init @chenjinxiang3 @zl_startup
-code/DocsSample/Media/AVTranscoder/AVTranscoderNDK/ @hanzhengshi @xchaosioda @yangde_dy
-code/DocsSample/Media/AVTranscoder/AVTranscoderArkTS/ @hanzhengshi @xchaosioda @yangde_dy
+code/DocsSample/ArkUISample/ArkuiDialogMigrationSample @liyi0309

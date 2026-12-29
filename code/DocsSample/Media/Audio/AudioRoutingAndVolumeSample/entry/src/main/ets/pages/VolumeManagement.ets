@@ -53,9 +53,11 @@ let writeDataCallback: audio.AudioRendererWriteDataCallback;
 
 // [EndExclude getVolumeManager]
 // [EndExclude setAppVolumePercentage]
+// [EndExclude getAppVolumePercentageSetByUser]
 
 let audioManager = audio.getAudioManager();
 let audioVolumeManager = audioManager.getVolumeManager();
+// [StartExclude getAppVolumePercentageSetByUser]
 // [End getVolumeManager]
 
 let appVolumeChangeCallback = (volumeEvent: audio.VolumeEvent) => {
@@ -386,7 +388,7 @@ async function getAppVolumePercentageSetByUser(){
   // [EndExclude getAppVolumePercentageSetByUser]
 
   try {
-    // 获取系统为当前应用设置的音量。
+    // 获取用户在系统提供的应用音量条上设置的音量值。
     let volumePercentage: number = audioVolumeManager.getAppVolumePercentageSetByUser();
     console.info(`Succeeded in getting app volume percentage set by user, volumePercentage: ${volumePercentage}.`);
     // [StartExclude getAppVolumePercentageSetByUser]
