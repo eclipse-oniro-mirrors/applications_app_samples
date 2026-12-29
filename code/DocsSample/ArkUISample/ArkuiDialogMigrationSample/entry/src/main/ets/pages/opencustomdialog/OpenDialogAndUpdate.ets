@@ -14,7 +14,7 @@
  */
 
 // [Start open_dialog_and_update]
-// Index.ets
+// OpenDialogAndUpdate.ets
 import { ComponentContent, DialogBaseAlignment } from '@kit.ArkUI';
 import { DialogPresenterClassNew } from '../../common/DialogPresenterClassNew';
 

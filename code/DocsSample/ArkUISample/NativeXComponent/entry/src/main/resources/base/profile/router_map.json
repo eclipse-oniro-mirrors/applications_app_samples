@@ -34,6 +34,11 @@
       "name": "InspectorTreeGetterNDK",
       "pageSourceFile": "src/main/ets/pages/InspectorTreeGetterNDK.ets",
       "buildFunction": "InspectorTreeGetterNDKBuilder"
+    },
+    {
+      "name": "ReportNodePathNDK",
+      "pageSourceFile": "src/main/ets/pages/ReportNodePathNDK.ets",
+      "buildFunction": "ReportNodePathNDKBuilder"
     }
   ]
 }

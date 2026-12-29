@@ -14,7 +14,7 @@
  */
 
 // Sendable class/interface成员变量必须是Sendable支持的数据类型
-// [Start counter_example]
+// [Start variablesupport_positive]
 // 正例：
 @Sendable
 class A {
@@ -22,7 +22,7 @@ class A {
   }
   a: number = 0;
 }
-// [End counter_example]
+// [End variablesupport_positive]
 
 // 反例：
 // @Sendable

@@ -696,7 +696,7 @@ static napi_value RegisterWatcherClick(napi_env env, napi_callback_info info)
     const char *names[] = {"click"};
     // 开发者订阅感兴趣的应用事件，此处订阅了button相关事件。
     OH_HiAppEvent_SetAppEventFilter(eventWatcherT1, "button", 0, names, 1);
-    // 开发者设置已实现的回调函数，需OH_HiAppEvent_SetTriggerCondition设置的条件满足方可触发。
+    // 开发者设置已实现的回调函数，需OH_HiAppEvent_SetTriggerCondition()设置的条件满足方可触发。
     OH_HiAppEvent_SetWatcherOnTrigger(eventWatcherT1, OnTrigger1);
     // 开发者可以设置订阅触发回调的条件，此处是设置新增事件打点数量为1个时，触发onTrigger回调。
     OH_HiAppEvent_SetTriggerCondition(eventWatcherT1, 1, 0, 0);

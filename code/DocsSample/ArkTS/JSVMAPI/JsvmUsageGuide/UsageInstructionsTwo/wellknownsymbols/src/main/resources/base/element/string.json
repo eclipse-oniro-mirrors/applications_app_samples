@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "WellknownsymbolsAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "WellknownsymbolsAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}

@@ -17,14 +17,14 @@ import testNapi from 'libentry.so';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
-import { promptAction } from '@kit.ArkUI';
 import { buffer } from '@kit.ArkTS';
 import Logger from '../common/Logger';
 
 @Entry
 @Component
 struct Index {
-  context = getContext(this) as common.UIAbilityContext;
+  context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  promptAction = this.getUIContext().getPromptAction();
   pathDir = this.context.filesDir;
 
   aboutToAppear() {
@@ -60,7 +60,7 @@ struct Index {
             if (res) {
               Logger.info('image exists');
               let ec = testNapi.sourceTest(path);
-              promptAction.showToast({ message: `Decode Image ${ec === 0 ? 'success' : 'fail'}!` });
+              this.promptAction.showToast({ message: `Decode image ${ec === 0 ? 'success' : 'fail'}!` });
             } else {
               Logger.info('image not exists');
             }
@@ -74,7 +74,7 @@ struct Index {
         .height(50)
         .onClick(() => {
           let ec = testNapi.pixelmapTestJs();
-          promptAction.showToast({ message: `PixelMap Operation ${ec === 0 ? 'success' : 'fail'}!` });
+          this.promptAction.showToast({ message: `PixelMap operation ${ec === 0 ? 'success' : 'fail'}!` });
         });
 
       Button($r('app.string.Encode_Image_ImageSource'))
@@ -86,7 +86,7 @@ struct Index {
             if (file.fd) {
               let ec = testNapi.packToFileFromImageSourceTestJs(file.fd);
               fs.close(file);
-              promptAction.showToast({ message: `Encode Image From ImageSource ${ec === 0 ? 'success' : 'fail'}!` });
+              this.promptAction.showToast({ message: `Encode image from ImageSource ${ec === 0 ? 'success' : 'fail'}!` });
             }
           }).catch((err: BusinessError) => {
             Logger.error('open file failed with error message: ', err.message, ', error code: ', err.code.toString());
@@ -103,7 +103,7 @@ struct Index {
               if (file.fd) {
                 let ec = testNapi.packToFileFromPixelmapTestJs(file.fd);
                 fs.close(file);
-                promptAction.showToast({ message: `Encode Image From PixelMap ${ec === 0 ? 'success' : 'fail'}!` });
+                this.promptAction.showToast({ message: `Encode image from PixelMap ${ec === 0 ? 'success' : 'fail'}!` });
               }
             })
             .catch((err: BusinessError) => {

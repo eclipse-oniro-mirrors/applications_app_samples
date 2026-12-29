@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "OomerrorAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "OomerrorAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}

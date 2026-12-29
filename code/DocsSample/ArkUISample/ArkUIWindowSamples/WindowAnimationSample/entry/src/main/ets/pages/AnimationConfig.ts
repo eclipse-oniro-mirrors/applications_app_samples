@@ -20,11 +20,11 @@ export class AnimationConfig {
   private animationForShownCallFunc_: ((context : window.TransitionContext) => void) | undefined = undefined;
   private animationForHiddenCallFunc_: ((context : window.TransitionContext) => void) | undefined = undefined;
 
-  ShowWindowWithCustomAnimation(windowClass: window.Window, callback: (context : window.TransitionContext) => void) {
+  showWindowWithCustomAnimation(windowClass: window.Window, callback: (context : window.TransitionContext) => void): void {
     // [StartExclude window_animation_play]
     if (!windowClass) {
       console.error('windowClass is undefined');
-      return false;
+      return;
     }
     this.animationForShownCallFunc_ = callback;
     // 1.获取窗口属性转换控制器。
@@ -44,10 +44,10 @@ export class AnimationConfig {
 
   // [StartExclude window_animation_config]
   // [StartExclude window_animation_play]
-  HideWindowWithCustomAnimation(windowClass: window.Window, callback: (context : window.TransitionContext) => void) {
+  hideWindowWithCustomAnimation(windowClass: window.Window, callback: (context : window.TransitionContext) => void): void {
     if (!windowClass) {
       console.error('windowClass is undefined');
-      return false;
+      return;
     }
     this.animationForHiddenCallFunc_ = callback;
     // 1.获取窗口属性转换控制器。

@@ -18,5 +18,6 @@ export const createRenderNodeCustomDrawExample: (content: Object, context: Objec
 export const createRenderNodeGetNodeExample: (content: Object, context: Object) => void;
 export const adopt: (content: Object) => void;
 export const removeAdopt: () => void;
+export const adoptWithPolicy: (content: Object) => void;
 export const disposeNodeTree: (content: Object) => void;
 export const destroyNativeRoot: () => void;

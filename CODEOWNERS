@@ -34,6 +34,7 @@ code/DocsSample/Ability/NativeChildProcessParams/ @SKY2001 @jsjzju @liangchenggu
 code/DocsSample/Ability/ObtainingTargetAppUrlInfo/ @Luobniz21 @ccllee1 @hanchen45 @liangchengguang
 code/DocsSample/Ability/OrnamentIntent/ @li-weifeng2024 @liangchengguang @linjunjie6
 code/DocsSample/Ability/PullLinking/ @Luobniz21 @ccllee1 @hanchen45 @liangchengguang @liusu23 @lusq @xukeke
+code/DocsSample/Ability/StartAbilitySample/ @xiaoyisiayi @liusu23
 code/DocsSample/Ability/StartOptions/ @ccllee1 @liangchengguang
 code/DocsSample/Ability/StaticIsolationProcess/ @SKY2001 @jsjzju @liangchengguang
 code/DocsSample/Ability/UIAbilityDataSync/ @liangchengguang @wendel
@@ -94,14 +95,14 @@ code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForBytecodeObfuscation/B
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/ArkGuardObfuscationAbility/ @oatuwwutao @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkGuardForSourceCodeObfuscation/CodeObfuscationIssues/ @oatuwwutao @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSCompilationToolchain/ArkoptionsGuide/ @huyunhui1 @jokerxd-liu @liyancheng @zmw1 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/ArkModuleSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/expandPath/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSModule/expandPathSideEffects/ @li-jiangfeng @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/ArkModuleSideEffects/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPath/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSModule/expandPathSideEffects/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArkTSGC/ @dwhuawei @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/ArktsImportNativeModule/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/ArktsImportNativeModule/ @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/DynamicImport/ @huyunhui1 @jokerxd-liu @zmw1 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/JsApisLoadNativeModule/ @li-jiangfeng @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/LazyImport/ @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/JsApisLoadNativeModule/ @li-jiangfeng @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/ArkTSRuntime/ArkTSModule/LazyImport/ @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTSRuntime/ArktsRuntimeFag/ @xiongluo96 @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/LinearContainers/ @wang_zhaoyong @zsw_zhushiwei
 code/DocsSample/ArkTS/ArkTsCommonLibrary/ArkTsContainerLibrary/NonlinearContainers/ @Malzahar @wang_zhaoyong @zsw_zhushiwei
@@ -149,28 +150,29 @@ code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmError/ @lijin1039
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/JsvmLifeCycle/ @lijin1039
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsOne/ @lijin1039
 code/DocsSample/ArkTS/JSVMAPI/JsvmUsageGuide/UsageInstructionsTwo/ @lijin1039
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArray/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArraybuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBasicDataTypes/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBigint/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBuffer/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIClass/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICleanuphook/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICustomAsynchronousOperations/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIDate/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIEnvironmentalLifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIError/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIExtendCapabilities/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIFunction/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPILifeCycle/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIObject/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPrimitive/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPromise/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIProperty/ @liudachuan3 @shilei123 @zsw_zhushiwei
-code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIString/ @liudachuan3 @shilei123 @zsw_zhushiwei
+code/DocsSample/ArkTS/Musl/ @da_wei_li11
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIApplicationScenario/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPIAsynchronousTask/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIClassicUseCases/NodeAPILoadModule/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArray/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIArraybuffer/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBasicDataTypes/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBigint/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIBuffer/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIClass/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICleanuphook/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPICustomAsynchronousOperations/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIDate/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIEnvironmentalLifeCycle/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIError/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIExtendCapabilities/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIFunction/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPILifeCycle/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIObject/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPrimitive/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIPromise/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIProperty/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
+code/DocsSample/ArkTS/NodeAPI/NodeAPIUse/NodeAPIString/ @liudachuan3 @liuhcunlin @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/LearningArkTS/ArkTSMigration/MigrationBackground/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
 code/DocsSample/ArkTS/Start/LearningArkTS/CodingStyleGuide/ @huyunhui1 @jokerxd-liu @zsw_zhushiwei
@@ -400,7 +402,7 @@ code/DocsSample/ArkWeb/WebRenderLayout/ @dzichou @ghiker @pxlstrong @sinat_22543
 code/DocsSample/ArkWeb/WebScrollDemo/ @ghiker @runlei @shulssins
 code/DocsSample/ArkWeb/WebWriteScreenIssue/ @aohui @dzichou @ghiker @hwt00888022 @kurli1 @pxlstrong @xuefuzhang
 code/DocsSample/AutomaticSceneConfigurationKit/Assessment/ @weredust
-code/DocsSample/BackGroundTasksKit/BackgroundLoader/ @leetestnady @xufu7 @zhouben25
+code/DocsSample/BackGroundTasksKit/BackgroundLoader/ @leetestnady @loleo @yangjia
 code/DocsSample/BackGroundTasksKit/ContinuousTask/ @leetestnady @xufu7 @zhouben25
 code/DocsSample/BackGroundTasksKit/NativeTransientTask/ @leetestnady @xufu7 @zhouben25
 code/DocsSample/BackGroundTasksKit/ReminderAgentManager/ @leetestnady @xufu7 @zhouben25
@@ -410,6 +412,9 @@ code/DocsSample/Basic-Services-Kit/common_event/CommonEvent/ @HuYueRong @wanghon
 code/DocsSample/Basic-Services-Kit/common_event/Emitter/ @HuYueRong @wanghong1997 @wangsen1994
 code/DocsSample/Basic-Services-Kit/common_event/NativeCommonEvent/ @HuYueRong @wanghong1997 @wangsen1994
 code/DocsSample/Basic-Services-Kit/powermgr/RunningLock/ @alien0208 @volcano_wang @wangyantian0 @zhang-yinglie
+code/DocsSample/Basic-Services-Kit/print/AddPrinterInApp/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/NativePrintFile/ @Zouhaifeng1 @baozewei
+code/DocsSample/Basic-Services-Kit/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
 code/DocsSample/Basic-Services-Kit/request/CacheDownload/ @hu-kai45 @huaxin05 @murphy1984
 code/DocsSample/Basic-Services-Kit/request/UploadDownloadGuide/ @hu-kai45 @huaxin05 @murphy1984
 code/DocsSample/Calendar/CalendarEvent/ @qq_42718467 @z30055209
@@ -423,12 +428,12 @@ code/DocsSample/CoreFile/AppFileBackup/ @fuwei @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/AppFsSpcaeStatisticsSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/CloudDisk/ @lcm_kiku @wangyanyue @zsyztt
 code/DocsSample/CoreFile/DistributedFileSample/ @Dyylll @fuwei @hwzhangchuang @yangwei_814916 @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/EnvironmentSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/FileApiFileSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/EnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
+code/DocsSample/CoreFile/FileApiFileSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/FileBackupExtension/ @fuwei @rainlost @yue-ye2 @zsyztt
-code/DocsSample/CoreFile/NDKAppFileSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/NDKAppFileSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/NDKCompressSample/ @RainbowLLL @rl123567 @selina_jiang @zheng1368
-code/DocsSample/CoreFile/NDKEnvironmentSample/ @Hun_Dun @bao-yangyang @juxiaopang @maokelong95 @yue-ye2 @zsyztt
+code/DocsSample/CoreFile/NDKEnvironmentSample/ @Hun_Dun @bao-yangyang @maokelong95
 code/DocsSample/CoreFile/PersistPermission/ @leiyuqian @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/UserFile/FileShareDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
 code/DocsSample/CoreFile/UserFile/FileUriDevelopment_C/ @fuwei @rainlost @yue-ye2 @zsyztt
@@ -705,12 +710,11 @@ code/DocsSample/bmsSample/TypicalScenarioConfiguration/ @hanfeng6 @memghaiyang @
 code/DocsSample/graphic/NDKGraphics2D/ @KejiePeng @LiTongguan2026 @oh_wangxk
 code/DocsSample/pasteboard/pasteboard_NDK_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
 code/DocsSample/pasteboard/pasteboard_arkts_sample/ @maxiaorong @yangxiaodong41 @zhusiyuan2
-code/DocsSample/print/AddPrinterInApp/ @Zouhaifeng1 @baozewei
-code/DocsSample/print/NativePrintFile/ @Zouhaifeng1 @baozewei
-code/DocsSample/print/PrintExtensionAbilityGuide/ @Zouhaifeng1 @baozewei
 code/Solutions/InputMethod/KikaInputMethod/ @codexu62 @murphy84 @zhaolinglan
 code/SystemFeature/Security/DLP/ @QRF @nacyli @winnieHuYu
 code/DocsSample/ArkGraphics3D/ @jason_stark @zdustc @dongchao01
 code/DocsSample/Form/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/ApplicationModels/StageServiceWidgetCards/ @finnick-zsp @wutouxu @allenlee6
 code/DocsSample/Stationary/LiveAssistant/ @baiddkk @lixiangpeng221366
+code/DocsSample/StartUp/Init @chenjinxiang3 @zl_startup
+code/DocsSample/ArkUISample/ArkuiDialogMigrationSample @liyi0309

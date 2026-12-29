@@ -15,11 +15,13 @@
 | **index页面**  | <img src="./screenshots/CarAwareness_01.jpg" width="1920" style="zoom:33%;" />  |
 |  **订阅隔空手势**  | <img src="./screenshots/CarAwareness_02.jpg" width="1920" style="zoom:33%;" /> |
 | **取消订阅隔空手势** | <img src="./screenshots/CarAwareness_03.jpg" width="1920" style="zoom:33%;" /> |
-|  **订阅实时天气**  | <img src="./screenshots/CarAwareness_04.jpg" width="1920" style="zoom:33%;" /> |
-| **取消订阅实时天气** | <img src="./screenshots/CarAwareness_05.jpg" width="1920" style="zoom:33%;" /> |
-|  **订阅补能状态**  | <img src="./screenshots/CarAwareness_06.jpg" width="1920" style="zoom:33%;" /> |
-| **取消订阅补能状态** | <img src="./screenshots/CarAwareness_07.jpg" width="1920" style="zoom:33%;" /> |
-|  **查询能力列表**  | <img src="./screenshots/CarAwareness_08.jpg" width="1920" style="zoom:33%;" /> |
+|  **订阅多目标隔空手势**  | <img src="./screenshots/CarAwareness_04.jpg" width="1920" style="zoom:33%;" /> |
+| **取消订阅多目标隔空手势** | <img src="./screenshots/CarAwareness_05.jpg" width="1920" style="zoom:33%;" /> |
+|  **订阅实时天气**  | <img src="./screenshots/CarAwareness_06.jpg" width="1920" style="zoom:33%;" /> |
+| **取消订阅实时天气** | <img src="./screenshots/CarAwareness_07.jpg" width="1920" style="zoom:33%;" /> |
+|  **订阅补能状态**  | <img src="./screenshots/CarAwareness_08.jpg" width="1920" style="zoom:33%;" /> |
+| **取消订阅补能状态** | <img src="./screenshots/CarAwareness_09.jpg" width="1920" style="zoom:33%;" /> |
+|  **查询能力列表**  | <img src="./screenshots/CarAwareness_10.jpg" width="1920" style="zoom:33%;" /> |
 
 
 ### 使用说明
@@ -47,7 +49,7 @@ entry/src/
 
 ### 具体实现
 
-本样例展示了车辆感知模块接口的使用样例，包含获取支持的感知功能列表；订阅、取消订阅包括隔空手势感知、实时天气感知与补能状态感知在内的算法，该功能全部接口已封装在Index.ets，源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+本样例展示了车辆感知模块接口的使用样例，包含获取支持的感知功能列表；订阅、取消订阅包括隔空手势感知、多目标隔空手势感知、实时天气感知与补能状态感知在内的算法，该功能全部接口已封装在Index.ets，源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
 
 ### 相关权限
 
@@ -55,9 +57,10 @@ entry/src/
 
 | 感知功能 | 需要权限 |
 |----------|----------|
-| 隔空手势感知 | ohos.permission.vehicle.MMA_SPATIALACTION + (ohos.permission.CAMERA_BACKGROUND 或 ohos.permission.CAMERA) |
-| 实时天气感知 | ohos.permission.vehicle.MMA_WEATHER + (ohos.permission.CAMERA_BACKGROUND 或 ohos.permission.CAMERA) |
-| 补能状态感知 | ohos.permission.vehicle.MMA_ENERGYREFILL + (ohos.permission.CAMERA_BACKGROUND 或 ohos.permission.CAMERA) |
+| 隔空手势感知 | ohos.permission.vehicle.MMA_SPATIALACTION |
+| 多目标隔空手势感知 | ohos.permission.vehicle.MMA_SPATIALACTION |
+| 实时天气感知 | ohos.permission.vehicle.MMA_WEATHER |
+| 补能状态感知 | ohos.permission.vehicle.MMA_ENERGYREFILL |
 
 具体申请方式请参考[声明权限](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/declare-permissions.md)。
 
@@ -68,6 +71,10 @@ entry/src/
 ### 约束与限制
 
 #### 隔空手势感知
+
+此功能依赖后排摄像头，摄像头不可用时返回能力不支持错误码；摄像头被遮挡、用户手势超出识别区域时，无法正常识别。
+
+#### 多目标隔空手势感知
 
 此功能依赖后排摄像头，摄像头不可用时返回能力不支持错误码；摄像头被遮挡、用户手势超出识别区域时，无法正常识别。
 

@@ -199,7 +199,7 @@ let performanceClass: deviceInfo.PerformanceClassLevel = deviceInfo.performanceC
 console.info('the value of the deviceInfo performanceClass is :' + performanceClass);
 
 let chipType: string = deviceInfo.chipType;
-// 输出结果：the value of the deviceInfo chipType is :xxxxx
+// 输出结果：the value of the deviceInfo chipType is :kirin9000s
 console.info('the value of the deviceInfo chipType is :' + chipType);
 
 let bootCount: number = deviceInfo.bootCount;
@@ -207,7 +207,7 @@ let bootCount: number = deviceInfo.bootCount;
 console.info('the value of the deviceInfo bootCount is :' + bootCount);
 
 let deviceColor: string = deviceInfo.deviceColor;
-// 输出结果：the value of the deviceColor is :blue
+// 输出结果：the value of the deviceColor is :gold
 console.info('the value of the deviceColor is :' + deviceColor);
 
 let kernelVersion: string = deviceInfo.kernelVersion;

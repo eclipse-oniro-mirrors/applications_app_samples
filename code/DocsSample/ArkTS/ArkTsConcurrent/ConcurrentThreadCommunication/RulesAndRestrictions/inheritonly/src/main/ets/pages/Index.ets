@@ -14,7 +14,7 @@
  */
 
 //Sendable class只能继承自Sendable class
-// [Start counter_example]
+// [Start inheritonly_positive]
 // 正例：
 @Sendable
 class A {
@@ -30,7 +30,7 @@ class B extends A {
   }
 }
 
-// [End counter_example]
+// [End inheritonly_positive]
 
 @Entry
 @Component

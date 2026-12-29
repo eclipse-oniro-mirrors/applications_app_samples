@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-import { hilog } from '@kit.PerformanceAnalysisKit';
 // [Start crown_event]
 // xxx.ets
+import { hilog } from '@kit.PerformanceAnalysisKit';
 @Entry
 @Component
 struct Index {

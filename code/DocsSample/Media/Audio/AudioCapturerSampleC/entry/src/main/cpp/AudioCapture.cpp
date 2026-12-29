@@ -98,6 +98,7 @@ const char* FastStatusToText(OH_AudioStream_FastStatus status)
 
 // [Start Set_AudioCallbackFunction]
 // [Start SetCapturerReadDataCallback]
+// [Start public_Function]
 void MyOnReadData(
     OH_AudioCapturer* capturer,
     void* userData,
@@ -106,6 +107,7 @@ void MyOnReadData(
 {
     // 从audioData中取出audioDataSize字节的录音数据。
 }
+// [StartExclude public_Function]
 // [StartExclude SetCapturerReadDataCallback]
 
 void MyOnInterruptEvent_NewAPI(
@@ -171,7 +173,6 @@ void MyOnPlaybackCaptureStart(
 
 // [Start callback_Capture]
 // [Start callbackNullptr_Capture]
-// [Start public_Function]
 // [Start SetCapturerCallback]
 int32_t MyOnReadData_Legacy(
     OH_AudioCapturer* capturer,
@@ -182,7 +183,6 @@ int32_t MyOnReadData_Legacy(
     // 从buffer中取出length长度的录音数据。
     return 0;
 }
-// [StartExclude public_Function]
 int32_t MyOnInterruptEvent_Legacy(
     OH_AudioCapturer* capturer,
     void* userData,
@@ -216,42 +216,35 @@ int32_t MyOnError_Legacy(
 
 // [EndExclude public_Function]
 // [Start SetRendererCallback]
-int32_t MyOnWriteData(
+OH_AudioData_Callback_Result MyOnWriteData(
     OH_AudioRenderer* renderer,
     void* userData,
-    void* buffer,
-    int32_t length)
+    void* audioData,
+    int32_t audioDataSize)
 {
-    // 从公共缓冲区buffer中读取数据，并按length长度写入buffer。
-    return 0;
+    // 将待播放的数据，按audioDataSize长度写入audioData。
+    // 如果开发者不希望播放某段audioData，返回AUDIO_DATA_CALLBACK_RESULT_INVALID即可。
+    return AUDIO_DATA_CALLBACK_RESULT_VALID;
 }
 // [End public_Function]
-int32_t MyOnStreamEvent_Renderer(
-    OH_AudioRenderer* renderer,
-    void* userData,
-    OH_AudioStream_Event event)
-{
-    // 根据event表示的音频流事件信息，更新播放器状态和界面。
-    return 0;
-}
 
-int32_t MyOnInterruptEvent_Renderer(
+// 自定义音频中断事件函数。
+void MyOnInterruptEvent_Renderer(
     OH_AudioRenderer* renderer,
     void* userData,
     OH_AudioInterrupt_ForceType type,
     OH_AudioInterrupt_Hint hint)
 {
     // 根据type和hint表示的音频中断信息，更新播放器状态和界面。
-    return 0;
 }
 
-int32_t MyOnError_Renderer(
+// 自定义异常回调函数。
+void MyOnError_Renderer(
     OH_AudioRenderer* renderer,
     void* userData,
     OH_AudioStream_Result error)
 {
     // 根据error表示的音频异常信息，做出相应的处理。
-    return 0;
 }
 // [StartExclude SetRendererCallback]
 
@@ -790,16 +783,17 @@ napi_value CreateAudioRendererLoopback(napi_env env, napi_callback_info info)
     // [End SetRendererInfo]
 
     // [EndExclude SetRendererCallback]
-    OH_AudioRenderer_Callbacks callbacks;
+    // 配置音频中断事件回调函数。
+    OH_AudioRenderer_OnInterruptCallback OnInterruptCb = MyOnInterruptEvent_Renderer;
+    OH_AudioStreamBuilder_SetRendererInterruptCallback(builder, OnInterruptCb, nullptr);
     
-    // 配置回调函数。
-    callbacks.OH_AudioRenderer_OnWriteData = MyOnWriteData;
-    callbacks.OH_AudioRenderer_OnStreamEvent = MyOnStreamEvent_Renderer;
-    callbacks.OH_AudioRenderer_OnInterruptEvent = MyOnInterruptEvent_Renderer;
-    callbacks.OH_AudioRenderer_OnError = MyOnError_Renderer;
-
-    // 设置输出音频流的回调。
-    OH_AudioStreamBuilder_SetRendererCallback(builder, callbacks, nullptr);
+    // 配置音频异常回调函数。
+    OH_AudioRenderer_OnErrorCallback OnErrorCb = MyOnError_Renderer;
+    OH_AudioStreamBuilder_SetRendererErrorCallback(builder, OnErrorCb, nullptr);
+    
+    // 配置写入音频数据回调函数。
+    OH_AudioRenderer_OnWriteDataCallback writeDataCb = MyOnWriteData;
+    OH_AudioStreamBuilder_SetRendererWriteDataCallback(builder, writeDataCb, nullptr);
     // [End SetRendererCallback]
 
     // [Start GenerateRenderer]

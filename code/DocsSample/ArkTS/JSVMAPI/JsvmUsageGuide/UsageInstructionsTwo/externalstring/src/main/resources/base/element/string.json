@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "ExternalstringAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "ExternalstringAbility_label",
+      "value": "UsageInstructionsTwo"
+    }
+  ]
+}

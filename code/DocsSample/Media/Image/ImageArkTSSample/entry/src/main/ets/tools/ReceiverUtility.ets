@@ -87,7 +87,7 @@ function onImageArrival(receiver: image.ImageReceiver) {
             });
           }
           const info = pixelMap.getImageInfoSync();
-          console.info(`createPixelMap success, size: ${info.size.width}x${info.size.height}`);
+          console.info(`createPixelMap successfully, size: ${info.size.width}x${info.size.height}`);
         } catch (error) {
           console.error('getComponent failed');
         } finally {
@@ -130,7 +130,7 @@ async function secondAdjustBufferSize(imgComponent: image.Component, height: num
   try {
     pixelMap.cropSync({ size: { width: width, height: height }, x: 0, y: 0 });
   } catch (err) {
-    hilog.error(0x00000, TAG, `adjust bufferSize failed: ${err}!`);
+    hilog.error(0x00000, TAG, 'adjust bufferSize failed: %{public}s!', `${err}`);
   }
   // [End adjust_width]
   return pixelMap;

@@ -110,20 +110,17 @@ function example(context: common.UIAbilityContext, singleFileUri: string): strin
   try {
     let paths: SingleFileTestPaths = SingleFileTestUtil.getTestPaths(context);
 
-    // 单文件动态照片被识别为 true。
     let isSingleFile: boolean =
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto(singleFileUri);
     console.info(`isSingleFileMovingPhoto: ${isSingleFile}`);
     result += `[case 1] uri: ${singleFileUri}\n`;
-    result += `  isSingleFileMovingPhoto = ${isSingleFile}, expect true\n`;
+    result += ` isSingleFileMovingPhoto = ${isSingleFile}, expect true\n`;
 
-    // 普通 jpeg 不是单文件动态照片。
     let isCommonImage: boolean =
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto(paths.imageUri);
     result += `[case 2] uri: ${paths.imageUri}\n`;
-    result += `  isSingleFileMovingPhoto = ${isCommonImage}, expect false\n`;
+    result += ` isSingleFileMovingPhoto = ${isCommonImage}, expect false\n`;
 
-    // 无效的 uri 会触发错误 23800151。
     try {
       photoAccessHelper.SingleFileMovingPhotoUtil.isSingleFileMovingPhoto('');
       result += '[case 3] invalid uri: no error returned\n';

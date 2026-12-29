@@ -14,7 +14,7 @@
  */
 
 // 非Sendable class只能实现非Sendable interface
-// [Start counter_example_achieve_non]
+// [Start achievenon_positive]
 // 正例：
 interface I {
   a: string;
@@ -23,7 +23,7 @@ interface I {
 class B implements I {
   a: string = 'hello world';
 };
-// [End counter_example_achieve_non]
+// [End achievenon_positive]
 
 // 反例：
 // import { lang } from '@kit.ArkTS';
@@ -35,11 +35,11 @@ class B implements I {
 // class B implements I {};
 
 // Sendable装饰器修饰类型时仅支持修饰函数类型
-// [Start counter_example_only_support]
+// [Start achievenon_only_support_positive]
 // 正例：
 @Sendable
 type SendableFuncType = () => void;
-// [End counter_example_only_support]
+// [End achievenon_only_support_positive]
 
 // 反例：
 // @Sendable

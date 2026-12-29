@@ -31,8 +31,12 @@ import catalogImmutabilityTest from './Model/CatalogImmutabilityTest.test';
 import catalogModelTest from './Model/CatalogModelTest.test';
 import catalogPagingTest from './Model/CatalogPagingTest.test';
 import categoryGroupingTest from './Model/CategoryGroupingTest.test';
+import checkoutBoundaryTest from './Model/CheckoutBoundaryTest.test';
+import checkoutInvariantTest from './Model/CheckoutInvariantTest.test';
 import cityIndexTest from './Model/CityIndexTest.test';
 import commentModelTest from './Model/CommentModelTest.test';
+import contentDisplayContractTest from './Model/ContentDisplayContractTest.test';
+import crossModuleFlowContractTest from './Model/CrossModuleFlowContractTest.test';
 import deepAddressDetailTest from './Model/DeepAddressDetailTest.test';
 import deepCouponCartTest from './Model/DeepCouponCartTest.test';
 import deepMoneyCartTest from './Model/DeepMoneyCartTest.test';
@@ -48,6 +52,7 @@ import moneyArithmeticTest from './Model/MoneyArithmeticTest.test';
 import moneyFormatTest from './Model/MoneyFormatTest.test';
 import moneySpecialValuesTest from './Model/MoneySpecialValuesTest.test';
 import navigationModelTest from './Model/NavigationModelTest.test';
+import operationReplayContractTest from './Model/OperationReplayContractTest.test';
 import orderCenterTest from './Model/OrderCenterTest.test';
 import orderRefundTest from './Model/OrderRefundTest.test';
 import orderSortingTest from './Model/OrderSortingTest.test';
@@ -85,8 +90,12 @@ export const testsuiteGroups: Array<() => void> = [
   catalogModelTest,
   catalogPagingTest,
   categoryGroupingTest,
+  checkoutBoundaryTest,
+  checkoutInvariantTest,
   cityIndexTest,
   commentModelTest,
+  contentDisplayContractTest,
+  crossModuleFlowContractTest,
   deepAddressDetailTest,
   deepCouponCartTest,
   deepMoneyCartTest,
@@ -102,6 +111,7 @@ export const testsuiteGroups: Array<() => void> = [
   moneyFormatTest,
   moneySpecialValuesTest,
   navigationModelTest,
+  operationReplayContractTest,
   orderCenterTest,
   orderRefundTest,
   orderSortingTest,
@@ -140,8 +150,12 @@ export default function testsuite(): void {
   catalogModelTest();
   catalogPagingTest();
   categoryGroupingTest();
+  checkoutBoundaryTest();
+  checkoutInvariantTest();
   cityIndexTest();
   commentModelTest();
+  contentDisplayContractTest();
+  crossModuleFlowContractTest();
   deepAddressDetailTest();
   deepCouponCartTest();
   deepMoneyCartTest();
@@ -157,6 +171,7 @@ export default function testsuite(): void {
   moneyFormatTest();
   moneySpecialValuesTest();
   navigationModelTest();
+  operationReplayContractTest();
   orderCenterTest();
   orderRefundTest();
   orderSortingTest();

@@ -7,8 +7,6 @@
 | 技能 | 检查内容 | 支持文件类型 | 输出格式 |
 |------|---------|------------|---------|
 | `oh-conventions-review` | OpenHarmony 编码规范与门禁规则检视（命名、格式、类型、声明、安全、排版等） | `.ets`/`.ts`/`.js`/`.c`/`.cpp`/`.h`/`.java`/`.py`/`.sh`/`.hcs`/`BUILD.gn` 等 | `schema.json` |
-| `appcheck-memleak` | 资源泄露检测（内存泄露、文件句柄未关闭、锁/事务未释放、数据库游标未关闭、网络资源未释放） | `.ets`/`.ts`/`.js`/`.c`/`.cpp`/`.h` | `schema.json` |
-| `arkui-component-checker` | ArkUI 组件名拼写检查（检测 `Colomn`→`Column` 等拼写错误） | `.ets`/`.ts`/`.js` | `schema.json` |
 
 ## 目录结构
 
@@ -24,22 +22,6 @@
 │       ├── gate-rules-cpp.md          # C/C++ 门禁规则
 │       ├── check-categories.md        # 检查类别索引（48 类）
 │       └── ...                        # 其他语言规则文件
-├── appcheck-memleak/                  # 资源泄露检测技能
-│   ├── SKILL.md                       # 技能指令（AI 执行流程）
-│   ├── schema.json                    # 输出格式定义
-│   ├── scripts/                       # Python 扫描脚本
-│   │   ├── filter_on.py               # on/off 配对检测
-│   │   └── filter_risk_func.py        # create/release API 配对检测
-│   └── references/                    # 规格文档
-│       ├── HarmonyOS_App_MemoryLeak_Specifications_arkts_js_api.md
-│       └── HarmonyOS_App_MemoryLeak_Specifications_c_api.md
-└── arkui-component-checker/           # ArkUI 组件名拼写检查技能
-    ├── SKILL.md                       # 技能指令（AI 执行流程）
-    ├── schema.json                    # 输出格式定义
-    ├── scripts/
-    │   └── component_checker.py       # 组件名拼写检测脚本
-    └── references/
-        └── arkui-components.md        # ArkUI 内置组件名清单
 ```
 
 ## 工作流程
