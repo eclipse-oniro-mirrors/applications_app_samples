@@ -27,9 +27,6 @@ entry/src/
  │   ├── ets
  │   │   ├── entryability
  │   │   ├── entrybackupability
- │   │   ├── MainAbility
- │   │       ├── workers
- │   │           ├── worker.ets            // 编译使用
  │   │   ├── managers
  │   │       ├── basicusage.ets            // Worker基本用法示例
  │   │       ├── CreateWorker.ets          // 文件路径注意事项

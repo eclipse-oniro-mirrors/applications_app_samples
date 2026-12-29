@@ -20,7 +20,7 @@ import { worker } from '@kit.ArkTS';
 const workerInstance4: worker.ThreadWorker = new worker.ThreadWorker('../../workers/worker.ets');
 // [End import_worker]
 @Component
-struct Index {
+export struct Index {
   @State message: string = 'Hello World';
 
   build() {
