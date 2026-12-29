@@ -27,29 +27,29 @@ struct SchemeHandlerErrorNdk {
         Button('DidFailV2')
           .onClick(() => {
             testNapi.setErrorSchemeHandler(0);
-            this.myController.loadUrl('https://www.example.com');
+            this.myController.loadUrl($r('app.string.example_url'));
           })
         Button('DidFailErrorInfo')
           .onClick(() => {
             testNapi.setErrorSchemeHandler(1);
-            this.myController.loadUrl('https://www.example.com');
+            this.myController.loadUrl($r('app.string.example_url'));
           })
         Button('ResponseErrorInfo')
           .onClick(() => {
             testNapi.setErrorSchemeHandler(2);
-            this.myController.loadUrl('https://www.example.com');
+            this.myController.loadUrl($r('app.string.example_url'));
           })
       }
 
-      Web({ src: 'https://www.example.com', controller: this.myController })
+      Web({ src: $r('app.string.example_url'), controller: this.myController })
         .javaScriptAccess(true)
         .onControllerAttached(() => {
           testNapi.setErrorSchemeHandler(0);
         })
         .onErrorReceive((event) => {
           if (event) {
-            console.error('NDK getCustomErrorCode:' + event.error.getCustomErrorCode());
-            console.error('NDK getErrorCode:' + event.error.getErrorCode());
+            console.error('getCustomErrorCode:' + event.error.getCustomErrorCode());
+            console.error('getErrorCode:' + event.error.getErrorCode());
           }
         })
     }

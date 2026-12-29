@@ -24,7 +24,8 @@ struct SchemeHandlerErrorArkts {
 
   private setupDidFailV2(): void {
     // [Start did_fail_v2_arkts]
-    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest, resourceHandler: webview.WebResourceHandler) => {
+    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest,
+      resourceHandler: webview.WebResourceHandler) => {
       // 直接调用didFail(WebNetErrorList.ERR_CONNECTION_FAILED, true)，自动构造一个网络请求错误ERR_CONNECTION_FAILED。
       resourceHandler.didFail(WebNetErrorList.ERR_CONNECTION_FAILED, true);
       return true;
@@ -34,13 +35,14 @@ struct SchemeHandlerErrorArkts {
 
   private setupResponseCustomErrorCode(): void {
     // [Start set_custom_error_code_arkts]
-    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest, resourceHandler: webview.WebResourceHandler) => {
+    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest,
+      resourceHandler: webview.WebResourceHandler) => {
       let response = new webview.WebSchemeHandlerResponse();
       try {
         // 为Response设置自定义错误码，Web内核不解析该错误码，仅通过onErrorReceive事件透传给应用。
         response.setCustomErrorCode(1001);
         // 获取当前Response的自定义错误码。
-        console.info("[schemeHandler] getCustomErrorCode:" + response.getCustomErrorCode());
+        console.info('[schemeHandler] getCustomErrorCode:' + response.getCustomErrorCode());
 
         // 将携带自定义错误码的Response传递给Web内核。
         resourceHandler.didReceiveResponse(response);
@@ -57,7 +59,8 @@ struct SchemeHandlerErrorArkts {
 
   private setupDidFailWithCustomErrorCode(): void {
     // [Start did_fail_with_custom_error_code_arkts]
-    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest, resourceHandler: webview.WebResourceHandler) => {
+    this.schemeHandler.onRequestStart((request: webview.WebSchemeHandlerRequest,
+      resourceHandler: webview.WebResourceHandler) => {
       // 直接调用didFail结束请求，并携带自定义错误码1001。
       resourceHandler.didFail(WebNetErrorList.ERR_FAILED, true, 1001);
       return true;
@@ -71,22 +74,22 @@ struct SchemeHandlerErrorArkts {
         Button('didFailV2')
           .onClick(() => {
             this.setupDidFailV2();
-            this.controller.loadUrl('https://www.example.com');
+            this.controller.loadUrl($r('app.string.example_url'));
           })
         Button('setCustomErrorCode')
           .onClick(() => {
             this.setupResponseCustomErrorCode();
-            this.controller.loadUrl('https://www.example.com');
+            this.controller.loadUrl($r('app.string.example_url'));
           })
         Button('didFailCustomCode')
           .onClick(() => {
             this.setupDidFailWithCustomErrorCode();
-            this.controller.loadUrl('https://www.example.com');
+            this.controller.loadUrl($r('app.string.example_url'));
           })
       }
 
       // [Start on_error_receive_custom_error_code]
-      Web({ src: 'https://www.example.com', controller: this.controller })
+      Web({ src: $r('app.string.example_url'), controller: this.controller })
         .onErrorReceive((event) => {
           if (event) {
             // 获取通过setCustomErrorCode设置、由Web内核透传的自定义错误码。

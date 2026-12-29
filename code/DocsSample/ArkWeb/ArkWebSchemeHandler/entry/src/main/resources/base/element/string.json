@@ -15,6 +15,10 @@
     {
       "name": "go_back",
       "value": "go back"
+    },
+    {
+      "name": "example_url",
+      "value": "https://www.example.com"
     }
   ]
 }
