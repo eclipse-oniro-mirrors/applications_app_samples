@@ -58,9 +58,9 @@ entry/src/ohosTest/ets/
 
 ## 相关权限
 
-[ohos.permission.READ_IMAGEVIDEO](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionread_imagevideo)
+ohos.permission.READ_IMAGEVIDEO
 
-[ohos.permission.WRITE_IMAGEVIDEO](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/security/AccessToken/permissions-for-system-apps.md#ohospermissionwrite_imagevideo)
+ohos.permission.WRITE_IMAGEVIDEO
 
 ## 依赖
 
