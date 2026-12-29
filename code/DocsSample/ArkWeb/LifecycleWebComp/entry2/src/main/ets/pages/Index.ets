@@ -56,7 +56,7 @@ struct WebComponent {
             this.renderReloadCountForCrashed++;
           } else {
             if (this.renderReloadCountForOthers >= this.renderReloadMaxForOthers) {
-              // 设置重试次数上限保护, 避免必现问题导致页面被循环加载。
+              // 设置重试次数上限保护，避免必现问题导致页面被循环加载。
               return;
             }
             console.info('renderReloadCountForOthers: ' + this.renderReloadCountForOthers);
