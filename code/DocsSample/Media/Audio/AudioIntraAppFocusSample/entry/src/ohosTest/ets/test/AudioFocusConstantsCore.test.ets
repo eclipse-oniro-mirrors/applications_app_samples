@@ -15,10 +15,10 @@
 import { describe, it as hypiumIt, expect as hypiumExpect, beforeEach, TestType, Size, Level } from '@ohos/hypium';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SCENARIO_LIST } from '../../../main/ets/common/constants/AudioConstants';
-import { APP_ROOT_FILE_PATH } from '../../../main/ets/common/constants/CommonConstants';
 
 const TAG: string = '[Sample_audioFocusConstantsCore]';
 const DOMAIN: number = 0xF811;
+const APP_ROOT_FILE_PATH: string = '/data/storage/el2/base/haps/entry/files';
 
 function it(name: string, filter: number, func: () => void | Promise<void>): void {
   hypiumIt(name, filter, async () => {
