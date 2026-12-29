@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { router, PromptAction } from '@kit.ArkUI';
+import { PromptAction } from '@kit.ArkUI';
 import { AudioStreamController } from '../common/utils/AudioStreamController';
 import { InterruptMode, StreamUsageType, AudioStreamState } from '../common/constants/AudioConstants';
 import { StreamCardView } from '../common/components/StreamCardView';
@@ -38,7 +38,7 @@ struct MusicVsMusicPage {
   private initialized: boolean = false;
 
   aboutToAppear() {
-    const params = router.getParams() as Record<string, number>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, number>;
     if (params && params.interruptMode !== undefined) {
       this.currentMode = params.interruptMode as InterruptMode;
     }
@@ -127,7 +127,7 @@ struct MusicVsMusicPage {
           .backgroundColor('#E0E0E0')
           .fontColor('#333')
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
         Blank()
         Text($r('app.string.music_vs_music_title'))
