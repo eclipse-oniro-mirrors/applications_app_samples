@@ -1,0 +1,369 @@
+{
+  "string": [
+    {
+      "name": "add_gap",
+      "value": "Add a 24 vp gap",
+      "description": "Sample display text"
+    },
+    {
+      "name": "adjacent_title",
+      "value": "Extend toward the top",
+      "description": "Sample display text"
+    },
+    {
+      "name": "avatar_initial",
+      "value": "M",
+      "description": "Sample display text"
+    },
+    {
+      "name": "background_color",
+      "value": "Color background",
+      "description": "Sample display text"
+    },
+    {
+      "name": "background_picture",
+      "value": "Picture background",
+      "description": "Sample display text"
+    },
+    {
+      "name": "boardwalk_routes",
+      "value": "Boardwalk and lookout routes",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_01",
+      "value": "Can we try the coast trail this Saturday?",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_02",
+      "value": "Yes. The north route looks good.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_03",
+      "value": "Is it easy to get there by bus?",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_04",
+      "value": "Take the 8:15 to the visitor centre.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_05",
+      "value": "I can bring coffee and breakfast.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_06",
+      "value": "Great! I will download the route.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_07",
+      "value": "What is the distance?",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_08",
+      "value": "3.2 km from the centre to the lookout.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_09",
+      "value": "Let us stop by the boardwalk on the way.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_10",
+      "value": "The tide is low around 9:30.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_11",
+      "value": "The north end should be quiet then.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_12",
+      "value": "I am packing a windbreaker too.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_13",
+      "value": "Do we need to book anything?",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_14",
+      "value": "The trail is open. No booking needed.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_15",
+      "value": "Perfect. See you at the bus stop.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "chat_message_16",
+      "value": "See you at 8:10!",
+      "description": "Sample display text"
+    },
+    {
+      "name": "clip_default",
+      "value": "Clip: default",
+      "description": "Sample display text"
+    },
+    {
+      "name": "clip_extended",
+      "value": "Clip: extended",
+      "description": "Sample display text"
+    },
+    {
+      "name": "coastal_reserve",
+      "value": "Coastal Reserve",
+      "description": "Sample display text"
+    },
+    {
+      "name": "column_route_intro",
+      "value": "From the visitor centre, follow the boardwalk to the coastal lookout.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "column_route_stats",
+      "value": "3.2 km  ·  55 min  ·  Easy",
+      "description": "Sample display text"
+    },
+    {
+      "name": "contact_name",
+      "value": "Mina",
+      "description": "Sample display text"
+    },
+    {
+      "name": "conversation_title",
+      "value": "Weekend walk",
+      "description": "Sample display text"
+    },
+    {
+      "name": "explore",
+      "value": "Explore",
+      "description": "Sample display text"
+    },
+    {
+      "name": "explore_coast",
+      "value": "Explore the coast",
+      "description": "Sample display text"
+    },
+    {
+      "name": "explore_routes",
+      "value": "Explore routes",
+      "description": "Sample display text"
+    },
+    {
+      "name": "hide_route_details",
+      "value": "Hide route details",
+      "description": "Sample display text"
+    },
+    {
+      "name": "map_extended",
+      "value": "Map: extended",
+      "description": "Sample display text"
+    },
+    {
+      "name": "map_safe",
+      "value": "Map: within safe area",
+      "description": "Sample display text"
+    },
+    {
+      "name": "message_hint",
+      "value": "Message Mina",
+      "description": "Sample display text"
+    },
+    {
+      "name": "module_description",
+      "value": "Public safe area examples",
+      "description": "Sample display text"
+    },
+    {
+      "name": "north_lookout",
+      "value": "North Lookout",
+      "description": "Sample display text"
+    },
+    {
+      "name": "remove_gap",
+      "value": "Remove the gap",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_details",
+      "value": "ROUTE DETAILS",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_distance",
+      "value": "Distance: 3 km",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_intro",
+      "value": "Follow the boardwalk from the visitor centre to the coastal lookout.",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_saved",
+      "value": "Route saved",
+      "description": "Sample display text"
+    },
+    {
+      "name": "route_stats",
+      "value": "3.2 km · 55 min · Easy",
+      "description": "Sample display text"
+    },
+    {
+      "name": "save_route",
+      "value": "Save route",
+      "description": "Sample display text"
+    },
+    {
+      "name": "saved",
+      "value": "Saved",
+      "description": "Sample display text"
+    },
+    {
+      "name": "saved_lookout",
+      "value": "North Lookout · 3.2 km",
+      "description": "Sample display text"
+    },
+    {
+      "name": "saved_routes",
+      "value": "Saved routes",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_adjacent_area",
+      "value": "Adjacent avoidance areas",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_background",
+      "value": "Color and picture background",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_columns",
+      "value": "Split layout",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_custom_tabs",
+      "value": "Custom bottom tabs",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_dynamic_bar",
+      "value": "Dynamic edge action bar",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_navigation_bars",
+      "value": "Navigation bars",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_rolling",
+      "value": "Scrolling and clipping",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_rotation",
+      "value": "Window rotation",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_system_area",
+      "value": "System avoidance area",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_tabs_area",
+      "value": "Bottom Tabs",
+      "description": "Sample display text"
+    },
+    {
+      "name": "scene_video_area",
+      "value": "Video extension",
+      "description": "Sample display text"
+    },
+    {
+      "name": "send_message",
+      "value": "Send",
+      "description": "Sample display text"
+    },
+    {
+      "name": "show_route_details",
+      "value": "Show route details",
+      "description": "Sample display text"
+    },
+    {
+      "name": "strategy_title",
+      "value": "Default list strategy",
+      "description": "Sample display text"
+    },
+    {
+      "name": "strategy_restart_on",
+      "value": "Restart with safe area clipping",
+      "description": "Enable the default list strategy"
+    },
+    {
+      "name": "strategy_restart_off",
+      "value": "Restart with default clipping",
+      "description": "Restore default list clipping"
+    },
+    {
+      "name": "strategy_restart_failed",
+      "value": "Restart failed. Try again shortly.",
+      "description": "Prompt the user to retry the restart"
+    },
+    {
+      "name": "system_default",
+      "value": "Default layout",
+      "description": "Sample display text"
+    },
+    {
+      "name": "system_extended",
+      "value": "Extended layout",
+      "description": "Sample display text"
+    },
+    {
+      "name": "trail_number",
+      "value": "Trail %d",
+      "description": "Sample display text"
+    },
+    {
+      "name": "video_pause",
+      "value": "Pause",
+      "description": "Sample display text"
+    },
+    {
+      "name": "video_play",
+      "value": "Play",
+      "description": "Sample display text"
+    },
+    {
+      "name": "video_time",
+      "value": "Coastal trail · %d s",
+      "description": "Sample display text"
+    },
+    {
+      "name": "window_content",
+      "value": "Content  %d × %d vp",
+      "description": "Sample display text"
+    },
+    {
+      "name": "your_saved_routes",
+      "value": "Your saved routes",
+      "description": "Sample display text"
+    }
+  ]
+}
