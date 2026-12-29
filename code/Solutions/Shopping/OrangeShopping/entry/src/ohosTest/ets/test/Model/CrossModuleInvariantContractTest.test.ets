@@ -47,9 +47,7 @@ import {
 import {
   ADDRESSES,
   COUPONS,
-  INVALID_PHONES,
   LIVE_ROOMS,
-  PHONE_SAMPLES,
   cartLine,
   cartWith,
   createAddress,
