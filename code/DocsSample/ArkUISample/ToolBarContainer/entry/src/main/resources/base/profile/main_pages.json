@@ -1,0 +1,25 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/BasicUsage",
+    "pages/PriorityAndOverflow",
+    "pages/ItemGroup",
+    "pages/MultiToolBar",
+    "pages/SafeAreaPadding",
+    "pages/ImmersiveSafeArea",
+    "pages/HandednessAdaptation",
+    "pages/FloatingAndPin",
+    "pages/DockSnap",
+    "pages/MinimizeFloat",
+    "pages/ScrollHide",
+    "pages/FlexResize",
+    "pages/StyleCustomization",
+    "pages/TitleAndSubtitle",
+    "pages/OverflowMenuStyle",
+    "pages/AutoHideReading",
+    "pages/MemoEditor",
+    "pages/AdaptiveCollapse",
+    "pages/ResizeConfigs",
+    "pages/SystemMaterial"
+  ]
+}
