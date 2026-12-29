@@ -19,7 +19,7 @@
 #include "huks/native_huks_param.h"
 #include "huks/native_huks_external_crypto_api.h"
 #include <cstring>
-#include "securec.h"
+#include <securec.h>
 #include <cstdint>
 #include <device_certificate/certmanager/cm_native_api.h>
 #include <device_certificate/certmanager/cm_native_type.h>
