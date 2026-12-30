@@ -187,9 +187,11 @@ export struct SpringLoadingPage {
             this.buttonBackgroundColor = this.normalColor;
           })
           //[End springLoading_onDragEnter]
+          //[StartExclude SpringLoading_start]
           //[Start springLoading_onDragSpringLoading_null]
           .onDragSpringLoading(null)
           //[End springLoading_onDragSpringLoading_null]
+          //[EndExclude SpringLoading_start]
           .onDragSpringLoading((context: SpringLoadingContext) => {
             this.handleSpringLoading(context);
           })

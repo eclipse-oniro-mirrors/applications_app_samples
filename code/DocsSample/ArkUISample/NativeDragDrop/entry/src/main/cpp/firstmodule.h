@@ -121,7 +121,7 @@ void GetDragData(ArkUI_DragEvent* dragEvent)
             ArkUI_DropOperation option;
             OH_ArkUI_DragEvent_GetDropOperation(dragEvent, &option);
             OH_LOG_Print(LOG_APP, LOG_INFO, 0xFF00U, "dragTest",
-                "OH_ArkUI_DragEvent_GetDropOperation returnValue = %{public}d", option);
+                "OH_ArkUI_DragEvent_GetDropOperation option = %{public}d", option);
         }
     } else {
         OH_LOG_Print(LOG_APP, LOG_INFO, 0xFF00U, "dragTest",
