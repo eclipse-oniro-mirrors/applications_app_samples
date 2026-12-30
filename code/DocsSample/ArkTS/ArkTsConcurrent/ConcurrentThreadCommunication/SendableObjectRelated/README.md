@@ -67,7 +67,6 @@ entry/src/
  │   │       ├── helper.ts					         // Sendable对象冻结示例代码
  │   │       ├── SendableFreeze.ets					 // Sendable对象冻结示例代码
  │   │       ├── sharedModule.ets					 // 共享模块示例代码
- │   │       ├── test.ets					         // 共享模块示例代码
  │   │   ├── pages
  │   │       ├── Index.ets                           // 首页
  │   │   ├── util
