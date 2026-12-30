@@ -2247,4 +2247,4 @@ extern "C" __attribute__((constructor)) void RegisterEntryModule(void)
 {
     napi_module_register(&demoModule);
 }
-// [address_sanitizer_events_arkts_3]
+// [End address_sanitizer_events_arkts_3]
