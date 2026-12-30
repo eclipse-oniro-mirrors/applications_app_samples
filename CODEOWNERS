@@ -261,6 +261,7 @@ code/DocsSample/ArkUISample/FrameNode/ @sally__ @sunbees
 code/DocsSample/ArkUISample/FreezeV2/ @TerryTsao @liwenzhen3 @zhangboren
 code/DocsSample/ArkUISample/GestureBinding/ @piggyguy @songyanhong @zhou-chaobo
 code/DocsSample/ArkUISample/GestureConflict/ @piggyguy @songyanhong @zhou-chaobo
+code/DocsSample/ArkUISample/GestureEventObserver/ @piggyguy @songyanhong @zhou-chaobo
 code/DocsSample/ArkUISample/GestureGroup/ @piggyguy @songyanhong @zhou-chaobo
 code/DocsSample/ArkUISample/GlobalReuse/ @TerryTsao @zhangboren
 code/DocsSample/ArkUISample/GradientEffect/ @hehongyang3 @lxl007
