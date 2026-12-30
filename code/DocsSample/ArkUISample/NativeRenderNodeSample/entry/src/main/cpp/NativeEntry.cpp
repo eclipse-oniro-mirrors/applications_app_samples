@@ -448,9 +448,9 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeProperty(ArkUI_NativeNodeAPI_1 *nod
 }
 
 
-std::shared_ptr<ArkUIRenderNode> saveRender = nullptr;
-
 // [Start CustomDraw_RenderNode]
+
+std::shared_ptr<ArkUIRenderNode> saveRender = nullptr;
 
 std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeAPI, ArkUI_ContextHandle context)
 {
@@ -472,10 +472,9 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeA
     Custom->SetHeight(g_num100);
     column->AddChild(text);
     column->AddChild(Custom);
-    scroll->AddChild(column);
     // createRenderNode
     auto renderNode = std::make_shared<ArkUIRenderNode>();
-    // 用于保存sharePtr不被销毁。
+    // 用于保存sharedPtr不被销毁。
     saveRender = renderNode;
     Custom->AddRenderNode(renderNode);
     renderNode->SetSize(g_num300, g_num300);
@@ -516,7 +515,7 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeA
         OH_Drawing_CanvasAttachPen(canvas, pen);
         OH_Drawing_CanvasDrawPath(canvas, path);
         // 绘制完成后分离画笔并销毁图形对象，避免每次绘制都产生内存泄漏。
-        OH_Drawing_CanvasDetachPen(canvas, pen);
+        OH_Drawing_CanvasDetachPen(canvas);
         OH_Drawing_PenDestroy(pen);
         OH_Drawing_PathDestroy(path);
     });
@@ -636,7 +635,6 @@ napi_value CreateRenderNodeCustomDrawExample(napi_env env, napi_callback_info in
     if (!g_contextHandle) {
         result = OH_ArkUI_GetContextFromNapiValue(env, args[1], &g_contextHandle);
         if (result != ARKUI_ERROR_CODE_NO_ERROR) {
-            delete g_contextHandle;
             g_contextHandle = nullptr;
             return nullptr;
         }
@@ -877,6 +875,7 @@ napi_value DisposeNodeTree(napi_env env, napi_callback_info info)
     // 释放Native侧组件树。
     g_nodeMap.erase(contentHandle);
     saveRender = nullptr;
+    g_contextHandle = nullptr;
     return nullptr;
 }
 
