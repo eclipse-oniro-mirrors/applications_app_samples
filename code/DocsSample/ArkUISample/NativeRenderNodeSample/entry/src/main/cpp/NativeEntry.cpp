@@ -55,7 +55,6 @@ float g_num300 = 300;
 float g_num600 = 600;
 
 // [Start Create_RenderNode]
-
 std::shared_ptr<ArkUIBaseNode> CreateRenderNodeTreeExample(ArkUI_NativeNodeAPI_1 *nodeAPI)
 {
     auto rootNode = std::make_shared<ArkUIColumnNode>();

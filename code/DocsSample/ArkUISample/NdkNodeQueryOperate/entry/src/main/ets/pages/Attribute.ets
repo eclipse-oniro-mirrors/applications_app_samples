@@ -14,7 +14,6 @@
  */
 
 // [Start ndknodequeryoperate6_start]
-
 import testNapi from 'libentry.so';
 import { NodeContent } from '@kit.ArkUI';
 

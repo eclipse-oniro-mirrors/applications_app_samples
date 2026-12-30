@@ -1,5 +1,4 @@
 # [Start ndkembedarktscomponents_cmake_start]
-
 # the minimum version of CMake.
 cmake_minimum_required(VERSION 3.5.0)
 project(NdkEmbedArktsComponents)
