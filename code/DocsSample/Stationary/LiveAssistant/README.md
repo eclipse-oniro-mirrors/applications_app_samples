@@ -49,7 +49,7 @@ entry/src/
 1. 本示例仅支持标准系统上运行，支持设备：Phone、Tablet；
 2. 本示例为Stage模型，支持API26版本SDK，SDK版本号（API Version 26.0.0）；
 3. 本示例需要使用DevEco Studio 版本号（6.0.0 Release）版本才可编译运行；
-4. 该接口在Phone、Tablet中可正常调用，在其他设备类型中返回801错误码。
+4. 该接口在Phone、Tablet中可正常调用，在其余设备类型中返回801错误码。
 
 ### 下载
 
