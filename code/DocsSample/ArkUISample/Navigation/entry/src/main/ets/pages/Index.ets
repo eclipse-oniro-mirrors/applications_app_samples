@@ -16,6 +16,12 @@
 import curves from '@ohos.curves';
 import { Route, RouteGroup } from './common/Index';
 import { KeyboardAvoidMode } from '@kit.ArkUI';
+// 引入文档示例代码，确保参与编译（同源标签引用的文件）
+import { callbackFunc, registerRouterPageUpdateWithAbility, registerRouterPageUpdateWithUIContext } from './routerToNavigation/observer/Comm';
+import { ObserverEntryAbility } from './routerToNavigation/observer/Index';
+import { MyComponent } from './routerToNavigation/observer/PageInfo';
+import { PageInHSP } from './routerToNavigation/router/Hsp21';
+import { NavDestinationExample } from './routerToNavigation/observer/QueryNav';
 
 @Styles
 function cardPressedStyle() {

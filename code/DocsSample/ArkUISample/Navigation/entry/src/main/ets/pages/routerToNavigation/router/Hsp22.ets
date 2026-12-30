@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// 在HSP共享包的Index.ets（入口文件）中导出页面，使外部模块可以通过路由表引用：
+// export { PageInHSP } from './src/main/ets/pages/PageInHSP';
 // [Start router_hsp22]
-export { PageInHSP } from './src/main/ets/pages/PageInHSP';
+export { PageInHSP } from './Hsp21';
 // [End router_hsp22]
