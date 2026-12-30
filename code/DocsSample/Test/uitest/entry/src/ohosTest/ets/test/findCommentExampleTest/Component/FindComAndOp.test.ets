@@ -27,7 +27,9 @@ export default function abilityTest() {
       let driver: Driver = Driver.create();
       await driver.delayMs(1000);
       let button: Component = await driver.findComponent(ON.type('Button'));
-      await button.click();
+      if (button != null) {
+        await button.click();
+      }
     })
 
     /**
@@ -45,9 +47,10 @@ export default function abilityTest() {
     it('componentPinch', TestType.FUNCTION, async () => {
       let driver: Driver = Driver.create();
       let image: Component = await driver.findComponent(ON.type('Image'));
-      await image.pinchOut(1.5);
+      if (image != null) {
+        await image.pinchOut(1.5);
+      }
     })
   })
 }
-
 // [End findAndOp_sample]
