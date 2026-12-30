@@ -179,7 +179,7 @@ static napi_value RegisterFreezeWatcherR(napi_env env, napi_callback_info info)
 }
 // [End FreezeEvent_OnReceive]
 // [Start PssLeakEvent_OnReceive]
-//定义一变量，用来缓存创建的观察者的指针。
+//定义一个变量，用来缓存创建的观察者的指针。
 static HiAppEvent_Watcher *resourceLeakWatcherR;
 
 static void HandleLeakEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
@@ -242,7 +242,7 @@ static napi_value RegisterLeakReceiveWatcher(napi_env env, napi_callback_info in
     const char *names[] = {EVENT_RESOURCE_OVERLIMIT};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
     OH_HiAppEvent_SetAppEventFilter(resourceLeakWatcherR, DOMAIN_OS, 0, names, 1);
-    // 开发者设置已实现的回调函数，观察者接收到事件后回立即触发OnReceive回调。
+    // 开发者设置已实现的回调函数，观察者接收到事件后会立即触发OnReceive回调。
     OH_HiAppEvent_SetWatcherOnReceive(resourceLeakWatcherR, OnReceiveLeakEvent);
     // 使观察者开始监听订阅的事件。
     OH_HiAppEvent_AddWatcher(resourceLeakWatcherR);
@@ -1103,7 +1103,7 @@ static napi_value RegisterFreezeWatcherT(napi_env env, napi_callback_info info)
 }
 // [End FreezeEvent_OnTrigger]
 // [Start PssLeakEvent_OnTrigger]
-//定义一变量，用来缓存创建的观察者的指针。
+//定义一个变量，用来缓存创建的观察者的指针。
 static HiAppEvent_Watcher *resouceLeakWatcherT;
 
 // 开发者可以自行实现获取已监听到事件的回调函数，其中events指针指向内容仅在该函数内有效。
