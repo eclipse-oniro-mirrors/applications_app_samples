@@ -17,7 +17,6 @@
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
-import Logger from '../common/Logger';
 // [End import_interface_select]
 
 @Entry

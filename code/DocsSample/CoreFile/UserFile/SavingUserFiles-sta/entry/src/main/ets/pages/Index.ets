@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-// [Start import_interface_select]
+// [Start import_interface_save]
 import { fileUri } from '@kit.CoreFileKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -169,23 +169,21 @@ struct Index {
     // [Start document_open_sync]
     if (uris.length > 0) {
       let uri: string = uris[0];
+      //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
-      // [StartExclude document_open_sync]
+      console.info('file fd: ' + file.fd);
+      // [End document_open_sync]
+      // [Start document_writesync]
       try {
-        // [EndExclude document_open_sync]
-        console.info('file fd: ' + file.fd);
-        // [End document_open_sync]
-        // [Start document_writesync]
         let writeLen: long = fileIo.writeSync(file.fd, 'hello, world');
         console.info('write data to file succeed and size is:' + writeLen);
-        // [StartExclude document_writesync]
       } catch (err) {
         console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
       } finally {
-        // [EndExclude document_writesync]
+        // 写入完成后关闭fd。
         fileIo.closeSync(file.fd);
-        // [End document_writesync]
       }
+      // [End document_writesync]
     }
   }
   selectDocumentFiles() {
@@ -249,27 +247,26 @@ struct Index {
   }
 
   writeAudioFile(uris: Array<string>) {
-    // [Start audio_open_mode]
+    // [Start audio_open_sync]
     if (uris.length > 0) {
       let uri: string = uris[0];
       //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+      console.info('file fd: ' + file.fd);
+      // [End audio_open_sync]
+      // [Start audio_write_sync]
       try {
-        console.info('file fd: ' + file.fd);
-        // [Start audio_write_sync]
         let writeLen = fileIo.writeSync(file.fd, 'hello, world');
         console.info('write data to file succeed and size is:' + writeLen);
-        // [StartExclude audio_write_sync]
-        this.result = 'Successfully saved audio files';
       } catch (err) {
         console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
       } finally {
-        // [EndExclude audio_write_sync]
+        // 写入完成后关闭fd。
         fileIo.closeSync(file.fd);
-        // [End audio_write_sync]
       }
+      // [End audio_write_sync]
     }
-    // [End audio_open_mode]
+    this.result = 'Successfully saved audio files';
   }
 
   downLoad() {
@@ -309,5 +306,14 @@ struct Index {
     } catch (err) {
       console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
     }
+  }
+
+  canIUseFun(): void {
+    // [Start can_i_use]
+    if (!canIUse('SystemCapability.FileManagement.UserFileService.FolderSelection')) {
+      console.error('This API is not supported on this device');
+      return;
+    }
+    // [End can_i_use]
   }
 }
