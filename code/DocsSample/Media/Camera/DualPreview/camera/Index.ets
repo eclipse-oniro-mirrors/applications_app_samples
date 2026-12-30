@@ -20,3 +20,4 @@ export { VideoManager, AVRecorderState } from './src/main/ets/cameramanagers/Vid
 export { ImageReceiverManager } from './src/main/ets/cameramanagers/ImageReceiverManager';
 export { GridLine } from './src/main/ets/components/GridLine';
 export { LevelIndicator } from './src/main/ets/components/LevelIndicator';
+export { default as BuildProfile } from './BuildProfile';

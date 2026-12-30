@@ -14,3 +14,4 @@
  */
 
 export { Logger } from './src/main/ets/utils/Logger';
+export { default as BuildProfile } from './BuildProfile';
