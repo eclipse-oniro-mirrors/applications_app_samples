@@ -32,3 +32,4 @@ export { querySyncResult } from './query_sync_result';
 export { batchAddAssets, batchUpdateAssets, batchRemoveAssets } from './batch_operation';
 export { queryControlAppStatus } from './query_control_app_status';
 export { requestControlAppPermissionFromUser } from './request_control_app_permission_from_user';
+export { requestToolTicket } from './request_tool_ticket';
