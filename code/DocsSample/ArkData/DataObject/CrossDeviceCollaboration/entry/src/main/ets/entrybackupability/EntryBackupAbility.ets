@@ -80,7 +80,7 @@ export default class EntryAbility extends UIAbility {
       })
     } catch (e) {
       let err = e as BusinessError;
-      hilog.error(DOMAIN, TAG, `get remote deviceId error, error code: ${err.code}, error message: ${err.message}`);
+      hilog.error(DOMAIN, TAG, `startAbilityByCall failed, error code: ${err.code}, error message: ${err.message}`);
     }
   }
 
