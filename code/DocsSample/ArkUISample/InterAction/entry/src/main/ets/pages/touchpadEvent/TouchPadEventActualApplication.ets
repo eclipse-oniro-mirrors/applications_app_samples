@@ -24,7 +24,7 @@ import { UIContext, display } from '@kit.ArkUI';
 @Component
 struct TouchPadEventActualApplication {
   @State info: string = '操作提示\n' +
-    '1. 点击Enable后，触控板双指悬于粉色区域操作\n' +
+    '1. 点击Enable后，将光标移到粉色区域，在触控板上双指操作\n' +
     '2. 双指滑动：组件跟随平移\n' +
     '3. 双指张开/捏合：组件放大/缩小\n' +
     '4. 抬手：组件动画还原至原位';
