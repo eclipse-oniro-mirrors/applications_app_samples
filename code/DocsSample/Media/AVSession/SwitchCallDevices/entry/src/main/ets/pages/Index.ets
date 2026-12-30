@@ -26,6 +26,7 @@ struct Index {
   @State message: string = '模拟通话';
   @State session: avSession.AVSession | undefined = undefined;
   @State context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  @State myPage: MyPage = new MyPage(this.context);
   // [StartExclude create_voiceCall]
   @State audioRenderer: AudioRenderer = new AudioRenderer();
   @State router: Router = new Router();
