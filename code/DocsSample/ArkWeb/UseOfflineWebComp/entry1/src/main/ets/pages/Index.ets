@@ -14,7 +14,7 @@
  */
 
 // [Start navigate_to_web_page_pre_start_webview_load]
-// index.ets
+// Index.ets
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
