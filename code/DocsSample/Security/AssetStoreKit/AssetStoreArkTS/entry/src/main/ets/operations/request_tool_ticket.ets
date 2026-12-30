@@ -28,13 +28,13 @@ export async function requestToolTicket(): Promise<string> {
   }];
   // [End requestToolTicketCliCmdPrepare]
   // [Start requestToolTicketTicketOptionsPrepare]
-  let ticketOpions: abilityToolAccessCtrl.TicketOpions = {
+  let ticketParams: abilityToolAccessCtrl.TicketParams = {
     ticketExpireTimeMs: 10000
   };
   // [End requestToolTicketTicketOptionsPrepare]
   // [Start requestToolTicketTicketFunctionCall]
   abilityToolAccessCtrl.requestToolTicket(
-  cliCmdInfos, ticketOpions).then((data: abilityToolAccessCtrl.TicketQueryResult) => {
+  cliCmdInfos, ticketParams).then((data: abilityToolAccessCtrl.TicketQueryResult) => {
     // [StartExclude requestToolTicket]
     result = 'Succeeded in request tool ticket';
     // [EndExclude requestToolTicket]
