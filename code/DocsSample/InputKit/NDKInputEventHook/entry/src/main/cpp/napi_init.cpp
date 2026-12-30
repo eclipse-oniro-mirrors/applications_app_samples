@@ -85,29 +85,49 @@ static napi_value CreateAndEnableHandler(napi_env env, napi_callback_info info)
         OH_INPUT_EVENT_TYPE_MASK_TOUCH | OH_INPUT_EVENT_TYPE_MASK_AXIS;
     OH_Input_EventHandler* handler = nullptr;
     Input_Result ret = OH_Input_EventHandler_Create(mask, OnEvent, OnDisabled, &handler);
-    // ...
+    if (ret != INPUT_SUCCESS) {
+        // [StartExclude event_handler_create]
+        NotifyValueChange("Create event handler failed, ret=" + std::to_string(ret));
+        // [EndExclude event_handler_create]
+        return nullptr;
+    }
 
     // 启用handler，启用后开始接收输入事件
     ret = OH_Input_EventHandler_Enable(handler, true);
-    // ...
+    if (ret != INPUT_SUCCESS) {
+        // [StartExclude event_handler_create]
+        NotifyValueChange("Enable event handler failed, ret=" + std::to_string(ret));
+        // [EndExclude event_handler_create]
+        OH_Input_EventHandler_Destroy(handler);
+        return nullptr;
+    }
 
     // 查询handler是否启用
     bool enabled = false;
     ret = OH_Input_EventHandler_IsEnabled(handler, &enabled);
-    // ...
+    if (ret != INPUT_SUCCESS) {
+        // [StartExclude event_handler_create]
+        NotifyValueChange("Query handler enabled state failed, ret=" + std::to_string(ret));
+        // [EndExclude event_handler_create]
+        OH_Input_EventHandler_Enable(handler, false); // 先禁用已启用的handler，再销毁
+        OH_Input_EventHandler_Destroy(handler);
+        return nullptr;
+    }
 
     // 查询handler的事件类型掩码
     OH_Input_EventTypeMask maskOfHandler = 0;
     ret = OH_Input_EventHandler_GetMask(handler, &maskOfHandler);
-    // ...
+    if (ret != INPUT_SUCCESS) {
+        // [StartExclude event_handler_create]
+        NotifyValueChange("Query handler mask failed, ret=" + std::to_string(ret));
+        // [EndExclude event_handler_create]
+        OH_Input_EventHandler_Enable(handler, false); // 先禁用已启用的handler，再销毁
+        OH_Input_EventHandler_Destroy(handler);
+        return nullptr;
+    }
     g_handler = handler; // 保存handler，供"禁用并销毁输入事件handler"使用
     // [StartExclude event_handler_create]
-    std::string message = "";
-    if (ret == INPUT_SUCCESS && enabled) {
-        message = "Event handler enabled, observing key/mouse/touch/axis events";
-    } else {
-        message = "Create or enable event handler failed, return " + std::to_string(ret);
-    }
+    std::string message = "Event handler enabled, observing key/mouse/touch/axis events";
     napi_value result;
     napi_create_string_utf8(env, message.c_str(), message.size(), &result);
     return result;
