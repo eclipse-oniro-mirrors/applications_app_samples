@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { common } from '@kit.AbilityKit';
 import {
   addAsset, removeAsset, updateAsset, queryAssetPlaintext, queryAssetAttribute, queryBatchAssetAttributes,
   addUserAuthAsset, removeUserAuthAsset, queryUserAuthAsset,
@@ -119,7 +120,8 @@ struct Index {
         })
       Button(this.message18).width('70%').margin(3)
         .onClick(async () => {
-          requestControlAppPermissionFromUser().then(str => this.message18 = str);
+          let context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+          requestControlAppPermissionFromUser(context).then(str => this.message18 = str);
         })
       Button(this.message19).width('70%').margin(3)
         .onClick(async () => {
