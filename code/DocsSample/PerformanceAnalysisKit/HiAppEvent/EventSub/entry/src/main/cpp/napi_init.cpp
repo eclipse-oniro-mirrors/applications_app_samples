@@ -1104,7 +1104,7 @@ static napi_value RegisterFreezeWatcherT(napi_env env, napi_callback_info info)
 // [End FreezeEvent_OnTrigger]
 // [Start PssLeakEvent_OnTrigger]
 //定义一个变量，用来缓存创建的观察者的指针。
-static HiAppEvent_Watcher *resouceLeakWatcherT;
+static HiAppEvent_Watcher *resourceLeakWatcherT;
 
 // 开发者可以自行实现获取已监听到事件的回调函数，其中events指针指向内容仅在该函数内有效。
 static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
@@ -1157,23 +1157,23 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
 static void OnTriggerLeakEvent(int row, int size)
 {
     // 接收回调后，获取指定数量的已接收事件。
-    OH_HiAppEvent_TakeWatcherData(resouceLeakWatcherT, row, OnTakeLeakEvent);
+    OH_HiAppEvent_TakeWatcherData(resourceLeakWatcherT, row, OnTakeLeakEvent);
 }
 
 static napi_value RegisterLeakTriggerWatcher(napi_env env, napi_callback_info info)
 {
     // 开发者自定义观察者名称，系统根据不同的名称来识别不同的观察者。
-    resouceLeakWatcherT = OH_HiAppEvent_CreateWatcher("onLeakTriggerWatcher");
+    resourceLeakWatcherT = OH_HiAppEvent_CreateWatcher("onLeakTriggerWatcher");
     // 设置订阅的事件为EVENT_RESOURCE_OVERLIMIT。
     const char *names[] = {EVENT_RESOURCE_OVERLIMIT};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
-    OH_HiAppEvent_SetAppEventFilter(resouceLeakWatcherT, DOMAIN_OS, 0, names, 1);
+    OH_HiAppEvent_SetAppEventFilter(resourceLeakWatcherT, DOMAIN_OS, 0, names, 1);
     // 开发者设置已实现的回调函数，需OH_HiAppEvent_SetTriggerCondition设置的条件满足方可触发。
-    OH_HiAppEvent_SetWatcherOnTrigger(resouceLeakWatcherT, OnTriggerLeakEvent);
+    OH_HiAppEvent_SetWatcherOnTrigger(resourceLeakWatcherT, OnTriggerLeakEvent);
     // 开发者可以设置订阅触发回调的条件，此处是设置新增事件打点数量为2个时，触发onTrigger回调。
-    OH_HiAppEvent_SetTriggerCondition(resouceLeakWatcherT, 1, 0, 0);
+    OH_HiAppEvent_SetTriggerCondition(resourceLeakWatcherT, 1, 0, 0);
     // 使观察者开始监听订阅的事件。
-    OH_HiAppEvent_AddWatcher(resouceLeakWatcherT);
+    OH_HiAppEvent_AddWatcher(resourceLeakWatcherT);
     return {};
 }
 // [End PssLeakEvent_OnTrigger]
