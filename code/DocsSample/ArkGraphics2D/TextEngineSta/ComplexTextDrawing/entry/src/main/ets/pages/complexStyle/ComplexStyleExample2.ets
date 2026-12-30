@@ -95,7 +95,7 @@ class MyRenderNode extends RenderNode {
 
 // 创建一个MyRenderNode对象
 const textNode = new MyRenderNode();
-// 定义textNode的像素格式
+// 定义textNode的frame（位置和大小）
 textNode.frame = {
   x: 0,
   y: 0,
