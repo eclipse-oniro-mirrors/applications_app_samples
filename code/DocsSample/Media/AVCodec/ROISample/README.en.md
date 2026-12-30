@@ -96,9 +96,7 @@ configuration methods and their application in live streaming scenarios.
 │  ├──common                          // Common modules 
 │  │  ├──utils                        // Common utilities 
 │  │  │  ├──BackgroundTaskManager.ets // Background task utility class 
-│  │  │  ├──CameraCheck.ets           // File to check whether the camera parameters are supported 
 │  │  │  ├──DateTimeUtils.ets         // Time conversion utility class 
-│  │  │  ├──ImageUtil.ets             // Image processing utility class 
 │  │  │  ├──Logger.ets                // Log utilities 
 │  │  │  ├──PermissionUtil.ets        // Permission utility class 
 │  │  │  └──WindowUtils.ets           // Window utility class 
