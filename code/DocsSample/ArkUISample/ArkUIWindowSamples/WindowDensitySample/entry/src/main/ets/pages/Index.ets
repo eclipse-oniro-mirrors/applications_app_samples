@@ -20,7 +20,6 @@
 import { window } from '@kit.ArkUI';
 // [StartExclude window_density_cross_screen_index]
 // [StartExclude window_density_query_density_info]
-import { router } from '@kit.ArkUI';
 // [EndExclude window_density_cross_screen_index]
 // [EndExclude window_density_query_density_info]
 
@@ -116,7 +115,7 @@ struct Index {
         .fontSize(16)
         .margin({ top: 8 })
         .onClick(() => {
-          router.pushUrl({ url: 'pages/DensityStrategy' });
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/DensityStrategy' });
         })
       // [EndExclude window_density_cross_screen_index]
       // [EndExclude window_density_query_density_info]
