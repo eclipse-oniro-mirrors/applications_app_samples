@@ -14,16 +14,13 @@
  */
 
 import { sleep } from './common';
-// [Start import]
+// [Start requestControlAppPermissionImport]
 import { abilityToolAccessCtrl, common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-// [End import]
+// [End requestControlAppPermissionImport]
 
-export async function requestControlAppPermissionFromUser(): Promise<string> {
+export async function requestControlAppPermissionFromUser(context: common.UIAbilityContext): Promise<string> {
   let result: string = '';
-  // [Start requestControlAppPermissionFromUserContextPrepare]
-  let context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
-  // [End requestControlAppPermissionFromUserContextPrepare]
   // [Start requestControlAppPermissionFromUserAppInfoPrepare]
   let appInfo: abilityToolAccessCtrl.AppInfo[] = [{
     bundleName: 'com.example.hmos.email',
