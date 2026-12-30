@@ -14,6 +14,9 @@
  */
 
 import { UIContext } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
 
 export class P2PManager {
   public resourceToString(resource: Resource): string {
@@ -21,7 +24,7 @@ export class P2PManager {
     try {
       return uiContext?.getHostContext()?.resourceManager.getStringSync(resource.id)!;
     } catch (error) {
-      // TODO: Implement error handling.
+      hilog.error(DOMAIN, 'testTag', 'Failed to get string. Cause: %{public}s', JSON.stringify(error));
       return '';
     }
   }
