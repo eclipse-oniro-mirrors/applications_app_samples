@@ -32,7 +32,6 @@ entry/src/main
  │   ├── entryability
  │   ├── entrybackupability
  │   ├── pages
- │       ├── DistributePasteboard.ets  // 分布式剪贴板开发示例代码
  │       ├── Index.ets            // UI页面
  │       ├── PasteboardModel.ets  // 开发步骤示例代码
  ├── resources
@@ -66,6 +65,6 @@ entry/src/main
 
     git init
     git config core.sparsecheckout true
-    echo code/BasicFeature/DataManagement/pasteboard/ > .git/info/sparse-checkout
+    echo code/DocsSample/pasteboard/pasteboard_arkts_sample/ > .git/info/sparse-checkout
     git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
     git pull origin master
