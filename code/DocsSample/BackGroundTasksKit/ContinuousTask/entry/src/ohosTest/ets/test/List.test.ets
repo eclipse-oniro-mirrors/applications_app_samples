@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-import expansionTest from './Expansion.test';
+import abilityTest from './Ability.test';
 
-// All Tests in test (entry) runs the newly added suites; legacy files remain unchanged.
-export default function testsuite(): void {
-  expansionTest();
+export default function testsuite() {
+  abilityTest();
 }
