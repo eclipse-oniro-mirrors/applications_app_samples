@@ -54,6 +54,12 @@ struct Index {
   static readonly BUTTON_MARGIN: number = 5;
 
   private currentUri?: string;
+  // URI stashed by aboutToAppear and consumed by RichEditor.onReady.
+  // handleOpenFile must NOT run in aboutToAppear: this.controller only binds
+  // to the RichEditor during build(), and RichEditorController methods are
+  // silently ineffective on an unbound controller (official ArkUI contract),
+  // which left the editor empty on every embedded reopen.
+  private pendingOpenUri?: string;
   private context?: common.UIAbilityContext;
   private promptAction: PromptAction = this.getUIContext().getPromptAction();
   private controller: RichEditorController = new RichEditorController();
@@ -131,12 +137,10 @@ struct Index {
       this.originalFilePath = this.localStorage.get<string>('originalFilePath') ?? '';
       Logger.info('aboutToAppear ole_id:%{public}s uri:%{public}s embed:%{public}s path:%{private}s',
         this.ole_id, this.currentUri, String(this.isContentEmbed), this.originalFilePath);
-      if (this.currentUri) {
-        await this.handleOpenFile(this.currentUri);
-      } else {
-        // Start with an empty editor; save will create the file inline.
-        this.controller.deleteSpans();
-      }
+      // Defer the editor load to RichEditor.onReady (see pendingOpenUri):
+      // controller calls made here run before build() binds this.controller
+      // to the component and would be silently dropped.
+      this.pendingOpenUri = this.currentUri;
       if (this.isContentEmbed) {
         // Content-embed mode: poll the OE object liveness and self-terminate on
         // detach. SDK's ContextTerminateAbility uses the Extension token and
@@ -349,6 +353,31 @@ struct Index {
     return filePath;
   }
 
+  /** Refreshes the client thumbnail as soon as the editor is ready, instead
+   *  of waiting for the next save. getSnapshot() previously only ran on save,
+   *  so a newly inserted object had no web_snapshot_{ole_id}.png until its
+   *  first save: NativeOnGetSnapshot then failed with "Open file failed" and
+   *  the client's periodic Refresh got 401, leaving its thumbnail blank (or
+   *  stale until the next save) after the server UI opened. */
+  private refreshEmbeddedSnapshot(): void {
+    if (!this.isContentEmbed) {
+      return;
+    }
+    this.getSnapshot().then((path: string | undefined) => {
+      if (path === undefined) {
+        return; // getSnapshot already logged why it failed
+      }
+      // Push the fresh snapshot to the client now: NAPI_DocumentUpdate invokes
+      // the framework's CallbackToOnUpdate, the client's OnUpdate handler runs
+      // refresh() -> GetSnapshot, and the thumbnail picks up this PNG without
+      // waiting for the next save/stop event.
+      const code: number = testNapi.update(this.ole_id);
+      Logger.info('NAPI update (snapshot ready) returned: %{public}d', code);
+    }).catch((e: BusinessError) => {
+      Logger.error('refreshEmbeddedSnapshot failed: %{public}s', JSON.stringify(e));
+    });
+  }
+
   /** Toolbar "Open": pick a .aaa file and load it into the editor. */
   async open(): Promise<void> {
     const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
@@ -406,6 +435,20 @@ struct Index {
         .width('100%')
         .height(`calc(100% - ${Index.TOOLBAR_HEIGHT_PX}px)`)
         .id('oleEditor')
+        .onReady(() => {
+          // onReady fires after the component is initialized and the
+          // controller is bound, so text loaded here actually reaches the
+          // editor (unlike calls made from aboutToAppear).
+          const uri: string | undefined = this.pendingOpenUri;
+          this.pendingOpenUri = undefined;
+          if (uri) {
+            this.handleOpenFile(uri).then(() => this.refreshEmbeddedSnapshot());
+          } else {
+            // Start with an empty editor; save will create the file inline.
+            this.controller.deleteSpans();
+            this.refreshEmbeddedSnapshot();
+          }
+        })
     }
     .width('100%')
     .height('100%')

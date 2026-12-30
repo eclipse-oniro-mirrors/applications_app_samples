@@ -215,7 +215,7 @@ static AbilityBase_Want* PrepareDoEditWant(ContentEmbed_Document* ceDocument, co
     AbilityRuntime_ErrorCode abilityCode =
         OH_AbilityRuntime_ApplicationContextGetBundleName(bundleNameBuffer, bundleNameBufferSize, &writeLen);
     if (abilityCode != ABILITY_RUNTIME_ERROR_CODE_NO_ERROR) {
-        OH_LOG_ERROR(LOG_APP, "OnCreate get bundleName failed: %{public}d", abilityCode);
+        OH_LOG_ERROR(LOG_APP, "Get bundleName failed: %{public}d", abilityCode);
         return nullptr;
     }
     const char* moduleName = "entry";
@@ -227,7 +227,7 @@ static AbilityBase_Want* PrepareDoEditWant(ContentEmbed_Document* ceDocument, co
     };
     AbilityBase_Want* want = OH_AbilityBase_CreateWant(element);
     if (want == nullptr) {
-        OH_LOG_ERROR(LOG_APP, "NativeOnDoEdit CreateWant failed");
+        OH_LOG_ERROR(LOG_APP, "CreateWant failed");
         return nullptr;
     }
     // [StartExclude content_embed_server_on_do_edit]
@@ -262,12 +262,13 @@ static bool WriteEmbeddedDocToTemp(ContentEmbed_Stream* childStream, AbilityBase
     std::string tempPath = std::string(TEMP_CACHE_PATH_PREFIX) + objectKey + ".aaa";
     std::ofstream outputFile(tempPath, std::ios::out | std::ios::binary);
     if (outputFile.is_open()) {
-        outputFile.write(reinterpret_cast<const char*>(buffer), bufferSize);
+        outputFile.write(reinterpret_cast<const char*>(buffer), num);
         outputFile.close();
         OH_LOG_INFO(LOG_APP, "Write data successful.");
     } else {
         OH_LOG_ERROR(LOG_APP, "Cannot open output file.");
     }
+    delete[] buffer;
     SetTempWantUri(want, objectKey);
     return true;
 }
