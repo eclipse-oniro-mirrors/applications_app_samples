@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI';
-
 interface DemoItem {
   name: string;
   router: string;
@@ -65,7 +63,9 @@ struct Index {
               .backgroundColor($r('sys.color.comp_background_secondary'))
               .borderRadius(8)
               .onClick(() => {
-                router.pushUrl({ url: item.router });
+                this.getUIContext()
+                  .getRouter()
+                  .pushUrl({ url: item.router });
               })
           }
         })
