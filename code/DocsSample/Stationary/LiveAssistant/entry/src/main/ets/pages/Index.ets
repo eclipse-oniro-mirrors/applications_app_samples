@@ -46,7 +46,6 @@ struct Index {
   @State pageKey: string = '';
   @State resultMsg: string = '尚未调用';
 
-  // [Start onscreen_page_info]
   private buildPageInfo(liveStatus: onScreen.OnscreenLiveStatus): onScreen.OnscreenPageInfo | undefined {
     let sessionId: long;
     try {
@@ -71,7 +70,6 @@ struct Index {
     };
     return info;
   }
-  // [End onscreen_page_info]
 
   // [Start onscreen_declare]
   private async doDeclare(): Promise<void> {
