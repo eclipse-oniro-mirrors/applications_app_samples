@@ -26,7 +26,7 @@ class TestClass {
   constructor() {
   }
 
-  // 传递的基础类型name:'jeck', age:'12'。
+  // 传递的Student对象（非Function等复杂类型）：name: 'jeck', age: '12'。
   test(): Student {
     let st: Student = { name: 'jeck', age: '12' };
     return st;
