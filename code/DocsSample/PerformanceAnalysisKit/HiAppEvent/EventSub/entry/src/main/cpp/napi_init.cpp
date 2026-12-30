@@ -180,7 +180,7 @@ static napi_value RegisterFreezeWatcherR(napi_env env, napi_callback_info info)
 // [End FreezeEvent_OnReceive]
 // [Start PssLeakEvent_OnReceive]
 //定义一变量，用来缓存创建的观察者的指针。
-static HiAppEvent_Watcher *resouceLeakWatcherR;
+static HiAppEvent_Watcher *resourceLeakWatcherR;
 
 static void HandleLeakEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
 {
@@ -237,15 +237,15 @@ static void OnReceiveLeakEvent(const char *domain, const struct HiAppEvent_AppEv
 static napi_value RegisterLeakReceiveWatcher(napi_env env, napi_callback_info info)
 {
     // 开发者自定义观察者名称，系统根据不同的名称来识别不同的观察者。
-    resouceLeakWatcherR = OH_HiAppEvent_CreateWatcher("onLeakReceiveWatcher");
+    resourceLeakWatcherR = OH_HiAppEvent_CreateWatcher("onLeakReceiveWatcher");
     // 设置订阅的事件为EVENT_RESOURCE_OVERLIMIT。
     const char *names[] = {EVENT_RESOURCE_OVERLIMIT};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
-    OH_HiAppEvent_SetAppEventFilter(resouceLeakWatcherR, DOMAIN_OS, 0, names, 1);
+    OH_HiAppEvent_SetAppEventFilter(resourceLeakWatcherR, DOMAIN_OS, 0, names, 1);
     // 开发者设置已实现的回调函数，观察者接收到事件后回立即触发OnReceive回调。
-    OH_HiAppEvent_SetWatcherOnReceive(resouceLeakWatcherR, OnReceiveLeakEvent);
+    OH_HiAppEvent_SetWatcherOnReceive(resourceLeakWatcherR, OnReceiveLeakEvent);
     // 使观察者开始监听订阅的事件。
-    OH_HiAppEvent_AddWatcher(resouceLeakWatcherR);
+    OH_HiAppEvent_AddWatcher(resourceLeakWatcherR);
     return {};
 }
 // [End PssLeakEvent_OnReceive]
@@ -1400,7 +1400,7 @@ static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
     OH_HiAppEvent_RemoveWatcher(sanitizerWatcherR);
     // [StartExclude AsanEvent_RemoveWatcher]
     // [EndExclude PssLeakEvent_RemoveWatcher]
-    OH_HiAppEvent_RemoveWatcher(resouceLeakWatcherR);
+    OH_HiAppEvent_RemoveWatcher(resourceLeakWatcherR);
     // [EndExclude AppKillEvent_RemoveWatcher]
     // [StartExclude PssLeakEvent_RemoveWatcher]
     OH_HiAppEvent_RemoveWatcher(appKillWatcherR);
@@ -1474,8 +1474,8 @@ static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
     sanitizerWatcherR = nullptr;
     // [EndExclude PssLeakEvent_DestroyWatcher]
     // [StartExclude AsanEvent_DestroyWatcher]
-    OH_HiAppEvent_DestroyWatcher(resouceLeakWatcherR);
-    resouceLeakWatcherR = nullptr;
+    OH_HiAppEvent_DestroyWatcher(resourceLeakWatcherR);
+    resourceLeakWatcherR = nullptr;
     // [EndExclude AppKillEvent_DestroyWatcher]
     // [StartExclude PssLeakEvent_DestroyWatcher]
     OH_HiAppEvent_DestroyWatcher(appKillWatcherR);
