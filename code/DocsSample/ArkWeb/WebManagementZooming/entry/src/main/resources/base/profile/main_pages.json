@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/ControlWebGestureZooming",
     "pages/ControlMouseAndKeyBoardZooming",
+    "pages/ControlZoomControlAccess",
     "pages/MonitorZoomRatio",
     "pages/ControlZoomByFixedRatio",
     "pages/ControlZoomByInput",
