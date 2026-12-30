@@ -160,7 +160,7 @@ struct Index {
       //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
       console.info('file fd: ' + file.fd);
-      // [End document_open_sync]
+      // [StartExclude document_open_sync]
       // [Start document_writesync]
       try {
         let writeLen: number = fileIo.writeSync(file.fd, 'hello, world');
@@ -173,7 +173,9 @@ struct Index {
         fileIo.closeSync(file.fd);
       }
       // [End document_writesync]
+      // [EndExclude document_open_sync]
     }
+    // [End document_open_sync]
   }
 
   selectDocumentFiles() {
@@ -245,7 +247,7 @@ struct Index {
       //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
       console.info('file fd: ' + file.fd);
-      // [End audio_open_sync]
+      // [StartExclude audio_open_sync]
       // [Start audio_write_sync]
       try {
         let writeLen = fileIo.writeSync(file.fd, 'hello, world');
@@ -258,7 +260,9 @@ struct Index {
         fileIo.closeSync(file.fd);
       }
       // [End audio_write_sync]
+      // [EndExclude audio_open_sync]
     }
+    // [End audio_open_sync]
     this.result = 'Successfully saved audio files';
   }
 
