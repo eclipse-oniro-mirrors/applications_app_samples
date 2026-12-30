@@ -4,6 +4,13 @@
 
 本示例基于AudioRender能力，实现了查询和监听音频输入设备、查询和监听音频输出设备、实现音频输入设备路由切换、实现音频输出设备路由切换、响应输出设备变更时合理暂停等功能，包含了功能调用接口的完整链路。
 
+## 使用说明
+
+1. 安装编译生成的hap包，并打开应用；
+2. 在首页选择需要体验的功能页面；
+3. 按照页面提示点击对应按钮，并在页面下方日志区域查看操作结果；
+4. 体验音频输出设备变化回调排查功能前，请先连接耳机并调低音量，再按页面步骤操作。
+
 ## 效果图预览
 
 **图1**：首页
@@ -128,4 +135,16 @@
 
 3.  本示例已支持使Build Version: 6.0.0.43, built on August 24, 2025。
 
-4.  高等级APL特殊签名说明：无。
+4. 高等级APL特殊签名说明：无。
+
+## 下载
+
+如需单独下载本工程，执行如下命令：
+
+```
+git init
+git config core.sparsecheckout true
+echo code/DocsSample/Media/Audio/AudioRoutingManagerSampleJS/ > .git/info/sparse-checkout
+git remote add origin https://gitcode.com/openharmony/applications_app_samples.git
+git pull origin master
+```
