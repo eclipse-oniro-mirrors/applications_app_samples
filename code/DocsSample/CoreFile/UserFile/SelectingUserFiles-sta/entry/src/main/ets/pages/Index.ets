@@ -173,7 +173,7 @@ struct Index {
       //这里需要注意接口权限参数是fileIo.OpenMode.READ_ONLY。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
       console.info('file fd: ' + file.fd);
-      // [End file_open_sync]
+      // [StartExclude file_open_sync]
       // [Start document_fs_read_sync]
       let buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
       try {
@@ -186,7 +186,9 @@ struct Index {
         fileIo.closeSync(file.fd);
       }
       // [End document_fs_read_sync]
+      // [EndExclude file_open_sync]
     }
+    // [End file_open_sync]
     this.result = 'Read Success';
   }
   async selectAudioFile() {
@@ -224,7 +226,7 @@ struct Index {
       //这里需要注意接口权限参数是fileIo.OpenMode.READ_ONLY。
       let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
       console.info('file fd: ' + file.fd);
-      // [End audio_open_sync]
+      // [StartExclude audio_open_sync]
       // [Start fs_read_sync]
       const buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
       try {
@@ -240,7 +242,9 @@ struct Index {
         fileIo.closeSync(file.fd);
       }
       // [End fs_read_sync]
+      // [EndExclude audio_open_sync]
     }
+    // [End audio_open_sync]
   }
 
   canIUseFun(): void {
