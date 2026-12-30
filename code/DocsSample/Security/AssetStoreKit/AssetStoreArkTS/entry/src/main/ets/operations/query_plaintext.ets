@@ -64,4 +64,4 @@ export async function queryAssetPlaintext(): Promise<string> {
   // [End query_single_plaintext]
   await sleep(500);
   return result;
-}
+}
