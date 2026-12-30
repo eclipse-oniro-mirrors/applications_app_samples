@@ -16,7 +16,7 @@
 // [Start clickToAfter]
 @Entry
 @Component
-struct Index {
+struct ClickToAfter {
   @State message: string = 'Hello World';
   @State text: string = '';
 
