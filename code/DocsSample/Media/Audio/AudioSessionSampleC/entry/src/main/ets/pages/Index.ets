@@ -56,8 +56,8 @@ async function setAudioSessionCapturerMuteHint(): Promise<string> {
   return result || '上报会话级录音流静音提示完成，接口不实际触发静音';
 }
 
-async function printAudioSessionInfo() {
-  let filePath = getContext().filesDir + '/audio_session_info.txt';
+async function printAudioSessionInfo(context: common.UIAbilityContext) {
+  let filePath = context.filesDir + '/audio_session_info.txt';
   let file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.APPEND);
   let fd = file.fd;
   let result = testNapi.printAudioSessionInfo(fd);
@@ -239,7 +239,8 @@ struct Index {
           .height(40)
           .onClick(async (): Promise<void> => {
             try {
-              let result = await printAudioSessionInfo();
+              let context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+              let result = await printAudioSessionInfo(context);
               const timestamp = new Date().toLocaleTimeString();
               this.runningResult = '打印成功';
               this.logMessages = `[${timestamp}] ${result}`;
