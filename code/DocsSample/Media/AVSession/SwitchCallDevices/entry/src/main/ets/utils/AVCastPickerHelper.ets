@@ -27,7 +27,7 @@ class MyPage {
 
   async selectCastDevice() {
     const avCastPickerOptions: avSession.AVCastPickerOptions = {
-      sessionType: 'video',
+      sessionType: 'voice_call',
     };
 
     this.avCastPicker.select(avCastPickerOptions).then(() => {
