@@ -28,7 +28,7 @@ struct Index {
   private dst: fileIo.File | undefined = undefined;
 
   getFileFd(fileName: string) {
-    let pathName = getContext().filesDir + '/' + fileName;
+    let pathName = this.context!.filesDir + '/' + fileName;
     console.info('pathName is ' + pathName);
     let file: fileIo.File = fileIo.openSync(pathName, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
     return file;
