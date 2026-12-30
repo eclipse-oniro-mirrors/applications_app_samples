@@ -507,7 +507,7 @@ static napi_value RegisterAppFreezeWarningTriggerWatcher(napi_env env, napi_call
 }
 // [End AppFreezeWarning_OnTrigger]
 // [Start AsanEvent_OnReceive]
-//定义一变量，用来缓存创建的观察者的指针。
+//定义一个变量，用来缓存创建的观察者的指针。
 static HiAppEvent_Watcher *sanitizerWatcherR;
 
 static void HandleSanitizerEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
