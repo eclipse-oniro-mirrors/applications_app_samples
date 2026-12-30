@@ -64,4 +64,4 @@ export async function queryGroupAssetPlaintext(): Promise<string> {
   // [End query_group_asset_plaintext]
   await sleep(500);
   return result;
-}
+}
