@@ -468,7 +468,7 @@ export default class EntryAbility extends UIAbility {
     }
     hiAppEvent.addWatcher({
       // 自定义观察者名称，系统会使用名称来标识不同的观察者
-      name: 'pssLeakWatcher',
+      name: "pssLeakWatcher",
       // 订阅感兴趣的系统事件，此处是订阅了资源泄漏事件
       appEventFilters: [
         {
