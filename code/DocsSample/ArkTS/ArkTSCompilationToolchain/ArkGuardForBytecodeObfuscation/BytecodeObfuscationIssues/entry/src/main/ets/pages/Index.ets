@@ -14,6 +14,19 @@
 */
 
 import { Router } from '@ohos.arkui.UIContext';
+import { AddressType } from './ExportCompositeInterface';
+import { jsonProp } from './ImportJson';
+import { Sample } from './Sample';
+import TmsDialog from './SampleTmsDialog';
+import TmsDialog1 from './SampleTmsDialog1';
+
+const address: AddressType = {
+  city1: 'shanghai'
+};
+jsonProp;
+new Sample();
+new TmsDialog();
+new TmsDialog1();
 const router = new Router();
 
 @Entry

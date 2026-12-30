@@ -15,6 +15,19 @@
 
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import testNapi from 'libentry.so';
+import { BytecodeObfuscationEts } from '../bytecodeobfuscation/BytecodeObfuscationEts';
+import { BytecodeObfuscationTs } from '../bytecodeobfuscation/BytecodeObfuscationTs';
+import { BytecodeObfuscationJs } from '../bytecodeobfuscation/BytecodeObfuscationJs';
+import { filetest } from '../bytecodeobfuscation/file1';
+import { foo } from '../bytecodeobfuscation/file2';
+import { foo as foo1 } from '../test1/test2';
+
+BytecodeObfuscationEts;
+BytecodeObfuscationTs;
+BytecodeObfuscationJs;
+filetest();
+foo();
+foo1();
 
 const DOMAIN = 0x0000;
 

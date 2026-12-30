@@ -25,5 +25,5 @@
 // 混淆前
 import jsonData from './ImportJson.json';
 
-let jsonProp = jsonData.jsonObj.jsonProperty;
+export const jsonProp = jsonData.jsonObj.jsonProperty;
 // [End import_json]

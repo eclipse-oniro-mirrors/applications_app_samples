@@ -66,15 +66,15 @@ export class MyClass01 {
 // [End optionExample_enablePropertyObfuscation2]
 
 // [Start optionExample_enablePropertyObfuscation3]
-let person1 = {exampleName: "aaa"};
+let person1 = {exampleName: 'aaa'};
 let name = person1.exampleName;
 // [End optionExample_enablePropertyObfuscation3]
 
 // [Start optionExample_enableStringPropertyObfuscation1]
 // 混淆前：
 // ArkGuardAbility.ts
-let person = {"exampleName": "abc"};
-person["exampleAge"] = 22;
+let person = {'exampleName': 'abc'};
+person['exampleAge'] = 22;
 // [End optionExample_enableStringPropertyObfuscation1]
 
 // [Start optionExample_enableStringPropertyObfuscation2]
@@ -86,7 +86,7 @@ export enum Params {
 // 开发者源码示例：
 const obj1: Record<string, string> = {
   'ohos.want.action.home': 'value'
-}
+};
 let params = obj1['ohos.want.action.home'];
 // [End optionExample_enableStringPropertyObfuscation2]
 
@@ -121,13 +121,13 @@ declare let count1: number;
 // [Start optionExample_removeLog1]
 // 混淆前：
 function add(a: number, b: number) {
-  console.info("result", a + b);
+  console.info('result', a + b);
   return a + b;
 }
 // [End optionExample_removeLog1]
 
 // [Start optionExample_removeLog2]
-console.info("in toplevel");
+console.info('in toplevel');
 // [End optionExample_removeLog2]
 
 // [Start optionExample_removeLog3]
@@ -147,14 +147,14 @@ namespace ns {
 function getDayName(day: number): string {
   switch (day) {
     case 1:
-      console.info("Matched case 1: 星期一");
-      return "星期一";
+      console.info('Matched case 1: 星期一');
+      return '星期一';
     case 2:
-      console.info("Matched case 2: 星期二");
-      return "星期二";
+      console.info('Matched case 2: 星期二');
+      return '星期二';
     default:
-      console.error("No matching case for day:", day);
-      return "无效的日期";
+      console.error('No matching case for day:', day);
+      return '无效的日期';
   }
 }
 // [End optionExample_removeLog5]
@@ -179,12 +179,12 @@ enum Test2 {
 // 保留类名和所有成员名
 // @KeepSymbol
 class MyClass02 {
-  prop01: string = "prop"; // MyClass02和prop01不会被混淆
+  prop01: string = 'prop'; // MyClass02和prop01不会被混淆
 }
 
 // 通过构造函数保留类名
 class MyClass03 {
-  prop02: string = "prop";
+  prop02: string = 'prop';
   // @KeepSymbol
   constructor() {}; // MyClass03不会被混淆
 }
@@ -192,7 +192,7 @@ class MyClass03 {
 // 保留类名和指定的字段名和方法，类中MyClass04，prop03_1，method03_2不会被混淆
 class MyClass04 {
   // @KeepSymbol
-  prop03_1: string = "prop";
+  prop03_1: string = 'prop';
   prop03_2: number = 1;
   constructor() {};
 
@@ -235,9 +235,9 @@ enum Color02 {
 // [End optionExample_useKeepInSource3]
 
 // [Start optionExample_useKeepInSource4]
-// 保留函数名，MyAdd不会被混淆
+// 保留函数名，myAdd不会被混淆
 // @KeepSymbol
-function MyAdd(a: number, b:number): number {
+function myAdd(a: number, b: number): number {
   return a + b;
 }
 // [End optionExample_useKeepInSource4]
@@ -246,8 +246,8 @@ function MyAdd(a: number, b:number): number {
 // 保留命名空间名以及内部直接导出的成员名称，MyNameSpace以及foo不会被混淆
 // @KeepSymbol
 namespace MyNameSpace {
-  export function foo(){};
-  function bar(){};
+  export function foo() {};
+  function bar() {};
 }
 // [End optionExample_useKeepInSource5]
 
@@ -260,22 +260,22 @@ const myVal = 1;
 // [Start optionExample_useKeepInSource7]
 // @KeepAsConsumer
 export class MyClass05 {
-  prop01: string = "prop";
+  prop01: string = 'prop';
 }
 // [End optionExample_useKeepInSource7]
 
 // [Start optionExample_useKeepInSource8]
 // ArkGuardAbility.ts
-const myMethodName = "myMethod";
+const myMethodName = 'myMethod';
 
 // 11，aa，myMethod不会被收集到白名单中
 class MyClass06 {
   // @KeepSymbol
-  11:11;
+  11: 11;
   // @KeepSymbol
-  'aa':'aa';
+  'aa': 'aa';
   // @KeepSymbol
-  [myMethodName](){}
+  [myMethodName]() {}
 }
 
 // RED不会被收集到白名单中
@@ -292,7 +292,7 @@ enum MyEnum {
 // -enable-string-property-obfuscation
 
 // ArkGuardAbility.ts
-var obj2 = {t:'1', m:'2'};
+let obj2 = {t: '1', m: '2'};
 obj2.t = 'a';
 console.info(obj2['t']); // 此时，'t'会被正确混淆，t可以选择性保留
 
@@ -316,7 +316,7 @@ export class MyClass08 {
 // [End optionExample_keepPropertyName2]
 
 // [EndExclude optionExample_keepPropertyName3]
-let jsonProp = jsonData.jsonProperty; // jsonProperty应该被保留
+const jsonProp = jsonData.jsonProperty; // jsonProperty应该被保留
 
 class JsonTest {
   prop1: string = '';
@@ -333,23 +333,23 @@ const valueBucket: ValuesBucket = {
   NAME1: 'jack', // NAME1应该被保留
   AGE1: 20, // AGE1应该被保留
   SALARY1: 100 // SALARY1应该被保留
-}
+};
 // [End optionExample_keepPropertyName4]
 
 // [Start optionExample_keepPropertyName5]
-function CustomDecorator(target: Object, propertyKey: string) {}
-function MethodDecorator(target: Object, propertyKey: string, descriptor: PropertyDescriptor) {}
-function ParamDecorator(target: Object, propertyKey: string, parameterIndex: number) {}
+function customDecorator(target: Object, propertyKey: string) {}
+function methodDecorator(target: Object, propertyKey: string, descriptor: PropertyDescriptor) {}
+function paramDecorator(target: Object, propertyKey: string, parameterIndex: number) {}
 
 class A {
   // 1.成员变量装饰器
-  @CustomDecorator
-  propertyName1: string = ""   // propertyName1 需要被保留
+  @customDecorator
+  propertyName1: string = ''; // propertyName1 需要被保留
   // 2.成员方法装饰器
-  @MethodDecorator
+  @methodDecorator
   methodName1() {} // methodName1 需要被保留
   // 3.方法参数装饰器
-  methodName2(@ParamDecorator param: string): void {} // methodName2 需要被保留
+  methodName2(@paramDecorator param: string): void {} // methodName2 需要被保留
 }
 // [End optionExample_keepPropertyName5]
 
@@ -367,7 +367,7 @@ class MyClass09 {
 // [Start optionExample_keepGlobalName]
 // ArkGuardAbility.ts
 export namespace Ns {
-  export const myAge = 18 // -keep-global-name myAge 保留变量myAge
+  export const myAge = 18; // -keep-global-name myAge 保留变量myAge
   export function myFunc() {} // -keep-global-name myFunc 保留函数myFunc
 }
 // [End optionExample_keepGlobalName]
@@ -383,9 +383,9 @@ async function func2() {
 
 // [Start optionExample_keepComments]
 /**
- * @class exportClass
+ * @class ExportClass
  */
-export class exportClass {}
+export class ExportClass {}
 // [End optionExample_keepComments]
 
 // [Start example_openObfuscation1]
@@ -403,7 +403,9 @@ console.info(obj001[fieldName]);  // 使用方括号语法动态访问属性
 // ArkGuardAbility.ts
 const dynamicExpression = 'dynamicPropertyName';
 const obj002 = {
-  [dynamicExpression]: 'value'  // 动态定义属性
+  [dynamicExpression]: 'value' // 动态定义属性
 };
-console.info(obj002.dynamicPropertyName);// 使用点语法静态访问属性，需使用-keep-property-name dynamicPropertyName来保留该属性名
+console.info(obj002.dynamicPropertyName); // 使用点语法静态访问属性，需使用-keep-property-name dynamicPropertyName来保留该属性名
 // [End example_openObfuscation2]
+
+export const ArkGuardAbilityTs = 'ArkGuardAbilityTs';

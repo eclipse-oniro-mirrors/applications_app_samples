@@ -15,6 +15,21 @@
 
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import testNapi from 'libentry.so';
+import { ArkGuardAbilityEts } from '../arkguardability/ArkGuardAbilityEts';
+import { ArkGuardAbilityTs } from '../arkguardability/ArkGuardAbilityTs';
+import { ArkGuardAbilityJs } from '../arkguardability/ArkGuardAbilityJs';
+import { filetest } from '../arkguardability/RequireFile';
+import { foo } from '../arkguardability/DynamicImportFile';
+import { foo as foo1 } from '../FilenameObfuscationTest/FilenameObfuscationTest';
+import { jsonProp } from '../pages/JsonImport';
+
+ArkGuardAbilityEts;
+ArkGuardAbilityTs;
+ArkGuardAbilityJs;
+jsonProp;
+filetest();
+foo();
+foo1();
 
 const DOMAIN = 0x0000;
 

@@ -145,7 +145,7 @@ function getValue(value: number): void {
   // [End optionExample_removeLog5]
 }
 
-let obj2 = {t:'1', v:'2'};
+let obj2 = {t: '1', v: '2'};
 
 // [Start optionExample_keepPropertyName1]
 // 混淆配置：
@@ -166,14 +166,14 @@ export class MyClass02 {
 // [End optionExample_keepPropertyName2]
 
 // [EndExclude optionExample_keepPropertyName3]
-let jsonProp = jsonData.jsonProperty; // jsonProperty应该被保留
+const jsonProp = jsonData.jsonProperty; // jsonProperty应该被保留
 
-class jsonTest {
+class JsonTest {
   prop1: string = '';
   prop2: number = 0;
 }
 
-let obj = new jsonTest();
+let obj = new JsonTest();
 const jsonStr = JSON.stringify(obj); // prop1 和 prop2 会被混淆，应该被保留
 // [End optionExample_keepPropertyName3]
 
@@ -183,23 +183,23 @@ const valueBucket: ValuesBucket = {
   NAME1: 'jack', // NAME1应该被保留
   AGE1: 20, // AGE1应该被保留
   SALARY1: 100 // SALARY1应该被保留
-}
+};
 // [End optionExample_keepPropertyName4]
 
 // [Start optionExample_keepPropertyName5]
-function CustomDecorator(target: Object, propertyKey: string) {}
-function MethodDecorator(target: Object, propertyKey: string, descriptor: PropertyDescriptor) {}
-function ParamDecorator(target: Object, propertyKey: string, parameterIndex: number) {}
+function customDecorator(target: Object, propertyKey: string) {}
+function methodDecorator(target: Object, propertyKey: string, descriptor: PropertyDescriptor) {}
+function paramDecorator(target: Object, propertyKey: string, parameterIndex: number) {}
 
 class A {
   // 1.成员变量装饰器
-  @CustomDecorator
-  propertyName1: string = "";   // propertyName1 需要被保留
+  @customDecorator
+  propertyName1: string = ''; // propertyName1 需要被保留
   // 2.成员方法装饰器
-  @MethodDecorator
+  @methodDecorator
   methodName1() {} // methodName1 需要被保留
   // 3.方法参数装饰器
-  methodName2(@ParamDecorator param: string): void {} // methodName2 需要被保留
+  methodName2(@paramDecorator param: string): void {} // methodName2 需要被保留
 }
 // [End optionExample_keepPropertyName5]
 
@@ -214,11 +214,11 @@ export namespace Ns {
 // [Start optionExample_keepGlobalName2]
 var a = 0;
 console.info(globalThis.a);  // a 应该被保留
-function foo2(){}
+function foo2() {}
 globalThis.foo2();           // foo2 应该被保留
-var c = '0';
+let c = '0';
 console.info(c);             // c 可以被正确地混淆
-function bar(){}
+function bar() {}
 bar();                      // bar 可以被正确地混淆
 class MyClass {}
 let d = new MyClass();      // MyClass 可以被正确地混淆
@@ -248,3 +248,5 @@ const obj002 = {
 };
 console.info(obj002.dynamicName + ''); // 使用点语法静态访问属性
 // [End example_openObfuscation2]
+
+export const BytecodeObfuscationTs = 'BytecodeObfuscationTs';
