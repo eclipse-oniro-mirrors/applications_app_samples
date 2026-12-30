@@ -54,6 +54,8 @@ float g_num200 = 200;
 float g_num300 = 300;
 float g_num600 = 600;
 
+// [Start Create_RenderNode]
+
 std::shared_ptr<ArkUIBaseNode> CreateRenderNodeTreeExample(ArkUI_NativeNodeAPI_1 *nodeAPI)
 {
     auto rootNode = std::make_shared<ArkUIColumnNode>();
@@ -141,7 +143,7 @@ std::shared_ptr<ArkUIBaseNode> CreateRenderNodeTreeExample(ArkUI_NativeNodeAPI_1
     result = rsNodeRoot->SetSize(-1, 1);
     OH_LOG_Print(LOG_APP, LOG_ERROR, LOG_PRINT_DOMAIN, "Manager", "error test001 count=106405-%{public}d", result);
 
-    // 测试getChild getFirstChild getNextSlibing getPreviewSlibging insertAfterChild
+    // 测试getChild getFirstChild getNextSibling getPreviousSibling insertAfterChild
     // 通过不同尺寸大小判断获取的子节点下标。
     rsNodeRoot->SetSize(300, 300); // 设置根节点为300的尺寸。
     rsNodeRoot->SetBackgroundColor(0xFFFFFFFF);
@@ -181,6 +183,8 @@ void SetBaseProperty(const std::shared_ptr<ArkUIBaseNode>& column, const std::sh
     column->AddChild(text);
     column->AddChild(Custom);
 }
+// [End Create_RenderNode]
+
 
 std::shared_ptr<ArkUIBaseNode> testRenderNodeProperty(ArkUI_NativeNodeAPI_1 *nodeAPI)
 {
@@ -446,6 +450,8 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeProperty(ArkUI_NativeNodeAPI_1 *nod
 
 std::shared_ptr<ArkUIRenderNode> saveRender = nullptr;
 
+// [Start CustomDraw_RenderNode]
+
 std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeAPI, ArkUI_ContextHandle context)
 {
     auto scroll = std::make_shared<ArkUIScrollNode>();
@@ -509,12 +515,17 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeA
         OH_Drawing_PenSetColor(pen, color);
         OH_Drawing_CanvasAttachPen(canvas, pen);
         OH_Drawing_CanvasDrawPath(canvas, path);
+        // 绘制完成后分离画笔并销毁图形对象，避免每次绘制都产生内存泄漏。
+        OH_Drawing_CanvasDetachPen(canvas, pen);
+        OH_Drawing_PenDestroy(pen);
+        OH_Drawing_PathDestroy(path);
     });
 
     // 用户自定义参数
-    ArkUI_ContextCallback *update = new ArkUI_ContextCallback;
-    update->userData = renderNode.get();
-    update->callback = [](void *user) {
+    // animateTo中会同步调用update回调，回调结构体可直接使用栈上对象，无需手动释放。
+    ArkUI_ContextCallback update = {};
+    update.userData = renderNode.get();
+    update.callback = [](void *user) {
         ArkUIRenderNode *renderNode = (ArkUIRenderNode *)user;
         renderNode->CreateOrSetFloatAnimatableProperty(g_num100);
         renderNode->CreateOrSetVector2AnimatableProperty(g_num100, g_num100);
@@ -524,10 +535,11 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeA
     ArkUI_NativeAnimateAPI_1 *animateApi = nullptr;
     OH_ArkUI_GetModuleInterface(ARKUI_NATIVE_ANIMATE, ArkUI_NativeAnimateAPI_1, animateApi);
 
-    ArkUI_AnimateCompleteCallback *completeCallback = new ArkUI_AnimateCompleteCallback;
-    completeCallback->userData = renderNode.get();
-    completeCallback->type = ARKUI_FINISH_CALLBACK_REMOVED;
-    completeCallback->callback = [](void *userData) {
+    // 动画完成回调结构体同样使用栈上对象，由框架按值拷贝保存。
+    ArkUI_AnimateCompleteCallback completeCallback = {};
+    completeCallback.userData = renderNode.get();
+    completeCallback.type = ARKUI_FINISH_CALLBACK_REMOVED;
+    completeCallback.callback = [](void *userData) {
         ArkUIRenderNode *renderNode = (ArkUIRenderNode *)userData;
         renderNode->CreateOrSetFloatAnimatableProperty(g_numBigSize);
         renderNode->CreateOrSetVector2AnimatableProperty(g_numBigSize, g_numBigSize);
@@ -539,11 +551,16 @@ std::shared_ptr<ArkUIBaseNode> testRenderNodeCustom(ArkUI_NativeNodeAPI_1 *nodeA
     OH_ArkUI_AnimateOption_SetCurve(option, ARKUI_CURVE_EASE);
     OH_ArkUI_AnimateOption_SetIterations(option, 1);
     OH_ArkUI_AnimateOption_SetPlayMode(option, ARKUI_ANIMATION_PLAY_MODE_REVERSE);
-    animateApi->animateTo(context, option, update, completeCallback);
+    animateApi->animateTo(context, option, &update, &completeCallback);
+    // ArkUI_AnimateOption为堆上对象，animateTo执行完成后需要销毁以释放内存。
+    OH_ArkUI_AnimateOption_Dispose(option);
+    option = nullptr;
 
     scroll->AddChild(column);
     return scroll;
 }
+
+// [StartExclude CustomDraw_RenderNode]
 
 napi_value CreateRenderNodeExample(napi_env env, napi_callback_info info)
 {
@@ -601,6 +618,7 @@ napi_value CreateRenderNodePropertyExample(napi_env env, napi_callback_info info
     scrollNode->AddChild(columnNode);
     return nullptr;
 }
+// [EndExclude CustomDraw_RenderNode]
 
 napi_value CreateRenderNodeCustomDrawExample(napi_env env, napi_callback_info info)
 {
@@ -638,6 +656,8 @@ napi_value CreateRenderNodeCustomDrawExample(napi_env env, napi_callback_info in
     scrollNode->AddChild(columnNode);
     return nullptr;
 }
+// [End CustomDraw_RenderNode]
+
 
 // [Start Create_RootNode]
 

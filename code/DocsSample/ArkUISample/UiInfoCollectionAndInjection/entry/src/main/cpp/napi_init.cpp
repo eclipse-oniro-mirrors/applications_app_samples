@@ -99,7 +99,7 @@ uintptr_t g_nextPendingToken = 0;
 
 // [Start ui_change_event_context_cache]
 // 本示例仅缓存一个UI实例的上下文句柄。
-// 监听多个UI实例时，应为每个实例分别保存上下文句柄和订阅ID。
+// 监听多个UI实例时，应为每个UI实例分别缓存上下文句柄，并在页面退出时清理。
 std::mutex g_contextMutex;
 ArkUI_ContextHandle g_cachedContext = nullptr;
 // [End ui_change_event_context_cache]

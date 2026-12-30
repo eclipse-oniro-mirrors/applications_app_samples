@@ -1,3 +1,4 @@
+# [Start customdraw_cmake_start]
 # the minimum version of CMake.
 cmake_minimum_required(VERSION 3.5.0)
 project(CustomDrawSample)
@@ -30,3 +31,4 @@ target_link_libraries(entry PUBLIC
     ${hilog-lib}  # 提供OH_LOG_Print
     ${libuv-lib}  # 提供uv_run和uv_loop_delete
 )
+# [End customdraw_cmake_start]

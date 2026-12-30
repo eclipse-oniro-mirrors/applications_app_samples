@@ -55,7 +55,12 @@ export const OUTPUT_LIMIT = 2000;
 
 // [Start ui_tree_parse_find]
 export function parseTree(value: string): TreeEnvelope {
-  const tree: TreeEnvelope = JSON.parse(value) as TreeEnvelope;
+  let tree: TreeEnvelope;
+  try {
+    tree = JSON.parse(value) as TreeEnvelope;
+  } catch (e) {
+    throw new Error('Invalid tree JSON: ' + (e as Error).message);
+  }
   if (tree.schemaVersion !== 1) {
     throw new Error('Unsupported tree schema');
   }
@@ -106,10 +111,14 @@ export function countNodes(tree: TreeEnvelope): number {
 // [Start ui_command_require_node_id]
 export function requireNodeId(tree: TreeEnvelope, componentId: string): number {
   const node: TreeNode | undefined = findNode(tree, componentId);
-  if (node === undefined || node.$ID === undefined) {
+  if (node === undefined) {
     throw new Error(`Node ${componentId} is missing from the collected tree`);
   }
-  return node.$ID;
+  const nodeId: number | undefined = node.$ID;
+  if (nodeId === undefined || !Number.isInteger(nodeId) || nodeId <= 0) {
+    throw new Error(`Node ${componentId} has an invalid node ID`);
+  }
+  return nodeId;
 }
 // [End ui_command_require_node_id]
 
