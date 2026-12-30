@@ -91,7 +91,7 @@ class MyNodeController extends NodeController {
 struct ImageComponent {
   @Prop params: Params;
   private imageOne: Resource = $rawfile('demo.PNG');
-  @State src: Resource = this.imageOne
+  @State src: Resource = this.imageOne;
   build() {
     Column(){
       Image(this.src)
