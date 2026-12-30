@@ -43,25 +43,34 @@ struct SchemeHandlerErrorNdk {
 
   build() {
     Column({ space: 8 }) {
-      Row({ space: 8 }) {
+      Row({ space: 6 }) {
         Button('断网失败')
+          .fontSize(12)
+          .layoutWeight(1)
           .onClick(() => {
             this.myController.loadUrl($r('app.string.error_offline_url'));
           })
         Button('登录失效')
+          .fontSize(12)
+          .layoutWeight(1)
           .onClick(() => {
             this.myController.loadUrl($r('app.string.error_auth_expired_url'));
           })
         Button('风控拦截')
+          .fontSize(12)
+          .layoutWeight(1)
           .onClick(() => {
             this.myController.loadUrl($r('app.string.error_blocked_url'));
           })
         Button('正常加载')
+          .fontSize(12)
+          .layoutWeight(1)
           .onClick(() => {
             this.myController.loadUrl($r('app.string.example_url'));
           })
       }
-      .padding({ top: 8 })
+      .width('100%')
+      .padding({ top: 8, left: 8, right: 8 })
 
       Column({ space: 4 }) {
         Text(`提示：${this.errorTip}`).fontSize(14).fontWeight(FontWeight.Medium)

@@ -5,6 +5,17 @@
 1. 本示例通过使用SchemeHandler相关API实现对Web组件发出的请求进行拦截，并为被拦截的请求提供自定义的响应头以及响应体。
 2. 本工程主要实现了对以下指南文档中 https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/web/web-scheme-handler.md 示例代码片段的工程化，主要目标是实现指南中示例代码需要与sample工程文件同源。
 
+### 效果预览
+
+| 主页 | 断网失败 | 登录失效 | 风控拦截 |
+| :---: | :---: | :---: | :---: |
+| <img src="./screenshots/error_home.png" width="240;" /> | <img src="./screenshots/error_offline.png" width="240;" /> | <img src="./screenshots/error_auth_expired.png" width="240;" /> | <img src="./screenshots/error_blocked.png" width="240;" /> |
+
+### 使用说明
+
+1. 启动应用后，主页提供 5 个入口按钮：`SchemeHandlerArkts`、`SchemeHandlerNdk`、`CustomizeSchemes`、`SchemeHandlerErrorArkts`、`SchemeHandlerErrorNdk`，分别对应 ArkTS/Native 侧拦截响应、自定义协议注册以及错误码透传场景。
+2. 点击对应按钮进入示例页面，各子模块详细效果预览与操作步骤见下方对应小节。
+
 ### SchemeHandlerArkts
 
 #### 介绍
@@ -161,6 +172,12 @@
 1. 本示例基于ArkTS侧SchemeHandler接口演示「网络请求拦截与业务错误码透传」场景，涵盖API version 20的`didFail(code, completeIfNoResponse)`与API version 26.0.1的自定义错误码能力。
 2. 支持按请求路径模拟三类错误拦截，并在页面顶部实时展示请求地址、网络错误码、业务自定义错误码和友好提示。
 
+#### 效果预览
+
+| 断网失败 | 登录失效 | 风控拦截 |
+| :---: | :---: | :---: |
+| <img src="./screenshots/error_offline.png" width="240;" /> | <img src="./screenshots/error_auth_expired.png" width="240;" /> | <img src="./screenshots/error_blocked.png" width="240;" /> |
+
 #### 使用说明
 
 1. 点击主页的 `SchemeHandlerErrorArkts` 按钮进入页面。
@@ -177,6 +194,14 @@
 
 1. 本示例基于Native侧SchemeHandler接口演示与ArkTS侧相同的三类错误拦截与自定义错误码透传场景。
 2. 在C++侧根据请求URL路径分发处理，并确保 `ArkWeb_ErrorInfo` 在 `ArkWeb_OnRequestStop` 触发前保持有效且及时释放。
+
+#### 效果预览
+
+Native 侧页面交互与展示效果与 `SchemeHandlerErrorArkts` 一致，分别返回网络错误码 `-104`（自定义错误码 `0`）、`-2`（自定义错误码 `1001`）及 `-2`（自定义错误码 `1002`）。
+
+| 断网失败 | 登录失效 | 风控拦截 |
+| :---: | :---: | :---: |
+| <img src="./screenshots/error_offline.png" width="240;" /> | <img src="./screenshots/error_auth_expired.png" width="240;" /> | <img src="./screenshots/error_blocked.png" width="240;" /> |
 
 #### 使用说明
 
