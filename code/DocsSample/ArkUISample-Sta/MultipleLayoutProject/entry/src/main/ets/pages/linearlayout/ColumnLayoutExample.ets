@@ -27,7 +27,7 @@ struct ColumnLayoutExample {
       Row().width('90%').height(50).backgroundColor(0xF5DEB3)
       Row().width('90%').height(50).backgroundColor(0xD2B48C)
       Row().width('90%').height(50).backgroundColor(0xF5DEB3)
-    }.width('100%')
+    }.width('100%').backgroundColor('rgb(242,242,242)')
     // [End ColumnLayoutExample_start]
   }
 }
