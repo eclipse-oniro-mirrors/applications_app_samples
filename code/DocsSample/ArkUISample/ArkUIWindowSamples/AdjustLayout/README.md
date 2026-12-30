@@ -26,11 +26,11 @@ entry/src/main/ets/
 |---main
 |   |---ets
 |   |   |---entryability
-|   |   |   |---EntryAbility.ets           // 创建主窗口和子窗口，设置窗口属性
+|   |   |   |---EntryAbility.ats           // 创建主窗口和子窗口，设置窗口属性
 |   |   |---entrybackupability
 |   |   |---pages
-|   |   |   |---Index.ets                  // 主窗口页面，提供窗口控制功能
-|   |   |   |---SubWindowPage.ets          // 子窗口页面，显示窗口状态信息
+|   |   |   |---Index.ats                  // 主窗口页面，提供窗口控制功能
+|   |   |   |---SubWindowPage.ats          // 子窗口页面，显示窗口状态信息
 |   |---resources
 |   |---module.json5                       
 |---ohosTest
@@ -42,9 +42,9 @@ entry/src/main/ets/
 
 ### 具体实现
 
-窗口布局调整的方法在EntryAbility和Index中实现，源码参考：[EntryAbility.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/ArkUIWindowSamples/AdjustLayout/entry/src/main/ets/entryability/EntryAbility.ets)
+窗口布局调整的方法在EntryAbility和Index中实现，源码参考：[EntryAbility.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/ArkUIWindowSamples/AdjustLayout/entry/src/main/ets/entryability/EntryAbility.ets)
 
-**EntryAbility.ets**
+**EntryAbility.ats**
 - 使用 `getMainWindowSync` 获取应用主窗口
 - 使用 `setWindowLimits` 设置主窗口的最小/最大宽高限制
 - 使用 `windowStage.createSubWindow` 创建子窗口
@@ -52,14 +52,14 @@ entry/src/main/ets/
 - 使用 `enableDrag` 设置子窗口是否可拖拽
 - 注册 `windowRectChange` 监听窗口尺寸变化
 
-**Index.ets**
+**Index.ats**
 - 使用 `setAspectRatio` 设置主窗口的宽高比例限制
 - 使用 `resetAspectRatio` 取消宽高比例限制
 - 使用 `showWindow` 和 `minimize` 控制子窗口显示/隐藏
 - 使用 `setWindowLimits` 设置子窗口的尺寸限制
 - 使用 `startMoving` 启动子窗口的拖拽移动
 
-**SubWindowPage.ets**
+**SubWindowPage.ats**
 - 显示当前子窗口的尺寸信息
 - 根据窗口尺寸动态切换布局样式（Compact Layout）
 - 处理子窗口标题栏的拖拽移动事件

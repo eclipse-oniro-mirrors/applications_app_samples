@@ -23,10 +23,10 @@ entry/src/main/ets/
 |---main
 |   |---ets
 |   |   |---entryability
-|   |   |   |---EntryAbility.ets           // 创建主窗口
+|   |   |   |---EntryAbility.ats           // 创建主窗口
 |   |   |---entrybackupability
 |   |   |---pages
-|   |   |   |---Index.ets                  // 主窗口页面
+|   |   |   |---Index.ats                  // 主窗口页面
 |   |   |   |---Page_EmptyWindows.ets      // 子窗口页面
 |   |---resources
 |   |---module.json5                       
@@ -38,10 +38,10 @@ entry/src/main/ets/
 
 ### 具体实现
 
-创建主窗口的方法在EntryAbility中实现，源码参考：[EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)
+创建主窗口的方法在EntryAbility中实现，源码参考：[EntryAbility.ats](entry/src/main/ets/entryability/EntryAbility.ats)
 
 
-目标页面在Index中实现，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+目标页面在Index中实现，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
 - 使用“Create Sub Window”按钮可创建子窗，“Destroy Sub Window”可销毁子窗。
 - 使用“setWindowMask for Sub Window”按钮设置子窗为异形窗口。
 - 使用“Create Test Window”可创建测试窗口，用于验证异形子窗左上部分不可交互，使用“Destroy Test Window”按钮可销毁测试窗口。

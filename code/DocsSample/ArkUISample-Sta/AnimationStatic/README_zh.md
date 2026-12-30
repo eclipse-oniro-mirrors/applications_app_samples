@@ -46,149 +46,149 @@ entry/src/main/ets/
 |---pages
 |   |---animatableProperty           // 自定义属性动画
 |   |   |---template1         
-|   |   |   |---Index.ets           // 示例1（改变Text组件宽度）
+|   |   |   |---Index.ats           // 示例1（改变Text组件宽度）
 |   |   |---template2    
-|   |   |   |---Index.ets           // 示例2（改变图形形状）
+|   |   |   |---Index.ats           // 示例2（改变图形形状）
 |   |---animation                    // 实现属性动画
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2                   
-|   |   |   |---Index.ets           // 示例2（使用animateTo产生属性动画）
+|   |   |   |---Index.ats           // 示例2（使用animateTo产生属性动画）
 |   |   |---template3             
-|   |   |   |---Index.ets           // 示例3（使用animation产生属性动画）
+|   |   |   |---Index.ats           // 示例3（使用animation产生属性动画）
 |   |   |---template4         
-|   |   |   |---Index.ets           // 示例4（使用keyframeAnimateTo产生属性动画）
+|   |   |   |---Index.ats           // 示例4（使用keyframeAnimateTo产生属性动画）
 |   |---animationBlur                // 模糊动画
 |   |   |---template1
-|   |   |   |---BlurEffectsExample.ets  // 示例1（使用backdropBlur为组件添加背景模糊）
+|   |   |   |---BlurEffectsExample.ats  // 示例1（使用backdropBlur为组件添加背景模糊）
 |   |   |---template2                   
-|   |   |   |---Index.ets           // 示例2（使用blur为组件添加内容模糊）
+|   |   |   |---Index.ats           // 示例2（使用blur为组件添加内容模糊）
 |   |   |---template3             
-|   |   |   |---BackDropBlurStyleDemo.ets  // 示例3（使用backgroundBlurStyle为组件添加背景模糊效果）
+|   |   |   |---BackDropBlurStyleDemo.ats  // 示例3（使用backgroundBlurStyle为组件添加背景模糊效果）
 |   |   |---template4         
-|   |   |   |---ForegroundBlurStyleDemo.ets  // 示例4（使用foregroundBlurStyle为组件添加内容模糊效果）
+|   |   |   |---ForegroundBlurStyleDemo.ats  // 示例4（使用foregroundBlurStyle为组件添加内容模糊效果）
 |   |   |---template5         
-|   |   |   |---MotionBlurTest.ets  // 示例5（使用motionBlur为组件添加运动模糊效果）
+|   |   |   |---MotionBlurTest.ats  // 示例5（使用motionBlur为组件添加运动模糊效果）
 |   |---animator                     // 帧动画
 |   |   |---template1               // 示例1（基于ArkTS扩展的声明式开发范式）
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2               // 示例2（位移动画示例）
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template3               // 示例3（使用帧动画实现小球抛物运动）
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template4               // 示例4（使用帧动画实现小球抛物运动）
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---cohesion                    // 动画衔接
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---component                   // 组件动画
 |   |   |---template1
-|   |   |   |---Index.ets           // 示例1（使用组件默认动画）
+|   |   |   |---Index.ats           // 示例1（使用组件默认动画）
 |   |   |---template2
-|   |   |   |---Index.ets           // 示例2（Scroll组件滑动动效）
+|   |   |   |---Index.ats           // 示例2（Scroll组件滑动动效）
 |   |   |---template3
-|   |   |   |---Index.ets           // 示例3（List组件动态替换动效）
+|   |   |   |---Index.ats           // 示例3（List组件动态替换动效）
 |   |---compTransition              // 组件内转场
 |   |   |---template1     
-|   |   |   |---Index.ets           // 示例1（使用同一接口实现图片出现消失）
+|   |   |   |---Index.ats           // 示例1（使用同一接口实现图片出现消失）
 |   |   |---template2       
-|   |   |   |---Index.ets           // 示例2（使用不同接口实现图片出现消失）
+|   |   |   |---Index.ats           // 示例2（使用不同接口实现图片出现消失）
 |   |   |---template3       
-|   |   |   |---Index.ets           // 示例3（设置父子组件为transition）
+|   |   |   |---Index.ats           // 示例3（设置父子组件为transition）
 |   |   |---template4      
-|   |   |   |---Index.ets           // 示例4（出现/消失转场）
+|   |   |   |---Index.ats           // 示例4（出现/消失转场）
 |   |   |---template5       
-|   |   |   |---Index.ets           // 示例5（多个组件渐次出现消失）
+|   |   |   |---Index.ats           // 示例5（多个组件渐次出现消失）
 |   |   |---template6
-|   |   |   |---Index.ets           // 示例6（旋转转场效果出现/消失）
+|   |   |   |---Index.ats           // 示例6（旋转转场效果出现/消失）
 |   |---modalTransition             // 模态转场
 |   |   |---template1       
-|   |   |   |---BindContentCoverDemo.ets       // 示例1（使用bindContentCover构建全屏模态转场效果）
+|   |   |   |---BindContentCoverDemo.ats       // 示例1（使用bindContentCover构建全屏模态转场效果）
 |   |   |---template2      
-|   |   |   |---BindSheetDemo.ets              // 示例2（使用bindSheet构建半模态转场效果）
+|   |   |   |---BindSheetDemo.ats              // 示例2（使用bindSheet构建半模态转场效果）
 |   |   |---template3     
-|   |   |   |---BindMenuDemo.ets               // 示例3（使用bindMenu实现菜单弹出效果）
+|   |   |   |---BindMenuDemo.ats               // 示例3（使用bindMenu实现菜单弹出效果）
 |   |   |---template4         
-|   |   |   |---BindContextMenuDemo.ets        // 示例4（使用bindContextMenu实现菜单弹出效果）
+|   |   |   |---BindContextMenuDemo.ats        // 示例4（使用bindContextMenu实现菜单弹出效果）
 |   |   |---template5     
-|   |   |   |---BindPopupDemo.ets              // 示例5（使用bindPopup实现气泡弹窗效果）
+|   |   |   |---BindPopupDemo.ats              // 示例5（使用bindPopup实现气泡弹窗效果）
 |   |   |---template6       
-|   |   |   |---ModalTransitionWithIf.ets      // 示例6（使用if实现模态转场）
+|   |   |   |---ModalTransitionWithIf.ats      // 示例6（使用if实现模态转场）
 |   |---pageTransition              // 页面间转场
 |   |   |---template1      
-|   |   |   |---Index.ets           // 示例1（设置退入场动画）
-|   |   |   |---Page1.ets
+|   |   |   |---Index.ats           // 示例1（设置退入场动画）
+|   |   |   |---Page1.ats
 |   |   |---template2      
-|   |   |   |---Index.ets           // 示例2（设置退入场平移效果）
-|   |   |   |---Page1.ets
+|   |   |   |---Index.ats           // 示例2（设置退入场平移效果）
+|   |   |   |---Page1.ats
 |   |   |---template3    
-|   |   |   |---pageTransitionSrc1.ets
-|   |   |   |---pageTransitionDst1.ets
+|   |   |   |---pageTransitionSrc1.ats
+|   |   |   |---pageTransitionDst1.ats
 |   |   |---template4     
-|   |   |   |---pageTransitionSrc2.ets
-|   |   |   |---pageTransitionDst2.ets
+|   |   |   |---pageTransitionSrc2.ats
+|   |   |   |---pageTransitionDst2.ats
 |   |   |---template5    
-|   |   |   |---PageTransitionSrc3.ets
-|   |   |   |---PageTransitionDst3.ets
+|   |   |   |---PageTransitionSrc3.ats
+|   |   |   |---PageTransitionDst3.ats
 |   |   |---template6     
-|   |   |   |---PageTransitionSrc4.ets
-|   |   |   |---PageTransitionDst4.ets
+|   |   |   |---PageTransitionSrc4.ats
+|   |   |   |---PageTransitionDst4.ats
 |   |---particle                    // 粒子动画
 |   |   |---template1       
-|   |   |   |---Index.ets           // 示例1（圆形初始化粒子）
+|   |   |   |---Index.ats           // 示例1（圆形初始化粒子）
 |   |   |---template2      
-|   |   |   |---Index.ets           // 示例2（图片初始化粒子）
+|   |   |   |---Index.ats           // 示例2（图片初始化粒子）
 |   |   |---template3     
-|   |   |   |---Index.ets           // 示例3（粒子扰动场的干扰下运动轨迹发生变化）
+|   |   |   |---Index.ats           // 示例3（粒子扰动场的干扰下运动轨迹发生变化）
 |   |   |---template4         
-|   |   |   |---Index.ets           // 示例4（调整粒子发射器位置）
+|   |   |   |---Index.ats           // 示例4（调整粒子发射器位置）
 |   |   |---template5     
-|   |   |   |---Index.ets           // 示例5（环形发射器创建）
+|   |   |   |---Index.ats           // 示例5（环形发射器创建）
 |   |   |---template6       
-|   |   |   |---Index.ets           // 示例6（环形发射器更新）
+|   |   |   |---Index.ats           // 示例6（环形发射器更新）
 |   |---rotation                    // 旋转屏动画
 |   |   |---template1
-|   |   |   |---Index.ets       
+|   |   |   |---Index.ats       
 |   |   |---template2
-|   |   |   |---Index.ets       
+|   |   |   |---Index.ats       
 |   |---shareTransition             // 共享元素转场
 |   |   |---template1
-|   |   |   |---Index.ets           // 示例1（共享元素转场）
-|   |   |   |---PageB.ets
+|   |   |   |---Index.ats           // 示例1（共享元素转场）
+|   |   |   |---PageB.ats
 |   |   |---template2
-|   |   |   |---Index.ets           // 示例2（不新建容器并直接变化原容器）
+|   |   |   |---Index.ats           // 示例2（不新建容器并直接变化原容器）
 |   |   |---template3
-|   |   |   |---Index.ets           // 示例3（新建容器并跨容器迁移组件-结合Stack使用）
-|   |   |   |---PostNode.ets
+|   |   |   |---Index.ats           // 示例3（新建容器并跨容器迁移组件-结合Stack使用）
+|   |   |   |---PostNode.ats
 |   |   |---template4
-|   |   |   |---Index.ets           // 示例4（新建容器并跨容器迁移组件-结合Navigation使用）
-|   |   |   |---PageOne.ets
-|   |   |   |---PageTwo.ets
+|   |   |   |---Index.ats           // 示例4（新建容器并跨容器迁移组件-结合Navigation使用）
+|   |   |   |---PageOne.ats
+|   |   |   |---PageTwo.ats
 |   |   |---template5
-|   |   |   |---Index.ets           // 示例5（新建容器并跨容器迁移组件-结合BindSheet使用）
+|   |   |   |---Index.ats           // 示例5（新建容器并跨容器迁移组件-结合BindSheet使用）
 |   |   |---template6
-|   |   |   |---IfElseGeometryTransition.ets  // 示例6（使用geometryTransition共享元素转场）
+|   |   |   |---IfElseGeometryTransition.ats  // 示例6（使用geometryTransition共享元素转场）
 |   |   |---template7
-|   |   |   |---Index.ets           // 示例7（使用geometryTransition结合模态转场使用）
+|   |   |   |---Index.ats           // 示例7（使用geometryTransition结合模态转场使用）
 |   |---traditionalCurve            // 传统曲线
 |   |   |---template1
-|   |   |   |---CurveDemo.ets
+|   |   |   |---CurveDemo.ats
 |   |---springCurve                 // 弹簧曲线
 |   |   |---template1
-|   |   |   |---SpringCurve.ets
+|   |   |   |---SpringCurve.ats
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 |---CustomTransition
-|   |---AnimationProperties.ets         // 自定义转场动画属性
-|   |---CustomNavigationUtils.ets       // 自定义导航工具类
+|   |---AnimationProperties.ats         // 自定义转场动画属性
+|   |---CustomNavigationUtils.ats       // 自定义导航工具类
 |---NodeContainer
-|   |---CustomComponent.ets             // 自定义组件节点
-|   |---CustomComponentBindSheet.ets    // 半模态自定义组件节点
+|   |---CustomComponent.ats             // 自定义组件节点
+|   |---CustomComponentBindSheet.ats    // 半模态自定义组件节点
 |---utils
-|   |---ComponentAttrUtils.ets          // 组件属性工具类
-|   |---WindowUtils.ets                 // 窗口工具类
+|   |---ComponentAttrUtils.ats          // 组件属性工具类
+|   |---WindowUtils.ats                 // 窗口工具类
 ```
 
 ### 具体实现

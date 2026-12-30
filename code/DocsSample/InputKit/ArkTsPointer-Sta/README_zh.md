@@ -25,7 +25,7 @@ ArkTSPointer-Sta
 │  │  ├──entryability
 |  |  ├──entrybackupability
 │  │  └──pages
-│  │     └──Index.ets               // 示例代码
+│  │     └──Index.ats               // 示例代码
 |  ├──resources
 ```
 
@@ -33,7 +33,7 @@ ArkTSPointer-Sta
 ### 具体实现
 
 鼠标光标控制提供鼠标光标显示和隐藏、光标样式查询和设置的能力。使用场景例如：用户在全屏观看视频时，开发者可以控制鼠标光标的显示隐藏；当用户执行取色时，开发者可以将鼠标光标样式切换为取色器样式。
-在[Index.ets](entry/src/main/ets/pages/Index.ets)文件中，通过点击按钮设置光标的显隐藏、光标的样式等。
+在[Index.ats](entry/src/main/ets/pages/Index.ats)文件中，通过点击按钮设置光标的显隐藏、光标的样式等。
 
 ## 相关权限
 

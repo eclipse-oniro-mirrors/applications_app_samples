@@ -17,9 +17,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ComponentV2Basic.ets
-│   │   │   └── ComponentV2Extend.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ComponentV2Basic.ats
+│   │   │   └── ComponentV2Extend.ats
 │   └── resources
 │       ├── ...
 ├─── ...

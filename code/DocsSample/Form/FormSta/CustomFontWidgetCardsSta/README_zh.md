@@ -44,7 +44,7 @@
 │       │   │   ├── entryformability
 │       │   │   │   └── EntryFormAbility.ts
 │       │   │   ├── pages
-│       │   │   │   └── Index.ets
+│       │   │   │   └── Index.ats
 │       │   │   └── widget
 │       │   │       └── pages
 │       │   │           └── WidgetCard.ets    // 自定义字体卡片

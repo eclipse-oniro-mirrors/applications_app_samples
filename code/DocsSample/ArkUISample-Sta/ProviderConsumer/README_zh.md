@@ -23,18 +23,18 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ProviderConsumerSync.ets
-│   │   │   ├── ProviderConsumerNoSync.ets
-│   │   │   ├── ProviderConsumerInterface.ets
-│   │   │   ├── ProviderConsumerArray.ets
-│   │   │   ├── ProviderConsumerDate.ets
-│   │   │   ├── ProviderConsumerMap.ets
-│   │   │   ├── ProviderConsumerSet.ets
-│   │   │   ├── ProviderConsumerArrowFunction.ets
-│   │   │   ├── ProviderConsumerComplexType.ets
-│   │   │   ├── ProviderConsumerFindNearest.ets
-│   │   │   └── ProviderConsumerInitParam.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ProviderConsumerSync.ats
+│   │   │   ├── ProviderConsumerNoSync.ats
+│   │   │   ├── ProviderConsumerInterface.ats
+│   │   │   ├── ProviderConsumerArray.ats
+│   │   │   ├── ProviderConsumerDate.ats
+│   │   │   ├── ProviderConsumerMap.ats
+│   │   │   ├── ProviderConsumerSet.ats
+│   │   │   ├── ProviderConsumerArrowFunction.ats
+│   │   │   ├── ProviderConsumerComplexType.ats
+│   │   │   ├── ProviderConsumerFindNearest.ats
+│   │   │   └── ProviderConsumerInitParam.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -61,15 +61,15 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets					// 首页	 
-|---|---|---ImpNestedScroll.ets	  //使用nestedScroll属性实现嵌套滚动	 
-|---|---|---WebBackToTop.ets        //置顶	 
-|---|---|---WebNestedScroll.ets    //滚动偏移量由滚动父组件统一派发
-|---|---|---OnIntKbdAttachSysCustIn.ets	
-|---|---|---SetSKBMode_one.ets
-|---|---|---ImpNestedScroll.ets
+|---|---|---Index.ats					// 首页	 
+|---|---|---ImpNestedScroll.ats	  //使用nestedScroll属性实现嵌套滚动	 
+|---|---|---WebBackToTop.ats        //置顶	 
+|---|---|---WebNestedScroll.ats    //滚动偏移量由滚动父组件统一派发
+|---|---|---OnIntKbdAttachSysCustIn.ats	
+|---|---|---SetSKBMode_one.ats
+|---|---|---ImpNestedScroll.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -104,9 +104,9 @@ entry/src/main/
 entry2/src/main/
 |---ets
 |---|---entry2ability
-|---|---|---Entry2Ability.ets
+|---|---|---Entry2Ability.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -115,7 +115,7 @@ entry2/src/main/
 ```
 
 #### 具体实现
-在应用代码中设置UIContext的软键盘避让模式[setKeyboardAvoidMode()](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-expand-safe-area.md#setkeyboardavoidmode11)。ArkWeb组件支持Resize和Offset两种模式。参考源码：[OpenPageNewWin.ets](./entry2/src/main/ets/entry2ability/Entry2Ability.ets)
+在应用代码中设置UIContext的软键盘避让模式[setKeyboardAvoidMode()](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-arkui/arkui-ts/ts-universal-attributes-expand-safe-area.md#setkeyboardavoidmode11)。ArkWeb组件支持Resize和Offset两种模式。参考源码：[OpenPageNewWin.ets](./entry2/src/main/ets/entry2ability/Entry2Ability.ats)
 
 ### 相关权限
 

@@ -25,7 +25,7 @@
 
 ### 具体实现
 
-* 通过ArkUI系统的TextInput组件进行同层渲染，参考源码：[RenderTxtBoxSameLayer_two.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/RenderTxtBoxSameLayer_one.ets)
+* 通过ArkUI系统的TextInput组件进行同层渲染，参考源码：[RenderTxtBoxSameLayer_two.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/RenderTxtBoxSameLayer_one.ets)
    * 创建系统组件TextInputComponent。
    * 通过enableNativeEmbedMode来开启同层渲染功能，展示在对应区域的原生组件。
    * 创建节点控制器，用于控制和反馈对应NodeContainer上的节点行为。
@@ -51,7 +51,7 @@
 
 ### 具体实现
 
-* 绘制 XComponent、AVPlayer 和 Button 组件，参考源码[NodeController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/DrawXCompAVPBtn.ets)、[PlayerDemo.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/PlayerDemo.ets)。
+* 绘制 XComponent、AVPlayer 和 Button 组件，参考源码[NodeController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/DrawXCompAVPBtn.ets)、[PlayerDemo.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/UseSameLayerRender/entry/src/main/ets/pages/PlayerDemo.ets)。
    * 创建节点控制器NodeController，用于控制和反馈对应NodeContainer上的节点行为。
    * 通过enableNativeEmbedMode来开启同层渲染功能，展示在对应区域的原生组件。
    * 通过调用onNativeEmbedLifecycleChange来监听同层渲染的生命周期变化。
@@ -65,15 +65,15 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---NodeController.ets
-|---|---|---Index.ets						// 首页
-|---|---|---renderingTextureMapAlignm.ets
-|---|---|---PlayerDemo.ets
-|---|---|---NativeEmbedOverlay.ets
-|---|---|---RenderTxtBoxSameLayer_two.ets
-|---|---|---enableNativeEmbedMode.ets
+|---|---|---NodeController.ats
+|---|---|---Index.ats						// 首页
+|---|---|---renderingTextureMapAlignm.ats
+|---|---|---PlayerDemo.ats
+|---|---|---NativeEmbedOverlay.ats
+|---|---|---RenderTxtBoxSameLayer_two.ats
+|---|---|---enableNativeEmbedMode.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

@@ -23,10 +23,10 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynObservedV2.ets
-│   │   │   ├── StaDynObservedV2Nested.ets
-│   │   │   └── StaDynObservedV2Inherit.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynObservedV2.ats
+│   │   │   ├── StaDynObservedV2Nested.ats
+│   │   │   └── StaDynObservedV2Inherit.ats
 │   └── resources
 │       ├── ...
 ├─── ...

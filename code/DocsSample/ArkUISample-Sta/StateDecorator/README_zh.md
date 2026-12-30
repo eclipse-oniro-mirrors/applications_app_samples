@@ -23,14 +23,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── StateObservedClass.ets
-│   │   ├── StateSimpleTypes.ets
-│   │   ├── StateMapVariable.ets
-│   │   ├── StateSetVariable.ets
-│   │   ├── StateDateVariable.ets
-│   │   ├── StateInterface.ets
-│   │   ├── StateUnionType.ets
+│   │   ├── Index.ats
+│   │   ├── StateObservedClass.ats
+│   │   ├── StateSimpleTypes.ats
+│   │   ├── StateMapVariable.ats
+│   │   ├── StateSetVariable.ats
+│   │   ├── StateDateVariable.ats
+│   │   ├── StateInterface.ats
+│   │   ├── StateUnionType.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

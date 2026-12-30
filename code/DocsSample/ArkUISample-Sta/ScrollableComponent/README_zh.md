@@ -30,23 +30,23 @@ entry/src/main/ets/
 |---entryability
 |---pages
 |   |---lazyLayout                          //懒加载布局
-|   |       |---Index.ets
-|   |       |---LazyColumnLayoutNestedLazyLayout.ets
-|   |       |---LazyColumnLayoutSample.ets
-|   |       |---LazyLayoutGroup.ets
-|   |       |---LazyVGridLayoutSample.ets
-|   |       |---LazyVWaterFlowLayoutSample.ets
-|   |       |---ListNestedLazyLayout.ets
+|   |       |---Index.ats
+|   |       |---LazyColumnLayoutNestedLazyLayout.ats
+|   |       |---LazyColumnLayoutSample.ats
+|   |       |---LazyLayoutGroup.ats
+|   |       |---LazyVGridLayoutSample.ats
+|   |       |---LazyVWaterFlowLayoutSample.ats
+|   |       |---ListNestedLazyLayout.ats
 |   |---lazyCustomLayout                    //懒加载自定义布局
-|   |       |---Index.ets
-|   |       |---CustomLazyColumnLayoutSample.ets
-|   |       |---CustomLazyGridLayoutSample.ets
-|   |       |---CustomLazyWaterFlowLayoutSample.ets
-|   |       |---LazyColumnLayoutAlgorithm.ets
-|   |       |---LazyGridLayoutAlgorithm.ets
-|   |       |---LazyWaterFlowLayoutAlgorithm.ets
+|   |       |---Index.ats
+|   |       |---CustomLazyColumnLayoutSample.ats
+|   |       |---CustomLazyGridLayoutSample.ats
+|   |       |---CustomLazyWaterFlowLayoutSample.ats
+|   |       |---LazyColumnLayoutAlgorithm.ats
+|   |       |---LazyGridLayoutAlgorithm.ats
+|   |       |---LazyWaterFlowLayoutAlgorithm.ats
 |---pages
-|   |---Index.ets                           // 应用主页面
+|   |---Index.ats                           // 应用主页面
 ```
 
 ## 具体实现

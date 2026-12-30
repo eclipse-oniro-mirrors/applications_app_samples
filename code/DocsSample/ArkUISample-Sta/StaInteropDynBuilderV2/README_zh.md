@@ -23,10 +23,10 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaBuilderV2Ref.ets
-│   │   │   ├── StaBuilderV2Param.ets
-│   │   │   └── StaBuilderV2Wrapped.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaBuilderV2Ref.ats
+│   │   │   ├── StaBuilderV2Param.ats
+│   │   │   └── StaBuilderV2Wrapped.ats
 │   └── resources
 │       ├── ...
 ├─── ...

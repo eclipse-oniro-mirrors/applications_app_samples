@@ -24,11 +24,11 @@ entry/src/
  │   │   ├── entryability
  │   │   ├── entrybackupability
  │   │   ├── exampleabilitystage
- │   │       ├── MyAbilityStage.ets   // 自定义类继承AbilityStage并加上需要的生命周期回调
+ │   │       ├── MyAbilityStage.ats   // 自定义类继承AbilityStage并加上需要的生命周期回调
  │   │   ├── myabilitystage
- │   │       ├── MyAbilityStage.ets   // 监听系统环境变量的变化
+ │   │       ├── MyAbilityStage.ats   // 监听系统环境变量的变化
  │   │   ├── pages
- │   │       ├── Index.ets                   // 首页
+ │   │       ├── Index.ats                   // 首页
  │   ├── module.json5
  │   └── resources
  ├── ohosTest
@@ -66,14 +66,14 @@ entry/src/main/module.json5
   "module": {
     "name": "entry",
     "type": "entry",
-    "srcEntry": "./ets/myabilitystage/MyAbilityStage.ets"
+    "srcEntry": "./ets/myabilitystage/MyAbilityStage.ats"
   }
 }
 ```
 
 3.监听系统环境变量的变化
 
-entry/src/main/ets/pages/Index.ets
+entry/src/main/ets/pages/Index.ats
 
 ```ts
 import { EnvironmentCallback, AbilityStage } from '@kit.AbilityKit';

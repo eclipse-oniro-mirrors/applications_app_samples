@@ -18,12 +18,12 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                     // 程序入口类 
+│   |   |   └── EntryAbility.ats                     // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-│   |   |   |   ├── CustomNode.ets                   // 自定义节点
-│   |   |   |   └── LayoutDiff.ets                   // 布局差异对比
-│   │   │   └── Index.ets                            // 主界面
+│   |   |   |   ├── CustomNode.ats                   // 自定义节点
+│   |   |   |   └── LayoutDiff.ats                   // 布局差异对比
+│   │   │   └── Index.ats                            // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

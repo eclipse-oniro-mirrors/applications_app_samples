@@ -45,7 +45,7 @@
 │       │   │   ├── entryformability
 │       │   │   │   └── EntryFormAbility.ts
 │       │   │   ├── pages
-│       │   │   │   └── Index.ets
+│       │   │   │   └── Index.ats
 │       │   │   └── widget
 │       │   │       └── pages
 │       │   │           ├── AnimationCard.ets // 动效卡片

@@ -2,7 +2,7 @@
   "startupTasks": [
     {
       "name": "HSP1_Task_01",
-      "srcEntry": "./ets/startup/HAR1Task01.ets",
+      "srcEntry": "./ets/startup/HAR1Task01.ats",
       "dependencies": [
         "HSP2_Task_01"
       ],

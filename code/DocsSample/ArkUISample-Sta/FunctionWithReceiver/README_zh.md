@@ -17,13 +17,13 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ReceiverParam.ets
-│   │   │   ├── ReceiverChain.ets
-│   │   │   ├── ReceiverEvent.ets
-│   │   │   ├── ReceiverState.ets
-│   │   │   ├── ReceiverScenarioBefore.ets
-│   │   │   └── ReceiverScenarioAfter.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ReceiverParam.ats
+│   │   │   ├── ReceiverChain.ats
+│   │   │   ├── ReceiverEvent.ats
+│   │   │   ├── ReceiverState.ats
+│   │   │   ├── ReceiverScenarioBefore.ats
+│   │   │   └── ReceiverScenarioAfter.ats
 │   └── resources
 │       ├── ...
 ├─── ...

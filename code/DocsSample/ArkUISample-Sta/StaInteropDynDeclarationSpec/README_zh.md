@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynDeclSpecV1.ets
-│   │   │   └── StaDynDeclSpecBuilder.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynDeclSpecV1.ats
+│   │   │   └── StaDynDeclSpecBuilder.ats
 │   └── resources
 │       ├── ...
 ├─── ...

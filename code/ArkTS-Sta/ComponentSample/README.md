@@ -32,48 +32,48 @@
 entry/src/main/ets/
 |---pages
 |   |---SecondaryLinkage
-|   |   |---DataType.ets                       // 数据类型定义
-|   |   |---SecondaryLinkage.ets                            
-|   |   |---SecondaryLinkExample.ets           // 二级联动功能实现页面
+|   |   |---DataType.ats                       // 数据类型定义
+|   |   |---SecondaryLinkage.ats                            
+|   |   |---SecondaryLinkExample.ats           // 二级联动功能实现页面
 |   |---CustomCalendar
 |   |   |---components 
-|   |   |   |---DateModel.ets                  // 数据类型定义
-|   |   |   |---GetDate.ets                    // 获取日期信息
-|   |   |   |---MonthDataSource.ets            // 数据类型定义
+|   |   |   |---DateModel.ats                  // 数据类型定义
+|   |   |   |---GetDate.ats                    // 获取日期信息
+|   |   |   |---MonthDataSource.ats            // 数据类型定义
 |   |   |----view
-|   |   |   |---CalendarView.ets               // 场景主页面 + 自定义日历
-|   |   |---CustomCalendar.ets 
+|   |   |   |---CalendarView.ats               // 场景主页面 + 自定义日历
+|   |   |---CustomCalendar.ats 
 |   |---DynamicAttributes
 |   |   |---components 
-|   |   |   |---CommonText.ets                 // 自定义组件封装
-|   |   |   |---LazyForEach.ets                // 懒加载
+|   |   |   |---CommonText.ats                 // 自定义组件封装
+|   |   |   |---LazyForEach.ats                // 懒加载
 |   |   |----view
-|   |   |   |---Details.ets                    // 页面：详情页
-|   |   |   |---ShoppingCart.ets               // 页面：购物车
-|   |   |---DynamicAttributes.ets 
+|   |   |   |---Details.ats                    // 页面：详情页
+|   |   |   |---ShoppingCart.ats               // 页面：购物车
+|   |   |---DynamicAttributes.ats 
 |   |---HighlyLoaded
-|   |   |---GetDate.ets                        // 获取日期信息
-|   |   |---MonthDataSource.ets                // 懒加载数据类型
-|   |   |---HighlyLoaded.ets 
-|   |   |---ReusePage.ets                      // 正常加载数据的页面
+|   |   |---GetDate.ats                        // 获取日期信息
+|   |   |---MonthDataSource.ats                // 懒加载数据类型
+|   |   |---HighlyLoaded.ats 
+|   |   |---ReusePage.ats                      // 正常加载数据的页面
 |   |---index.ets                              // 首页
 ```
 
 ### 具体实现
 
 * SecondaryLinkage(列表二级联动) 源码参考: [SecondaryLinkage](entry/src/main/ets/pages/SecondaryLinkage)
-    * 构造懒加载数据源类型[MyDataSource](entry/src/main/ets/pages/SecondaryLinkage/DataType.ets)
+    * 构造懒加载数据源类型[MyDataSource](entry/src/main/ets/pages/SecondaryLinkage/DataType.ats)
     * 一二级列表分别绑定不同的Scroller对象，一级列表(tagLists)绑定classifyScroller对象，二级列表绑定scroller对象。
     * 通过循环，构造一二级列表数据。
     * 点击一级列表后，通过一级列表的索引获取二级列表的索引，调用scrollToIndex方法将一二级列表滚动到指定索引值。
     * 通过二级列表索引获取一级列表索引，调用scrollToIndex方法将一级列表滚动到指定索引值。
 * CustomCalendar(自定义日历选择器) 源码参考: [CustomCalendar](entry/src/main/ets/pages/CustomCalendar)
-    * 获取当前月和下个月的日期信息。源码参考[GetDate.ets](entry/src/main/ets/pages/CustomCalendar/components/GetDate.ets)
-    * 通过Flex类初始化自定义日历界面。源码参考[CalendarView.ets](entry/src/main/ets/pages/CustomCalendar/view/CalendarView.ets)。
+    * 获取当前月和下个月的日期信息。源码参考[GetDate.ats](entry/src/main/ets/pages/CustomCalendar/components/GetDate.ats)
+    * 通过Flex类初始化自定义日历界面。源码参考[CalendarView.ats](entry/src/main/ets/pages/CustomCalendar/view/CalendarView.ats)。
 * DynamicAttributes(跨文件样式复用和组件复用) 源码参考: [DynamicAttributes](entry/src/main/ets/pages/DynamicAttributes)
-    * 使用了自定义封装的Image+Text的图文复合组件[ImageText](entry/src/main/ets/pages/DynamicAttributes/common/CommonText.ets)
+    * 使用了自定义封装的Image+Text的图文复合组件[ImageText](entry/src/main/ets/pages/DynamicAttributes/common/CommonText.ats)
 * HighlyLoaded(合理处理高负载组件的渲染文章示例代码) 源码参考: [HighlyLoaded](entry/src/main/ets/pages/HighlyLoaded)
-    * 通过组件复用，加载10年的日历数据。源码参考:[ReusePage.ets](entry/src/main/ets/pages/HighlyLoaded/ReusePage.ets)
+    * 通过组件复用，加载10年的日历数据。源码参考:[ReusePage.ats](entry/src/main/ets/pages/HighlyLoaded/ReusePage.ats)
 
 ### 相关权限
 

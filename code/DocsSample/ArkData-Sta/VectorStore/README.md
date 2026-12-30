@@ -26,7 +26,7 @@
             │  ├─entryability
             │  └─pages
             │      ├─crud                   // CRUD操作页面，开发指南实际代码
-            │      └─Index.ets			    // 主页面，代码参考页面
+            │      └─Index.ats			    // 主页面，代码参考页面
             └─resources
                 ├─base						// 资源文件,内容为英文
                 │  ├─element

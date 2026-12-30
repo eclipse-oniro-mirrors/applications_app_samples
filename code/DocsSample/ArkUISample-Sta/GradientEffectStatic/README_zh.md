@@ -27,14 +27,14 @@
 entry/src/main/ets/
 |---entryability
 |---homePage
-|   |---DirectionGradientEffect.ets     // 角度渐变效果
-|   |---LinearGradientEffect.ets        // 线性渐变效果
-|   |---RadialGradientEffect.ets        // 径向渐变效果
+|   |---DirectionGradientEffect.ats     // 角度渐变效果
+|   |---LinearGradientEffect.ats        // 线性渐变效果
+|   |---RadialGradientEffect.ats        // 径向渐变效果
 |---common
-|   |---Card.ets                        // 卡片组件
-|   |---Route.ets                       // 路由定义
+|   |---Card.ats                        // 卡片组件
+|   |---Route.ats                       // 路由定义
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 ```
 ### 具体实现
 

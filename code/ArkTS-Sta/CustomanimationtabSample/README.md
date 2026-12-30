@@ -27,7 +27,7 @@
 ```
 entry/src/main/ets/
 |---pages
-|   |---SkeletonLayout.ets                     // 内容区域组件定义
+|   |---SkeletonLayout.ats                     // 内容区域组件定义
 |   |---index.ets                              // 首页
 ```
 

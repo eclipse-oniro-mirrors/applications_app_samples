@@ -18,21 +18,21 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                     // 程序入口类 
+│   |   |   └── EntryAbility.ats                     // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-│   |   |   |   ├── FrameNodeCanvas.ets              // FrameNode画布绘制
-│   |   |   |   ├── FrameNodeCommon.ets              // FrameNode通用属性
-│   |   |   |   ├── FrameNodeDisposed.ets            // FrameNode释放
-│   |   |   |   ├── FrameNodeDraw.ets                // FrameNode自定义绘制
-│   |   |   |   ├── FrameNodeIsDisposed.ets          // 检查FrameNode是否释放
-│   |   |   |   ├── FrameNodeLazyForEach.ets         // FrameNode懒加载
-│   |   |   |   ├── FrameNodeLazyForEachSelect.ets   // FrameNode懒加载选择
-│   |   |   |   ├── FrameNodeMoveTo.ets              // FrameNode移动
-│   |   |   |   ├── FrameNodePosition.ets            // FrameNode位置信息
-│   |   |   |   ├── FrameNodeTree.ets                // FrameNode节点树操作
-│   |   |   |   └── FrameNodeTypeNode.ets            // FrameNode类型节点
-│   │   │   └── Index.ets                            // 主界面
+│   |   |   |   ├── FrameNodeCanvas.ats              // FrameNode画布绘制
+│   |   |   |   ├── FrameNodeCommon.ats              // FrameNode通用属性
+│   |   |   |   ├── FrameNodeDisposed.ats            // FrameNode释放
+│   |   |   |   ├── FrameNodeDraw.ats                // FrameNode自定义绘制
+│   |   |   |   ├── FrameNodeIsDisposed.ats          // 检查FrameNode是否释放
+│   |   |   |   ├── FrameNodeLazyForEach.ats         // FrameNode懒加载
+│   |   |   |   ├── FrameNodeLazyForEachSelect.ats   // FrameNode懒加载选择
+│   |   |   |   ├── FrameNodeMoveTo.ats              // FrameNode移动
+│   |   |   |   ├── FrameNodePosition.ats            // FrameNode位置信息
+│   |   |   |   ├── FrameNodeTree.ats                // FrameNode节点树操作
+│   |   |   |   └── FrameNodeTypeNode.ats            // FrameNode类型节点
+│   │   │   └── Index.ats                            // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

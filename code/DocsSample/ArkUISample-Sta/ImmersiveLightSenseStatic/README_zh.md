@@ -34,22 +34,22 @@ ImmersiveLightSenseStatic
 │       ├── main
 │       │   ├── ets
 │       │   │   ├── entryability
-│       │   │   │   └── EntryAbility.ets
+│       │   │   │   └── EntryAbility.ats
 │       │   │   └── pages
-│       │   │       ├── Index.ets                          // 首页导航
+│       │   │       ├── Index.ats                          // 首页导航
 │       │   │       └── immersiveLightSense
-│       │   │           ├── MaterialInfo.ets               // MaterialState配置示例
-│       │   │           ├── ColumnMaterial.ets             // Column通用属性设置材质
-│       │   │           ├── ButtonInteractive.ets          // Button交互形变
-│       │   │           ├── LightEffect.ets                // 光感交互反馈
-│       │   │           ├── ToastMaterial.ets              // Toast系统材质
-│       │   │           ├── PopupMaterial.ets              // Popup系统材质
-│       │   │           ├── TipsMaterial.ets               // Tips系统材质
-│       │   │           ├── SheetMaterial.ets              // bindSheet系统材质
-│       │   │           ├── MenuMaterial.ets               // Menu系统材质
-│       │   │           ├── CloseMaterial.ets              // 关闭组件材质
-│       │   │           ├── AllStyles.ets                  // 五种材质样式展示
-│       │   │           └── ColorInvert.ets                // 自动反色
+│       │   │           ├── MaterialInfo.ats               // MaterialState配置示例
+│       │   │           ├── ColumnMaterial.ats             // Column通用属性设置材质
+│       │   │           ├── ButtonInteractive.ats          // Button交互形变
+│       │   │           ├── LightEffect.ats                // 光感交互反馈
+│       │   │           ├── ToastMaterial.ats              // Toast系统材质
+│       │   │           ├── PopupMaterial.ats              // Popup系统材质
+│       │   │           ├── TipsMaterial.ats               // Tips系统材质
+│       │   │           ├── SheetMaterial.ats              // bindSheet系统材质
+│       │   │           ├── MenuMaterial.ats               // Menu系统材质
+│       │   │           ├── CloseMaterial.ats              // 关闭组件材质
+│       │   │           ├── AllStyles.ats                  // 五种材质样式展示
+│       │   │           └── ColorInvert.ats                // 自动反色
 │       │   ├── module.json5
 │       │   └── resources
 │       │       └── base

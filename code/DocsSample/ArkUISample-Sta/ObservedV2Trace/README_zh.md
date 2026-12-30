@@ -23,20 +23,20 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── TraceNestedClass.ets
-│   │   │   ├── TraceInheritClass.ets
-│   │   │   ├── TraceStaticProperty.ets
-│   │   │   ├── TraceUseRestrict.ets
-│   │   │   ├── TraceNestedScene.ets
-│   │   │   ├── TraceInheritScene.ets
-│   │   │   ├── TraceBasicArray.ets
-│   │   │   ├── TraceObjectArray.ets
-│   │   │   ├── TraceMapType.ets
-│   │   │   ├── TraceSetType.ets
-│   │   │   ├── TraceDateType.ets
-│   │   │   ├── TraceSerializeNoParam.ets
-│   │   │   └── TraceSerializeWithParam.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── TraceNestedClass.ats
+│   │   │   ├── TraceInheritClass.ats
+│   │   │   ├── TraceStaticProperty.ats
+│   │   │   ├── TraceUseRestrict.ats
+│   │   │   ├── TraceNestedScene.ats
+│   │   │   ├── TraceInheritScene.ats
+│   │   │   ├── TraceBasicArray.ats
+│   │   │   ├── TraceObjectArray.ats
+│   │   │   ├── TraceMapType.ats
+│   │   │   ├── TraceSetType.ats
+│   │   │   ├── TraceDateType.ats
+│   │   │   ├── TraceSerializeNoParam.ats
+│   │   │   └── TraceSerializeWithParam.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

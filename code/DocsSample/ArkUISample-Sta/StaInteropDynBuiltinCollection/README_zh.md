@@ -23,13 +23,13 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── StaDynBuiltinArraySt.ets
-│   │   ├── StaDynBuiltinArrayEs.ets
-│   │   ├── StaDynBuiltinMapSt.ets
-│   │   ├── StaDynBuiltinMapEs.ets
-│   │   ├── StaDynBuiltinSetSt.ets
-│   │   └── StaDynBuiltinSetEs.ets
+│   │   ├── Index.ats
+│   │   ├── StaDynBuiltinArraySt.ats
+│   │   ├── StaDynBuiltinArrayEs.ats
+│   │   ├── StaDynBuiltinMapSt.ats
+│   │   ├── StaDynBuiltinMapEs.ats
+│   │   ├── StaDynBuiltinSetSt.ats
+│   │   └── StaDynBuiltinSetEs.ats
 │   └── resources
 │       ├── ...
 ├─── ...

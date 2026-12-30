@@ -18,6 +18,7 @@
     "products": [
       {
         "name": "default",
+        "signingConfig": "default",
         "compileSdkVersion": "26.1.0",
         "targetSdkVersion": "26.1.0",
         "compatibleSdkVersion": "26.1.0",
@@ -33,12 +34,13 @@
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
       }
-    ]
+    ],
+    "signingConfigs": []
   },
   "modules": [
     {

@@ -23,17 +23,17 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ProvideConsumeInterface.ets
-│   │   │   ├── ProvideConsumeBasic.ets
-│   │   │   ├── ConsumeNoExternalInit.ets
-│   │   │   ├── ConsumeDefaultValueExample.ets
-│   │   │   ├── ProvideConsumeMap.ets
-│   │   │   ├── ProvideConsumeSet.ets
-│   │   │   ├── ProvideConsumeDate.ets
-│   │   │   ├── ProvideConsumeUnion.ets
-│   │   │   ├── ProvideAllowOverride.ets
-│   │   │   └── ConsumeDefaultValue.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ProvideConsumeInterface.ats
+│   │   │   ├── ProvideConsumeBasic.ats
+│   │   │   ├── ConsumeNoExternalInit.ats
+│   │   │   ├── ConsumeDefaultValueExample.ats
+│   │   │   ├── ProvideConsumeMap.ats
+│   │   │   ├── ProvideConsumeSet.ats
+│   │   │   ├── ProvideConsumeDate.ats
+│   │   │   ├── ProvideConsumeUnion.ats
+│   │   │   ├── ProvideAllowOverride.ats
+│   │   │   └── ConsumeDefaultValue.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

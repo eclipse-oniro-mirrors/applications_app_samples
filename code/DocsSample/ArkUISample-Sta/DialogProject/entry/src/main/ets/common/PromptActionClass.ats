@@ -1,0 +1,89 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// PromptActionClass.ts
+// [Start open_close_update_custom_dialog]
+import { ComponentContent, UIContext, promptAction } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
+
+export class PromptActionClass {
+  static ctx: UIContext | undefined = undefined;
+  static contentNode: ComponentContent<Object> | undefined = undefined;
+  static options: promptAction.BaseDialogOptions | undefined = undefined;
+
+  static setContext(context: UIContext): void {
+    PromptActionClass.ctx = context;
+  }
+
+  static setContentNode(node: ComponentContent<Object>): void {
+    PromptActionClass.contentNode = node;
+  }
+
+  static setOptions(options: promptAction.BaseDialogOptions): void {
+    PromptActionClass.options = options;
+  }
+
+  // [Start call_open_custom_dialog]
+  static openDialog(): void {
+    const ctx = PromptActionClass.ctx;
+    const contentNode = PromptActionClass.contentNode;
+    const options = PromptActionClass.options;
+    if (ctx !== undefined && contentNode !== undefined && options !== undefined) {
+      ctx.getPromptAction().openCustomDialog(contentNode, options)
+        .then(() => {
+          hilog.info(DOMAIN, 'testTag', 'OpenCustomDialog complete.');
+        })
+        .catch((error: Error) => {
+          hilog.error(DOMAIN, 'testTag', 'OpenCustomDialog args error: %{public}s', error);
+        })
+    }
+  }
+  // [End call_open_custom_dialog]
+
+  // [Start call_close_custom_dialog]
+  static closeDialog(): void {
+    const ctx = PromptActionClass.ctx;
+    const contentNode = PromptActionClass.contentNode;
+    if (ctx !== undefined && contentNode !== undefined) {
+      ctx.getPromptAction().closeCustomDialog(contentNode)
+        .then(() => {
+          hilog.info(DOMAIN, 'testTag', 'CloseCustomDialog complete.');
+        })
+        .catch((error: Error) => {
+          hilog.error(DOMAIN, 'testTag', 'CloseCustomDialog args error: %{public}s', error);
+        })
+    }
+  }
+  // [End call_close_custom_dialog]
+
+  // [Start update_custom_dialog_property]
+  static updateDialog(options: promptAction.BaseDialogOptions): void {
+    const ctx = PromptActionClass.ctx;
+    const contentNode = PromptActionClass.contentNode;
+    if (ctx !== undefined && contentNode !== undefined) {
+      ctx.getPromptAction().updateCustomDialog(contentNode, options)
+        .then(() => {
+          hilog.info(DOMAIN, 'testTag', 'UpdateCustomDialog complete.');
+        })
+        .catch((error: Error) => {
+          hilog.error(DOMAIN, 'testTag', 'UpdateCustomDialog args error: %{public}s', error);
+        })
+    }
+  }
+  // [End update_custom_dialog_property]
+}
+// [End open_close_update_custom_dialog]

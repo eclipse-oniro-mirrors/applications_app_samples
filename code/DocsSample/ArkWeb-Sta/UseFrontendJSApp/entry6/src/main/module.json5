@@ -29,7 +29,7 @@
     "abilities": [
       {
         "name": "Entry6Ability",
-        "srcEntry": "./ets/entry6ability/Entry6Ability.ets",
+        "srcEntry": "./ets/entry6ability/Entry6Ability.ats",
         "description": "$string:Entry6Ability_desc",
         "icon": "$media:layered_image",
         "label": "$string:Entry6Ability_label",

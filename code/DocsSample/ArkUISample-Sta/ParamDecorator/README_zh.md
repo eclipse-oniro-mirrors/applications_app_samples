@@ -23,17 +23,17 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── ParamBasicTypes.ets
-│   │   ├── ParamClassObject.ets
-│   │   ├── ParamArray.ets
-│   │   ├── ParamInterface.ets
-│   │   ├── ParamFromParentToChild.ets
-│   │   ├── ParamArrayVariable.ets
-│   │   ├── ParamDateVariable.ets
-│   │   ├── ParamMapVariable.ets
-│   │   ├── ParamSetVariable.ets
-│   │   └── ParamUnionType.ets
+│   │   ├── Index.ats
+│   │   ├── ParamBasicTypes.ats
+│   │   ├── ParamClassObject.ats
+│   │   ├── ParamArray.ats
+│   │   ├── ParamInterface.ats
+│   │   ├── ParamFromParentToChild.ats
+│   │   ├── ParamArrayVariable.ats
+│   │   ├── ParamDateVariable.ats
+│   │   ├── ParamMapVariable.ats
+│   │   ├── ParamSetVariable.ats
+│   │   └── ParamUnionType.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

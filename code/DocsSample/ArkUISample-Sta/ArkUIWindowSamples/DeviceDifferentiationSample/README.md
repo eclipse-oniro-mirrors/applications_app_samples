@@ -21,14 +21,14 @@
 DeviceDifferentiationSample
 ├──entry/src/main/ets
 │  │  ├──entryability
-│  │  │  ├──EntryAbility.ets
+│  │  │  ├──EntryAbility.ats
 │  │  ├──pages
-│  │     ├──Index.ets               // 主界面
+│  │     ├──Index.ats               // 主界面
 ```
 
 ## 具体实现
 
-本示例核心实现集中在`Index.ets`：
+本示例核心实现集中在`Index.ats`：
 
 1. 页面通过`getUIContext().getHostContext()`获取当前`UIAbilityContext`，再取得`windowStage`，用于设置主窗口旋转策略。
 2. 在`aboutToAppear()`中判断当前设备是否为折叠设备；如果是折叠设备，注册折叠显示模式变化回调，在形态变化时重新计算旋转策略；如果不是折叠设备，则直接执行策略设置。

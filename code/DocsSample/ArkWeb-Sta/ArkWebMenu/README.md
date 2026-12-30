@@ -31,11 +31,11 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 
@@ -70,7 +70,7 @@
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 
@@ -101,7 +101,7 @@
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 
@@ -133,7 +133,7 @@
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 ### Web菜单获取选中文本
@@ -162,7 +162,7 @@ Web组件的editMenuOptions接口中没有提供获取选中文本的方式。�
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 
@@ -194,7 +194,7 @@ Web组件的editMenuOptions接口中没有提供获取选中文本的方式。�
 │           │   ├── entrybackupability
 │           │   │   └── EntryBackupAbility.ets      // 备份恢复框架
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
+│           │       └── Index.ats                   // 主页
 │           └── resources                           // 应用资源文件
 ```
 

@@ -2,7 +2,7 @@
   "routerMap": [
     {
       "name": "pageOne",
-      "pageSourceFile": "src/main/ets/pages/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/PageOne.ats",
       "buildFunction": "PageOneBuilder",
       "data": {
         "description": "this is pageOne"

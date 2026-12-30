@@ -24,7 +24,6 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-'use static'
 import { DataSource } from './DataSource';
 import { CardData } from './CardData';
 import { JsonArray, JsonObject, LayoutData } from './CommonType';

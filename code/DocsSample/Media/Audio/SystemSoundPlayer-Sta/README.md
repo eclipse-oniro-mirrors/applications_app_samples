@@ -21,16 +21,16 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability                        
-│   │   ├───EntryAbility.ets                // Ability的生命周期回调内容。
+│   │   ├───EntryAbility.ats                // Ability的生命周期回调内容。
 │   ├───entrybackupability                  
-│   │   └───EntryBackupAbility.ets          // BackupAbility的生命周期回调内容。
+│   │   └───EntryBackupAbility.ats          // BackupAbility的生命周期回调内容。
 │   ├───pages                               
-│       └───SoundPlayer.ets                       // 播放界面。
+│       └───SoundPlayer.ats                       // 播放界面。
 └───entry/src/main/resources                // 资源目录。
 ```
 ## 具体实现
 
-- 源码参考：[SoundPlayer.ets](entry/src/main/ets/pages/SoundPlayer.ets)
+- 源码参考：[SoundPlayer.ats](entry/src/main/ets/pages/SoundPlayer.ats)
 - 实现流程：
     - 在aboutToAppear函数中，调用createSystemSoundPlayer接口创建SystemSoundPlayer对象，并调用load接口加载拍照音资源。
     - 使用下拉选择框选择对应的音效资源后，会调用load接口加载选择的音效资源。

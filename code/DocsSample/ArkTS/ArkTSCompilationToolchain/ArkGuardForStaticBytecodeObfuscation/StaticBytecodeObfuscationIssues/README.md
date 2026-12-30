@@ -17,14 +17,14 @@
  	 ```
  	 entry/src/main/ets/
  	 └── pages
- 	     └── Index.ets // 初始页面
- 	     └── Test2.ets // 文件名示例
-         └── abcdcba.ets // 文件名示例
-         └── StaticDemo.ets //主要测试示例
-         └── testFile.ets // 文件名示例
-         └── TestFile2.ets // 文件测试类
-         └── Annotations.ets // 注解代码示例
-         └── BaseClass.ets //基类代码示例
+ 	     └── Index.ats // 初始页面
+ 	     └── Test2.ats // 文件名示例
+         └── abcdcba.ats // 文件名示例
+         └── StaticDemo.ats //主要测试示例
+         └── testFile.ats // 文件名示例
+         └── TestFile2.ats // 文件测试类
+         └── Annotations.ats // 注解代码示例
+         └── BaseClass.ats //基类代码示例
  	 entry/src/ohosTest/
  	 └── ets
  	     └── test
@@ -34,8 +34,8 @@
  	 ## 具体实现
  	 
  	 * keep实现
- 	     * 方法名，属性名，文件名等keep的实现，源码参考：[StaticDemo.ets](./entry/src/main/ets/pages/StaticDemo.ets)
-         * 调用从./Annotations.ets动态导入注解，源码参考：[MainPage.ets](./entry/src/main/ets/pages/MainPage.ets)
+ 	     * 方法名，属性名，文件名等keep的实现，源码参考：[StaticDemo.ats](./entry/src/main/ets/pages/StaticDemo.ats)
+         * 调用从./Annotations.ats动态导入注解，源码参考：[MainPage.ets](./entry/src/main/ets/pages/MainPage.ets)
  	 
  	 ## 依赖
  	 

@@ -26,11 +26,11 @@
 |	|	├──common
 |	|	|	└──Logger.ts 		        // 日志打印封装类
 |	|	├──entryability
-|	|	|	└──EntryAbility.ets 		// 程序入口类
+|	|	|	└──EntryAbility.ats 		// 程序入口类
 |	|	├──entrybackupability
 |	|	|	└──EntryBackupAbility.ets   
 |	|	└──pages   						// 页面文件
-|	|		└──Index.ets 				// 主界面
+|	|		└──Index.ats 				// 主界面
 |	├──resources						// 资源文件目录
 ```
 

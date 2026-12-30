@@ -19,13 +19,13 @@
 entry/src/main/ets/
 |---BuilderParamSample
 |---pages
-|   |---Index.ets                       // 应用主页面
-|   |---Card.ets                        // @BuilderParam装饰器：引用@Builder函数
+|   |---Index.ats                       // 应用主页面
+|   |---Card.ats                        // @BuilderParam装饰器：引用@Builder函数
 ```
 ## 具体实现
 
 * 使用尾随闭包后，支持使用多个@BuilderParam装饰的属性且支持使用通用属性，源码参考：
-[Card.ets](entry/src/main/ets/pages/Card.ets)。
+[Card.ats](entry/src/main/ets/pages/Card.ats)。
 
 ## 相关权限
 

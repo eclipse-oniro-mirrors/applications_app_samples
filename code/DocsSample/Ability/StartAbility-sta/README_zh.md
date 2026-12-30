@@ -62,39 +62,39 @@ entry/src/main/
 │
 ├─ets
 │  ├─entryability
-│  │      ExpressAbility.ets                     // 快递 Ability  
-│  │      FileCallerAbility.ets                  // 文件发起方 Ability
-│  │      FileHandlerAbility.ets                 // 文件调用方 Ability
-│  │      FinanceAbility.ets                     // 金融 Ability
-│  │      FlightAbility.ets                      // 航班 Ability
-│  │      MailAbility.ets                        // 邮件 Ability
-│  │      MailtoAbility.ets                      // 邮件to Ability
-│  │      NavigationAbility.ets                  // 导航 Ability
-│  │      PhotoEditorAbility.ets                 // 图像编辑 Ability
-│  │      StartAbilityEntry.ets                  // Main Ability
+│  │      ExpressAbility.ats                     // 快递 Ability  
+│  │      FileCallerAbility.ats                  // 文件发起方 Ability
+│  │      FileHandlerAbility.ats                 // 文件调用方 Ability
+│  │      FinanceAbility.ats                     // 金融 Ability
+│  │      FlightAbility.ats                      // 航班 Ability
+│  │      MailAbility.ats                        // 邮件 Ability
+│  │      MailtoAbility.ats                      // 邮件to Ability
+│  │      NavigationAbility.ats                  // 导航 Ability
+│  │      PhotoEditorAbility.ats                 // 图像编辑 Ability
+│  │      StartAbilityEntry.ats                  // Main Ability
 │  │
 │  ├─entrybackupability
-│  │      EntryBackupAbility.ets
+│  │      EntryBackupAbility.ats
 │  │
 │  └─pages
-│          ComposeMailPage.ets                  //Compose操作页面
-│          CreditCardRepaymentPage.ets          //金融还款页面
-│          ExpressIndex.ets                     //快递操作页面
-│          FileIndex.ets                        //文件操作页面
-│          FinanceIndex.ets                     //金融入口页面
-│          FlightIndex.ets                      //航班入口页面
-│          Index.ets                            //路由选择
-│          MailIndex.ets                        //邮件页面
-│          MailtoIndex.ets                      
-│          NavigationIndex.ets                  //导航页面
-│          PhotoEditorIndex.ets                 //图片编辑
-│          PhotoIndex.ets                       //图片编辑入口
-│          PlaceSearchPage.ets
-│          QueryByFlightNoPage.ets
-│          QueryByLocationPage.ets
-│          QueryExpressPage.ets
-│          RoutePlanPage.ets
-│          TransferPage.ets
+│          ComposeMailPage.ats                  //Compose操作页面
+│          CreditCardRepaymentPage.ats          //金融还款页面
+│          ExpressIndex.ats                     //快递操作页面
+│          FileIndex.ats                        //文件操作页面
+│          FinanceIndex.ats                     //金融入口页面
+│          FlightIndex.ats                      //航班入口页面
+│          Index.ats                            //路由选择
+│          MailIndex.ats                        //邮件页面
+│          MailtoIndex.ats                      
+│          NavigationIndex.ats                  //导航页面
+│          PhotoEditorIndex.ats                 //图片编辑
+│          PhotoIndex.ats                       //图片编辑入口
+│          PlaceSearchPage.ats
+│          QueryByFlightNoPage.ats
+│          QueryByLocationPage.ats
+│          QueryExpressPage.ats
+│          RoutePlanPage.ats
+│          TransferPage.ats
 │
 └─resources
     ├─base
@@ -121,63 +121,63 @@ entry/src/main/
 ### 具体实现
 
 #### 1. 导航功能
-**核心Ability**：NavigationAbility.ets  
+**核心Ability**：NavigationAbility.ats  
 **功能页面**：
-- 导航入口：NavigationIndex.ets →
-- 路径规划：RoutePlanPage.ets
-- 地点搜索：PlaceSearchPage.ets  
+- 导航入口：NavigationIndex.ats →
+- 路径规划：RoutePlanPage.ats
+- 地点搜索：PlaceSearchPage.ats  
   **实现原理**：通过Want动作启动导航应用，支持目的地坐标和路径规划参数传递
 
 #### 2. 快递功能
-**核心Ability**：ExpressAbility.ets  
+**核心Ability**：ExpressAbility.ats  
 **功能页面**：
-- 快递入口：ExpressIndex.ets →
-- 快递查询：QueryExpressPage.ets
-- 物流中转：TransferPage.ets  
+- 快递入口：ExpressIndex.ats →
+- 快递查询：QueryExpressPage.ats
+- 物流中转：TransferPage.ats  
   **实现原理**：通过快递查询协议启动快递应用，支持运单号查询和物流跟踪
 
 #### 3. 航班功能
-**核心Ability**：FlightAbility.ets  
+**核心Ability**：FlightAbility.ats  
 **功能页面**：
-- 航班入口：FlightIndex.ets →
-- 航班号查询：QueryByFlightNoPage.ets
-- 地点查询：QueryByLocationPage.ets  
+- 航班入口：FlightIndex.ats →
+- 航班号查询：QueryByFlightNoPage.ats
+- 地点查询：QueryByLocationPage.ats  
   **实现原理**：支持按航班号或起降地两种方式查询航班信息
 
 #### 4. 邮件功能
 **核心Ability**：
-- 标准邮件：MailAbility.ets
-- 协议邮件：MailtoAbility.ets  
+- 标准邮件：MailAbility.ats
+- 协议邮件：MailtoAbility.ats  
   **功能页面**：
-- 邮件入口：MailIndex.ets →
-- 邮件撰写：ComposeMailPage.ets
-- 协议入口：MailtoIndex.ets  
+- 邮件入口：MailIndex.ats →
+- 邮件撰写：ComposeMailPage.ats
+- 协议入口：MailtoIndex.ats  
   **实现原理**：分别通过邮件意图和mailto协议两种方式启动邮件应用
 
 #### 5. 金融功能
-**核心Ability**：FinanceAbility.ets  
+**核心Ability**：FinanceAbility.ats  
 **功能页面**：
-- 金融入口：FinanceIndex.ets →
-- 信用卡还款：CreditCardRepaymentPage.ets  
+- 金融入口：FinanceIndex.ats →
+- 信用卡还款：CreditCardRepaymentPage.ats  
   **实现原理**：通过金融支付协议调用支付应用，支持安全的支付和还款流程
 
 #### 6. 文件功能
 **核心Ability**：
-- 文件发起：FileCallerAbility.ets
-- 文件处理：FileHandlerAbility.ets  
-  **功能页面**：文件操作入口：FileIndex.ets  
+- 文件发起：FileCallerAbility.ats
+- 文件处理：FileHandlerAbility.ats  
+  **功能页面**：文件操作入口：FileIndex.ats  
   **实现原理**：通过文件操作Want实现文件的选择、分享和处理功能
 
 #### 7. 图像编辑功能
-**核心Ability**：PhotoEditorAbility.ets  
+**核心Ability**：PhotoEditorAbility.ats  
 **功能页面**：
-- 图片入口：PhotoIndex.ets →
-- 图片编辑：PhotoEditorIndex.ets  
+- 图片入口：PhotoIndex.ats →
+- 图片编辑：PhotoEditorIndex.ats  
   **实现原理**：通过图片编辑意图启动编辑应用，支持图片处理和编辑功能
 
 #### 8. 主入口管理
-**核心Ability**：StartAbilityEntry.ets  
-**路由页面**：Index.ets  
+**核心Ability**：StartAbilityEntry.ats  
+**路由页面**：Index.ats  
 **功能描述**：作为应用主入口，管理各功能模块的路由跳转和Ability生命周期
 
 

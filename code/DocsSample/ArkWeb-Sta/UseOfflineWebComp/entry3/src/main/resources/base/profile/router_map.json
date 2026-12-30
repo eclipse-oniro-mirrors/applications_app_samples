@@ -2,17 +2,17 @@
   "routerMap": [
     {
       "name": "Home",
-      "pageSourceFile": "src/main/ets/pages/Home.ets",
+      "pageSourceFile": "src/main/ets/pages/Home.ats",
       "buildFunction": "HomeBuilder"
     },
     {
       "name": "Page1",
-      "pageSourceFile": "src/main/ets/pages/Page1.ets",
+      "pageSourceFile": "src/main/ets/pages/Page1.ats",
       "buildFunction": "Page1Builder"
     },
     {
       "name": "Page2",
-      "pageSourceFile": "src/main/ets/pages/Page2.ets",
+      "pageSourceFile": "src/main/ets/pages/Page2.ats",
       "buildFunction": "Page2Builder"
     }
   ]

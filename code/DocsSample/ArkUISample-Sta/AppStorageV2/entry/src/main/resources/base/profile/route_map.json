@@ -2,7 +2,7 @@
   "routerMap": [
     {
       "name": "AppStorageV2Navigation",
-      "pageSourceFile": "src/main/ets/pages/AppStorageV2Navigation.ets",
+      "pageSourceFile": "src/main/ets/pages/AppStorageV2Navigation.ats",
       "buildFunction": "Page2Builder",
       "data": {
         "description" : "AppStorageV2 example"

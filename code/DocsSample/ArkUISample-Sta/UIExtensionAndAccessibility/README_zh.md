@@ -14,7 +14,7 @@
 
 | 项目 | ArkTS-Dyn | ArkTS-Static |
 |------|-----------|--------------|
-| 编译模式 | `'use dynamic'` 或无声明 | `'use static'` |
+| 编译模式 | `'use dynamic'` 或无声明 | `.ats` 后缀 |
 | 导入方式 | `import { xxx } from '@kit.ArkUI'` | `import { xxx } from '@ohos.arkui.component'` |
 | 页面导航 | NavPathStack + NavDestination | Button + router.pushUrl |
 | Native调用 | NAPI (`napi_module_register`) | ANI (`ANI_Constructor` + `loadLibrary`) |
@@ -42,45 +42,45 @@ entry/src/main/
 |   |---embedded/                           // 旧NAPI模式代码（仅供参考，未参与编译）
 |---ets/
 |   |---common/
-|   |   |---Card.ets                        // 卡片UI组件
-|   |   |---Route.ets                       // 路由数据结构定义
-|   |   |---resource.ets                    // 资源管理工具类
+|   |   |---Card.ats                        // 卡片UI组件
+|   |   |---Route.ats                       // 路由数据结构定义
+|   |   |---resource.ats                    // 资源管理工具类
 |   |---entryability/
-|   |   |---EntryAbility.ets                // 应用入口Ability
+|   |   |---EntryAbility.ats                // 应用入口Ability
 |   |---entrybackupability/
-|   |   |---EntryBackupAbility.ets          // 备份ExtensionAbility
+|   |   |---EntryBackupAbility.ats          // 备份ExtensionAbility
 |   |---extensionability/
-|   |   |---ExampleEmbeddedAbility.ets      // EmbeddedComponent的ExtensionAbility
+|   |   |---ExampleEmbeddedAbility.ats      // EmbeddedComponent的ExtensionAbility
 |   |---uiextensionability/
-|   |   |---UIExtensionProvider.ets         // UIExtensionComponent的ExtensionAbility
+|   |   |---UIExtensionProvider.ats         // UIExtensionComponent的ExtensionAbility
 |   |---pages/
-|   |   |---Index.ets                       // 应用主页面（Button导航）
+|   |   |---Index.ats                       // 应用主页面（Button导航）
 |   |   |---UIExtensionComponent/           // UIExtensionComponent 组件
-|   |   |   |---Index.ets
-|   |   |   |---UIExtension.ets
-|   |   |   |---Extension.ets
+|   |   |   |---Index.ats
+|   |   |   |---UIExtension.ats
+|   |   |   |---Extension.ats
 |   |   |---EmbeddedComponent/              // EmbeddedComponent 组件
-|   |   |   |---Index.ets
-|   |   |   |---Embedded.ets
-|   |   |   |---Extension.ets
+|   |   |   |---Index.ats
+|   |   |   |---Embedded.ats
+|   |   |   |---Extension.ats
 |   |   |---FullScreenLaunchComponent/      // FullScreenLaunchComponent 组件
-|   |   |   |---Index.ets
-|   |   |   |---FullScreenLaunch.ets
+|   |   |   |---Index.ats
+|   |   |   |---FullScreenLaunch.ats
 |   |   |---ShowEmbeddedComponent/          // 通过C-API创建EmbeddedComponent（ContentSlot + ANI）
-|   |   |   |---ShowPage.ets
+|   |   |   |---ShowPage.ats
 |   |   |---UniversalAttributesAccessibility/  // ArkUI 无障碍能力
-|   |   |   |---Index.ets
-|   |   |   |---AccessibilityText.ets
-|   |   |   |---AccessibilityGroup.ets
-|   |   |   |---AccessibilityFocusDrawLevel.ets
-|   |   |   |---AccessibilityTextCase01.ets
-|   |   |   |---AccessibilityTextCase02.ets
-|   |   |   |---AccessibilityDescriptionCase01.ets
-|   |   |   |---AccessibilityDescriptionCase02.ets
-|   |   |   |---AccessibilityGroupCase01.ets
-|   |   |   |---AccessibilityGroupCase02.ets
-|   |   |   |---AccessibilityLevelCase01.ets
-|   |   |   |---VirtualNodeExample.ets
+|   |   |   |---Index.ats
+|   |   |   |---AccessibilityText.ats
+|   |   |   |---AccessibilityGroup.ats
+|   |   |   |---AccessibilityFocusDrawLevel.ats
+|   |   |   |---AccessibilityTextCase01.ats
+|   |   |   |---AccessibilityTextCase02.ats
+|   |   |   |---AccessibilityDescriptionCase01.ats
+|   |   |   |---AccessibilityDescriptionCase02.ats
+|   |   |   |---AccessibilityGroupCase01.ats
+|   |   |   |---AccessibilityGroupCase02.ats
+|   |   |   |---AccessibilityLevelCase01.ats
+|   |   |   |---VirtualNodeExample.ats
 |   |---workers/
 ```
 

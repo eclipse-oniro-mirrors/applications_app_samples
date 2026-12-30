@@ -28,14 +28,14 @@ ArkTS卡片提供卡片页面编辑能力，支持实现用户自定义卡片内
 ```
 entry/src/main/ets/
 |---common
-|   |---PreferencesUtil.ets                // 实现封装preference的工具类
+|   |---PreferencesUtil.ats                // 实现封装preference的工具类
 |---entryability
-|   |---EntryAbility.ets                   // 主进程UIAbility
-|   |---EntryEditAbility.ets               // 全屏编辑Ability
+|   |---EntryAbility.ats                   // 主进程UIAbility
+|   |---EntryEditAbility.ats               // 全屏编辑Ability
 |---entryformability
-|   |---EntryFormAbility.ets               // 卡片进程Ability
+|   |---EntryFormAbility.ats               // 卡片进程Ability
 |---pages
-|   |---FormEditIndex.ets                  // 卡片编辑页的布局和编辑逻辑
+|   |---FormEditIndex.ats                  // 卡片编辑页的布局和编辑逻辑
 |   |---index.ets                          // 卡片提供方主应用首页
 |---widget
 |   |---pages

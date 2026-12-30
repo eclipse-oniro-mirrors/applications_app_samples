@@ -28,7 +28,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -48,7 +48,7 @@
       },
       {
         "name": "ExitAbility",
-        "srcEntry": "./ets/exitability/ExitAbility.ets",
+        "srcEntry": "./ets/exitability/ExitAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -60,7 +60,7 @@
     "extensionAbilities": [
       {
         "name": "EntryBackupAbility",
-        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ats",
         "type": "backup",
         "exported": false,
         "metadata": [

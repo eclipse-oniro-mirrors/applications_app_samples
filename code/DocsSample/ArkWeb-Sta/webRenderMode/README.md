@@ -17,7 +17,7 @@
 1. 使用renderMode设置渲染模式为 ASYNC_RENDER (同步渲染模式)。
 
 ## 具体实现
-* 设置Web组件为同步渲染模式`Web({src: '', controller: this.webviewController, renderMode: RenderMode.ASYNC_RENDER})`，参考源码：[RenderMode.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/WebRenderLayout/entry/src/main/ets/pages/RenderMode.ets)
+* 设置Web组件为同步渲染模式`Web({src: '', controller: this.webviewController, renderMode: RenderMode.ASYNC_RENDER})`，参考源码：[RenderMode.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkWeb/WebRenderLayout/entry/src/main/ets/pages/RenderMode.ets)
 
 ## 工程目录
 
@@ -25,9 +25,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---RenderMode.ets
+|---|---|---RenderMode.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

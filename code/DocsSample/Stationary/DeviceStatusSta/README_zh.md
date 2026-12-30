@@ -33,7 +33,7 @@ entry/src/
  │   ├── ets
  │   │   ├── entryability
  │   │   └── pages
- │   │       └── Index.ets                   // DeviceStatus调用
+ │   │       └── Index.ats                   // DeviceStatus调用
  │   ├── module.json5
  │   └── resources
  └── ohosTest
@@ -44,14 +44,14 @@ entry/src/
 
 ### 具体实现
 
-页面实现见 [Index.ets](entry/src/main/ets/pages/Index.ets)：
+页面实现见 [Index.ats](entry/src/main/ets/pages/Index.ats)：
 
 1. 保存稳定的跌落检测回调，通过 `deviceStatus.onDropDetect` 订阅事件，避免重复订阅同一回调。
 2. 通过不带参数的 `deviceStatus.offDropDetect()` 取消全部订阅，或传入原回调取消单个订阅；仅在调用成功后更新订阅状态。
 3. 将跌落检测状态显式映射为 `number` 类型的数值（正常为 0、跌落为 1），通过 hilog 的 `%{public}d` 格式符直接输出状态值；未知状态记录告警日志。
 4. 捕获 `BusinessError<void>`，通过 hilog 记录错误码 `code` 和错误信息 `message`，并在页面区分成功、失败和无有效订阅的状态。
 
-应用入口见 [EntryAbility.ets](entry/src/main/ets/entryability/EntryAbility.ets)，
+应用入口见 [EntryAbility.ats](entry/src/main/ets/entryability/EntryAbility.ats)，
 3 条 UI 自动化用例见 [Ability.test.ets](entry/src/ohosTest/ets/test/Ability.test.ets)。
 系统接口统一使用 `@kit.*` 导入方式。
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  *
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  *
@@ -26,6 +26,9 @@
 
 import { EtsFactory } from './EtsFactory';
 import { EtsFactoryImpl } from './EtsFactoryImpl';
+import { StaticResolverRegistryHolder, IStaticResolverRegistry } from '../dyn/ResolverRegistry';
+import { RESOLVER_REGISTRY as ResolverRegistrySta } from '../sta/ResolverRegistry';
 
 EtsFactory.factory = new EtsFactoryImpl();
+StaticResolverRegistryHolder.registry = ResolverRegistrySta as ESObject as IStaticResolverRegistry;
 

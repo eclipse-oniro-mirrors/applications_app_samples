@@ -27,7 +27,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -48,7 +48,7 @@
     ],
     "extensionAbilities": [
       {
-        "srcEntry": "./ets/InputMethodExtensionAbility/InputMethodService.ets",
+        "srcEntry": "./ets/InputMethodExtensionAbility/InputMethodService.ats",
         "name": "InputMethodService",
         "label": "$string:MainAbility_label",
         "description": "$string:extension_ability_descriptor",

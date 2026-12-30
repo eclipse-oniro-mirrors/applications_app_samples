@@ -30,7 +30,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -54,7 +54,7 @@
       // [StartExclude embeddedModule_start]
       {
         "name": "EntryBackupAbility",
-        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ats",
         "type": "backup",
         "exported": false,
         "metadata": [
@@ -70,7 +70,7 @@
         "icon": "$media:startIcon",
         "description": "EmbeddedUIExtAbility",
         "type": "embeddedUI",
-        "srcEntry": "./ets/embeddeduiextability/EmbeddedUIExtAbility.ets"
+        "srcEntry": "./ets/embeddeduiextability/EmbeddedUIExtAbility.ats"
       }
     ]
   }

@@ -18,12 +18,12 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaticNoMutableBuilder.ets
-│   │   │   ├── MonitorTriggerSta.ets
-│   │   │   └── GlobalConnectSta.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaticNoMutableBuilder.ats
+│   │   │   ├── MonitorTriggerSta.ats
+│   │   │   └── GlobalConnectSta.ats
 │   └── resources
 │       ├── ...
 ├─── ...

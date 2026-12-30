@@ -22,11 +22,11 @@
 ```
 entry/src/main/ets/
 |---common
-|   |---Utils.ets                           // 自己封装获取uiContext的工具类
+|   |---Utils.ats                           // 自己封装获取uiContext的工具类
 |---entryability
-|   |---EntryAbility.ets                    // 在启动流程中通过resolveUIContext获取UIContext
+|   |---EntryAbility.ats                    // 在启动流程中通过resolveUIContext获取UIContext
 |---pages
-|   |---Index.ets                            // 在主页面中获取UIContext
+|   |---Index.ats                            // 在主页面中获取UIContext
 ```
 
 ### 具体实现

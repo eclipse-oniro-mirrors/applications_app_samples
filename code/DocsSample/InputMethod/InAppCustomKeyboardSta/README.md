@@ -40,9 +40,9 @@ InAppCustomKeyboardSta
 │   └── src
 │       ├── main
 │       │   ├── ets
-│       │   │   ├── entryability/EntryAbility.ets          // Application entry Ability
-│       │   │   ├── keyboard/InAppKeyboardSession.ets      // Proxy input method session management
-│       │   │   └── pages/Index.ets                        // Keyboard page: draw keyboard, handle input
+│       │   │   ├── entryability/EntryAbility.ats          // Application entry Ability
+│       │   │   ├── keyboard/InAppKeyboardSession.ats      // Proxy input method session management
+│       │   │   └── pages/Index.ats                        // Keyboard page: draw keyboard, handle input
 │       │   ├── module.json5                              // Module configuration file
 │       │   └── resources/base
 │       │       ├── element/color.json                    // Color resources
@@ -69,11 +69,11 @@ InAppCustomKeyboardSta
 * This sample consists of two modules:
   * Session Management
     * Obtains instances via getProxyInputMethodAbility and getProxyKeyboardDelegate, subscribes to onInputStart, onKeyboardShow, onKeyboardHide, and physical key events. When the page is shown, it calls registerInAppProxyIme to register the proxy and listens for window focus events. When the app exits, it unregisters and unsubscribes all callbacks. Upon receiving a passive unregister notification, it cleans up stale references and automatically re-registers.
-    * Source: [InAppKeyboardSession.ets](./entry/src/main/ets/keyboard/InAppKeyboardSession.ets)
+    * Source: [InAppKeyboardSession.ats](./entry/src/main/ets/keyboard/InAppKeyboardSession.ats)
     * Reference API: [@ohos.inputMethodEngine](https://gitcode.com/openharmony/docs/blob/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/reference/apis-ime-kit/js-apis-inputmethodengine.md)
   * Keyboard Page
     * Automatically registers the proxy and listens for window focus events (WindowEventType.WINDOW_ACTIVE) when the page is shown. Draws a text input field and numeric, character, and delete keys in Index. Manipulates the input field text via ProxyTextInputClient. Keyboard components are not focusable. When the hide button is clicked, the component is hidden first before calling hideSelf.
-    * Source: [Index.ets](./entry/src/main/ets/pages/Index.ets)
+    * Source: [Index.ats](./entry/src/main/ets/pages/Index.ats)
     * Reference API: [ArkTS Declarative Development Paradigm](https://gitcode.com/openharmony/docs/tree/OpenHarmony_feature_sta_20260331/zh-cn/application-dev/reference/apis-arkui)
 
 ### Permissions

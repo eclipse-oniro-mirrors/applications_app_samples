@@ -22,17 +22,17 @@
 ConvertOrientationAndRotationSample
 ├──entry/src/main/ets
 │  │  ├──entryability
-│  │  │  ├──EntryAbility.ets
+│  │  │  ├──EntryAbility.ats
 │  │  ├──pages
-│  │     ├──Index.ets               // 主界面
+│  │     ├──Index.ats               // 主界面
 ```
 
 ## 具体实现
 
-本示例核心实现集中在`EntryAbility.ets`和`Index.ets`：
+本示例核心实现集中在`EntryAbility.ats`和`Index.ats`：
 
-1. 在`EntryAbility.ets`的`onWindowStageCreate()`中，通过`windowStage.getMainWindowSync()`获取主窗口，并写入`AppStorage`，供页面设置旋转策略使用。
-2. 在`Index.ets`中，点击按钮后调用`display.getDefaultDisplaySync()`获取当前默认屏幕的`display.orientation`。
+1. 在`EntryAbility.ats`的`onWindowStageCreate()`中，通过`windowStage.getMainWindowSync()`获取主窗口，并写入`AppStorage`，供页面设置旋转策略使用。
+2. 在`Index.ats`中，点击按钮后调用`display.getDefaultDisplaySync()`获取当前默认屏幕的`display.orientation`。
 3. 调用主窗口的`convertOrientationAndRotation()`，将屏幕方向从`DISPLAY_ORIENTATION`转换为`WINDOW_ORIENTATION`，避免直接使用屏幕方向或屏幕旋转角度判断窗口方向。
 4. 将转换后的窗口方向映射为`window.Orientation`，再调用`setPreferredOrientation()`设置主窗口旋转策略，使应用锁定到当前屏幕方向对应的窗口方向。
 

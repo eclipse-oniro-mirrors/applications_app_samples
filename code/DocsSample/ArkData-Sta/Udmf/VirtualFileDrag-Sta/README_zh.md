@@ -30,10 +30,10 @@ ohosTest.md               自动化与人工验证说明
 ```
 
 - [app_icon.svg](AppScope/resources/base/media/app_icon.svg)：手绘矢量图标，供应用图标和启动图标共用。
-- [Index.ets](entry/src/main/ets/pages/Index.ets)：场景选择、拖起区和文件 URI 接收区。
-- [VirtualFileProvider.ets](entry/src/main/ets/model/VirtualFileProvider.ets)：文件树、stat/read/cancel 回调和延迟解压。
+- [Index.ats](entry/src/main/ets/pages/Index.ats)：场景选择、拖起区和文件 URI 接收区。
+- [VirtualFileProvider.ats](entry/src/main/ets/model/VirtualFileProvider.ats)：文件树、stat/read/cancel 回调和延迟解压。
 - [documents.zip](entry/src/main/resources/rawfile/documents.zip)：内含 106 字节的 archive-note.txt，用于按需解压验证。
-- [DropReceiver.ets](entry/src/main/ets/model/DropReceiver.ets)：获取落入文件的 URI 列表，交给业务处理。
+- [DropReceiver.ats](entry/src/main/ets/model/DropReceiver.ats)：获取落入文件的 URI 列表，交给业务处理。
 - [ohosTest.md](ohosTest.md)：人工验证步骤和预期现象。
 
 ### 具体实现
@@ -51,15 +51,15 @@ prepareDocuments() 声明文件信息
 
 | 接口或类型 | 如何使用 | 对应代码 |
 | --- | --- | --- |
-| `VirtualFileItem` | 设置文件名、id、准确的 size 和毫秒时间戳 modifyTime。id 用于回调查找数据源。 | `VirtualFileProvider.ets`：`prepareDocuments()` |
-| `VirtualDirItem`、`VirtualItemType` | 用 subItems 放置文件或子目录；根节点可以是文件，也可以是目录。 | `VirtualFileProvider.ets`：`prepareDocuments()` |
-| `VirtualFileInfo` | itemInfo 指定根节点，onRead 提供内容，onStat 和 onCancel 按需设置。 | `VirtualFileProvider.ets`：`createVirtualEntry()` |
+| `VirtualFileItem` | 设置文件名、id、准确的 size 和毫秒时间戳 modifyTime。id 用于回调查找数据源。 | `VirtualFileProvider.ats`：`prepareDocuments()` |
+| `VirtualDirItem`、`VirtualItemType` | 用 subItems 放置文件或子目录；根节点可以是文件，也可以是目录。 | `VirtualFileProvider.ats`：`prepareDocuments()` |
+| `VirtualFileInfo` | itemInfo 指定根节点，onRead 提供内容，onStat 和 onCancel 按需设置。 | `VirtualFileProvider.ats`：`createVirtualEntry()` |
 | `onStat(id)` | 返回该 id 对应文件的信息。 | `createVirtualEntry()` 中的 onStat |
 | `onRead(id, offset, length)` | 返回从 offset 开始的内容，最多 length 字节；到末尾返回空数组，失败时抛出异常使 Promise 拒绝。 | `createVirtualEntry()` 中的 onRead |
 | `onCancel(ids)` | 取消这些 id 当前待处理的任务。本地示例没有额外的可取消任务，回调为空实现并说明原因。 | `createVirtualEntry()` 中的 onCancel |
-| `FileUri.virtualEntry` | 附加 VirtualFileInfo，设置文件或目录的 fileType，并填写非空占位 oriUri。占位路径不要求对应真实文件。 | `Index.ets`：`createDragData()` |
-| `UnifiedRecord`、`UnifiedData`、`DragEvent.setData()` | 将 FileUri 作为文件记录放入统一数据，在起拖回调中设置。 | `Index.ets`：`createDragData()`、`onDragStart` |
-| `DragEvent.getData()`、`getRecords()`、`getEntry()` | 在落入回调中取得实际返回的文件 URI；不使用起拖方的占位 URI。 | `DropReceiver.ets`：`getDroppedFileUris()` |
+| `FileUri.virtualEntry` | 附加 VirtualFileInfo，设置文件或目录的 fileType，并填写非空占位 oriUri。占位路径不要求对应真实文件。 | `Index.ats`：`createDragData()` |
+| `UnifiedRecord`、`UnifiedData`、`DragEvent.setData()` | 将 FileUri 作为文件记录放入统一数据，在起拖回调中设置。 | `Index.ats`：`createDragData()`、`onDragStart` |
+| `DragEvent.getData()`、`getRecords()`、`getEntry()` | 在落入回调中取得实际返回的文件 URI；不使用起拖方的占位 URI。 | `DropReceiver.ats`：`getDroppedFileUris()` |
 
 `SourceFile`和`sources`是示例自己的数据源及索引，不是 SDK 接口。`prepareArchive()`把自带 ZIP 放入应用目录，`readArchive()`在读取时解压并读取指定范围，业务可将这部分替换为自己的内容获取方式。
 
@@ -67,7 +67,7 @@ prepareDocuments() 声明文件信息
 
 ### 接口用法和约束
 
-- 每个`.ets`文件以`'use static';`开头；`modifyTime`、`size`和读取偏移`offset`使用`long`，读取长度`length`使用`int`。这些静态类型差异不改变页面布局和三个场景的处理流程。
+- 每个源文件使用`.ats`后缀；`modifyTime`、`size`和读取偏移`offset`使用`long`，读取长度`length`使用`int`。这些静态类型差异不改变页面布局和三个场景的处理流程。
 - size 必须准确、非负，空文件为 0；modifyTime 使用毫秒时间戳。不同内容使用不同 id，同一文件各次读取使用同一个 id。
 - onRead 从 offset 开始提供不超过 length 的字节；length 不是已读取长度。成功到达末尾才返回空数据，失败不能用空数据伪装 EOF。
 - onStat 返回文件元数据；声明准确大小后，普通 stat 不保证每次都调用 onStat，不能据此判断失败。
@@ -94,4 +94,4 @@ git sparse-checkout set code/DocsSample/ArkData-Sta/Udmf/VirtualFileDrag-Sta
 
 ### 自动化验证
 
-工程通过 Hypium 1.0.24 提供三个场景切换用例和三个 Provider 合同验证用例，可在 DevEco Studio 中运行 `entry/src/ohosTest/ets/test/List.test.ets`。跨应用保存、内容读取和重复拖拽仍按 [ohosTest.md](ohosTest.md) 人工验证。
+工程通过 Hypium 1.0.24 提供三个场景切换用例和三个 Provider 合同验证用例，可在 DevEco Studio 中运行 `entry/src/ohosTest/ets/test/List.test.ats`。跨应用保存、内容读取和重复拖拽仍按 [ohosTest.md](ohosTest.md) 人工验证。

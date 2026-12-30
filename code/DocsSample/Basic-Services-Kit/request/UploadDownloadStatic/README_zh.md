@@ -56,35 +56,35 @@ UploadDownloadStatic
 ├── entry/src/main                              // 应用主模块
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets               // 应用入口
+│   │   │   └── EntryAbility.ats               // 应用入口
 │   │   ├── components                          // 自定义组件
-│   │   │   ├── CustomDataSource.ets           // 懒加载数据源
-│   │   │   ├── FileBrowse.ets                 // 查看下载文件组件  
-│   │   │   └── SelectFolderDialog.ets         // 文件夹选择对话框
+│   │   │   ├── CustomDataSource.ats           // 懒加载数据源
+│   │   │   ├── FileBrowse.ats                 // 查看下载文件组件  
+│   │   │   └── SelectFolderDialog.ats         // 文件夹选择对话框
 │   │   ├── download                            // 下载任务相关
-│   │   │   ├── RequestDownload.ets            // 下载任务
-│   │   │   ├── SpeedLimitDownload.ets         // 限速下载
-│   │   │   ├── WantAgentDownload.ets          // 通知栏下载
+│   │   │   ├── RequestDownload.ats            // 下载任务
+│   │   │   ├── SpeedLimitDownload.ats         // 限速下载
+│   │   │   ├── WantAgentDownload.ats          // 通知栏下载
 │   │   │   └── userFile                       // 用户目录下载
-│   │   │       ├── AudioDownload.ets          // 音频下载
-│   │   │       ├── DocumentDownload.ets       // 文档下载
-│   │   │       └── MediaDownload.ets          // 媒体下载
+│   │   │       ├── AudioDownload.ats          // 音频下载
+│   │   │       ├── DocumentDownload.ats       // 文档下载
+│   │   │       └── MediaDownload.ats          // 媒体下载
 │   │   ├── model                               // 数据模型
-│   │   │   └── FileModel.ets                  // 文件数据模型
+│   │   │   └── FileModel.ats                  // 文件数据模型
 │   │   ├── pages                               // 页面
-│   │   │   ├── Index.ets                      // 主页入口
-│   │   │   ├── Download.ets                   // 下载页面                     
-│   │   │   ├── DownloadFiles.ets              // 查看下载文件页面
-│   │   │   └── Upload.ets                     // 上传页面 
+│   │   │   ├── Index.ats                      // 主页入口
+│   │   │   ├── Download.ats                   // 下载页面                     
+│   │   │   ├── DownloadFiles.ats              // 查看下载文件页面
+│   │   │   └── Upload.ats                     // 上传页面 
 │   │   ├── upload                              // 上传任务相关
-│   │   │   └── RequestUpload.ets              // 上传任务
+│   │   │   └── RequestUpload.ats              // 上传任务
 │   │   └── utils                               // 相关工具类
-│   │       ├── Constants.ets                  // 常量定义
-│   │       ├── Exports.ets                    // 导出模块
-│   │       ├── FileUtils.ets                  // 文件工具
-│   │       ├── Logger.ets                     // 日志工具
-│   │       ├── MediaUtils.ets                 // 媒体工具
-│   │       └── UrlUtils.ets                   // URL工具
+│   │       ├── Constants.ats                  // 常量定义
+│   │       ├── Exports.ats                    // 导出模块
+│   │       ├── FileUtils.ats                  // 文件工具
+│   │       ├── Logger.ats                     // 日志工具
+│   │       ├── MediaUtils.ats                 // 媒体工具
+│   │       └── UrlUtils.ats                   // URL工具
 │   └── module.json5
 ```
 
@@ -93,12 +93,12 @@ UploadDownloadStatic
 * 该示例分为三个模块：
   * 上传模块
     * 使用[@ohos.request](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-basic-services-kit/js-apis-request.md)中API 9 接口request.uploadFile和API 12接口agent.create创建上传任务。
-    * 源码链接：[RequestUpload.ets](./entry/src/main/ets/upload/RequestUpload.ets)，[Upload.ets](./entry/src/main/ets/pages/Upload.ets)
+    * 源码链接：[RequestUpload.ats](./entry/src/main/ets/upload/RequestUpload.ats)，[Upload.ats](./entry/src/main/ets/pages/Upload.ats)
     * 参考接口：[@ohos.request](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-basic-services-kit/js-apis-request.md)
     
   * 下载模块
     * 使用[@ohos.request](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-basic-services-kit/js-apis-request.md)中API 9接口request.downloadFile和API 12接口agent.create创建下载任务。使用[@ohos.file.picker](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-core-file-kit/js-apis-file-picker.md)进行用户文件的目录路径选择和查看。
-    * 源码链接：[RequestDownload.ets](./entry/src/main/ets/download/RequestDownload.ets)，[Download.ets](./entry/src/main/ets/pages/Download.ets)，[FileUtils.ets](./entry/src/main/ets/utils/FileUtils.ets)，[FileBrowse.ets](./entry/src/main/ets/components/FileBrowse.ets)
+    * 源码链接：[RequestDownload.ats](./entry/src/main/ets/download/RequestDownload.ats)，[Download.ats](./entry/src/main/ets/pages/Download.ats)，[FileUtils.ats](./entry/src/main/ets/utils/FileUtils.ats)，[FileBrowse.ats](./entry/src/main/ets/components/FileBrowse.ats)
     * 参考接口：[@ohos.request](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-basic-services-kit/js-apis-request.md)，[@ohos.file.fs](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-core-file-kit/js-apis-file-fs.md)，[@ohos.file.picker](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-core-file-kit/js-apis-file-picker.md)
 
 ### 相关权限

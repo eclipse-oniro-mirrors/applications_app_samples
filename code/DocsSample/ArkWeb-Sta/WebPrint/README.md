@@ -22,7 +22,7 @@
 
 ### 具体实现	 
  
-* 使用W3C标准接口window.print，对页面内容进行打印，参考源码：[InitiatePrintW3CAPI.ets](./entry/src/main/ets/pages/InitiatePrintW3CAPI.ets)
+* 使用W3C标准接口window.print，对页面内容进行打印，参考源码：[InitiatePrintW3CAPI.ats](./entry/src/main/ets/pages/InitiatePrintW3CAPI.ats)
 
 ## InitiatePrintAppAPI
 
@@ -48,11 +48,11 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
-|           |       |── InitiatePrintAppAPI.ets    // 通过调用应用侧接口拉起打印
-|           |       |── InitiatePrintW3CAPI.ets     // 使用W3C标准协议接口拉起打印
+│           │       └── Index.ats                   // 主页
+|           |       |── InitiatePrintAppAPI.ats    // 通过调用应用侧接口拉起打印
+|           |       |── InitiatePrintW3CAPI.ats     // 使用W3C标准协议接口拉起打印
 │           └── resources                           // 应用资源文件
 ```
 

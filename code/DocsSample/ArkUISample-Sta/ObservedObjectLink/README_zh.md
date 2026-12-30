@@ -23,17 +23,17 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ObjectLinkLiteralThis.ets
-│   │   │   ├── ObjectLinkReadOnly.ets
-│   │   │   ├── ObjectLinkObjectType.ets
-│   │   │   ├── ObjectLinkInheritObject.ets
-│   │   │   ├── ObjectLinkNestedObject.ets
-│   │   │   ├── ObjectLinkMakeObserved.ets
-│   │   │   ├── ObjectLinkArray.ets
-│   │   │   ├── ObjectLinkSerializeNoParam.ets
-│   │   │   ├── ObjectLinkSerializeWithParam.ets
-│   │   │   └── ObjectLinkUnionType.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ObjectLinkLiteralThis.ats
+│   │   │   ├── ObjectLinkReadOnly.ats
+│   │   │   ├── ObjectLinkObjectType.ats
+│   │   │   ├── ObjectLinkInheritObject.ats
+│   │   │   ├── ObjectLinkNestedObject.ats
+│   │   │   ├── ObjectLinkMakeObserved.ats
+│   │   │   ├── ObjectLinkArray.ats
+│   │   │   ├── ObjectLinkSerializeNoParam.ats
+│   │   │   ├── ObjectLinkSerializeWithParam.ats
+│   │   │   └── ObjectLinkUnionType.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

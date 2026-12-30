@@ -1,0 +1,9 @@
+{
+  "interopEntries": {
+    "dependency": {
+      "package": [
+        "static_module"
+      ]
+    }
+  }
+}

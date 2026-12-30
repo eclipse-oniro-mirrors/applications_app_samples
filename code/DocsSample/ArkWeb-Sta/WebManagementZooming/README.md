@@ -104,15 +104,15 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---ControlMouseAndKeyBoardZooming.ets
-|---|---|---ControlWebGestureZooming.ets
-|---|---|---ControlZoomByFixedRatio.ets
-|---|---|---ControlZoomByInput.ets
-|---|---|---ControlZoomToFixedRatio.ets
-|---|---|---Index.ets					// 首页
-|---|---|---MonitorZoomRatio.ets
+|---|---|---ControlMouseAndKeyBoardZooming.ats
+|---|---|---ControlWebGestureZooming.ats
+|---|---|---ControlZoomByFixedRatio.ats
+|---|---|---ControlZoomByInput.ats
+|---|---|---ControlZoomToFixedRatio.ats
+|---|---|---Index.ats					// 首页
+|---|---|---MonitorZoomRatio.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

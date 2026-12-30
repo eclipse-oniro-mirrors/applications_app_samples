@@ -40,7 +40,7 @@
 │       │   │   ├── entryformability
 │       │   │   │   └── EntryFormAbility.ts    // 卡片定时刷新逻辑
 │       │   │   ├── pages
-│       │   │   │   └── Index.ets
+│       │   │   │   └── Index.ats
 │       │   │   └── widget
 │       │   │       └── pages
 │       │   │           └── WidgetCard.ets    // 定时刷新卡片

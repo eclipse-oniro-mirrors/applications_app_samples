@@ -55,29 +55,29 @@
 entry/src/main/ets/
 |---entryability
 |---pages
-|   |---MainPage.ets                       // 应用主页面
+|   |---MainPage.ats                       // 应用主页面
 |   |---basic                              // 基础示例
-|   |       |---CreateDynamicLayout.ets     // 创建动态布局示例
+|   |       |---CreateDynamicLayout.ats     // 创建动态布局示例
 |   |---linearlayout                       // 线性布局算法示例
-|   |       |---RowLayoutAlgorithm.ets      // 水平线性布局算法
-|   |       |---ColumnLayoutAlgorithm.ets   // 垂直线性布局算法
+|   |       |---RowLayoutAlgorithm.ats      // 水平线性布局算法
+|   |       |---ColumnLayoutAlgorithm.ats   // 垂直线性布局算法
 |   |---stacklayout                        // 堆叠布局算法示例
-|   |       |---StackLayoutAlgorithm.ets    // 堆叠布局算法
+|   |       |---StackLayoutAlgorithm.ats    // 堆叠布局算法
 |   |---gridlayout                         // 网格布局算法示例
-|   |       |---GridLayoutAlgorithm.ets     // 网格布局算法
+|   |       |---GridLayoutAlgorithm.ats     // 网格布局算法
 |   |---customlayout                       // 自定义布局算法示例
-|   |       |---CustomLayoutIndex.ets       // 自定义布局索引页
-|   |       |---CustomLayoutBasic.ets       // 自定义布局算法实现指导
-|   |       |---WaterFlowLayout.ets        // 自定义瀑布流
-|   |       |---GridLayout.ets              // 自定义网格布局
-|   |       |---TagCloudLayout.ets          // 自定义标签云布局
+|   |       |---CustomLayoutIndex.ats       // 自定义布局索引页
+|   |       |---CustomLayoutBasic.ats       // 自定义布局算法实现指导
+|   |       |---WaterFlowLayout.ats        // 自定义瀑布流
+|   |       |---GridLayout.ats              // 自定义网格布局
+|   |       |---TagCloudLayout.ats          // 自定义标签云布局
 |   |---responsivelayout                   // 响应式布局切换示例
-|   |       |---ResponsiveLayoutIndex.ets  // 响应式布局索引页
-|   |       |---ChangeLayoutAlgorithm.ets   // 通过状态变量切换布局算法
-|   |       |---ChangeLayoutWithConditionVariable.ets  // 通过条件运算符切换布局算法
-|   |       |---ChangeAlgorithmProperties.ets  // 通过修改算法属性触发重新布局
-|   |       |---ChangeLayoutWithMediaQuery.ets  // 响应式布局算法切换
-|   |       |---ReserveChildState.ets       // 布局切换保持子组件状态
+|   |       |---ResponsiveLayoutIndex.ats  // 响应式布局索引页
+|   |       |---ChangeLayoutAlgorithm.ats   // 通过状态变量切换布局算法
+|   |       |---ChangeLayoutWithConditionVariable.ats  // 通过条件运算符切换布局算法
+|   |       |---ChangeAlgorithmProperties.ats  // 通过修改算法属性触发重新布局
+|   |       |---ChangeLayoutWithMediaQuery.ats  // 响应式布局算法切换
+|   |       |---ReserveChildState.ats       // 布局切换保持子组件状态
 entry/src/ohosTest/
 |---ets
 |   |---DynamicLayoutTest.ets              // 动态布局示例测试代码
@@ -87,15 +87,15 @@ entry/src/ohosTest/
 
 1. 启动app进入主界面，选择线性布局算法、堆叠布局算法、网格布局算法、自定义布局算法示例或者响应式布局切换示例，然后点击选择详细的示例参考。
 
-2. 线性布局算法示例展示了如何使用DynamicLayout组件和RowLayoutAlgorithm/ColumnLayoutAlgorithm实现水平和垂直方向的线性布局，源码参考示例场景[entry/src/main/ets/pages/linearlayout/](./entry/src/main/ets/pages/linearlayout/RowLayoutAlgorithm.ets)
+2. 线性布局算法示例展示了如何使用DynamicLayout组件和RowLayoutAlgorithm/ColumnLayoutAlgorithm实现水平和垂直方向的线性布局，源码参考示例场景[entry/src/main/ets/pages/linearlayout/](./entry/src/main/ets/pages/linearlayout/RowLayoutAlgorithm.ats)
 
-3. 堆叠布局算法示例展示了如何使用DynamicLayout组件和StackLayoutAlgorithm实现堆叠布局，源码参考示例场景[entry/src/main/ets/pages/stacklayout/](./entry/src/main/ets/pages/stacklayout/StackLayoutAlgorithm.ets)
+3. 堆叠布局算法示例展示了如何使用DynamicLayout组件和StackLayoutAlgorithm实现堆叠布局，源码参考示例场景[entry/src/main/ets/pages/stacklayout/](./entry/src/main/ets/pages/stacklayout/StackLayoutAlgorithm.ats)
 
-4. 网格布局算法示例展示了如何使用DynamicLayout组件和GridLayoutAlgorithm实现网格布局，源码参考示例场景[entry/src/main/ets/pages/gridlayout/](./entry/src/main/ets/pages/gridlayout/GridLayoutAlgorithm.ets)
+4. 网格布局算法示例展示了如何使用DynamicLayout组件和GridLayoutAlgorithm实现网格布局，源码参考示例场景[entry/src/main/ets/pages/gridlayout/](./entry/src/main/ets/pages/gridlayout/GridLayoutAlgorithm.ats)
 
-5. 自定义布局算法示例展示了如何实现瀑布流、网格、标签云等自定义布局算法，包括布局算法的基本实现、子组件的测量和定位等，源码参考示例场景[entry/src/main/ets/pages/customlayout/](entry/src/main/ets/pages/customlayout/CustomLayoutIndex.ets)
+5. 自定义布局算法示例展示了如何实现瀑布流、网格、标签云等自定义布局算法，包括布局算法的基本实现、子组件的测量和定位等，源码参考示例场景[entry/src/main/ets/pages/customlayout/](entry/src/main/ets/pages/customlayout/CustomLayoutIndex.ats)
 
-6. 响应式布局切换示例展示了如何通过状态变量、条件运算符、MediaQuery等方式动态切换布局算法，以及如何在布局切换时保持子组件状态，源码参考示例场景[entry/src/main/ets/pages/responsivelayout/](./entry/src/main/ets/pages/responsivelayout/ResponsiveLayoutIndex.ets)
+6. 响应式布局切换示例展示了如何通过状态变量、条件运算符、MediaQuery等方式动态切换布局算法，以及如何在布局切换时保持子组件状态，源码参考示例场景[entry/src/main/ets/pages/responsivelayout/](./entry/src/main/ets/pages/responsivelayout/ResponsiveLayoutIndex.ats)
 
 ## 相关权限
 

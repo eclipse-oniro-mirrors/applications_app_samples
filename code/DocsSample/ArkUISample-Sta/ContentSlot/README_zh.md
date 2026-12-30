@@ -19,9 +19,9 @@ entry/src/
 │   |   └── CMakeLists.txt                           // 编译配置文件
 │   ├── ets
 │   │   ├── entryability
-│   |   |   └── EntryAbility.ets                      // 程序入口类 
+│   |   |   └── EntryAbility.ats                      // 程序入口类 
 │   │   ├── pages
-│   │   │   └── Index.ets                            // 主界面（ContentSlot示例）
+│   │   │   └── Index.ats                            // 主界面（ContentSlot示例）
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── OnceInitSync.ets
-│   │   │   └── OnceLocalModify.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── OnceInitSync.ats
+│   │   │   └── OnceLocalModify.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -50,10 +50,10 @@ PreviewTextStyleStatic/
 
 | 内容 | 文件 | 标记 |
 | --- | --- | --- |
-| 获取输入连接 | `entry/src/main/ets/keyboard/PreviewInputMethod.ets` | `preview_style_sta_input_start` |
-| 处理预上屏及结束回调 | `entry/src/main/ets/components/PreviewEditor.ets` | `preview_style_sta_receive` |
+| 获取输入连接 | `entry/src/main/ets/keyboard/PreviewInputMethod.ats` | `preview_style_sta_input_start` |
+| 处理预上屏及结束回调 | `entry/src/main/ets/components/PreviewEditor.ats` | `preview_style_sta_receive` |
 | 订阅和取消订阅 | 同上 | `preview_style_sta_subscribe` |
-| 异步发送 | `entry/src/main/ets/keyboard/PreviewSender.ets` | `preview_style_sta_send` |
+| 异步发送 | `entry/src/main/ets/keyboard/PreviewSender.ats` | `preview_style_sta_send` |
 | 同步等价写法 | 同上 | `preview_style_sta_send_sync` |
 | 结束预上屏 | 同上 | `preview_style_sta_finish` |
 
@@ -61,9 +61,9 @@ PreviewTextStyleStatic/
 编辑器只订阅带样式预上屏回调，避免与旧回调重复处理同一文本。
 运行环境需要同时提供静态输入法扩展，自绘编辑框绑定及预上屏样式接口。
 
-- [PreviewSender.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/keyboard/PreviewSender.ets) 从输入法连接取得 `InputClient`，发送带样式的预上屏文本并结束预上屏。
-- [PreviewEditor.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/components/PreviewEditor.ets) 订阅编辑回调，按范围绘制预上屏文字与下划线，解绑时取消订阅。
-- [KeyboardPanel.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/keyboard/KeyboardPanel.ets) 提供发送与结束按钮，实际结果由编辑框回调显示。
+- [PreviewSender.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/keyboard/PreviewSender.ats) 从输入法连接取得 `InputClient`，发送带样式的预上屏文本并结束预上屏。
+- [PreviewEditor.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/components/PreviewEditor.ats) 订阅编辑回调，按范围绘制预上屏文字与下划线，解绑时取消订阅。
+- [KeyboardPanel.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/InputMethod/PreviewTextStyleStatic/entry/src/main/ets/keyboard/KeyboardPanel.ats) 提供发送与结束按钮，实际结果由编辑框回调显示。
 
 ### 相关权限
 

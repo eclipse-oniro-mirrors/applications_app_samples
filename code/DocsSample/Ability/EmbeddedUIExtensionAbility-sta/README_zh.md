@@ -26,9 +26,9 @@ entry/src/
  │   │   ├── embeddeduiextability
  │   │       ├── ExampleEmbeddedAbility.ets   // 自定义类继承EmbeddedUIExtensionAbility
  │   │   ├── pages
- │   │       ├── BasicClass.ets                   
- │   │       ├── Extension.ets                   // EmbeddedUIExtensionAbility的onSessionCreate中加载了入口页面文件
- │   │       ├── Index.ets                   // 首页
+ │   │       ├── BasicClass.ats                   
+ │   │       ├── Extension.ats                   // EmbeddedUIExtensionAbility的onSessionCreate中加载了入口页面文件
+ │   │       ├── Index.ats                   // 首页
  │   ├── module.json5
  │   └── resources
  ├── ohosTest

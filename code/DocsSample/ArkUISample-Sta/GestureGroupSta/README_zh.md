@@ -33,11 +33,11 @@
 ```
 entry/src/main/ets/
 └── pages
-    └── Index.ets (获取文本界面)
-    └── Exclusive.ets          //  互斥识别页面
-    └── Parallel.ets           //  并行识别页面
-    └── SceneExample.ets       //  场景示例页面
-    └── Sequence.ets           //  顺序识别页面
+    └── Index.ats (获取文本界面)
+    └── Exclusive.ats          //  互斥识别页面
+    └── Parallel.ats           //  并行识别页面
+    └── SceneExample.ats       //  场景示例页面
+    └── Sequence.ats           //  顺序识别页面
 ```
 
 ### 具体实现

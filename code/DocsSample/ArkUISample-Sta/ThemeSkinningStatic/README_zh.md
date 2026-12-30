@@ -26,22 +26,22 @@
 ```
 entry/src/main/ets/
 ├── common
-│   └── Resource.ets
+│   └── Resource.ats
 ├── entryability
-│   └── EntryAbility.ets
+│   └── EntryAbility.ats
 ├── entrybackupability
 │   └── EntryBackupAbility.ets
 └── pages
-    ├── Index.ets
+    ├── Index.ats
     ├── Theme1
-    │   ├── AppTheme.ets              // 自定义主题色
-    │   └── Theme1.ets                // 设置应用内组件自定义主题色
+    │   ├── AppTheme.ats              // 自定义主题色
+    │   └── Theme1.ats                // 设置应用内组件自定义主题色
     ├── Theme2
-    │   └── Theme2.ets                // 应用局部页面自定义主题风格
+    │   └── Theme2.ats                // 应用局部页面自定义主题风格
     ├── Theme3
-    │   └── Theme3.ets                // 设置应用页面局部深浅色
+    │   └── Theme3.ats                // 设置应用页面局部深浅色
     └── common
-        └── Index.ets
+        └── Index.ats
 entry/src/ohosTest/
 ├── ets
 │   └── test

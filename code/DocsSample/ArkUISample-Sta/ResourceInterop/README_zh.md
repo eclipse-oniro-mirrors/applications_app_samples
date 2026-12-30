@@ -47,12 +47,12 @@
 |       |-- main
 |       |   |-- ets
 |       |   |   |-- entryability
-|       |   |   |   |-- EntryAbility.ets
+|       |   |   |   |-- EntryAbility.ats
 |       |   |   |-- pages
-|       |   |       |-- Index.ets
-|       |   |       |-- NavigationPage.ets
-|       |   |       |-- ResInterop.ets
-|       |   |       |-- UIInformation.ets
+|       |   |       |-- Index.ats
+|       |   |       |-- NavigationPage.ats
+|       |   |       |-- ResInterop.ats
+|       |   |       |-- UIInformation.ats
 |       |   |-- module.json5
 |       |   |-- resources
 |       |       |-- base
@@ -87,7 +87,7 @@
 |-- hvigorfile.ts
 |-- library
 |   |-- BuildProfile.ets
-|   |-- Index.ets
+|   |-- Index.ats
 |   |-- build-profile.json5
 |   |-- consumer-rules.txt
 |   |-- hvigorfile.ts
@@ -119,11 +119,11 @@
 
 ### 具体实现
 
-1. **资源互通（ResInterop.ets）**：使用`$r()`引用应用资源（字符串、颜色），通过library模块的`createResource()`函数创建资源，并使用`transfer.transferStatic()`将资源在不同模块间传递。
+1. **资源互通（ResInterop.ats）**：使用`$r()`引用应用资源（字符串、颜色），通过library模块的`createResource()`函数创建资源，并使用`transfer.transferStatic()`将资源在不同模块间传递。
 
-2. **UI信息获取（UIInformation.ets）**：通过`getUIContext()`获取UI上下文，调用`px2lpx()`、`lpx2px()`、`px2fp()`、`fp2px()`、`px2vp()`、`vp2px()`等接口实现像素、逻辑像素、字号、虚拟像素之间的单位转换。
+2. **UI信息获取（UIInformation.ats）**：通过`getUIContext()`获取UI上下文，调用`px2lpx()`、`lpx2px()`、`px2fp()`、`fp2px()`、`px2vp()`、`vp2px()`等接口实现像素、逻辑像素、字号、虚拟像素之间的单位转换。
 
-3. **导航（NavigationPage.ets）**：使用`NavPathStack`管理导航栈，通过`NavPathInfo`定义页面路由信息，结合`Navigation`和`NavDestination`组件实现页面导航，并集成library模块的`PageOne`组件作为导航目标页面。
+3. **导航（NavigationPage.ats）**：使用`NavPathStack`管理导航栈，通过`NavPathInfo`定义页面路由信息，结合`Navigation`和`NavDestination`组件实现页面导航，并集成library模块的`PageOne`组件作为导航目标页面。
 
 4. **库模块（library）**：导出`createResource()`函数用于创建跨模块资源，导出`PageOne`组件用于导航目标页面，实现entry模块与library模块之间的资源共享和组件复用。
 

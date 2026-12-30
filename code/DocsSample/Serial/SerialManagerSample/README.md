@@ -31,9 +31,9 @@
 entry/src/main/
 |---ets/
 |   |---entryability/
-|   |   |---EntryAbility.ets               // 入口Ability
+|   |   |---EntryAbility.ats               // 入口Ability
 |   |---pages/
-|   |   |---Index.ets                       // 主页面，包含串口各接口的示例调用
+|   |   |---Index.ats                       // 主页面，包含串口各接口的示例调用
 |---module.json5                            // 模块配置
 entry/src/ohosTest/
 |---ets/
@@ -44,7 +44,7 @@ entry/src/ohosTest/
 
 ### 具体实现
 
-* 串口各接口的示例调用封装在Index页面中，使用成员变量port保存第一个串口，查询串口时赋值，其它用例直接使用该串口调用被测接口，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+* 串口各接口的示例调用封装在Index页面中，使用成员变量port保存第一个串口，查询串口时赋值，其它用例直接使用该串口调用被测接口，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
     * 获取串口列表：调用serial.getSerialPortList()获取设备上所有串口，遍历输出每个串口的portInfo信息，并将第一个串口保存到成员变量port；
     * 读取串口设备信息：通过成员变量port的portInfo属性获取SerialPortInfo，包含portName、vendorId、productId、manufacturer；
     * 打开串口：调用SerialPort.open(config?)打开串口设备，可传入SerialConfigs配置波特率、数据位、停止位、校验位等参数；

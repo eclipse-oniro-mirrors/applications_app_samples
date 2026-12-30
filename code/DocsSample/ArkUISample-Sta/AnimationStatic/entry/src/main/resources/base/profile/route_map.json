@@ -2,12 +2,12 @@
   "routerMap": [
     {
       "name": "PageOne",
-      "pageSourceFile": "src/main/ets/pages/shareTransition/template4/PageOne.ets",
+      "pageSourceFile": "src/main/ets/pages/shareTransition/template4/PageOne.ats",
       "buildFunction": "PageOneBuilder"
     },
     {
       "name": "PageTwo",
-      "pageSourceFile": "src/main/ets/pages/shareTransition/template4/PageTwo.ets",
+      "pageSourceFile": "src/main/ets/pages/shareTransition/template4/PageTwo.ats",
       "buildFunction": "PageTwoBuilder"
     }
   ]

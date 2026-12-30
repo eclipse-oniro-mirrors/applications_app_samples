@@ -18,15 +18,15 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-|   |   |   └── EntryAbility.ets                     // 程序入口类 
+|   |   |   └── EntryAbility.ats                     // 程序入口类 
 │   │   ├── pages
 │   │   │   ├── samples
-|   |   |   |   ├── AttributeModifierSample01.ets    // 按钮主题切换与多态样式
-|   |   |   |   ├── AttributeModifierSample02.ets    // 按钮主题切换与多态样式
-|   |   |   |   ├── AttributeModifierSample03.ets    // 按钮主题切换与多态样式
-|   |   |   |   └── AttributeModifierSample04.ets    // 按钮主题切换与多态样式
-│   │   │   ├── AttributeModifierInterface.ets      // AttributeModifier接口定义
-│   │   │   └── Index.ets                           // 主界面
+|   |   |   |   ├── AttributeModifierSample01.ats    // 按钮主题切换与多态样式
+|   |   |   |   ├── AttributeModifierSample02.ats    // 按钮主题切换与多态样式
+|   |   |   |   ├── AttributeModifierSample03.ats    // 按钮主题切换与多态样式
+|   |   |   |   └── AttributeModifierSample04.ats    // 按钮主题切换与多态样式
+│   │   │   ├── AttributeModifierInterface.ats      // AttributeModifier接口定义
+│   │   │   └── Index.ats                           // 主界面
 │   └── resources
 │       ├── ...
 ├─── ... 

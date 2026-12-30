@@ -23,14 +23,14 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── StaDynStorageLsp.ets
-│   │   │   ├── StaDynStorageLsl.ets
-│   │   │   ├── StaDynStorageSp.ets
-│   │   │   ├── StaDynStorageSl.ets
-│   │   │   ├── StaDynStorageApp.ets
-│   │   │   ├── StaDynStoragePersist.ets
-│   │   │   └── StaDynStorageEnv.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── StaDynStorageLsp.ats
+│   │   │   ├── StaDynStorageLsl.ats
+│   │   │   ├── StaDynStorageSp.ats
+│   │   │   ├── StaDynStorageSl.ats
+│   │   │   ├── StaDynStorageApp.ats
+│   │   │   ├── StaDynStoragePersist.ats
+│   │   │   └── StaDynStorageEnv.ats
 │   └── resources
 │       ├── ...
 ├─── ...

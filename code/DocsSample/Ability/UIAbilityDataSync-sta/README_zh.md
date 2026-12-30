@@ -30,12 +30,12 @@ UIAbilityLaunchType/
 ├── entry/src/main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   ├── EntryAbility.ets
+│   │   │   ├── EntryAbility.ats
 │   │   ├── entrybackupability
-│   │   │   ├── EntryBackupAbility.ets
+│   │   │   ├── EntryBackupAbility.ats
 │   │   ├── pages
-│   │   │   ├── Index.ets               // 首页
-│   │   │   ├── EventHubPage.ets
+│   │   │   ├── Index.ats               // 首页
+│   │   │   ├── EventHubPage.ats
 │   ├── module.json5                    // 模块级配置文件
 │   └── resources
 ├── entry/src/ohosTest
@@ -47,9 +47,9 @@ UIAbilityLaunchType/
 ### 具体实现
 
 * 本示例基于EventHub实现了UIAbility与UI之间的数据同步，EventHub为UIAbility组件提供了事件机制，使它们能够进行订阅、取消订阅和触发事件等数据通信能力。
-    * 在UIAbility中调用eventHub.on()方法注册一个自定义事件“event1”，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ets)。
-    * 在UI中通过eventHub.emit()方法触发该事件，在触发事件的同时，根据需要传入参数信息，源码参考[EventHubPage](/entry/src/main/ets/pages/EventHubPage.ets)。
-    * 在自定义事件“event1”使用完成后，可以根据需要调用eventHub.off()方法取消该事件的订阅，源码参考[EventHubPage](/entry/src/main/ets/pages/EventHubPage.ets)。
+    * 在UIAbility中调用eventHub.on()方法注册一个自定义事件“event1”，源码参考[EntryAbility](/entry/src/main/ets/entryability/EntryAbility.ats)。
+    * 在UI中通过eventHub.emit()方法触发该事件，在触发事件的同时，根据需要传入参数信息，源码参考[EventHubPage](/entry/src/main/ets/pages/EventHubPage.ats)。
+    * 在自定义事件“event1”使用完成后，可以根据需要调用eventHub.off()方法取消该事件的订阅，源码参考[EventHubPage](/entry/src/main/ets/pages/EventHubPage.ats)。
 
 ### 相关权限
 不涉及

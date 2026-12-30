@@ -34,13 +34,13 @@
 │  ├──ets                                       // ets代码区
 │  │  ├──entryability
 │  │  │  ├──EntryAbility.ts                     // 程序入口类
-|  |  |  └──EntryAbility.ets
+|  |  |  └──EntryAbility.ats
 |  |  ├──interface
 │  │  │  └──XComponentContext.ts                // XComponentContext
 │  │  ├──DispalySync                            // 业务页面目录
-│  │  |  ├──CustomDrawDisplaySync.ets           // 自绘制页面
+│  │  |  ├──CustomDrawDisplaySync.ats           // 自绘制页面
 │  │  ├──pages                                  // 页面文件
-│  │  |  ├──Index.ets                           // 初始页面
+│  │  |  ├──Index.ats                           // 初始页面
 │  │  ├──utils                                  // 工具类
 |  ├──resources         			// 资源文件目录
 ```

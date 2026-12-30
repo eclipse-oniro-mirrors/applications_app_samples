@@ -26,7 +26,7 @@ ArkTSInputConsumer-Sta
 │  │  ├──entryability
 |  |  ├──entrybackupability
 │  │  └──pages
-│  │     └──Index.ets               // 示例代码
+│  │     └──Index.ats               // 示例代码
 |  ├──resources
 ```
 
@@ -34,7 +34,7 @@ ArkTSInputConsumer-Sta
 
 每个系统功能键均具有默认功能，由系统固定实现，比如音量键是用来调节设备音量，但是部分应用在特定场景下期望定制这部分按键的功能，本篇指导用于支撑这部分应用的诉求达成。
 常见使用场景：阅读类型应用期望通过音量键翻页，相机应用期望通过音量键拍照等应用响应系统功能键做其他业务的场景。
-在[Index.ets](entry/src/main/ets/pages/Index.ets)文件中，通过点击按钮取消监听音量按键上/下的监听。
+在[Index.ats](entry/src/main/ets/pages/Index.ats)文件中，通过点击按钮取消监听音量按键上/下的监听。
 
 ## 相关权限
 

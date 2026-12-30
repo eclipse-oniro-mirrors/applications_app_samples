@@ -41,11 +41,11 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---WebFocusManagement.ets
-|---|---|---WebFocusManagement2.ets
+|---|---|---Index.ats						// 首页
+|---|---|---WebFocusManagement.ats
+|---|---|---WebFocusManagement2.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

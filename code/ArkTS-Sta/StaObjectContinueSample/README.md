@@ -168,9 +168,9 @@ StaObjectContinueSample/
 ├── entry/
 │   └── src/main/ets/
 │       ├── entryability/
-│       │   └── EntryAbility.ets    # 分布式数据对象迁移实现
+│       │   └── EntryAbility.ats    # 分布式数据对象迁移实现
 │       └── pages/
-│           └── Index.ets           # 主页面
+│           └── Index.ats           # 主页面
 ```
  ### 约束与限制
  	 

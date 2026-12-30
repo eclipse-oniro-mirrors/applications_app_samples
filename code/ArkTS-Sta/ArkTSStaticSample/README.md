@@ -39,10 +39,10 @@ library/src/main/ets/
 |   |   |---DataSource.ts
 |   |   |---ResolverRegistry.ts
 |   |---sta                             // 静态实现目录
-|   |   |---CardData.ets
-|   |   |---DataParser.ets
-|   |   |---DataSource.ets
-|   |   |---ResolverRegistry.ets
+|   |   |---CardData.ats
+|   |   |---DataParser.ats
+|   |   |---DataSource.ats
+|   |   |---ResolverRegistry.ats
 |   |---sta_bridge                      // TS与ETS桥接层 (EtsFactory / InitStatic)，完成实例初始化
 |   |---sta_dummy                       // 静态空实现目录，提供兜底保障
 |   |---sta_wrapper

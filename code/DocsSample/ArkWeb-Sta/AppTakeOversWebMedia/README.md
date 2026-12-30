@@ -19,10 +19,10 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---PlayerDemo.ets					// 播放器示例
+|---|---|---Index.ats						// 首页
+|---|---|---PlayerDemo.ats					// 播放器示例
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets

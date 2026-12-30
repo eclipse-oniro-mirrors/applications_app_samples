@@ -4,7 +4,7 @@
 
 本示例主要展示了使用HiTraceMeter提供系统性能打点接口（静态模式）。开发者通过在关键代码位置调用HiTraceMeter接口提供的API接口，能够有效跟踪进程轨迹、查看系统性能。
 
-本样例展示了在静态模式（'use static'）下使用HiTraceMeter进行性能打点，包括异步跟踪、同步跟踪和数值跟踪等功能。
+本样例展示了在静态模式（.ats后缀）下使用HiTraceMeter进行性能打点，包括异步跟踪、同步跟踪和数值跟踪等功能。
 
 该工程中的展示的代码详细描述可查如下链接：
 
@@ -52,14 +52,14 @@ $ hitrace --trace_dump | grep myTest
         └── main
             └── ets
                 ├── entryability
-                │   └── EntryAbility.ets
+                │   └── EntryAbility.ats
                 └── pages
-                    └── Index.ets     		//主页
+                    └── Index.ats     		//主页
 ```
 
 ###  具体实现
 
-1. 本示例在静态模式（'use static'）下使用HiTraceMeter接口，通过`import { hiTraceMeter } from '@kit.PerformanceAnalysisKit'`导入模块。
+1. 本示例在静态模式（.ats后缀）下使用HiTraceMeter接口，通过`import { hiTraceMeter } from '@kit.PerformanceAnalysisKit'`导入模块。
 2. 示例展示了以下接口的使用：
    - `startAsyncTrace`：开始异步跟踪
    - `finishAsyncTrace`：结束异步跟踪

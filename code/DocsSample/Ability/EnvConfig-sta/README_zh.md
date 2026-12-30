@@ -14,12 +14,12 @@
 
 ### 使用说明
 
-1. 功能入口：启动应用后，通过首页（Index.ets）可进入环境变量管理、应用异常退出原因查询、应用间跳转等功能模块。
+1. 功能入口：启动应用后，通过首页（Index.ats）可进入环境变量管理、应用异常退出原因查询、应用间跳转等功能模块。
 2. 环境变量获取操作：
-   在首页触发 “获取环境变量” 功能，系统通过 Want 拉起EnvAbility0.ets元能力。
+   在首页触发 “获取环境变量” 功能，系统通过 Want 拉起EnvAbility0.ats元能力。
    元能力执行getConfigurationSync接口获取配置，可通过日志输出或页面展示结果。
 3. 环境变量设置操作：
-   进入 “设置环境变量” 模块，系统拉起EnvAbility6.ets或EnvAbility7.ets元能力，并加载对应页面（EnvAbility6Page.ets/EnvAbility7Page.ets）。
+   进入 “设置环境变量” 模块，系统拉起EnvAbility6.ats或EnvAbility7.ats元能力，并加载对应页面（EnvAbility6Page.ets/EnvAbility7Page.ets）。
    在设置页面通过开关、滑块等控件修改字体大小、深浅色模式等，操作后配置即时生效。
 
 ### 工程目录
@@ -37,9 +37,9 @@ entry/src/
  │   │   ├── OpenApp                         // 应用间跳转
  │   │       ├── OpenAppAbility1.ets            
  │   │   ├── pages
- │   │       ├── EnvAbilityPage6.ets         // 设置环境变量页面对应其元能力EnvAbility6
- │   │       ├── EnvAbilityPage7.ets         // 设置环境变量页面对应其元能力EnvAbility7
- │   │       ├── Index.ets                   // 首页
+ │   │       ├── EnvAbilityPage6.ats         // 设置环境变量页面对应其元能力EnvAbility6
+ │   │       ├── EnvAbilityPage7.ats         // 设置环境变量页面对应其元能力EnvAbility7
+ │   │       ├── Index.ats                   // 首页
  │   │       ├── OpenAppPage.ets             // 应用间跳转页面
  │   ├── module.json5
  │   └── resources
@@ -53,11 +53,11 @@ entry/src/
 * 核心实现逻辑框架
    * 环境变量管理采用 “Want 拉起元能力→元能力加载对应页面” 的流程，核心分为获取与设置两大模块，各模块对应明确的元能力与页面文件。 
 * 环境变量获取实现：
-   * 通过getConfigurationSync接口获取系统与应用的环境配置。源码参考：[EnvAbility0.ets](./entry/src/main/ets/EnvAbility/EnvAbility0.ets)
+   * 通过getConfigurationSync接口获取系统与应用的环境配置。源码参考：[EnvAbility0.ats](./entry/src/main/ets/EnvAbility/EnvAbility0.ats)
 * 环境变量设置实现：
-   * 设置字体大小：通过函数setFontSizeScale设置字体大小。源码参考：[EnvAbility1.ets](./entry/src/main/ets/EnvAbility/EnvAbility1.ets)
-   * 设置深浅色模式：通过函数setColorMode设置深浅色模式。源码参考：[EnvAbility2.ets](./entry/src/main/ets/EnvAbility/EnvAbility2.ets)
-   * 设置应用语言：通过函数setLanguage设置应用语言。源码参考：[EnvAbility5.ets](./entry/src/main/ets/EnvAbility/EnvAbility5.ets)
+   * 设置字体大小：通过函数setFontSizeScale设置字体大小。源码参考：[EnvAbility1.ats](./entry/src/main/ets/EnvAbility/EnvAbility1.ats)
+   * 设置深浅色模式：通过函数setColorMode设置深浅色模式。源码参考：[EnvAbility2.ats](./entry/src/main/ets/EnvAbility/EnvAbility2.ats)
+   * 设置应用语言：通过函数setLanguage设置应用语言。源码参考：[EnvAbility5.ats](./entry/src/main/ets/EnvAbility/EnvAbility5.ats)
 ### 相关权限
 
 不涉及。

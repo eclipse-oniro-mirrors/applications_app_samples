@@ -43,14 +43,14 @@
 |  |  └──Manager.h
 │  ├──ets                                       // ets代码区
 │  │  ├──entryability
-│  │  │  └──EntryAbility.ets                    // 程序入口类
+│  │  │  └──EntryAbility.ats                    // 程序入口类
 │  │  └──pages                                  // 页面文件
-│  │     └──Index.ets                           // 主界面
-│  │     └──PageAccessibility.ets              // 单实例界面
-│  │     └──PageAccessibilityMultiple.ets     // 多实例界面
-│  │     └──PageCustomDialog.ets               // 弹窗界面
-│  │     └──PageCustomDialogSubWindow.ets      // 弹窗子窗界面
-│  │     └──PageNoCustom.ets                   // 非custom节点界面
+│  │     └──Index.ats                           // 主界面
+│  │     └──PageAccessibility.ats              // 单实例界面
+│  │     └──PageAccessibilityMultiple.ats     // 多实例界面
+│  │     └──PageCustomDialog.ats               // 弹窗界面
+│  │     └──PageCustomDialogSubWindow.ats      // 弹窗子窗界面
+│  │     └──PageNoCustom.ats                   // 非custom节点界面
 |  ├──resources         			            // 资源文件目录
 ├──entry/src/ohosTest/
 ├──ets

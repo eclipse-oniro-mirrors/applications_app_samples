@@ -22,20 +22,20 @@ Scroll容器嵌套多种组件事件处理案例；
 ```
 entry/src/main/ets/
 |---components
-|   |---CommentPage.ets
+|   |---CommentPage.ats
 |---entryability
-|   |---EntryAbility.ets
+|   |---EntryAbility.ats
 |---mock
-|   |---NewsDetailData.ets
+|   |---NewsDetailData.ats
 |---model
-|   |---NewsCommentModel.ets
+|   |---NewsCommentModel.ats
 |---pages
-|   |---Index.ets
+|   |---Index.ats
 ```
 
 ### 具体实现
 
-* Scroll容器嵌套多种组件事件处理案例，源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)
+* Scroll容器嵌套多种组件事件处理案例，源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)
   * 创建新闻内容和评论区组件，使用Scroll组件进行嵌套。
   * 使用ForEach和List组件循环渲染构造评论区列表。
   * 禁用List滚动手势。

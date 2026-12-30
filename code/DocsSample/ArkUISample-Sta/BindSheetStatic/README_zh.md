@@ -32,31 +32,31 @@ entry/src/main/ets/
 |---pages
 |   |---bindContentCover                       // 全模态转场 
 |   |   |---template6
-|   |   |   |---BindContentCoverDemo.ets
+|   |   |   |---BindContentCoverDemo.ats
 |   |---bindSheet                      // 半模态转场
 |   |   |---template10
-|   |   |   |---SheetDemo.ets
+|   |   |   |---SheetDemo.ats
 |   |   |---template11
-|   |   |   |---OnWillDismiss_Dismiss.ets
+|   |   |   |---OnWillDismiss_Dismiss.ats
 |   |   |---template12
-|   |   |   |---SheetTransitionExample.ets
+|   |   |   |---SheetTransitionExample.ats
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 ```
 
 ### 具体实现
 
 1. 绑定半模态页面：
 
-    * 基础半模态页面（带生命周期监听）。源码参考[SheetDemo.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template10/SheetDemo.ets)
+    * 基础半模态页面（带生命周期监听）。源码参考[SheetDemo.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template10/SheetDemo.ets)
 
-    * 嵌套滚动 + 二次确认关闭（防误关）。源码参考[OnWillDismiss_Dismiss.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template11/OnWillDismiss_Dismiss.ets)
+    * 嵌套滚动 + 二次确认关闭（防误关）。源码参考[OnWillDismiss_Dismiss.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template11/OnWillDismiss_Dismiss.ets)
 
-    * 避让中轴。源码参考[SheetTransitionExample.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template12/SheetTransitionExample.ets)
+    * 避让中轴。源码参考[SheetTransitionExample.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindSheet/template12/SheetTransitionExample.ets)
 
 2. 绑定全模态页面：
 
-    * 使用bindContentCover构建全屏模态转场效果。源码参考[BindContentCoverDemo.ets](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindContentCover/template6/BindContentCoverDemo.ets)
+    * 使用bindContentCover构建全屏模态转场效果。源码参考[BindContentCoverDemo.ats](https://gitcode.com/openharmony/applications_app_samples/blob/OpenHarmony_feature_sta_20260331/code/DocsSample/ArkUISample-Sta/BindSheetStatic/entry/src/main/ets/pages/bindContentCover/template6/BindContentCoverDemo.ets)
 
 ### 相关权限
 

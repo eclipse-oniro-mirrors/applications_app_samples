@@ -1,0 +1,10 @@
+{
+  "interopEntries": {
+    "dependency": {
+      "package": [
+        "dynamic_module",
+        "static_module"
+      ]
+    }
+  }
+}

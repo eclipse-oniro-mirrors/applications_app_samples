@@ -61,11 +61,11 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
-|           |       |── WebCreatePdfCallback.ets    // callback方式保存网页
-|           |       |── WebCreatePdfPromise.ets     // Promise方式保存网页
+│           │       └── Index.ats                   // 主页
+|           |       |── WebCreatePdfCallback.ats    // callback方式保存网页
+|           |       |── WebCreatePdfPromise.ats     // Promise方式保存网页
 │           └── resources                           // 应用资源文件
 ```
 

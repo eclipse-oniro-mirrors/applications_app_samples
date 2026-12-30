@@ -23,10 +23,10 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── GetTargetClassObject.ets
-│   │   │   ├── GetTargetOriginalObject.ets
-│   │   │   └── GetTargetUsageExample.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── GetTargetClassObject.ats
+│   │   │   ├── GetTargetOriginalObject.ats
+│   │   │   └── GetTargetUsageExample.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

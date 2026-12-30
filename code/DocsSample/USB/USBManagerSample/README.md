@@ -28,7 +28,7 @@ entry/src/
 |---main
 |   |---ets
 |   |   |---pages
-|   |   |   |---Index.ets                          // 首页
+|   |   |   |---Index.ats                          // 首页
 |---ohosTest
 |   |---ets
 |   |   |---tests

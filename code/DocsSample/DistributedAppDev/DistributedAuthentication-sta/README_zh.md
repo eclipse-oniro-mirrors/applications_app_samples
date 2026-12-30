@@ -16,19 +16,19 @@
 ```
 entry/src/main/ets/
 |---common
-|   |---Constant.ets                       // 常量
-|   |---Logger.ets                         // 日志工具
+|   |---Constant.ats                       // 常量
+|   |---Logger.ats                         // 日志工具
 |---entryability
 |---model
-|   |---RemoteDeviceModel.ets              // 主要封装了DeviceManager库相关的接口，实现相关的功能
+|   |---RemoteDeviceModel.ats              // 主要封装了DeviceManager库相关的接口，实现相关的功能
 |---pages
 |   |---index.ets                          // 首页
-|   |---ListDeviceView.ets                 // 列表设备组件
+|   |---ListDeviceView.ats                 // 列表设备组件
 ```
 
 ### 具体实现
 
-获取本机设备信息，获取授信设备列表，设备验证，设备状态订阅，控制设备是否允许被发现等功能，接口封装在RemoteDeviceModel，源码参考：[RemoteDeviceModel.ts](entry/src/main/ets/model/RemoteDeviceModel.ets)
+获取本机设备信息，获取授信设备列表，设备验证，设备状态订阅，控制设备是否允许被发现等功能，接口封装在RemoteDeviceModel，源码参考：[RemoteDeviceModel.ts](entry/src/main/ets/model/RemoteDeviceModel.ats)
 
     * 使用RemoteDeviceModel.createDeviceManager()来获取DeviceManager对象；
     * 获取本机设备信息：调用RemoteDeviceModel.getLocalDeviceInfo()来获取本机设备信息；

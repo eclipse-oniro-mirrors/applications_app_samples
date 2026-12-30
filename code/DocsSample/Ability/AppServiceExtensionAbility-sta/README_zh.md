@@ -25,20 +25,20 @@ entry/src/
  │   │   ├── entryability
  │   │   ├── entrybackupability
  │   │   ├── myappserviceextability
- │   │       ├── MyAppServiceExtAbility.ets   
+ │   │       ├── MyAppServiceExtAbility.ats   
  │   │   ├── myappserviceextabilityfour
- │   │       ├── MyAppServiceExtAbility.ets            
+ │   │       ├── MyAppServiceExtAbility.ats            
  │   │   ├── myappserviceextabilitythree
- │   │       ├── MyAppServiceExtAbility.ets            
+ │   │       ├── MyAppServiceExtAbility.ats            
  │   │   ├── myappserviceextabilitytwo
- │   │       ├── MyAppServiceExtAbility.ets            
+ │   │       ├── MyAppServiceExtAbility.ats            
  │   │   ├── pages
- │   │       ├── ClientServerExt.ets                   // 客户端与服务端通信
- │   │       ├── ConnectAppServiceExt.ets                   // 连接一个后台服务
- │   │       ├── DisConnectAppServiceExt.ets                   // 使用disconnectAppServiceExtensionAbility()断开与后台服务的连接
- │   │       ├── Index.ets                   // 首页
- │   │       ├── StartAppServiceExt.ets                   // 启动一个后台服务
- │   │       ├── StopAppServiceExt.ets                   // 停止一个已启动的AppServiceExtensionAbility组件
+ │   │       ├── ClientServerExt.ats                   // 客户端与服务端通信
+ │   │       ├── ConnectAppServiceExt.ats                   // 连接一个后台服务
+ │   │       ├── DisConnectAppServiceExt.ats                   // 使用disconnectAppServiceExtensionAbility()断开与后台服务的连接
+ │   │       ├── Index.ats                   // 首页
+ │   │       ├── StartAppServiceExt.ats                   // 启动一个后台服务
+ │   │       ├── StopAppServiceExt.ats                   // 停止一个已启动的AppServiceExtensionAbility组件
  │   ├── module.json5
  │   └── resources
  ├── ohosTest
@@ -48,7 +48,7 @@ entry/src/
 ```
 ### 具体实现
 
-1. 在MyAppServiceExtAbility目录，右键选择“New > ArkTS File”，新建一个文件并命名为MyAppServiceExtAbility.ets。
+1. 在MyAppServiceExtAbility目录，右键选择“New > ArkTS File”，新建一个文件并命名为MyAppServiceExtAbility.ats。
 2. 在应用中启动一个新的AppServiceExtensionAbility组件。
 3. 在应用中停止一个已启动的AppServiceExtensionAbility组件。
 4. 已启动的AppServiceExtensionAbility组件停止自身。

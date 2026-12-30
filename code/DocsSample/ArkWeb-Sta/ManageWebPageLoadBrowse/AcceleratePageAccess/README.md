@@ -32,7 +32,7 @@
 5. 在onPageEnd中，触发预获取一个要访问页面的post请求；
 6. 在Ability的onCreate中，提前初始化Web内核并预获取首页的post请求；
 7. 应用启动时EntryAbility将UIContext存到localstorage，初始化预编译Web组件生成编译缓存，点击加载页面按钮加载业务用Web组件展示business.html页面，此时会使用之前生成的编译缓存；
-8. 进入Index.ets页面自动触发aboutToAppear方法，点击加载页面按钮加载业务用Web组件展示business.html页面。
+8. 进入Index.ats页面自动触发aboutToAppear方法，点击加载页面按钮加载业务用Web组件展示business.html页面。
 
 ### 工程目录
 
@@ -40,9 +40,9 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -52,9 +52,9 @@ entry/src/main/
 entry1/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
+|---|---|---Index.ats						// 首页
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -64,13 +64,13 @@ entry1/src/main/
 entry2/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---Prefetching.ets
-|---|---|---PrefetchingAPOSTRequest_one.ets
-|---|---|---PrefetchingAPOSTRequest_three.ets
-|---|---|---PrefetchingAPOSTRequest_two.ets
+|---|---|---Index.ats						// 首页
+|---|---|---Prefetching.ats
+|---|---|---PrefetchingAPOSTRequest_one.ats
+|---|---|---PrefetchingAPOSTRequest_three.ats
+|---|---|---PrefetchingAPOSTRequest_two.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -80,12 +80,12 @@ entry2/src/main/
 entry3/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---BusinessWebview.ets
-|---|---|---DynamicComponent.ets
-|---|---|---Index.ets						// 首页
-|---|---|---PrecompileConfig.ets
+|---|---|---BusinessWebview.ats
+|---|---|---DynamicComponent.ats
+|---|---|---Index.ats						// 首页
+|---|---|---PrecompileConfig.ats
 |---|---|---Precompile Webview.ets
 |---resources								// 静态资源
 |---ohosTest
@@ -96,13 +96,13 @@ entry3/src/main/
 entry4/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---BusinessWebview.ets
-|---|---|---DynamicComponent.ets
-|---|---|---Index.ets						// 首页
+|---|---|---BusinessWebview.ats
+|---|---|---DynamicComponent.ats
+|---|---|---Index.ats						// 首页
 |---|---|---Inject Webview.ets
-|---|---|---Resource.ets
+|---|---|---Resource.ats
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -114,9 +114,9 @@ entry4/src/main/
 
 * 加速Web页面的访问
   * 调用prepareForPageLoad接口对目标URL进行预处理。参考源码：[Index.ets](./entry/src/main/ets/pages/Index.ets)
-  * 在Web组件的onAppear或onPageEnd生命周期进行预加载，调用prefetchPage对预测的下一个页面URL进行后台预下载，或通过prefetchResource实现请求的预获取。参考源码：[Index.ets](./entry1/src/main/ets/pages/Index.ets)
-  * 使用离线的Web组件用于生成字节码缓存，并在适当的时机加载业务用Web组件使用这些字节码缓存。参考源码：[Index.ets](./entry3/src/main/ets/pages/Index.ets)
-  * 使用离线的Web组件用于将资源注入到内核的内存缓存中，并在适当的时机加载业务用Web组件使用这些资源。参考源码：[Index.ets](./entry4/src/main/ets/pages/Index.ets)
+  * 在Web组件的onAppear或onPageEnd生命周期进行预加载，调用prefetchPage对预测的下一个页面URL进行后台预下载，或通过prefetchResource实现请求的预获取。参考源码：[Index.ats](./entry1/src/main/ets/pages/Index.ats)
+  * 使用离线的Web组件用于生成字节码缓存，并在适当的时机加载业务用Web组件使用这些字节码缓存。参考源码：[Index.ats](./entry3/src/main/ets/pages/Index.ats)
+  * 使用离线的Web组件用于将资源注入到内核的内存缓存中，并在适当的时机加载业务用Web组件使用这些资源。参考源码：[Index.ats](./entry4/src/main/ets/pages/Index.ats)
 
 ### 相关权限
 

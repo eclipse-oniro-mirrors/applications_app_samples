@@ -23,9 +23,9 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── ExtendableTextUsage.ets
-│   │   │   └── ExtendableTextTemplate.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── ExtendableTextUsage.ats
+│   │   │   └── ExtendableTextTemplate.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

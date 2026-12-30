@@ -21,11 +21,11 @@
 │       └── main
 │           ├── ets                                 // ArkTS代码区
 │           │   ├── entryability
-│           │   │   └── EntryAbility.ets            // 入口类
+│           │   │   └── EntryAbility.ats            // 入口类
 │           │   └── pages
-│           │       └── Index.ets                   // 主页
-|           |       |── ApplyGeolocation.ets        // 申请位置权限
-|           |       |── GeolocationPermissions.ets  // 管理位置权限
+│           │       └── Index.ats                   // 主页
+|           |       |── ApplyGeolocation.ats        // 申请位置权限
+|           |       |── GeolocationPermissions.ats  // 管理位置权限
 │           └── resources                           // 应用资源文件
 ```
 

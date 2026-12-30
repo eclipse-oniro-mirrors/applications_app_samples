@@ -36,87 +36,87 @@ entry/src/main/ets/
 |---pages
 |   |---navDestination                       // NavDestination 
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template3
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template4
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---navigation                      // Navigation
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template3
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template4
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template5
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template6
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template7
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template8
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template9
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template10
-|   |   |   |---Index.ets      
+|   |   |   |---Index.ats      
 |   |   |---template11
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template12
-|   |   |   |---Index.ets    
+|   |   |   |---Index.ats    
 |   |   |---template13
-|   |   |   |---Index.ets      
+|   |   |   |---Index.ats      
 |   |---navPathStackExtend                             // NavPathStack派生类
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---observer              // 无感监听
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template2
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template3
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---template4
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---pageRouter                  // 页面路由
 |   |   |---backPage
-|   |   |   |---Home.ets
+|   |   |   |---Home.ats
 |   |   |---jumpPage
-|   |   |   |---Index.ets
-|   |   |   |---IndexPara.ets
-|   |   |   |---BackHome.ets
-|   |   |   |---Login.ets
-|   |   |   |---Setting.ets
+|   |   |   |---Index.ats
+|   |   |   |---IndexPara.ats
+|   |   |   |---BackHome.ats
+|   |   |   |---Login.ats
+|   |   |   |---Setting.ats
 |   |   |   |---SearchResule.ets
 |   |   |---lifeCycle
-|   |   |   |---Index.ets   
-|   |   |   |---Page.ets 
+|   |   |   |---Index.ats   
+|   |   |   |---Page.ats 
 |   |   |---pageTransition
-|   |   |   |---ShowAlert.ets   
-|   |   |   |---ShowDialog.ets 
+|   |   |   |---ShowAlert.ats   
+|   |   |   |---ShowDialog.ats 
 |   |---router                  // Router
 |   |   |---template1
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |---routerToNavigation                 // routerToNavigation
 |   |   |---lifeCycle
-|   |   |   |---Index.ets   
+|   |   |   |---Index.ats   
 |   |   |---navigation
-|   |   |   |---Index.ets
+|   |   |   |---Index.ats
 |   |   |---navPathStack
-|   |   |   |---Index.ets  
+|   |   |   |---Index.ats  
 |   |   |---observer
-|   |   |   |---Index.ets  
+|   |   |   |---Index.ats  
 |   |   |---router
-|   |   |   |---Index.ets  
+|   |   |   |---Index.ats  
 |   |---sideBarContainer                 // SideBarContainer
 |   |   |---template1
-|   |   |   |---Index.ets       
+|   |   |   |---Index.ats       
 |---pages
-|   |---Index.ets                       // 应用主页面
+|   |---Index.ats                       // 应用主页面
 entry/src/ohosTest/
 |---ets
 |   |---test

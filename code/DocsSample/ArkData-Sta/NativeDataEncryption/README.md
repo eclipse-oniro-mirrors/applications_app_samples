@@ -30,13 +30,13 @@
 entry/src/main
 ├── ets
 │   ├── entryability
-│   │   └── EntryAbility.ets        // 应用入口
+│   │   └── EntryAbility.ats        // 应用入口
 │   └── pages
-│       ├── Index.ets                // 主页面，提供按钮触发各功能测试
+│       ├── Index.ats                // 主页面，提供按钮触发各功能测试
 │       ├── backuprestore
-│       │   └── BackupAndRestore.ets // 示例代码：数据库手动备份、异常重建、恢复备份数据
+│       │   └── BackupAndRestore.ats // 示例代码：数据库手动备份、异常重建、恢复备份数据
 │       └── encryption
-│           └── Encryption.ets        // 示例代码：使用默认和自定义加密参数创建加密数据库
+│           └── Encryption.ats        // 示例代码：使用默认和自定义加密参数创建加密数据库
 ├── module.json5                     // 模块配置文件
 └── resources/                       // 资源文件
 ```

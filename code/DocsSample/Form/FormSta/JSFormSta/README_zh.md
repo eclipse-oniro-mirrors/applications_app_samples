@@ -34,7 +34,7 @@
 ```
 entry/src/main/ets/
 |---entryability
-|   |---EntryAbility.ets                   // 主进程UIAbility
+|   |---EntryAbility.ats                   // 主进程UIAbility
 |---jscardformability
 |   |---JsCardFormAbility.ets              // 卡片进程Ability
 |---pages

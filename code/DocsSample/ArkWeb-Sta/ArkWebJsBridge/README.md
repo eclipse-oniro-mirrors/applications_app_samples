@@ -35,13 +35,13 @@
 │  │  ├── entrybackupability
 │  │  │   └── EntryBackupAbility.ets      // 备份恢复框架
 │  │  └──pages                            // 页面文件
-│  │     └──Index.ets                     // 主界面
+│  │     └──Index.ats                     // 主界面
 |  ├──resources         			      // 资源文件目录
 ```
 
 ### 具体实现
 * 调用ArkWeb在Native侧接口实现环境初始化、创建端口、发送接收消息等功能，并暴露给arkts侧。源码参考[hello.cpp](./entry/src/main/cpp/hello.cpp)
-* 在arkts侧通过import引入testNapi模块调用Native接口。源码参考[Index.ets](./entry/src/main/ets/pages/Index.ets)
+* 在arkts侧通过import引入testNapi模块调用Native接口。源码参考[Index.ats](./entry/src/main/ets/pages/Index.ats)
 * H5侧消息端口交互与数据编解码功能封装在前端页面。源码参考[index.html](./entry/src/main/resources/rawfile/index.html)
 
 ### 相关权限

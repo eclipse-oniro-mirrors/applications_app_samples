@@ -22,16 +22,16 @@ ArkTSDrawing_sta
 │  ├──ets  // ets代码区
 |  |  ├──common
 |  |  |  ├──logger.ts               // 日志类
-|  |  |  ├──MyNodeController.ets    // 节点控制类
-|  |  |  ├──PathRenderNode.ets      // 绘制路径类
-|  |  |  ├──RectRenderNode.ets      // 绘制矩形类
-|  |  |  └──TextRenderNode.ets      // 绘制文本类
+|  |  |  ├──MyNodeController.ats    // 节点控制类
+|  |  |  ├──PathRenderNode.ats      // 绘制路径类
+|  |  |  ├──RectRenderNode.ats      // 绘制矩形类
+|  |  |  └──TextRenderNode.ats      // 绘制文本类
 │  │  ├──entryability
-|  |  |  └──EntryAbility.ets        // 程序入口类
+|  |  |  └──EntryAbility.ats        // 程序入口类
 |  |  ├──entrybackupability
-│  │  │  └──EntryBackupAbility.ets   
+│  │  │  └──EntryBackupAbility.ats   
 │  │  └──pages                      // 页面文件
-│  │     └──Index.ets               // 主界面
+│  │     └──Index.ats               // 主界面
 |  ├──resources         			// 资源文件目录
 ```
 

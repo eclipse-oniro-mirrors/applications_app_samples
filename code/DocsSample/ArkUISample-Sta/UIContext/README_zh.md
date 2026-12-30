@@ -9,7 +9,7 @@
 
 ### 效果预览
 
-| ContextPage.ets                 |      LocalStoragePage.ets                 |
+| ContextPage.ats                 |      LocalStoragePage.ats                 |
 |---------------------------|---------------------------|
 | ![](pictures/image01.png) | ![](pictures/image02.png) |
 
@@ -23,19 +23,19 @@
 ```
 entry/src/main/ets/
 |---Common
-|   |---ContextUtils.ets                    // 定义UIContext接口
-|   |---UIContext.ets                      //通过UIContext接口使用像素单位转换接口
-|   |---Utils.ets                    
-|   |---WindowUtils.ets                      
+|   |---ContextUtils.ats                    // 定义UIContext接口
+|   |---UIContext.ats                      //通过UIContext接口使用像素单位转换接口
+|   |---Utils.ats                    
+|   |---WindowUtils.ats                      
 |---entryability
 |---pages
-|   |---ContextPage.ets                           // 传入UIContext调用getHostContext     
-|   |---LocalStoragePage.ets                  // 使用UIContext接口替换全局接口
-|   |---Index.ets                             
-|   |---CalendarPickerDialogPage.ets                
-|   |---NewGlobal.ets                           
-|   |---VpPage.ets          
-|   |---WindowTestPage.ets             
+|   |---ContextPage.ats                           // 传入UIContext调用getHostContext     
+|   |---LocalStoragePage.ats                  // 使用UIContext接口替换全局接口
+|   |---Index.ats                             
+|   |---CalendarPickerDialogPage.ats                
+|   |---NewGlobal.ats                           
+|   |---VpPage.ats          
+|   |---WindowTestPage.ats             
 entry/src/ohosTest/
 |---ets
 |   |---Index.test.ets                      // 对应页面测试代码

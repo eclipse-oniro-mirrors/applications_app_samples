@@ -23,18 +23,18 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── PersistenceV2Array.ets
-│   │   │   ├── PersistenceV2Map.ets
-│   │   │   ├── PersistenceV2Set.ets
-│   │   │   ├── PersistenceV2Date.ets
-│   │   │   ├── PersistenceV2NestedClass.ets
-│   │   │   ├── PersistenceV2CircularRef.ets
-│   │   │   ├── PersistenceV2MixedCollection.ets
-│   │   │   ├── PersistenceV2ConnectGlobalConnect.ets
-│   │   │   ├── PersistenceV2NotifyOnError.ets
-│   │   │   ├── PersistenceV2ConnectMigration.ets
-│   │   │   └── PersistenceV2ContainerElementChange.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── PersistenceV2Array.ats
+│   │   │   ├── PersistenceV2Map.ats
+│   │   │   ├── PersistenceV2Set.ats
+│   │   │   ├── PersistenceV2Date.ats
+│   │   │   ├── PersistenceV2NestedClass.ats
+│   │   │   ├── PersistenceV2CircularRef.ats
+│   │   │   ├── PersistenceV2MixedCollection.ats
+│   │   │   ├── PersistenceV2ConnectGlobalConnect.ats
+│   │   │   ├── PersistenceV2NotifyOnError.ats
+│   │   │   ├── PersistenceV2ConnectMigration.ats
+│   │   │   └── PersistenceV2ContainerElementChange.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

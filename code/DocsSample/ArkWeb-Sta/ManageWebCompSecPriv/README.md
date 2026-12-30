@@ -38,21 +38,21 @@
 entry/src/main/
 |---ets
 |---|---entryability
-|---|---|---EntryAbility.ets
+|---|---|---EntryAbility.ats
 |---|---pages
-|---|---|---Index.ets						// 首页
-|---|---|---LocCrossOriginResAccSol_one.ets	// 解决本地资源跨域（构造自定义域名）
-|---|---|---LocCrossOriginResAccSol_two.ets	// 解决本地资源跨域（路径白名单）
-|---|---|---EnableIntTrackPrevent.ets		// 使能或关闭智能防跟踪
-|---|---|---IsIntTrackPreventEnabled.ets		// 判断是否开启智能防跟踪
-|---|---|---AddIntTrackPreventByPassList.ets	// 设置绕过智能防跟踪的域名
-|---|---|---ClearIntTrackPreventByPassList.ets	// 清除绕过智能防跟踪的域名
-|---|---|---RemoveIntTrackPreventByPassList.ets	// 移除部分绕过智能防跟踪的域名
-|---|---|---OnIntTrackPreventResult.ets		// 异步获取被拦截的跟踪信息
-|---|---|---EnablingAdsBlocking.ets			// 使能广告过滤并设置过滤规则
-|---|---|---DisAdsBlockSpecDomPages_one.ets	// 关闭特定域名页面的广告过滤
-|---|---|---DisAdsBlockSpecDomPages_two.ets	// 添加豁免或拦截的域名
-|---|---|---CollectingAdsBlockingInformation.ets	// 收集广告过滤信息
+|---|---|---Index.ats						// 首页
+|---|---|---LocCrossOriginResAccSol_one.ats	// 解决本地资源跨域（构造自定义域名）
+|---|---|---LocCrossOriginResAccSol_two.ats	// 解决本地资源跨域（路径白名单）
+|---|---|---EnableIntTrackPrevent.ats		// 使能或关闭智能防跟踪
+|---|---|---IsIntTrackPreventEnabled.ats		// 判断是否开启智能防跟踪
+|---|---|---AddIntTrackPreventByPassList.ats	// 设置绕过智能防跟踪的域名
+|---|---|---ClearIntTrackPreventByPassList.ats	// 清除绕过智能防跟踪的域名
+|---|---|---RemoveIntTrackPreventByPassList.ats	// 移除部分绕过智能防跟踪的域名
+|---|---|---OnIntTrackPreventResult.ats		// 异步获取被拦截的跟踪信息
+|---|---|---EnablingAdsBlocking.ats			// 使能广告过滤并设置过滤规则
+|---|---|---DisAdsBlockSpecDomPages_one.ats	// 关闭特定域名页面的广告过滤
+|---|---|---DisAdsBlockSpecDomPages_two.ats	// 添加豁免或拦截的域名
+|---|---|---CollectingAdsBlockingInformation.ats	// 收集广告过滤信息
 |---resources								// 静态资源
 |---ohosTest
 |---|---ets
@@ -63,19 +63,19 @@ entry/src/main/
 ### 具体实现
 
 * 解决Web组件本地资源跨域问题：
-  * 构造自定义域名与本地rawfile资源的映射关系及MIME类型对照表，通过onInterceptRequest接口拦截页面网络请求，命中映射规则时通过$rawfile接口读取本地资源流，手动构建WebResourceResponse对象并返回。参考源码：[LocCrossOriginResAccSol_one.ets](./entry/src/main/ets/pages/LocCrossOriginResAccSol_one.ets)
-  * 通过UIContext获取应用沙箱内的资源目录与文件目录，构建本地路径列表，调用setPathAllowingUniversalAccess接口将其设置为跨域访问白名单，并通过loadUrl完成页面加载。参考源码：[LocCrossOriginResAccSol_two.ets](./entry/src/main/ets/pages/LocCrossOriginResAccSol_two.ets)
+  * 构造自定义域名与本地rawfile资源的映射关系及MIME类型对照表，通过onInterceptRequest接口拦截页面网络请求，命中映射规则时通过$rawfile接口读取本地资源流，手动构建WebResourceResponse对象并返回。参考源码：[LocCrossOriginResAccSol_one.ats](./entry/src/main/ets/pages/LocCrossOriginResAccSol_one.ats)
+  * 通过UIContext获取应用沙箱内的资源目录与文件目录，构建本地路径列表，调用setPathAllowingUniversalAccess接口将其设置为跨域访问白名单，并通过loadUrl完成页面加载。参考源码：[LocCrossOriginResAccSol_two.ats](./entry/src/main/ets/pages/LocCrossOriginResAccSol_two.ats)
 * 使用智能防跟踪功能：
-  * 调用enableIntelligentTrackingPrevention接口使能智能防跟踪功能。参考源码：[EnableIntTrackPrevent.ets](./entry/src/main/ets/pages/EnableIntTrackPrevent.ets)
-  * 调用isIntelligentTrackingPreventionEnabled接口获取当前WebView实例的智能防跟踪功能启用状态。参考源码：[IsIntTrackPreventEnabled.ets](./entry/src/main/ets/pages/IsIntTrackPreventEnabled.ets)
-  * 调用addIntelligentTrackingPreventionBypassingList接口将受信任域名列表注册到Web内核的全局配置中。参考源码：[AddIntTrackPreventByPassList.ets](./entry/src/main/ets/pages/AddIntTrackPreventByPassList.ets)
-  * 调用clearIntelligentTrackingPreventionBypassingList接口移除所有设置的受信任域名白名单。参考源码：[ClearIntTrackPreventByPassList.ets](./entry/src/main/ets/pages/ClearIntTrackPreventByPassList.ets)
-  * 调用removeIntelligentTrackingPreventionBypassingList接口将指定域名从豁免白名单中剔除。参考源码：[RemoveIntTrackPreventByPassList.ets](./entry/src/main/ets/pages/RemoveIntTrackPreventByPassList.ets)
-  * 开启智能防跟踪功能后注册onIntelligentTrackingPreventionResult回调，当追踪者cookie被拦截时获取host与trackerHost信息。参考源码：[OnIntTrackPreventResult.ets](./entry/src/main/ets/pages/OnIntTrackPreventResult.ets)
+  * 调用enableIntelligentTrackingPrevention接口使能智能防跟踪功能。参考源码：[EnableIntTrackPrevent.ats](./entry/src/main/ets/pages/EnableIntTrackPrevent.ats)
+  * 调用isIntelligentTrackingPreventionEnabled接口获取当前WebView实例的智能防跟踪功能启用状态。参考源码：[IsIntTrackPreventEnabled.ats](./entry/src/main/ets/pages/IsIntTrackPreventEnabled.ats)
+  * 调用addIntelligentTrackingPreventionBypassingList接口将受信任域名列表注册到Web内核的全局配置中。参考源码：[AddIntTrackPreventByPassList.ats](./entry/src/main/ets/pages/AddIntTrackPreventByPassList.ats)
+  * 调用clearIntelligentTrackingPreventionBypassingList接口移除所有设置的受信任域名白名单。参考源码：[ClearIntTrackPreventByPassList.ats](./entry/src/main/ets/pages/ClearIntTrackPreventByPassList.ats)
+  * 调用removeIntelligentTrackingPreventionBypassingList接口将指定域名从豁免白名单中剔除。参考源码：[RemoveIntTrackPreventByPassList.ats](./entry/src/main/ets/pages/RemoveIntTrackPreventByPassList.ats)
+  * 开启智能防跟踪功能后注册onIntelligentTrackingPreventionResult回调，当追踪者cookie被拦截时获取host与trackerHost信息。参考源码：[OnIntTrackPreventResult.ats](./entry/src/main/ets/pages/OnIntTrackPreventResult.ats)
 * 使用Web组件的广告过滤功能：
-  * 使用DocumentViewPicker调用系统文件选择器动态导入符合EasyList语法的过滤规则文件，通过setAdsBlockRules接口将解析后的规则注入Web内核，并调用enableAdsBlock接口使能广告过滤。参考源码：[EnablingAdsBlocking.ets](./entry/src/main/ets/pages/EnablingAdsBlocking.ets)
-  * 调用addAdsBlockDisallowedList接口将目标域名注册为广告过滤的"例外名单"。参考源码：[DisAdsBlockSpecDomPages_one.ets](./entry/src/main/ets/pages/DisAdsBlockSpecDomPages_one.ets)、[DisAdsBlockSpecDomPages_two.ets](./entry/src/main/ets/pages/DisAdsBlockSpecDomPages_two.ets)
-  * 注册onAdsBlocked事件回调，通过AdsBlockedDetails参数获取被拦截的URL列表并完成过滤信息收集与统计。参考源码：[CollectingAdsBlockingInformation.ets](./entry/src/main/ets/pages/CollectingAdsBlockingInformation.ets)
+  * 使用DocumentViewPicker调用系统文件选择器动态导入符合EasyList语法的过滤规则文件，通过setAdsBlockRules接口将解析后的规则注入Web内核，并调用enableAdsBlock接口使能广告过滤。参考源码：[EnablingAdsBlocking.ats](./entry/src/main/ets/pages/EnablingAdsBlocking.ats)
+  * 调用addAdsBlockDisallowedList接口将目标域名注册为广告过滤的"例外名单"。参考源码：[DisAdsBlockSpecDomPages_one.ats](./entry/src/main/ets/pages/DisAdsBlockSpecDomPages_one.ats)、[DisAdsBlockSpecDomPages_two.ats](./entry/src/main/ets/pages/DisAdsBlockSpecDomPages_two.ats)
+  * 注册onAdsBlocked事件回调，通过AdsBlockedDetails参数获取被拦截的URL列表并完成过滤信息收集与统计。参考源码：[CollectingAdsBlockingInformation.ats](./entry/src/main/ets/pages/CollectingAdsBlockingInformation.ats)
 
 ### 相关权限
 

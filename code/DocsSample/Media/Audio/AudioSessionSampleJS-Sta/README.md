@@ -21,17 +21,17 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability                        
-│   │   ├───EntryAbility.ets                // Ability的生命周期回调内容。
+│   │   ├───EntryAbility.ats                // Ability的生命周期回调内容。
 │   ├───entrybackupability                  
 │   │   └───EntryBackupAbility.ets          // BackupAbility的生命周期回调内容。
 │   ├───pages                               
-│       └───Index.ets                       // 主界面。
+│       └───Index.ats                       // 主界面。
 └───entry/src/main/resources                // 资源目录。
 ```
 ### 具体实现
 
 ### 使用 AudioSession 管理应用音频焦点
-- 源码参考：[Index.ets](entry/src/main/ets/pages/Index.ets)  
+- 源码参考：[Index.ats](entry/src/main/ets/pages/Index.ats)  
 - 使用流程：
   - 点击'初始化audioRenderer'按钮，调用`audio.createAudioRenderer`创建audioRenderer对象。
   - 点击'监听audioRenderer焦点变化'按钮，调用`audioRenderer.on('audioInterrupt')`注册监听焦点变化。

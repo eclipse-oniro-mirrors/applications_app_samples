@@ -46,19 +46,19 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability
-│   │   └───EntryAbility.ets                     // Ability的生命周期回调内容。
+│   │   └───EntryAbility.ats                     // Ability的生命周期回调内容。
 │   ├───entrybackupability
 │   │   └───EntryBackupAbility.ets              // BackupAbility的生命周期回调内容。
 │   ├───pages
-│   │   └───Index.ets                            // 首页。
-│   │   └───EnhancedDeviceRouting.ets           // 增强路由设备选择页。
+│   │   └───Index.ats                            // 首页。
+│   │   └───EnhancedDeviceRouting.ats           // 增强路由设备选择页。
 └───entry/src/main/resources                     // 资源目录。
 ```
 
 ## 具体实现
 
 ### 增强路由设备选择功能
-- 源码参考：[EnhancedDeviceRouting.ets](entry/src/main/ets/pages/EnhancedDeviceRouting.ets)
+- 源码参考：[EnhancedDeviceRouting.ats](entry/src/main/ets/pages/EnhancedDeviceRouting.ats)
 - 页面按钮按功能分为三个区域，使用流程如下：
 - 准备区：
   - 点击“查询增强路由支持”按钮，调用`audioDeviceEnhanceManager.isEnhancedRoutingSupported`查询系统是否支持增强路由功能。

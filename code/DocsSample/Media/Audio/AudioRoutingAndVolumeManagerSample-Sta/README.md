@@ -39,19 +39,19 @@
 ```
 ├───entry/src/main/ets
 │   ├───pages                               
-│   │   └───Index.ets                             // 首页。
-│   │   └───AudioInputDeviceManagement.ets        // 查询和监听音频输入设备页面。
-│   │   └───AudioInputDeviceSwitcher.ets          // 音频输入设备路由切换页面。
-│   │   └───AudioOutputDeviceChange.ets           // 响应输出设备变更时合理暂停页面。
-│   │   └───AudioOutputDeviceManagement.ets       // 查询和监听音频输出设备页面。
-│   │   └───AudioOutputDeviceSwitcher.ets         // 音频输出设备路由切换页面。
-│   │   └───VolumeManagement.ets                  // 播放音量管理页面。
+│   │   └───Index.ats                             // 首页。
+│   │   └───AudioInputDeviceManagement.ats        // 查询和监听音频输入设备页面。
+│   │   └───AudioInputDeviceSwitcher.ats          // 音频输入设备路由切换页面。
+│   │   └───AudioOutputDeviceChange.ats           // 响应输出设备变更时合理暂停页面。
+│   │   └───AudioOutputDeviceManagement.ats       // 查询和监听音频输出设备页面。
+│   │   └───AudioOutputDeviceSwitcher.ats         // 音频输出设备路由切换页面。
+│   │   └───VolumeManagement.ats                  // 播放音量管理页面。
 └───entry/src/main/resources                      // 资源目录。         
 ```
 ### 具体实现
 
 ### 查询和监听音频输入设备
-- 源码参考：[AudioInputDeviceManagement.ets](entry/src/main/ets/pages/AudioInputDeviceManagement.ets)
+- 源码参考：[AudioInputDeviceManagement.ats](entry/src/main/ets/pages/AudioInputDeviceManagement.ats)
 - 使用流程：
   - 点击'创建音频录制对象'按钮，调用`audio.createAudioCapturer`创建音频录制对象。
   - 点击'开始录制'按钮，调用`audioCapturer.start`开始录制。
@@ -60,7 +60,7 @@
   - 点击'停止录制'按钮，调用`audioCapturer.stop`停止录制。
 
 ### 音频输入设备路由切换
-- 查询和监听音频输出设备：[AudioInputDeviceSwitcher.ets](entry/src/main/ets/pages/AudioInputDeviceSwitcher.ets)
+- 查询和监听音频输出设备：[AudioInputDeviceSwitcher.ats](entry/src/main/ets/pages/AudioInputDeviceSwitcher.ats)
 - 使用流程：
   - 点击'创建音频录制对象'按钮，调用`audio.createAudioCapturer`创建音频录制对象。
   - 点击'开始录制'按钮，调用`audioCapturer.start`开始录制。
@@ -74,7 +74,7 @@
   - 点击'停止录制'按钮，调用`audioCapturer.stop`停止录制。
 
 ### 响应输出设备变更时合理暂停
-- 源码参考：[AudioOutputDeviceChange.ets](entry/src/main/ets/pages/AudioOutputDeviceChange.ets)
+- 源码参考：[AudioOutputDeviceChange.ats](entry/src/main/ets/pages/AudioOutputDeviceChange.ats)
 - 使用流程：
   - 点击'创建音频播放对象'按钮，调用`audio.createAudioRenderer`创建音频播放对象。
   - 点击'开始播放'按钮，调用`audioRenderer.start`开始播放。
@@ -83,7 +83,7 @@
   - 点击'停止播放'按钮，调用`audioRenderer.stop`停止播放。
 
 ### 查询和监听音频输出设备
-- 源码参考：[AudioOutputDeviceManagement.ets](entry/src/main/ets/pages/AudioOutputDeviceManagement.ets)
+- 源码参考：[AudioOutputDeviceManagement.ats](entry/src/main/ets/pages/AudioOutputDeviceManagement.ats)
 - 使用流程：
   - 点击'创建音频播放对象'按钮，调用`audio.createAudioRenderer`创建音频播放对象。
   - 点击'开始播放'按钮，调用`audioRenderer.start`开始播放。
@@ -99,7 +99,7 @@
   - 点击'停止播放'按钮，调用`audioRenderer.stop`停止播放。
 
 ### 音频输出设备路由切换
-- 源码参考：[AudioOutputDeviceSwitcher.ets](entry/src/main/ets/pages/AudioOutputDeviceSwitcher.ets)
+- 源码参考：[AudioOutputDeviceSwitcher.ats](entry/src/main/ets/pages/AudioOutputDeviceSwitcher.ats)
 - 使用流程：
   - 点击'创建音频播放对象'按钮，调用`audio.createAudioRenderer`创建音频播放对象。
   - 点击'开始播放'按钮，调用`audioRenderer.start`开始播放。
@@ -111,7 +111,7 @@
   - 点击'停止播放'按钮，调用`audioRenderer.stop`停止播放。
 
 ### 播放音量管理
-- 源码参考：[VolumeManagement.ets](entry/src/main/ets/pages/VolumeManagement.ets)
+- 源码参考：[VolumeManagement.ats](entry/src/main/ets/pages/VolumeManagement.ats)
 - 使用流程：
   - 点击'创建音频播放对象'按钮，调用`audio.createAudioRenderer`创建音频播放对象。
   - 点击'开始播放'按钮，调用`audioRenderer.start`开始播放。

@@ -31,7 +31,7 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
+│   │   │   ├── Index.ats
 │   │   │   ├── BuilderByRef.ets
 │   │   │   ├── BuilderByValue.ets
 │   │   │   ├── BuilderParamByRef.ets

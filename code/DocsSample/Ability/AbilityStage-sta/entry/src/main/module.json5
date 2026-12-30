@@ -18,7 +18,7 @@
   "module": {
     "name": "entry",
     "type": "entry",
-    "srcEntry": "./ets/myabilitystage/MyAbilityStage.ets",
+    "srcEntry": "./ets/myabilitystage/MyAbilityStage.ats",
     // [StartExclude abilityModule_start]
     "description": "$string:module_desc",
     "mainElement": "EntryAbility",
@@ -32,7 +32,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -54,7 +54,7 @@
     "extensionAbilities": [
       {
         "name": "EntryBackupAbility",
-        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ats",
         "type": "backup",
         "exported": false,
         "metadata": [

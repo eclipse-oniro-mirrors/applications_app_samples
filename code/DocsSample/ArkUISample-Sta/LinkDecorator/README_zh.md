@@ -23,17 +23,17 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   │   ├── pages
-│   │   │   ├── Index.ets
-│   │   │   ├── LinkInterface.ets
-│   │   │   ├── LinkBasicTypes.ets
-│   │   │   ├── LinkTypeConsistent.ets
-│   │   │   ├── LinkStateVarInit.ets
-│   │   │   ├── LinkArray.ets
-│   │   │   ├── LinkMap.ets
-│   │   │   ├── LinkSet.ets
-│   │   │   ├── LinkDate.ets
-│   │   │   ├── LinkWatch.ets
-│   │   │   └── LinkUnionType.ets
+│   │   │   ├── Index.ats
+│   │   │   ├── LinkInterface.ats
+│   │   │   ├── LinkBasicTypes.ats
+│   │   │   ├── LinkTypeConsistent.ats
+│   │   │   ├── LinkStateVarInit.ats
+│   │   │   ├── LinkArray.ats
+│   │   │   ├── LinkMap.ats
+│   │   │   ├── LinkSet.ats
+│   │   │   ├── LinkDate.ats
+│   │   │   ├── LinkWatch.ats
+│   │   │   └── LinkUnionType.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

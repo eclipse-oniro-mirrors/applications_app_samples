@@ -2,7 +2,7 @@
   "startupTasks": [
     {
       "name": "HSP1_Task_01",
-      "srcEntry": "./ets/startup/HSP1Task01.ets",
+      "srcEntry": "./ets/startup/HSP1Task01.ats",
       "dependencies": [
         "HSP1_Task_02",
         "HAR1_Task_01"
@@ -13,7 +13,7 @@
     },
     {
       "name": "HSP1_Task_02",
-      "srcEntry": "./ets/startup/HSP1Task02.ets",
+      "srcEntry": "./ets/startup/HSP1Task02.ats",
       "runOnThread": "taskPool",
       "waitOnMainThread": false,
       "excludeFromAutoStart": true

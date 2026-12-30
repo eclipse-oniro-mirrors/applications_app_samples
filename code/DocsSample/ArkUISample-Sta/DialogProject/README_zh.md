@@ -41,90 +41,90 @@ entry/src/main/ets/
 |---entryability
 |---pages
 |   |---customdialog                          //自定义弹出框     
-|   |       |---CreateCustomDialog.ets
-|   |       |---CreateCustomDialogNew.ets
-|   |       |---DialogAnimation.ets
-|   |       |---DialogAnimationNew.ets
-|   |       |---DialogAvoidSoftKeyboard.ets
-|   |       |---DialogInteraction.ets
-|   |       |---DialogInteraction1.ets
-|   |       |---DialogInteractionUseConstructor.ets
-|   |       |---DialogInteractionUseButton.ets
-|   |       |---DialogStyle.ets
-|   |       |---DialogStyleNew.ets
-|   |       |---DialogWithPhysicalBack.ets
-|   |       |---GetDialogStatus.ets
-|   |       |---Index.ets
-|   |       |---IndexNew.ets
-|   |       |---NestDialog.ets
-|   |       |---NestDialogNew.ets
+|   |       |---CreateCustomDialog.ats
+|   |       |---CreateCustomDialogNew.ats
+|   |       |---DialogAnimation.ats
+|   |       |---DialogAnimationNew.ats
+|   |       |---DialogAvoidSoftKeyboard.ats
+|   |       |---DialogInteraction.ats
+|   |       |---DialogInteraction1.ats
+|   |       |---DialogInteractionUseConstructor.ats
+|   |       |---DialogInteractionUseButton.ats
+|   |       |---DialogStyle.ats
+|   |       |---DialogStyleNew.ats
+|   |       |---DialogWithPhysicalBack.ats
+|   |       |---GetDialogStatus.ats
+|   |       |---Index.ats
+|   |       |---IndexNew.ats
+|   |       |---NestDialog.ats
+|   |       |---NestDialogNew.ats
 │   │       |---dialogboxfocuspolicy
-│   │       |      |--- DialogFocusStrategy.ets
+│   │       |      |--- DialogFocusStrategy.ats
 │   │       |---dialogboxlayermanagement
-│   │       │      |--- DialogBoxLayer.ets
+│   │       │      |--- DialogBoxLayer.ats
 │   │       |---dialogcontroller
-│   │       │      |--- DialogController.ets
+│   │       │      |--- DialogController.ats
 │   │       |---pageleveldialogbox
-│   │       │      |--- Next.ets
-│   │       │      |--- PageLevelDialogBox.ets
+│   │       │      |--- Next.ats
+│   │       │      |--- PageLevelDialogBox.ats
 |   |---fixedstyledialog                      //固定样式弹出框
-|   |       |---ActionSheet.ets
-|   |       |---AlertDialog.ets
-|   |       |---CalendarPickerDialog.ets
-|   |       |---DatePickerDialog.ets
-|   |       |---DatePickerCustomDialog.ets
-|   |       |---Index.ets
-|   |       |---ShowActionMenu.ets
-|   |       |---ShowDialog.ets
-|   |       |---TextPickerDialog.ets
-|   |       |---TimePickerDialog.ets
+|   |       |---ActionSheet.ats
+|   |       |---AlertDialog.ats
+|   |       |---CalendarPickerDialog.ats
+|   |       |---DatePickerDialog.ats
+|   |       |---DatePickerCustomDialog.ats
+|   |       |---Index.ats
+|   |       |---ShowActionMenu.ats
+|   |       |---ShowDialog.ats
+|   |       |---TextPickerDialog.ats
+|   |       |---TimePickerDialog.ats
 |   |---maskdialog                             //弹出框蒙层控制
-|   |       |---CustomDialogAnimation.ets
-|   |       |---CustomDialogControl.ets
-|   |       |---Index.ets
+|   |       |---CustomDialogAnimation.ats
+|   |       |---CustomDialogControl.ats
+|   |       |---Index.ats
 |   |---Menu                                  //菜单
-|   |       |---BindComponentMenu.ets         //基于绑定组件指定位置弹出菜单
-|   |       |---BuilderCustomMenu.ets         //使用@Builder自定义菜单内容
-|   |       |---CreateDefaultMenu.ets         //创建默认样式的菜单
-|   |       |---CreateMenu.ets
-|   |       |---EventTransSubWindowMenu.ets   //控制子窗菜单的事件透传
-|   |       |---Index.ets
-|   |       |---PopVibrateMenu.ets            //菜单弹出时振动效果
-|   |       |---SupportAvoidCentralAxisMenu.ets   //菜单支持避让中轴
+|   |       |---BindComponentMenu.ats         //基于绑定组件指定位置弹出菜单
+|   |       |---BuilderCustomMenu.ats         //使用@Builder自定义菜单内容
+|   |       |---CreateDefaultMenu.ats         //创建默认样式的菜单
+|   |       |---CreateMenu.ats
+|   |       |---EventTransSubWindowMenu.ats   //控制子窗菜单的事件透传
+|   |       |---Index.ats
+|   |       |---PopVibrateMenu.ats            //菜单弹出时振动效果
+|   |       |---SupportAvoidCentralAxisMenu.ats   //菜单支持避让中轴
 |   |       |---globalmenusindependentofuicomponents
-|   |              |---GlobalOpenMenu.ets
+|   |              |---GlobalOpenMenu.ats
 |   |---opencustomdialog                      //不依赖UI组件的全局自定义弹出框
-|   |       |---Index.ets
-|   |       |---openCustomDialog.ets
+|   |       |---Index.ats
+|   |       |---openCustomDialog.ats
 |   |       |---CustomDialogComponentWithTransition.ets
 |   |       |---CustomDialogWithKeyboardAvoidDistance.ets
-|   |       |---OpenDialogAndUpdate.ets
-|   |       |---CustomDialogHoverModeExample.ets //悬停态设置dialog
+|   |       |---OpenDialogAndUpdate.ats
+|   |       |---CustomDialogHoverModeExample.ats //悬停态设置dialog
 |   |---OverlayManager                        //设置浮层
-|   |       |---Index.ets
-|   |       |---OverlayManagerAlertDialog.ets
-|   |       |---OverlayManagerComponent.ets
-|   |       |---OverlayManagerWithOrder.ets
+|   |       |---Index.ats
+|   |       |---OverlayManagerAlertDialog.ats
+|   |       |---OverlayManagerComponent.ats
+|   |       |---OverlayManagerWithOrder.ats
 |   |---popup                                 //气泡提示
-|   |       |---ButtonPopup.ets
-|   |       |---CustomPopup.ets
-|   |       |---Index.ets
-|   |       |---PopupAnimation.ets
-|   |       |---PopupAvoidSoftKeyboard.ets    //气泡避让软键盘示例
-|   |       |---PopupPolymorphicEffect.ets    //设置气泡内的多态效果示例
-|   |       |---PopupStateChange.ets
-|   |       |---PopupStyle.ets
-|   |       |---PopupSupportedAvoidAxis.ets   //气泡支持避让中轴示例
-|   |       |---TextPrompts.ets
+|   |       |---ButtonPopup.ats
+|   |       |---CustomPopup.ats
+|   |       |---Index.ats
+|   |       |---PopupAnimation.ats
+|   |       |---PopupAvoidSoftKeyboard.ats    //气泡避让软键盘示例
+|   |       |---PopupPolymorphicEffect.ats    //设置气泡内的多态效果示例
+|   |       |---PopupStateChange.ats
+|   |       |---PopupStyle.ats
+|   |       |---PopupSupportedAvoidAxis.ats   //气泡支持避让中轴示例
+|   |       |---TextPrompts.ats
 |   |---Toast                                 //即使反馈
-|   |       |---CreateToast.ets
-|   |       |---DefaultAndTopToast.ets
-|   |       |---Index.ets
-|   |       |---OpenCloseToast.ets                           
+|   |       |---CreateToast.ats
+|   |       |---DefaultAndTopToast.ats
+|   |       |---Index.ats
+|   |       |---OpenCloseToast.ats                           
 |---pages
-|   |---Index.ets                       // 应用主页面
-|   |---Index2.ets                      // 弹窗跳转页面
-|   |---Second.ets                      // 返回跳转页面
+|   |---Index.ats                       // 应用主页面
+|   |---Index2.ats                      // 弹窗跳转页面
+|   |---Second.ats                      // 返回跳转页面
 entry/src/ohosTest/
 |---ets
 |   |---index.test.ets                       // 示例代码测试代码
@@ -141,7 +141,7 @@ entry/src/ohosTest/
 
     * 当isModal为true时，弹出框为模态弹窗，且弹窗周围的蒙层区不支持透传。isModal为false时，弹出框为非模态弹窗，且弹窗周围的蒙层区可以透传。因此如果需要同时允许弹出框的交互和弹出框外页面的交互行为，需要将弹出框设置为非模态。
 
-    * 通过CustomDialogControllerOptions中的enableHoverMode属性控制弹出框是否启用悬停态，并通过hoverModeArea属性指定悬停区域。在折叠屏等设备悬停态下，弹出框会显示在指定的半屏区域。代码参考[CustomDialogHoverModeExample.ets](entry/src/main/ets/pages/opencustomdialog/CustomDialogHoverModeExample.ets)。
+    * 通过CustomDialogControllerOptions中的enableHoverMode属性控制弹出框是否启用悬停态，并通过hoverModeArea属性指定悬停区域。在折叠屏等设备悬停态下，弹出框会显示在指定的半屏区域。代码参考[CustomDialogHoverModeExample.ats](entry/src/main/ets/pages/opencustomdialog/CustomDialogHoverModeExample.ats)。
 
 2. 基础自定义弹出框 (CustomDialog)
 
@@ -155,21 +155,21 @@ entry/src/ohosTest/
 
 3. 固定样式弹出框
 
-    * 操作菜单通过UIContext中的getPromptAction方法获取到PromptAction对象，再通过该对象调用showActionMenu接口实现，支持在回调或开发者自定义类中使用。代码参考[ShowActionMenu.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ShowActionMenu.ets)。
+    * 操作菜单通过UIContext中的getPromptAction方法获取到PromptAction对象，再通过该对象调用showActionMenu接口实现，支持在回调或开发者自定义类中使用。代码参考[ShowActionMenu.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ShowActionMenu.ets)。
 
-    * 对话框通过UIContext中的getPromptAction方法获取到PromptAction对象，再通过该对象调用showDialog接口实现，支持在回调或开发者自定义类中使用。代码参考[ShowDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ShowDialog.ets)。
+    * 对话框通过UIContext中的getPromptAction方法获取到PromptAction对象，再通过该对象调用showDialog接口实现，支持在回调或开发者自定义类中使用。代码参考[ShowDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ShowDialog.ets)。
 
-    * 日历选择器弹窗提供日历视图，包含年、月和星期信息，通过CalendarPickerDialog接口实现。开发者可调用show函数，定义并弹出日历选择器弹窗。代码参考[CalendarPickerDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/CalendarPickerDialog.ets)。
+    * 日历选择器弹窗提供日历视图，包含年、月和星期信息，通过CalendarPickerDialog接口实现。开发者可调用show函数，定义并弹出日历选择器弹窗。代码参考[CalendarPickerDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/CalendarPickerDialog.ets)。
 
-    * 日期滑动选择器弹窗通过UIContext中的showDatePickerDialog接口实现。代码参考[DatePickerDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/DatePickerDialog.ets)。
+    * 日期滑动选择器弹窗通过UIContext中的showDatePickerDialog接口实现。代码参考[DatePickerDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/DatePickerDialog.ets)。
 
-    * 时间滑动选择器弹窗通过UIContext中的showTimePickerDialog接口实现。代码参考[TimePickerDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/TimePickerDialog.ets)。
+    * 时间滑动选择器弹窗通过UIContext中的showTimePickerDialog接口实现。代码参考[TimePickerDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/TimePickerDialog.ets)。
 
-    * 文本滑动选择器弹窗通过UIContext中的showTextPickerDialog接口实现。代码参考[TextPickerCNDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/TextPickerCNDialog.ets)。
+    * 文本滑动选择器弹窗通过UIContext中的showTextPickerDialog接口实现。代码参考[TextPickerCNDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/TextPickerCNDialog.ets)。
 
-    * 列表选择器弹窗通过UIContext中的showActionSheet接口实现。代码参考[ActionSheet.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ActionSheet.ets)。
+    * 列表选择器弹窗通过UIContext中的showActionSheet接口实现。代码参考[ActionSheet.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/ActionSheet.ets)。
 
-    * 警告弹窗通过UIContext中的showAlertDialog接口实现。代码参考[AlertDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/AlertDialog.ets)。
+    * 警告弹窗通过UIContext中的showAlertDialog接口实现。代码参考[AlertDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/fixedstyledialog/AlertDialog.ets)。
 
 4. 菜单控制（Menu）
 
@@ -189,17 +189,17 @@ entry/src/ohosTest/
 
 6. 即时反馈 (Toast)
 
-    * 创建即时反馈，适用于短时间内提示框自动消失的场景。代码参考[CreateToast.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/Toast/CreateToast.ets)。
+    * 创建即时反馈，适用于短时间内提示框自动消失的场景。代码参考[CreateToast.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/Toast/CreateToast.ets)。
 
-    * 显示关闭即时反馈，适用于提示框停留时间较长，用户操作可以提前关闭提示框的场景。代码参考[OpenCloseToast.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/Toast/OpenCloseToast.ets)。
+    * 显示关闭即时反馈，适用于提示框停留时间较长，用户操作可以提前关闭提示框的场景。代码参考[OpenCloseToast.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/Toast/OpenCloseToast.ets)。
 
 7. 设置浮层(OverlayManager)：可以通过使用UIContext中的getOverlayManager方法获取当前UI上下文关联的OverlayManager对象，再通过该对象调用对应方法。
 
-    * 在OverlayManager上新增指定节点、删除指定节点、显示所有节点和隐藏所有节点。代码参考[OverlayManagerComponent.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerComponent.ets)。
+    * 在OverlayManager上新增指定节点、删除指定节点、显示所有节点和隐藏所有节点。代码参考[OverlayManagerComponent.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerComponent.ets)。
 
-    * 显示一个始终在屏幕左侧的悬浮球，点击可以弹出alertDialog弹窗。代码参考[OverlayManagerAlertDialog.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerAlertDialog.ets)。
+    * 显示一个始终在屏幕左侧的悬浮球，点击可以弹出alertDialog弹窗。代码参考[OverlayManagerAlertDialog.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerAlertDialog.ets)。
 
-    * 调用UIContext中getOverlayManager方法获取OverlayManager对象，并利用该对象在指定层级上新增指定节点（addComponentContentWithOrder），层次高的浮层会覆盖在层级低的浮层之上。代码参考[OverlayManagerWithOrder.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerWithOrder.ets)。
+    * 调用UIContext中getOverlayManager方法获取OverlayManager对象，并利用该对象在指定层级上新增指定节点（addComponentContentWithOrder），层次高的浮层会覆盖在层级低的浮层之上。代码参考[OverlayManagerWithOrder.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/OverlayManager/OverlayManagerWithOrder.ets)。
 
 8. 弹出框蒙层控制（MaskDialog）
 
@@ -213,7 +213,7 @@ entry/src/ohosTest/
 
     * 弹出框在指定页面内弹出。
 
-    * 设置页面级弹出框蒙层样式。代码参考[PageLevelDialogBox.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/pageleveldialogbox/PageLevelDialogBox.ets)。
+    * 设置页面级弹出框蒙层样式。代码参考[PageLevelDialogBox.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/pageleveldialogbox/PageLevelDialogBox.ets)。
 
 10. 弹出框层级管理
 
@@ -221,19 +221,19 @@ entry/src/ohosTest/
 
     * 初始化另一个弹出框内容区，内部包含一个点击打开普通弹出框的按钮，点击事件中通过调用UIContext中getPromptAction方法获取PromptAction对象，再通过该对象调用openCustomDialog接口，并且设置层级为0的levelOrder参数来创建普通层级弹出框。
 
-    * 通过调用UIContext中getPromptAction方法获取PromptAction对象，再通过该对象调用openCustomDialog接口，并且设置层级为100000的levelOrder参数来创建最高层级弹出框。代码参考[DialogBoxLayer.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogboxlayermanagement/DialogBoxLayer.ets)。
+    * 通过调用UIContext中getPromptAction方法获取PromptAction对象，再通过该对象调用openCustomDialog接口，并且设置层级为100000的levelOrder参数来创建最高层级弹出框。代码参考[DialogBoxLayer.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogboxlayermanagement/DialogBoxLayer.ets)。
 
 11. 弹出框控制器
 
-    * 创建自定义内容为ComponentContent的弹出框控制器。代码参考[DialogController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
+    * 创建自定义内容为ComponentContent的弹出框控制器。代码参考[DialogController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
 
-    * 创建自定义内容为CustomBuilder的弹出框控制器。代码参考[DialogController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
+    * 创建自定义内容为CustomBuilder的弹出框控制器。代码参考[DialogController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
 
-    * 创建自定义内容为CustomBuilderWithId的弹出框控制器。代码参考[DialogController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
+    * 创建自定义内容为CustomBuilderWithId的弹出框控制器。代码参考[DialogController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
 
-    * 在CustomDialogController内容区直接获取弹出框控制器。代码参考[DialogController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
+    * 在CustomDialogController内容区直接获取弹出框控制器。代码参考[DialogController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
 
-    * 使用控制器获取弹出框的状态。代码参考[DialogController.ets](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
+    * 使用控制器获取弹出框的状态。代码参考[DialogController.ats](https://gitcode.com/openharmony/applications_app_samples/blob/master/code/DocsSample/ArkUISample/DialogProject/entry/src/main/ets/pages/customdialog/dialogcontroller/DialogController.ets)。
 
 12. 不依赖UI组件的全局菜单 (openMenu)
 

@@ -44,22 +44,22 @@ entry/src/main
 ├──ets
 │  ├──drawing
 |  |  └──pages
-|  |  	├──BasicEffect.ets (基础绘制效果界面)
-|  |  	├──CanvasGetResult.ets (画布的获取与绘制结果的显示界面)
-|  |  	├──CanvasOperationState.ets (画布操作及状态处理界面)
-|  |  	├──ComplexEffect.ets (复杂绘制效果界面)
-|  |  	├──PixelMapDrawing.ets (图片绘制界面)
-|  |  	├──ShapeDrawing.ets (几何形状绘制界面)
-|  |  	└──TextBlockDrawing.ets (字块绘制界面)
+|  |  	├──BasicEffect.ats (基础绘制效果界面)
+|  |  	├──CanvasGetResult.ats (画布的获取与绘制结果的显示界面)
+|  |  	├──CanvasOperationState.ats (画布操作及状态处理界面)
+|  |  	├──ComplexEffect.ats (复杂绘制效果界面)
+|  |  	├──PixelMapDrawing.ats (图片绘制界面)
+|  |  	├──ShapeDrawing.ats (几何形状绘制界面)
+|  |  	└──TextBlockDrawing.ats (字块绘制界面)
 │  └──pages                      
-│     └──Index.ets (UI主界面)
+│     └──Index.ats (UI主界面)
 └──resources (资源文件)
 entry/src/ohosTest/ets/
 ├── test
-|   ├── Ability.test.ets (UI测试代码)
-|   └── List.test.ets (测试套件列表)
+|   ├── Ability.test.ats (UI测试代码)
+|   └── List.test.ats (测试套件列表)
 └── utils
-    └── Logger.ets (logger日志类)
+    └── Logger.ats (logger日志类)
 ```
 
 ## 具体实现
@@ -78,7 +78,7 @@ entry/src/ohosTest/ets/
 
 ## 约束和限制
 
-1. 本示例支持标准系统上运行，支持设备：RK3568，手机;（注意：由于底层硬件原因，RK3568设备上无法运行PixelMapDrawing.ets中的editPixel函数，对应图片绘制（ArkTS）文档的编辑PixelMap中像素部分）
+1. 本示例支持标准系统上运行，支持设备：RK3568，手机;（注意：由于底层硬件原因，RK3568设备上无法运行PixelMapDrawing.ats中的editPixel函数，对应图片绘制（ArkTS）文档的编辑PixelMap中像素部分）
 
 2. 本示例支持API26版本SDK；
 

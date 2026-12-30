@@ -33,7 +33,7 @@
     ],
     "extensionAbilities": [
       {
-        "srcEntrance": "./ets/InputMethodExtensionAbility/InputMethodService.ets",
+        "srcEntrance": "./ets/InputMethodExtensionAbility/InputMethodService.ats",
         "name": "InputMethodService",
         "label": "$string:MainAbility_label",
         "description": "$string:extension_ability_descriptor",

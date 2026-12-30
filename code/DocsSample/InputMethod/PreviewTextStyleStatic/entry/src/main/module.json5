@@ -17,7 +17,7 @@
   "module": {
     "name": "entry",
     "type": "entry",
-    "srcEntry": "./ets/Application/SampleStage.ets",
+    "srcEntry": "./ets/Application/SampleStage.ats",
     "description": "$string:app_desc",
     "mainElement": "EntryAbility",
     "deviceTypes": [
@@ -30,7 +30,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:app_desc",
         "icon": "$media:app_icon",
         "label": "$string:app_name",
@@ -52,7 +52,7 @@
     "extensionAbilities": [
       {
         "name": "PreviewInputMethod",
-        "srcEntry": "./ets/keyboard/PreviewInputMethod.ets",
+        "srcEntry": "./ets/keyboard/PreviewInputMethod.ats",
         "label": "$string:app_name",
         "description": "$string:ime_desc",
         "type": "inputMethod",

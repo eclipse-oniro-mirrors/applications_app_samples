@@ -28,7 +28,7 @@
     "abilities": [
       {
         "name": "EntryAbility",
-        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "srcEntry": "./ets/entryability/EntryAbility.ats",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
@@ -64,7 +64,7 @@
     "extensionAbilities": [
       {
         "name": "EntryFormAbility",
-        "srcEntry": "./ets/entryformability/EntryFormAbility.ets",
+        "srcEntry": "./ets/entryformability/EntryFormAbility.ats",
         "label": "$string:EntryFormAbility_label",
         "description": "$string:EntryFormAbility_desc",
         "type": "form",
@@ -77,7 +77,7 @@
       },
       {
         "name": "UpdateByMessageFormAbility",
-        "srcEntry": "./ets/entryformability/UpdateByMessageFormAbility.ets",
+        "srcEntry": "./ets/entryformability/UpdateByMessageFormAbility.ats",
         "label": "$string:EntryFormAbility_label",
         "description": "$string:EntryFormAbility_desc",
         "type": "form",

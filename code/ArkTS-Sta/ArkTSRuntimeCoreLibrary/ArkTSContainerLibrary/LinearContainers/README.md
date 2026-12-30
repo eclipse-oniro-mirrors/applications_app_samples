@@ -15,14 +15,14 @@
 ```
 ├───entry/src/main/ets
 │   ├───pages                               
-│   │   └───Index.ets                                        // 首页。
+│   │   └───Index.ats                                        // 首页。
 └───entry/src/main/resources                                 // 资源目录。         
 ```
 
 ## 具体实现
 
 * 线性容器
-    * 源码参考：[Index.ets](./entry/src/main/ets/pages/Index.ets)
+    * 源码参考：[Index.ats](./entry/src/main/ets/pages/Index.ats)
     * 使用流程：
     * 点击'测试ArrayList'按钮，可看到线性容器ArrayList的'add'作结果。
     * 点击'测试Deque'按钮，可看到线性容器Deque的'insertFront'、'insertEnd'操作结果。

@@ -42,11 +42,11 @@ HiAppEvent eventInfo.eventType=1
 entry/src/main/
 ├── ets
 │   ├── entryability/
-│   │   └── EntryAbility.ets              // 应用入口，添加故障事件观察者
+│   │   └── EntryAbility.ats              // 应用入口，添加故障事件观察者
 │   ├── faultlogextension/
-│   │   └── MyFaultLogExtensionAbility.ets // 故障日志扩展能力实现
+│   │   └── MyFaultLogExtensionAbility.ats // 故障日志扩展能力实现
 │   └── pages/
-│       └── Index.ets                      // 主页面，包含触发冻屏的按钮
+│       └── Index.ats                      // 主页面，包含触发冻屏的按钮
 └── module.json5                           // 模块配置，注册FaultLogExtensionAbility
 ```
 
@@ -60,7 +60,7 @@ entry/src/main/
 "extensionAbilities": [
   {
     "name": "MyFaultLogExtensionAbility",
-    "srcEntry": "./ets/faultlogextension/MyFaultLogExtensionAbility.ets",
+    "srcEntry": "./ets/faultlogextension/MyFaultLogExtensionAbility.ats",
     "type": "faultLog"
   }
 ]

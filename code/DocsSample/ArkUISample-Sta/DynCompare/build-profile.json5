@@ -15,21 +15,7 @@
 
 {
   "app": {
-    "signingConfigs": [
-      {
-        "name": "default",
-        "type": "HarmonyOS",
-        "material": {
-          "certpath": "C:\\Users\\seaside\\.ohos\\config\\default_DynCompare_R-bw-PYNOatIrYmRAn9sKK6aU9qmQOR-jO9bqmAckYQ=.cer",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001A0940C50B0EF7BFB57198C9375F492660D45679830589A6AECA2D6F5AE599F714B05334ED1FF8",
-          "profile": "C:\\Users\\seaside\\.ohos\\config\\default_DynCompare_R-bw-PYNOatIrYmRAn9sKK6aU9qmQOR-jO9bqmAckYQ=.p7b",
-          "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\seaside\\.ohos\\config\\default_DynCompare_R-bw-PYNOatIrYmRAn9sKK6aU9qmQOR-jO9bqmAckYQ=.p12",
-          "storePassword": "0000001A08218FE8FA3B55413B2F78BC32A31A03167C9914BD25428C4220CB94BBE4B145B37ED4BD718A"
-        }
-      }
-    ],
+    "signingConfigs": [],
     "products": [
       {
         "name": "default",

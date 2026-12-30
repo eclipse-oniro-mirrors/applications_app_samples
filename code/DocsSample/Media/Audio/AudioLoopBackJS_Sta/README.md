@@ -15,37 +15,37 @@
 ```
 ├───entry/src/main/ets
 │   ├───entryability
-│   │   └───EntryAbility.ets                      // 程序入口。
+│   │   └───EntryAbility.ats                      // 程序入口。
 │   ├───pages
-│   │   └───AudioLoopback.ets                     // 音频低时延耳返功能页面。
+│   │   └───AudioLoopback.ats                     // 音频低时延耳返功能页面。
 └───entry/src/main/resources                      // 资源目录。
 ```
 
 ### 具体实现
 
 ### 创建音频低时延耳返实例
-- 源码参考：[AudioLoopback.ets](entry/src/main/ets/pages/AudioLoopback.ets)
+- 源码参考：[AudioLoopback.ats](entry/src/main/ets/pages/AudioLoopback.ats)
 - 使用流程：
   - 点击'Create Audio Loopback Instance'按钮，首先调用`abilityAccessCtrl.requestPermissionsFromUser`申请麦克风权限。
   - 权限获取成功后，调用`audio.getAudioManager().getStreamManager().isAudioLoopbackSupported`查询是否支持音频返听。
   - 若支持，调用`audio.createAudioLoopback`创建音频返听实例。
 
 ### 设置音频返听参数
-- 源码参考：[AudioLoopback.ets](entry/src/main/ets/pages/AudioLoopback.ets)
+- 源码参考：[AudioLoopback.ats](entry/src/main/ets/pages/AudioLoopback.ats)
 - 使用流程：
   - 点击'Set the audio monitor volume'按钮，调用`audioLoopback.setVolume`设置返听音量。
   - 点击'Set the reverb mode'按钮，调用`audioLoopback.setReverbPreset`设置混响模式。
   - 点击'Set the equalizer type'按钮，调用`audioLoopback.setEqualizerPreset`设置均衡器类型。
 
 ### 查询音频返听状态
-- 源码参考：[AudioLoopback.ets](entry/src/main/ets/pages/AudioLoopback.ets)
+- 源码参考：[AudioLoopback.ats](entry/src/main/ets/pages/AudioLoopback.ats)
 - 使用流程：
   - 点击'Query the monitor status'按钮，调用`audioLoopback.getStatus`查询当前返听状态。
   - 点击'Query the reverb mode'按钮，调用`audioLoopback.getReverbPreset`查询当前混响模式。
   - 点击'Query the equalizer type'按钮，调用`audioLoopback.getEqualizerPreset`查询当前均衡器类型。
 
 ### 启用/禁用音频返听
-- 源码参考：[AudioLoopback.ets](entry/src/main/ets/pages/AudioLoopback.ets)
+- 源码参考：[AudioLoopback.ats](entry/src/main/ets/pages/AudioLoopback.ats)
 - 使用流程：
   - 点击'Enable audio monitor'按钮，调用`audioLoopback.onStatusChange`注册状态监听，然后调用`audioLoopback.enable(true)`启用音频返听。
   - 点击'Disable audio monitor'按钮，调用`audioLoopback.enable(false)`禁用音频返听，然后调用`audioLoopback.offStatusChange`取消状态监听。

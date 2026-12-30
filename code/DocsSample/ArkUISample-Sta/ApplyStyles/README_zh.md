@@ -17,22 +17,22 @@ entry/src/
 ├── main
 │   ├── ets
 │   │   ├── entryability
-│   │   │   └── EntryAbility.ets
+│   │   │   └── EntryAbility.ats
 │   │   └── pages
-│   │       ├── Index.ets
-│   │       └── ApplyStylesFancy.ets
+│   │       ├── Index.ats
+│   │       └── ApplyStylesFancy.ats
 │   └── resources
 │       ├── base
 │       ├── dark
 │       └── rawfile
 ├── ohosTest
 │   └── ets/test
-│       ├── Ability.test.ets
-│       ├── index.test.ets
-│       └── List.test.ets
+│       ├── Ability.test.ats
+│       ├── index.test.ats
+│       └── List.test.ats
 └── test
-    ├── ApplyStylesUnit.test.ets
-    └── List.test.ets
+    ├── ApplyStylesUnit.test.ats
+    └── List.test.ats
 ```
 
 ## 具体实现

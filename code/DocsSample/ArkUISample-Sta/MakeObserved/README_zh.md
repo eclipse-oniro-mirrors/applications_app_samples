@@ -23,16 +23,16 @@ entry/src/
 │   ├── ets
 │   │   ├── entryability
 │   ├── pages
-│   │   ├── Index.ets
-│   │   ├── MakeObservedBasic.ets
-│   │   ├── MakeObservedNested.ets
-│   │   ├── MakeObservedOneLevel.ets
-│   │   ├── MakeObservedWithDecorator.ets
-│   │   ├── MakeObservedArray.ets
-│   │   ├── MakeObservedMap.ets
-│   │   ├── MakeObservedSet.ets
-│   │   ├── MakeObservedDate.ets
-│   │   ├── MakeObservedInterface.ets
+│   │   ├── Index.ats
+│   │   ├── MakeObservedBasic.ats
+│   │   ├── MakeObservedNested.ats
+│   │   ├── MakeObservedOneLevel.ats
+│   │   ├── MakeObservedWithDecorator.ats
+│   │   ├── MakeObservedArray.ats
+│   │   ├── MakeObservedMap.ats
+│   │   ├── MakeObservedSet.ats
+│   │   ├── MakeObservedDate.ats
+│   │   ├── MakeObservedInterface.ats
 │   └── resources
 │       ├── ...
 ├─── ... 

@@ -28,7 +28,7 @@ uitest
 ### 具体实现
 
 #### jsunit单元测试框架示例内容
-* 1）在entry的index.ets中放页面组件。
+* 1）在entry的index.ats中放页面组件。
 * 2）在ohosTest的test/basicExample.test.ets中it()定义一条测试用例，支持三个参数：用例名称，过滤参数和用例函数。用例操作的行为以异步的形式编写。
 * 3）通过Want配置指定唯一的ability即entry：通过want()中指定bundleName：com.samples.test.jsunit和abilityName：EntryAbility。
 * 4）启动指定ability(相当于手动运行hap)：通过abilityDelegatorRegistry.getAbilityDelegator.startAbility(want)。
