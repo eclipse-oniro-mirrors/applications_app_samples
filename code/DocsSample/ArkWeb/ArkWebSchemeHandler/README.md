@@ -243,7 +243,7 @@
 ### 约束与限制
 
 1. 本示例仅支持标准系统上运行，支持设备：RK3568。
-2. 本示例支持API 26.0.1版本SDK（`compatibleSdkVersion` / `targetSdkVersion` 为 `26.0.1`，`compileSdkVersion` 为 `26.1.0`）。
+2. 本示例支持API 26.0.1版本SDK。
 3. 本示例需要使用支持API 26.0.1及以上版本的DevEco Studio编译运行。
 
 ### 下载
