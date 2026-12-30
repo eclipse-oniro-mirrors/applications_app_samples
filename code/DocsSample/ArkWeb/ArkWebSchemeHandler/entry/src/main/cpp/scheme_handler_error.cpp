@@ -77,7 +77,7 @@ void HandleBlockedRequest(const ArkWeb_ResourceHandler *resourceHandler)
 
     // 设置网络错误码，用于结束当前请求并触发onErrorReceive。
     OH_ArkWebErrorInfo_SetErrorCode(errorInfo, ARKWEB_ERR_FAILED);
-    // 设置自定义错误码，Web内核不解析该错误码，仅通过onErrorReceive事件透传给应用。
+    // 设置业务自定义错误码常量（示例中为1002，表示风控拦截），Web内核不解析该错误码，仅通过onErrorReceive事件透传给应用。
     OH_ArkWebErrorInfo_SetCustomErrorCode(errorInfo, BUSINESS_ERROR_ACCESS_DENIED);
     // 设置为true时，无需先调用OH_ArkWebResourceHandler_DidReceiveResponse。
     OH_ArkWebErrorInfo_SetCompleteIfNoResponse(errorInfo, true);
