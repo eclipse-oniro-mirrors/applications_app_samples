@@ -3,6 +3,8 @@
     "pages/Index",
     "pages/SchemeHandlerArkts",
     "pages/SchemeHandlerNdk",
-    "pages/CustomizeSchemes"
+    "pages/CustomizeSchemes",
+    "pages/SchemeHandlerErrorArkts",
+    "pages/SchemeHandlerErrorNdk"
   ]
 }
