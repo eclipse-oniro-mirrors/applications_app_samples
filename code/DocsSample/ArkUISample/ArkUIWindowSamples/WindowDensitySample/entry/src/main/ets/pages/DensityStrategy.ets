@@ -18,7 +18,6 @@
 // 示例应用的Density跟随策略设置页面
 import { window } from '@kit.ArkUI';
 // [StartExclude window_density_set_density_strategy]
-import { router } from '@kit.ArkUI';
 // [EndExclude window_density_set_density_strategy]
 
 @Entry
@@ -87,7 +86,7 @@ struct DensityStrategy {
         .fontSize(16)
         .margin({ top: 8 })
         .onClick(() => {
-          router.back();
+          this.getUIContext().getRouter().back();
         })
       // [EndExclude window_density_set_density_strategy]
     }
