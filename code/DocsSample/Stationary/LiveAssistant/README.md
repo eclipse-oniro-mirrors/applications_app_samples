@@ -8,6 +8,10 @@
 
 2. 实现对以下指南文件中 [屏上感知开发指导](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/device/stationary/multimodalawareness-onscreen-guidelines.md) 示例代码片段的工程化。保证指南中示例代码与sample工程文件同源。
 
+### 效果预览
+
+运行工程后，应用展示直播信息上报示例界面，包含直播应用名称（appName）、会话ID（sessionId）输入框，以及"声明直播信息（declarePageInfo）"、"开播（Start）"、"暂停（Pause）"、"停播（Stop）"按钮。点击"声明直播信息（declarePageInfo）"按钮后，界面展示系统返回的页面信息唯一标识key；点击"开播（Start）"、"暂停（Pause）"或"停播（Stop）"按钮后，界面展示对应直播状态的更新结果。
+
 ### 使用说明
 
 1. 在主界面，设置直播应用名称（appName）和会话ID（sessionId）；
