@@ -73,11 +73,11 @@ export default function abilityTest() {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
     })
-        
+
     /*
      * 打开应用，点击 SchemeHandlerArkts 按钮
      * 拦截Web组件发出的请求，并为被拦截的请求提供自定义的响应头以及响应体。
-     */    
+     */
     it('SchemeHandlerArkts', 0, async (done: Function) => {
       console.info('uitest: SchemeHandlerArkts begin');
       const want: Want = {
@@ -108,7 +108,7 @@ export default function abilityTest() {
 
     /*
      * 打开应用，点击 SchemeHandlerNdk 按钮
-     */   
+     */
     it('SchemeHandlerNdk', 0, async (done: Function) => {
       console.info('uitest: SchemeHandlerNdk begin');
       const want: Want = {
@@ -184,4 +184,5 @@ export default function abilityTest() {
     });
   })
 }
+
 
