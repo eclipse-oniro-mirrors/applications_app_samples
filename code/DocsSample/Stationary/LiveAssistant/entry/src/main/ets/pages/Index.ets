@@ -29,7 +29,6 @@ struct Index {
   @State pageKey: string = '';
   @State resultMsg: string = '尚未调用';
 
-  // [Start onscreen_page_info]
   private buildPageInfo(liveStatus: onScreen.OnscreenLiveStatus): onScreen.OnscreenPageInfo | undefined {
     const sessionId: number = Number(this.sessionId);
     if (this.sessionId.trim() === '' || Number.isNaN(sessionId)) {
@@ -52,7 +51,7 @@ struct Index {
     };
     return info;
   }
-
+  // [Start onscreen_declare]
   private async doDeclare(): Promise<void> {
     try {
       const info: onScreen.OnscreenPageInfo | undefined =
@@ -67,7 +66,9 @@ struct Index {
       this.resultMsg = `declare failed, ${JSON.stringify(err)}`;
     }
   }
+  // [End onscreen_declare]
 
+  // [Start onscreen_update]
   private async doUpdate(liveStatus: onScreen.OnscreenLiveStatus): Promise<void> {
     if (this.pageKey === '') {
       this.resultMsg = '请先 declare 获取 key';
@@ -88,7 +89,7 @@ struct Index {
       this.resultMsg = `update failed, ${JSON.stringify(err)}`;
     }
   }
-  // [End onscreen_page_info]
+  // [End onscreen_update]
 
   build() {
     Column({space: 16}) {
