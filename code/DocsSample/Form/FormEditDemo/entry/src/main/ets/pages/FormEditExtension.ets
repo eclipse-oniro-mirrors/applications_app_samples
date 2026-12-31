@@ -42,7 +42,7 @@ struct FormEditExtension {
   // 导入FormEditExtensionContext。并通过common.FormEditExtensionContext的方式使用。
   private context: common.FormEditExtensionContext | undefined =
     storage.get<common.FormEditExtensionContext>('context');
-``
+
   updateForm(message: string) {
     if (!this.formId && !this.previewFormId) {
       return;
