@@ -1,0 +1,600 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "UI信息采集和交互注入"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "UI信息采集和交互注入"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "UI信息采集"
+    },
+    {
+      "name": "index_title",
+      "value": "UI信息采集和交互注入"
+    },
+    {
+      "name": "index_intro",
+      "value": "本示例仅通过ArkUI NDK C API完成UI信息采集、指令注入与内容重建。端到端自动演示以注入点击与注入文本替代人工操作，配合开发指南使用。"
+    },
+    {
+      "name": "nav_tree",
+      "value": "采集控件树信息"
+    },
+    {
+      "name": "nav_command",
+      "value": "注入交互与高阶指令"
+    },
+    {
+      "name": "nav_image",
+      "value": "节点图片采集"
+    },
+    {
+      "name": "nav_text",
+      "value": "采集页面文本"
+    },
+    {
+      "name": "nav_gesture",
+      "value": "监听全局手势"
+    },
+    {
+      "name": "nav_change",
+      "value": "订阅页面变化事件"
+    },
+    {
+      "name": "nav_demo",
+      "value": "端到端自动演示"
+    },
+    {
+      "name": "tree_page_title",
+      "value": "采集控件树信息"
+    },
+    {
+      "name": "tree_input_placeholder",
+      "value": "采集目标输入框"
+    },
+    {
+      "name": "tree_hidden_node",
+      "value": "隐藏节点"
+    },
+    {
+      "name": "option_visible_only",
+      "value": "仅可见树"
+    },
+    {
+      "name": "option_filter_occluded",
+      "value": "遮挡过滤"
+    },
+    {
+      "name": "option_occlusion_threshold",
+      "value": "遮挡判定不透明度阈值"
+    },
+    {
+      "name": "occlusion_hint",
+      "value": "遮挡过滤需要可见树；阈值越低，参与遮挡判定的节点越多。"
+    },
+    {
+      "name": "occlusion_demo_title",
+      "value": "遮挡过滤演示：下方两行分别被不透明层与不透明度0.5的层覆盖"
+    },
+    {
+      "name": "occluded_opaque_label",
+      "value": "被不透明层覆盖"
+    },
+    {
+      "name": "occluded_faint_label",
+      "value": "被0.5透明度层覆盖"
+    },
+    {
+      "name": "option_filter_layout",
+      "value": "纯布局过滤"
+    },
+    {
+      "name": "option_interaction",
+      "value": "交互属性"
+    },
+    {
+      "name": "option_accessibility",
+      "value": "无障碍属性"
+    },
+    {
+      "name": "option_visual",
+      "value": "高级视觉属性"
+    },
+    {
+      "name": "option_functional",
+      "value": "高级功能属性"
+    },
+    {
+      "name": "tree_sync_button",
+      "value": "同步采集"
+    },
+    {
+      "name": "tree_async_button",
+      "value": "异步采集"
+    },
+    {
+      "name": "tree_config_caption",
+      "value": "结果回显生效配置与节点统计，不同开关的影响可直接对比。"
+    },
+    {
+      "name": "command_page_title",
+      "value": "注入交互与高阶指令"
+    },
+    {
+      "name": "target_input",
+      "value": "输入框"
+    },
+    {
+      "name": "command_input_placeholder",
+      "value": "文本编辑目标"
+    },
+    {
+      "name": "command_input_state",
+      "value": "目标文本：%s"
+    },
+    {
+      "name": "command_swiper_state",
+      "value": "当前Swiper页码:%d"
+    },
+    {
+      "name": "command_tabs_state",
+      "value": "当前Tabs页码:%d"
+    },
+    {
+      "name": "command_json_placeholder",
+      "value": "指令JSON"
+    },
+    {
+      "name": "preset_set_text",
+      "value": "setText"
+    },
+    {
+      "name": "preset_add_text",
+      "value": "addText"
+    },
+    {
+      "name": "preset_delete_text",
+      "value": "deleteText"
+    },
+    {
+      "name": "preset_select_text",
+      "value": "selectText"
+    },
+    {
+      "name": "preset_copy",
+      "value": "copy"
+    },
+    {
+      "name": "preset_swiper_switch",
+      "value": "swiperSwitch"
+    },
+    {
+      "name": "preset_tabs_switch",
+      "value": "tabsSwitch"
+    },
+    {
+      "name": "command_submit",
+      "value": "提交指令"
+    },
+    {
+      "name": "target_swiper",
+      "value": "Swiper"
+    },
+    {
+      "name": "target_tabs",
+      "value": "Tabs"
+    },
+    {
+      "name": "swiper_item_0",
+      "value": "Swiper 0"
+    },
+    {
+      "name": "swiper_item_1",
+      "value": "Swiper 1"
+    },
+    {
+      "name": "swiper_item_2",
+      "value": "Swiper 2"
+    },
+    {
+      "name": "tabs_item_0",
+      "value": "Tabs 0"
+    },
+    {
+      "name": "tabs_item_1",
+      "value": "Tabs 1"
+    },
+    {
+      "name": "tabs_item_2",
+      "value": "Tabs 2"
+    },
+    {
+      "name": "tree_target_a11y",
+      "value": "控件树采集目标输入框"
+    },
+    {
+      "name": "image_page_title",
+      "value": "节点图片采集"
+    },
+    {
+      "name": "image_card_label",
+      "value": "容器"
+    },
+    {
+      "name": "image_text_label",
+      "value": "文本"
+    },
+    {
+      "name": "capture_image_button",
+      "value": "采集Image节点"
+    },
+    {
+      "name": "capture_batch_button",
+      "value": "采集3个节点"
+    },
+    {
+      "name": "capture_stale_button",
+      "value": "采集含已移除节点"
+    },
+    {
+      "name": "image_ghost_label",
+      "value": "待移除"
+    },
+    {
+      "name": "text_page_title",
+      "value": "采集页面文本"
+    },
+    {
+      "name": "text_page_intro",
+      "value": "先切换示例文本，再采集页面文本。结果列出每个文本项的节点ID、位置与内容。"
+    },
+    {
+      "name": "text_switch_button",
+      "value": "切换示例文本"
+    },
+    {
+      "name": "text_collect_button",
+      "value": "采集页面文本"
+    },
+    {
+      "name": "text_sample_initial",
+      "value": "示例文本"
+    },
+    {
+      "name": "text_sample_updated",
+      "value": "示例文本已更新"
+    },
+    {
+      "name": "gesture_page_title",
+      "value": "监听全局手势"
+    },
+    {
+      "name": "gesture_page_intro",
+      "value": "注册交互事件观察者后，在面板内点击、长按或拖动。每条上报事件经拷贝后转发到本页面。"
+    },
+    {
+      "name": "gesture_register_button",
+      "value": "注册"
+    },
+    {
+      "name": "gesture_unregister_button",
+      "value": "注销"
+    },
+    {
+      "name": "gesture_area_hint",
+      "value": "注册后在本面板内交互"
+    },
+    {
+      "name": "gesture_event_count",
+      "value": "收到事件:%d"
+    },
+    {
+      "name": "gesture_clear_log_button",
+      "value": "清空"
+    },
+    {
+      "name": "change_page_title",
+      "value": "订阅页面变化事件"
+    },
+    {
+      "name": "change_page_intro",
+      "value": "注册内容变化订阅后，触发页面、滚动、浮层、Swiper与Tabs变化，查看上报的事件。"
+    },
+    {
+      "name": "change_page_hilog_hint",
+      "value": "注册与每次事件的native日志使用UiInfoCollection标签打印，可通过hilog -T UiInfoCollection过滤。"
+    },
+    {
+      "name": "change_section_register",
+      "value": "注册选项"
+    },
+    {
+      "name": "change_option_with_start",
+      "value": "上报起始事件"
+    },
+    {
+      "name": "change_event_mask_caption",
+      "value": "事件类别（eventMask）:PAGE=1, SCROLL=2, OVERLAY=4"
+    },
+    {
+      "name": "change_category_page",
+      "value": "页面变化"
+    },
+    {
+      "name": "change_category_scroll",
+      "value": "滚动变化"
+    },
+    {
+      "name": "change_category_overlay",
+      "value": "浮层变化"
+    },
+    {
+      "name": "change_ignore_mask_caption",
+      "value": "忽略来源（ignoreMask）:SCROLL_BY=1, SCROLL_TO=2, TOAST=4"
+    },
+    {
+      "name": "change_ignore_scrollby",
+      "value": "忽略scrollBy"
+    },
+    {
+      "name": "change_ignore_scrollto",
+      "value": "忽略scrollTo"
+    },
+    {
+      "name": "change_ignore_toast",
+      "value": "忽略Toast"
+    },
+    {
+      "name": "change_register_button",
+      "value": "注册订阅"
+    },
+    {
+      "name": "change_unregister_button",
+      "value": "注销订阅"
+    },
+    {
+      "name": "change_section_scenario",
+      "value": "常见触发场景"
+    },
+    {
+      "name": "change_scenario_page_caption",
+      "value": "路由压入与返回上报PAGE_CHANGE事件"
+    },
+    {
+      "name": "change_push_page_button",
+      "value": "压入次级页面"
+    },
+    {
+      "name": "change_scenario_scroll_caption",
+      "value": "动画scrollTo与scrollBy上报SCROLL事件"
+    },
+    {
+      "name": "change_scroll_down_button",
+      "value": "向下滚动"
+    },
+    {
+      "name": "change_scroll_top_button",
+      "value": "回到顶部"
+    },
+    {
+      "name": "change_scroll_by_button",
+      "value": "按步滚动"
+    },
+    {
+      "name": "change_scroll_row",
+      "value": "第%d行"
+    },
+    {
+      "name": "change_scenario_overlay_caption",
+      "value": "Dialog、Toast与Popup上报OVERLAY事件"
+    },
+    {
+      "name": "change_dialog_button",
+      "value": "显示Dialog"
+    },
+    {
+      "name": "change_dialog_title",
+      "value": "Dialog"
+    },
+    {
+      "name": "change_dialog_message",
+      "value": "Dialog已完成显示。"
+    },
+    {
+      "name": "change_dialog_confirm",
+      "value": "关闭"
+    },
+    {
+      "name": "change_toast_button",
+      "value": "显示Toast"
+    },
+    {
+      "name": "change_toast_message",
+      "value": "示例Toast"
+    },
+    {
+      "name": "change_popup_button",
+      "value": "显示Popup"
+    },
+    {
+      "name": "change_popup_message",
+      "value": "Popup"
+    },
+    {
+      "name": "change_scenario_swiper_caption",
+      "value": "Swiper切换上报SWIPER事件"
+    },
+    {
+      "name": "change_swiper_next_button",
+      "value": "下一页"
+    },
+    {
+      "name": "change_swiper_state",
+      "value": "当前Swiper页码:%d"
+    },
+    {
+      "name": "change_scenario_tabs_caption",
+      "value": "Tabs切换上报TABS事件"
+    },
+    {
+      "name": "change_tabs_next_button",
+      "value": "下一个页签"
+    },
+    {
+      "name": "change_section_log",
+      "value": "事件记录"
+    },
+    {
+      "name": "change_event_count",
+      "value": "收到事件:%d"
+    },
+    {
+      "name": "change_clear_log_button",
+      "value": "清空"
+    },
+    {
+      "name": "change_sub_title",
+      "value": "次级页面"
+    },
+    {
+      "name": "change_sub_intro",
+      "value": "压入与返回本页面会上报PAGE_CHANGE事件。"
+    },
+    {
+      "name": "change_sub_back",
+      "value": "返回"
+    },
+    {
+      "name": "demo_start_title",
+      "value": "端到端自动演示"
+    },
+    {
+      "name": "demo_start_intro",
+      "value": "只需点击一次开始。演示将采集控件树、定位跳转按钮、注入点击、等待页面变化事件、识别新页面、注入setText、采集文本与图片，最后用原生节点重建相同内容。后续无需任何人工操作。"
+    },
+    {
+      "name": "demo_start_button",
+      "value": "开始"
+    },
+    {
+      "name": "demo_stop_button",
+      "value": "停止"
+    },
+    {
+      "name": "demo_nav_target",
+      "value": "跳转到演示舞台页"
+    },
+    {
+      "name": "demo_start_status",
+      "value": "演示结果:%s"
+    },
+    {
+      "name": "demo_stage_title",
+      "value": "演示舞台页"
+    },
+    {
+      "name": "demo_stage_intro",
+      "value": "注入的点击已跳转到本页面。演示将在本页面继续，并在下方重建采集到的文本与图片。"
+    },
+    {
+      "name": "demo_input_placeholder",
+      "value": "setText目标"
+    },
+    {
+      "name": "demo_text_headline",
+      "value": "重建来源文本"
+    },
+    {
+      "name": "demo_text_line1",
+      "value": "被采集文本第一行"
+    },
+    {
+      "name": "demo_text_line2",
+      "value": "被采集文本第二行"
+    },
+    {
+      "name": "demo_section_steps",
+      "value": "演示步骤"
+    },
+    {
+      "name": "demo_section_compare",
+      "value": "采集内容与重建内容对比"
+    },
+    {
+      "name": "demo_section_rebuild",
+      "value": "重建内容（原生节点）"
+    },
+    {
+      "name": "demo_step1_operation",
+      "value": "步骤1：采集控件树并定位跳转目标"
+    },
+    {
+      "name": "demo_step2_operation",
+      "value": "步骤2：注入点击"
+    },
+    {
+      "name": "demo_step3_operation",
+      "value": "步骤3：等待页面变化"
+    },
+    {
+      "name": "demo_step4_operation",
+      "value": "步骤4：重新采集并识别新页面"
+    },
+    {
+      "name": "demo_step5_operation",
+      "value": "步骤5：注入 setText 指令"
+    },
+    {
+      "name": "demo_step6_operation",
+      "value": "步骤6：采集页面文本"
+    },
+    {
+      "name": "demo_step7_operation",
+      "value": "步骤7：采集节点图片"
+    },
+    {
+      "name": "demo_step8_operation",
+      "value": "步骤8：原生节点重建"
+    },
+    {
+      "name": "demo_step1_expectation",
+      "value": "预期：从采集结果解析出跳转按钮的窗口坐标"
+    },
+    {
+      "name": "demo_step2_expectation",
+      "value": "预期：点击命中跳转按钮并触发页面跳转"
+    },
+    {
+      "name": "demo_step3_expectation",
+      "value": "预期：舞台页挂载确认跳转完成"
+    },
+    {
+      "name": "demo_step4_expectation",
+      "value": "预期：采集树中出现页面标识"
+    },
+    {
+      "name": "demo_step5_expectation",
+      "value": "预期：输入框内容变为注入文本"
+    },
+    {
+      "name": "demo_step6_expectation",
+      "value": "预期：返回当前页面的文本JSON"
+    },
+    {
+      "name": "demo_step7_expectation",
+      "value": "预期：返回目标节点的完整源图"
+    },
+    {
+      "name": "demo_step8_expectation",
+      "value": "预期：重建面板显示相同内容的文本与图片"
+    },
+    {
+      "name": "demo_nav_trace",
+      "value": "[navTarget] onClick已触发：注入点击生效 → 跳转演示舞台页"
+    }
+  ]
+}
