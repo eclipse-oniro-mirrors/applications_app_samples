@@ -154,25 +154,29 @@ struct Index {
   }
 
   readDocumentFile(uris: string[]) {
-    try {
-      // [Start document_read_only]
-      if (uris.length > 0) {
-        let uri: string = uris[0];
-        //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
-        let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
-        console.info('file fd: ' + file.fd);
-        // [Start document_fs_read_sync]
-        let buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
+    // [Start file_open_sync]
+    if (uris.length > 0) {
+      let uri: string = uris[0];
+      //这里需要注意接口权限参数是fileIo.OpenMode.READ_ONLY。
+      let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      console.info('file fd: ' + file.fd);
+      // [StartExclude file_open_sync]
+      // [Start document_fs_read_sync]
+      let buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
+      try {
         let readLen = fileIo.readSync(file.fd, buffer); // 读取文件内容
         console.info('readSync data to file succeed and buffer size is:' + readLen);
-        fileIo.closeSync(file);
-        // [End document_fs_read_sync]
+      } catch (err) {
+        let error: BusinessError = err as BusinessError;
+        console.error(`Failed to read file, code is: ${error.code}, message is: ${error.message}`);
+      } finally {
+        // 读取完成后关闭fd。
+        fileIo.closeSync(file.fd);
       }
-      // [End document_read_only]
-    }catch (error) {
-      let err: BusinessError = error as BusinessError;
-      console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
+      // [End document_fs_read_sync]
+      // [EndExclude file_open_sync]
     }
+    // [End file_open_sync]
     this.result = 'Read Success';
   }
 
@@ -207,28 +211,38 @@ struct Index {
   }
 
   readAudioFile(uris: string[]) {
-    try {
-      // [Start openmode_read_only]
-      if (uris.length > 0) {
-        let uri: string = uris[0];
-        //这里需要注意接口权限参数是fileIo.OpenMode.READ_ONLY。
-        let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
-        console.info('file fd: ' + file.fd);
-        // [Start fs_read_sync]
-        const buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
+    // [Start audio_open_sync]
+    if (uris.length > 0) {
+      let uri: string = uris[0];
+      //这里需要注意接口权限参数是fileIo.OpenMode.READ_ONLY。
+      let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      console.info('file fd: ' + file.fd);
+      // [StartExclude audio_open_sync]
+      // [Start fs_read_sync]
+      const buffer = new ArrayBuffer(4096); // 分配一个大小为4096字节的缓冲区
+      try {
         const readLen = fileIo.readSync(file.fd, buffer); // 读取文件内容
         console.info('readSync data to file succeed and buffer size is:' + readLen);
-        // [StartExclude fs_read_sync]
-        this.fileContent = `Read ${readLen} bytes from file.`; // 显示读取的字节数
-        // [EndExclude fs_read_sync]
-        fileIo.closeSync(file);
-        // [End fs_read_sync]
+      } catch (err) {
+        let error: BusinessError = err as BusinessError;
+        console.error(`Failed to read file, code is: ${error.code}, message is: ${error.message}`);
+      } finally {
+        // 读取完成后关闭fd。
+        fileIo.closeSync(file.fd);
       }
-      // [End openmode_read_only]
-    } catch (err) {
-      const error: BusinessError = err as BusinessError;
-      console.error(`Failed to read file, code is ${error.code}, message is ${error.message}`);
+      // [End fs_read_sync]
+      // [EndExclude audio_open_sync]
     }
+    // [End audio_open_sync]
   }
   
+
+  canIUseFun(): void {
+    // [Start can_i_use]
+    if (!canIUse('SystemCapability.FileManagement.UserFileService.FolderSelection')) {
+      console.error('This API is not supported on this device');
+      return;
+    }
+    // [End can_i_use]
+  }
 }

@@ -154,23 +154,28 @@ struct Index {
   }
 
   writeDocumentFile(uris: string[]) {
-    try {
-      // [Start document_open_mode]
-      if (uris.length > 0) {
-        let uri: string = uris[0];
-        let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
-        console.info('file fd: ' + file.fd);
-        // [Start document_writesync]
+    // [Start document_open_sync]
+    if (uris.length > 0) {
+      let uri: string = uris[0];
+      //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
+      let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+      console.info('file fd: ' + file.fd);
+      // [StartExclude document_open_sync]
+      // [Start document_writesync]
+      try {
         let writeLen: number = fileIo.writeSync(file.fd, 'hello, world');
         console.info('write data to file succeed and size is:' + writeLen);
+      } catch (err) {
+        let error: BusinessError = err as BusinessError;
+        console.error(`DocumentViewPicker failed with err, code is: ${error.code}, message is: ${error.message}`);
+      } finally {
+        // 写入完成后关闭fd。
         fileIo.closeSync(file.fd);
-        // [End document_writesync]
       }
-      // [End document_open_mode]
-    }catch (error) {
-      let err: BusinessError = error as BusinessError;
-      console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
+      // [End document_writesync]
+      // [EndExclude document_open_sync]
     }
+    // [End document_open_sync]
   }
 
   selectDocumentFiles() {
@@ -236,25 +241,29 @@ struct Index {
   }
 
   writeAudioFile(uris: string[]) {
-    try {
-      // [Start audio_open_mode]
-      if (uris.length > 0) {
-        let uri: string = uris[0];
-        //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
-        let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
-        console.info('file fd: ' + file.fd);
-        // [Start audio_write_sync]
+    // [Start audio_open_sync]
+    if (uris.length > 0) {
+      let uri: string = uris[0];
+      //这里需要注意接口权限参数是fileIo.OpenMode.READ_WRITE。
+      let file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+      console.info('file fd: ' + file.fd);
+      // [StartExclude audio_open_sync]
+      // [Start audio_write_sync]
+      try {
         let writeLen = fileIo.writeSync(file.fd, 'hello, world');
         console.info('write data to file succeed and size is:' + writeLen);
+      } catch (err) {
+        let error: BusinessError = err as BusinessError;
+        console.error(`DocumentViewPicker failed with err, code is: ${error.code}, message is: ${error.message}`);
+      } finally {
+        // 写入完成后关闭fd。
         fileIo.closeSync(file.fd);
-        // [End audio_write_sync]
       }
-      // [End audio_open_mode]
-      this.result = 'Successfully saved audio files';
-    } catch (error) {
-      let err: BusinessError = error as BusinessError;
-      console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
+      // [End audio_write_sync]
+      // [EndExclude audio_open_sync]
     }
+    // [End audio_open_sync]
+    this.result = 'Successfully saved audio files';
   }
 
   downLoad() {
@@ -270,12 +279,20 @@ struct Index {
       documentSaveOptions.pickerMode = picker.DocumentPickerMode.DOWNLOAD;
       // [End download_save_options]
       documentViewPicker.save(documentSaveOptions).then((documentSaveResult: Array<string>) => {
-        uri = documentSaveResult[0];
-        console.info('documentViewPicker.save succeed and uri is:' + uri);
-        const testFilePath = new fileUri.FileUri(uri + '/test.txt').path;
-        const file = fileIo.openSync(testFilePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
-        fileIo.writeSync(file.fd, 'Hello World!');
-        fileIo.closeSync(file.fd);
+        if (documentSaveResult && documentSaveResult.length > 0) {
+          uri = documentSaveResult[0];
+          console.info('documentViewPicker.save succeed and uri is:' + uri);
+          const testFilePath = new fileUri.FileUri(uri + '/test.txt').path;
+          const file = fileIo.openSync(testFilePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+          try {
+            fileIo.writeSync(file.fd, 'Hello World!');
+          } catch (err) {
+            let error: BusinessError = err as BusinessError;
+            console.error(`write file failed, code is: ${error.code}, message is: ${error.message}`);
+          } finally {
+            fileIo.closeSync(file.fd);
+          }
+        }
       }).catch((err: BusinessError) => {
         console.error(`Invoke documentViewPicker.save failed, code is ${err.code}, message is ${err.message}`);
       })
@@ -285,5 +302,14 @@ struct Index {
       let err: BusinessError = error as BusinessError;
       console.error(`DocumentViewPicker failed with err, code is: ${err.code}, message is: ${err.message}`);
     }
+  }
+
+  canIUseFun(): void {
+    // [Start can_i_use]
+    if (!canIUse('SystemCapability.FileManagement.UserFileService.FolderSelection')) {
+      console.error('This API is not supported on this device');
+      return;
+    }
+    // [End can_i_use]
   }
 }
