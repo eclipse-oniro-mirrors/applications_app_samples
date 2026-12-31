@@ -16,6 +16,7 @@
 import { Router } from '@kit.ArkUI';
 import AudioRenderer from '../utils/AudioRenderer'
 import { common } from '@kit.AbilityKit';
+import MyPage from '../utils/AVCastPickerHelper';
 // [Start create_voiceCall]
 import { AVCastPicker, AVCastPickerState, AVInputCastPicker, avSession } from '@kit.AVSessionKit';
 
@@ -25,6 +26,7 @@ struct Index {
   @State message: string = '模拟通话';
   @State session: avSession.AVSession | undefined = undefined;
   @State context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+  @State myPage: MyPage = new MyPage(this.context);
   // [StartExclude create_voiceCall]
   @State audioRenderer: AudioRenderer = new AudioRenderer();
   @State router: Router = new Router();
