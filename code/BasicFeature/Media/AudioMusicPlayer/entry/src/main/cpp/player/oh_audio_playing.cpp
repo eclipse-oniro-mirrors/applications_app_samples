@@ -443,13 +443,13 @@ static OH_AudioStream_SampleFormat GetSampleFormat(uint16_t bitsPerSample)
     return AUDIOSTREAM_SAMPLE_S16LE;
 }
 
-static void ApplyRendererPostConfig(OH_AudioRenderer* renderer, int32_t& audioLatencyNs, bool silentMode)
+static void ApplyRendererPostConfig(OH_AudioRenderer* renderer, int32_t& audioLatencyMs, bool silentMode)
 {
-    int32_t latencyNs = 0;
-    auto latencyRet = OH_AudioRenderer_GetLatency(renderer, AUDIOSTREAM_LATENCY_TYPE_ALL, &latencyNs);
+    int32_t latencyMs = 0;
+    auto latencyRet = OH_AudioRenderer_GetLatency(renderer, AUDIOSTREAM_LATENCY_TYPE_ALL, &latencyMs);
     if (latencyRet == AUDIOSTREAM_SUCCESS) {
-        audioLatencyNs = latencyNs;
-        OH_LOG_INFO(LOG_APP, "Audio latency after reconfigure: %{public}lld ns", (long long)latencyNs);
+        audioLatencyMs = latencyMs;
+        OH_LOG_INFO(LOG_APP, "Audio latency after reconfigure: %{public}d ms", latencyMs);
     } else {
         OH_LOG_ERROR(LOG_APP, "Get audio latency after reconfigure failed, ret: %{public}d", latencyRet);
     }
@@ -507,7 +507,7 @@ void OHAudioPlayer::ReconfigurePlayer()
         return;
     }
 
-    ApplyRendererPostConfig(audioRenderer, audioLatencyNs, isSilentMode);
+    ApplyRendererPostConfig(audioRenderer, audioLatencyMs, isSilentMode);
 }
 
 static AudioFileOprInfo* InitAudioFileOprInfo(uint32_t songFd, uint32_t songFileSize, uint32_t songFileOffset)
@@ -1122,14 +1122,14 @@ static bool HandleReadEOF(AudioFileOprInfo* audioFileOpr)
 }
 
 static void QueryAudioTimestampIfNeeded(std::chrono::steady_clock::time_point& lastTimestampTime,
-    OH_AudioRenderer *renderer)
+    OH_AudioRenderer *audioRenderer, int32_t audioLatencyMs)
 {
     auto nowTime = std::chrono::steady_clock::now();
     if (nowTime - lastTimestampTime < std::chrono::seconds(1)) {
         return;
     }
     lastTimestampTime = nowTime;
-    if (renderer == nullptr) {
+    if (audioRenderer == nullptr) {
         return;
     }
     // [Start GetAudioTimestampInfo]
@@ -1163,7 +1163,8 @@ void OHAudioPlayer::FileReaderThreadFunc(AudioFileOprInfo* audioFileOpr)
     bool isReadError = false;
     auto lastTimestampTime = std::chrono::steady_clock::now();
     while (audioFileOpr->audioBufferQueue->IsRunning()) {
-        QueryAudioTimestampIfNeeded(lastTimestampTime, OHAudioPlayer::GetInstance().audioRenderer);
+        QueryAudioTimestampIfNeeded(lastTimestampTime, OHAudioPlayer::GetInstance().audioRenderer,
+            OHAudioPlayer::GetInstance().audioLatencyMs);
         HandleSeekRequest(audioFileOpr);
         auto readSize = read(audioFileOpr->songFd, readBuffer, sizeof(readBuffer));
         if (readSize > 0) {
