@@ -22,7 +22,7 @@ struct FunB {
     Column() {
       Row() {
         // $r('app.string.ButtonB_label')需要替换为开发者所需的资源文件
-        Text(($r('app.string.ButtonB_label')))
+        Text($r('app.string.ButtonB_label'))
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .textAlign(TextAlign.Start)
