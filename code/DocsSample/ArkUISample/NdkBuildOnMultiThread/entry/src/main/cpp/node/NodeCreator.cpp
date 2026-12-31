@@ -25,7 +25,6 @@
 #include "data/MockData.h"
 
 namespace NativeModule {
-#define CHILD_NODE_TREE_NUMBER 200 // 多线程创建组件树的数量
 struct AsyncData {
     napi_env env;
     std::shared_ptr<ArkUINode> parent = nullptr;
@@ -83,11 +82,10 @@ napi_value CreateNodeTreeOnMultiThread(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_GetNodeContentFromNapiValue Failed %{public}d", result);
         return nullptr;
     }
-    ArkUI_ContextHandle contextHandle;
+    ArkUI_ContextHandle contextHandle = nullptr;
     result = OH_ArkUI_GetContextFromNapiValue(env, args[1], &contextHandle);
     if (result != ARKUI_ERROR_CODE_NO_ERROR) {
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_GetContextFromNapiValue Failed %{public}d", result);
-        delete contextHandle;
         return nullptr;
     }
     
@@ -96,7 +94,6 @@ napi_value CreateNodeTreeOnMultiThread(napi_env env, napi_callback_info info)
     result = OH_ArkUI_NodeContent_AddNode(contentHandle, scrollNode->GetHandle());
     if (result != ARKUI_ERROR_CODE_NO_ERROR) {
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_NodeContent_AddNode Failed %{public}d", result);
-        delete contextHandle;
         return nullptr;
     }
     g_nodeMap[contentHandle] = scrollNode;
@@ -119,7 +116,6 @@ napi_value CreateNodeTreeOnMultiThread(napi_env env, napi_callback_info info)
             delete asyncData;
         }
     }
-    delete contextHandle;
     return nullptr;
 }
 
@@ -135,11 +131,10 @@ napi_value CreateNodeTreeOnUIThread(napi_env env, napi_callback_info info)
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_GetNodeContentFromNapiValue Failed %{public}d", result);
         return nullptr;
     }
-    ArkUI_ContextHandle contextHandle;
+    ArkUI_ContextHandle contextHandle = nullptr;
     result = OH_ArkUI_GetContextFromNapiValue(env, args[1], &contextHandle);
     if (result != ARKUI_ERROR_CODE_NO_ERROR) {
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_GetContextFromNapiValue Failed %{public}d", result);
-        delete contextHandle;
         return nullptr;
     }
     
@@ -148,7 +143,6 @@ napi_value CreateNodeTreeOnUIThread(napi_env env, napi_callback_info info)
     result = OH_ArkUI_NodeContent_AddNode(contentHandle, scrollNode->GetHandle());
     if (result != ARKUI_ERROR_CODE_NO_ERROR) {
         OH_LOG_ERROR(LOG_APP, "OH_ArkUI_NodeContent_AddNode Failed %{public}d", result);
-        delete contextHandle;
         return nullptr;
     }
     g_nodeMap[contentHandle] = scrollNode;
@@ -167,7 +161,6 @@ napi_value CreateNodeTreeOnUIThread(napi_env env, napi_callback_info info)
         CreateCardNodeTree(asyncData);
         MountNodeTree(asyncData);
     }
-    delete contextHandle;
     return nullptr;
 }
 
