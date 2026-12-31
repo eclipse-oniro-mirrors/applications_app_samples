@@ -165,7 +165,7 @@ export const createNWeb = (url: ResourceStr, uiContext: UIContext) => {
     globalUiContext = uiContext;
   }
   if (getNWeb(url)) {
-    console.info('createNWeb, already exit this node, url:' + url);
+    console.info('createNWeb, already exist this node, url:' + url);
     return;
   }
 
