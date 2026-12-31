@@ -34,8 +34,6 @@ entry/src/main/ets/
 |   |---Card.ets                                          // 卡片组件
 |   |---Route.ets                                         // 路由数据结构
 |   |---resource.ets                                      // 资源工具
-|   |---PromptActionClass.ts                              // PromptAction旧接口封装类
-|   |---PromptActionClassNew.ts                           // PromptAction新接口封装类
 |   |---DialogPresenterClassNew.ts                        // DialogPresenter新接口封装类
 |---pages
 |   |---Index.ets                                         // 主页

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN: number = 0xFF00;
@@ -24,7 +23,7 @@ const TAG: string = '[Sample_ArkUIHandedness]';
 struct Index {
   private toPage(url: string): void {
     hilog.info(DOMAIN, TAG, 'navigate to %{public}s', url);
-    router.pushUrl({ url: url });
+    this.getUIContext().getRouter().pushUrl({ url: url });
   }
 
   build() {

@@ -13,9 +13,27 @@
  * limitations under the License.
  */
 
+import { UIContext } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const DOMAIN = 0x0000;
+
 export class P2PManager {
   public resourceToString(resource: Resource): string {
-    return getContext(this).resourceManager.getStringSync(resource);
+    const uiContext = UIContext.getCallingScopeUIContext();
+    if (!uiContext) {
+      return '';
+    }
+    const hostContext = uiContext.getHostContext();
+    if (!hostContext) {
+      return '';
+    }
+    try {
+      return hostContext.resourceManager.getStringSync(resource.id);
+    } catch (error) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to get string. Cause: %{public}s', JSON.stringify(error));
+      return '';
+    }
   }
 }
 
