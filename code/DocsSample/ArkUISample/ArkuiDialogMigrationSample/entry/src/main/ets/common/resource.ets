@@ -20,9 +20,16 @@ const DOMAIN = 0x0000;
 
 export class P2PManager {
   public resourceToString(resource: Resource): string {
-    let uiContext = UIContext.getCallingScopeUIContext();
+    const uiContext = UIContext.getCallingScopeUIContext();
+    if (!uiContext) {
+      return '';
+    }
+    const hostContext = uiContext.getHostContext();
+    if (!hostContext) {
+      return '';
+    }
     try {
-      return uiContext?.getHostContext()?.resourceManager.getStringSync(resource.id)!;
+      return hostContext.resourceManager.getStringSync(resource.id);
     } catch (error) {
       hilog.error(DOMAIN, 'testTag', 'Failed to get string. Cause: %{public}s', JSON.stringify(error));
       return '';
