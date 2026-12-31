@@ -14,7 +14,7 @@
  */
 
 // [Start CustomEnvDeepWatch]
-import { WithEnv } from '@ohos.arkui.WithEnv';
+import { WithEnv } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const customDeepWatch = CustomEnvKey.create<number[][]>();
