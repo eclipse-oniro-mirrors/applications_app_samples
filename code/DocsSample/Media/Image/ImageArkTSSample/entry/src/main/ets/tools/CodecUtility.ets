@@ -40,7 +40,7 @@ export function isFormatSupported(format: string): boolean {
 // [Start create_picturePackOpts]
 let packOpts: image.PackingOption = {
   format: 'image/jpeg',
-  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  // quality是必选参数，建议设置不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
   quality: 90,
   needsPackProperties: true
 };
@@ -104,7 +104,7 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
   const imagePackerApi = image.createImagePacker();
   // [End create_packer]
   // [Start create_packOpts]
-  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  // quality是必选参数，建议设置不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
   let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   // [End create_packOpts]
   // [Start packOpts_isHdr]
@@ -127,7 +127,7 @@ async function packToDataFromPixelMap(pixelMap : image.PixelMap) {
 // [Start packToData_imageSource]
 async function packToDataFromImageSource(imageSource : image.ImageSource) {
   const imagePackerApi = image.createImagePacker();
-  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  // quality是必选参数，建议设置不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
   let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   try {
     let data = await imagePackerApi.packToData(imageSource, packOpts);
@@ -145,7 +145,7 @@ async function packToDataFromImageSource(imageSource : image.ImageSource) {
 // [Start packToFile_pixelMap]
 async function packToFileFromPixelMap(context : Context, pixelMap : image.PixelMap) {
   const imagePackerApi = image.createImagePacker();
-  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  // quality是必选参数，建议设置不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
   let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   const path : string = context.cacheDir + '/pixel_map.jpg';
   let file: fileIo.File | undefined = undefined;
@@ -165,7 +165,7 @@ async function packToFileFromPixelMap(context : Context, pixelMap : image.PixelM
 // [Start packToFile_imageSource]
 async function packToFileFromImageSource(context : Context, imageSource : image.ImageSource) {
   const imagePackerApi = image.createImagePacker();
-  // quality默认值为0，建议不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
+  // quality是必选参数，建议设置不低于80；本示例统一设置为90，兼顾图片质量和文件体积。
   let packOpts : image.PackingOption = { format: 'image/jpeg', quality: 90 };
   const filePath : string = context.cacheDir + '/image_source.jpg';
   let file: fileIo.File | undefined = undefined;
