@@ -38,3 +38,5 @@ class MyPage {
   }
 }
 // [End create_castPickerHelper]
+
+export default MyPage;
