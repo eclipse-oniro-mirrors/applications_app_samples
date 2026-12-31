@@ -18,6 +18,7 @@ import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import Logger from '../common/utils/Logger';
 import { GlobalContext } from '../common/utils/GlobalContext';
+import '../common/utils/DateTimeUtil';
 
 const TAG = 'EntryAbility';
 
