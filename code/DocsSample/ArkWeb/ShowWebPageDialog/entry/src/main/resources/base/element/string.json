@@ -11,26 +11,6 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
-    },
-    {
-      "name": "from",
-      "value": "来自"
-    },
-    {
-      "name": "warn",
-      "value": "的警告"
-    },
-    {
-      "name": "notarize",
-      "value": "确认"
-    },
-    {
-      "name": "cancel",
-      "value": "取消"
-    },
-    {
-      "name": "info",
-      "value": "的消息"
     }
   ]
 }

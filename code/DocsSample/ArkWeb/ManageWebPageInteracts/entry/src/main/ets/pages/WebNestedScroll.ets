@@ -34,7 +34,7 @@ struct Index {
 
   getWebHeight() {
     try {
-      this.webController?.runJavaScriptExt('window.innerHeight',
+      this.webController.runJavaScriptExt('window.innerHeight',
         (error, result) => {
           if (error || !result) {
             return;
