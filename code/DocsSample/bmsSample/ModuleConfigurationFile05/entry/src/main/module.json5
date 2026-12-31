@@ -58,6 +58,7 @@
         "runAtLoad": true,
         "keepAlive": true,
         "provideIpcService": false,
+        "activeOnInstall": false,
         "type": "daemon"
       }
     ],
