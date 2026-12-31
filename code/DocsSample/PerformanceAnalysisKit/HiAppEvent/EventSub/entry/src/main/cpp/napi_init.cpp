@@ -26,6 +26,7 @@
 // [Start EventSub_napi_Header]
 // [Start MainThreadJank_Config_Header]
 // [Start address_sanitizer_events_arkts_3]
+// [Start address_sanitizer_events_Header]
 #include "napi/native_api.h"
 // [StartExclude EventSub_napi_nohiappevent_Header]
 // [StartExclude MainThreadJank_Config_Header]
@@ -35,8 +36,10 @@
 // [EndExclude MainThreadJank_Config_Header]
 #include "hiappevent/hiappevent.h"
 // [StartExclude MainThreadJank_Config_Header]
+// [StartExclude address_sanitizer_events_Header]
 #include "hiappevent/hiappevent_param.h"
 // [EndExclude MainThreadJank_Config_Header]
+// [EndExclude address_sanitizer_events_Header]
 // [EndExclude EventSub_napi_nohiappevent_Header]
 #include "hilog/log.h"
 
@@ -45,6 +48,7 @@
 // [End MainThreadJank_Config_Header]
 // [End EventSub_napi_Header]
 // [End EventSub_napi_nohiappevent_Header]
+// [End address_sanitizer_events_Header]
 
 // [Start Hicollie_Set_Timer_h]
 #include <unistd.h>
@@ -175,8 +179,8 @@ static napi_value RegisterFreezeWatcherR(napi_env env, napi_callback_info info)
 }
 // [End FreezeEvent_OnReceive]
 // [Start PssLeakEvent_OnReceive]
-//定义一变量，用来缓存创建的观察者的指针。
-static HiAppEvent_Watcher *resouceLeakWatcherR;
+//定义一个变量，用来缓存创建的观察者的指针。
+static HiAppEvent_Watcher *resourceLeakWatcherR;
 
 static void HandleLeakEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
 {
@@ -233,15 +237,15 @@ static void OnReceiveLeakEvent(const char *domain, const struct HiAppEvent_AppEv
 static napi_value RegisterLeakReceiveWatcher(napi_env env, napi_callback_info info)
 {
     // 开发者自定义观察者名称，系统根据不同的名称来识别不同的观察者。
-    resouceLeakWatcherR = OH_HiAppEvent_CreateWatcher("onLeakReceiveWatcher");
+    resourceLeakWatcherR = OH_HiAppEvent_CreateWatcher("onLeakReceiveWatcher");
     // 设置订阅的事件为EVENT_RESOURCE_OVERLIMIT。
     const char *names[] = {EVENT_RESOURCE_OVERLIMIT};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
-    OH_HiAppEvent_SetAppEventFilter(resouceLeakWatcherR, DOMAIN_OS, 0, names, 1);
-    // 开发者设置已实现的回调函数，观察者接收到事件后回立即触发OnReceive回调。
-    OH_HiAppEvent_SetWatcherOnReceive(resouceLeakWatcherR, OnReceiveLeakEvent);
+    OH_HiAppEvent_SetAppEventFilter(resourceLeakWatcherR, DOMAIN_OS, 0, names, 1);
+    // 开发者设置已实现的回调函数，观察者接收到事件后会立即触发OnReceive回调。
+    OH_HiAppEvent_SetWatcherOnReceive(resourceLeakWatcherR, OnReceiveLeakEvent);
     // 使观察者开始监听订阅的事件。
-    OH_HiAppEvent_AddWatcher(resouceLeakWatcherR);
+    OH_HiAppEvent_AddWatcher(resourceLeakWatcherR);
     return {};
 }
 // [End PssLeakEvent_OnReceive]
@@ -503,7 +507,7 @@ static napi_value RegisterAppFreezeWarningTriggerWatcher(napi_env env, napi_call
 }
 // [End AppFreezeWarning_OnTrigger]
 // [Start AsanEvent_OnReceive]
-//定义一变量，用来缓存创建的观察者的指针。
+//定义一个变量，用来缓存创建的观察者的指针。
 static HiAppEvent_Watcher *sanitizerWatcherR;
 
 static void HandleSanitizerEventInfo(const struct HiAppEvent_AppEventInfo &appEventInfos)
@@ -1099,8 +1103,8 @@ static napi_value RegisterFreezeWatcherT(napi_env env, napi_callback_info info)
 }
 // [End FreezeEvent_OnTrigger]
 // [Start PssLeakEvent_OnTrigger]
-//定义一变量，用来缓存创建的观察者的指针。
-static HiAppEvent_Watcher *resouceLeakWatcherT;
+//定义一个变量，用来缓存创建的观察者的指针。
+static HiAppEvent_Watcher *resourceLeakWatcherT;
 
 // 开发者可以自行实现获取已监听到事件的回调函数，其中events指针指向内容仅在该函数内有效。
 static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
@@ -1122,7 +1126,7 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
                 auto uid = eventInfo["uid"].asInt();
                 auto resourceType = eventInfo["resourceType"].asString();
                 auto bundleName = eventInfo["bundle_name"].asString();
-                auto appRunningUniqueIdId = eventInfo["app_running_unique_id"].asString();
+                auto appRunningUniqueId = eventInfo["app_running_unique_id"].asString();
                 auto bundleVersion = eventInfo["bundle_version"].asString();
                 auto memory = writer.write(eventInfo["memory"]);
                 auto externalLog = writer.write(eventInfo["external_log"]);
@@ -1135,7 +1139,7 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.bundle_name=%{public}s",
                     bundleName.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.app_running_unique_id=%{public}s",
-                    appRunningUniqueIdId.c_str());
+                    appRunningUniqueId.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.bundle_version=%{public}s",
                     bundleVersion.c_str());
                 OH_LOG_INFO(LogType::LOG_APP, "HiAppEvent eventInfo.params.memory=%{public}s",
@@ -1153,23 +1157,23 @@ static void OnTakeLeakEvent(const char *const *events, uint32_t eventLen)
 static void OnTriggerLeakEvent(int row, int size)
 {
     // 接收回调后，获取指定数量的已接收事件。
-    OH_HiAppEvent_TakeWatcherData(resouceLeakWatcherT, row, OnTakeLeakEvent);
+    OH_HiAppEvent_TakeWatcherData(resourceLeakWatcherT, row, OnTakeLeakEvent);
 }
 
 static napi_value RegisterLeakTriggerWatcher(napi_env env, napi_callback_info info)
 {
     // 开发者自定义观察者名称，系统根据不同的名称来识别不同的观察者。
-    resouceLeakWatcherT = OH_HiAppEvent_CreateWatcher("onLeakTriggerWatcher");
+    resourceLeakWatcherT = OH_HiAppEvent_CreateWatcher("onLeakTriggerWatcher");
     // 设置订阅的事件为EVENT_RESOURCE_OVERLIMIT。
     const char *names[] = {EVENT_RESOURCE_OVERLIMIT};
     // 开发者订阅感兴趣的事件，此处订阅了系统事件。
-    OH_HiAppEvent_SetAppEventFilter(resouceLeakWatcherT, DOMAIN_OS, 0, names, 1);
+    OH_HiAppEvent_SetAppEventFilter(resourceLeakWatcherT, DOMAIN_OS, 0, names, 1);
     // 开发者设置已实现的回调函数，需OH_HiAppEvent_SetTriggerCondition设置的条件满足方可触发。
-    OH_HiAppEvent_SetWatcherOnTrigger(resouceLeakWatcherT, OnTriggerLeakEvent);
+    OH_HiAppEvent_SetWatcherOnTrigger(resourceLeakWatcherT, OnTriggerLeakEvent);
     // 开发者可以设置订阅触发回调的条件，此处是设置新增事件打点数量为2个时，触发onTrigger回调。
-    OH_HiAppEvent_SetTriggerCondition(resouceLeakWatcherT, 1, 0, 0);
+    OH_HiAppEvent_SetTriggerCondition(resourceLeakWatcherT, 1, 0, 0);
     // 使观察者开始监听订阅的事件。
-    OH_HiAppEvent_AddWatcher(resouceLeakWatcherT);
+    OH_HiAppEvent_AddWatcher(resourceLeakWatcherT);
     return {};
 }
 // [End PssLeakEvent_OnTrigger]
@@ -1396,7 +1400,7 @@ static napi_value RemoveWatcher(napi_env env, napi_callback_info info)
     OH_HiAppEvent_RemoveWatcher(sanitizerWatcherR);
     // [StartExclude AsanEvent_RemoveWatcher]
     // [EndExclude PssLeakEvent_RemoveWatcher]
-    OH_HiAppEvent_RemoveWatcher(resouceLeakWatcherR);
+    OH_HiAppEvent_RemoveWatcher(resourceLeakWatcherR);
     // [EndExclude AppKillEvent_RemoveWatcher]
     // [StartExclude PssLeakEvent_RemoveWatcher]
     OH_HiAppEvent_RemoveWatcher(appKillWatcherR);
@@ -1470,8 +1474,8 @@ static napi_value DestroyWatcher(napi_env env, napi_callback_info info)
     sanitizerWatcherR = nullptr;
     // [EndExclude PssLeakEvent_DestroyWatcher]
     // [StartExclude AsanEvent_DestroyWatcher]
-    OH_HiAppEvent_DestroyWatcher(resouceLeakWatcherR);
-    resouceLeakWatcherR = nullptr;
+    OH_HiAppEvent_DestroyWatcher(resourceLeakWatcherR);
+    resourceLeakWatcherR = nullptr;
     // [EndExclude AppKillEvent_DestroyWatcher]
     // [StartExclude PssLeakEvent_DestroyWatcher]
     OH_HiAppEvent_DestroyWatcher(appKillWatcherR);
@@ -2239,5 +2243,8 @@ static napi_module demoModule = {
     .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterEntryModule(void) { napi_module_register(&demoModule); }
-// [address_sanitizer_events_arkts_3]
+extern "C" __attribute__((constructor)) void RegisterEntryModule(void)
+{
+    napi_module_register(&demoModule);
+}
+// [End address_sanitizer_events_arkts_3]

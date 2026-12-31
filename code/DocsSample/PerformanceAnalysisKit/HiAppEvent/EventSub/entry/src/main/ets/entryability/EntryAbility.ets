@@ -17,6 +17,8 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 // [Start PssLeakEvent_ArkTS_Header]
 // [Start Appfreeze_Click_ArkTS_Header]
+// [Start ASan_ArkTS_Header]
+// [Start address_sanitizer_events_md_ALL]
 import { BusinessError } from '@kit.BasicServicesKit';
 // [Start Crash_Click_ArkTS_Header]
 // [Start AppEvent_Crash_Click_ArkTS_Header]
@@ -28,6 +30,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 // [Start resourceleak_events_arkts_1]
 // [Start address_sanitizer_events_arkts_1]
 import { hiAppEvent, hilog } from '@kit.PerformanceAnalysisKit';
+// [StartExclude address_sanitizer_events_md_ALL]
 // [End AppKillEvent_ArkTS_Header]
 // [End AppFreezeWarning_ArkTS_Header]
 // [End AppHicollie_ArkTS_Header]
@@ -37,6 +40,7 @@ import { hiAppEvent, hilog } from '@kit.PerformanceAnalysisKit';
 // [End address_sanitizer_events_arkts_1]
 // [StartExclude MainThreadJank_ArkTS_Header]
 import { deviceInfo } from '@kit.BasicServicesKit';
+// [End ASan_ArkTS_Header]
 // [End resourceleak_events_arkts_1]
 // [EndExclude MainThreadJank_ArkTS_Header]
 // [End Crash_Click_ArkTS_Header]
@@ -52,10 +56,14 @@ import { window } from '@kit.ArkUI';
 // [Start EventSub_Capi_Header]
 // [Start MainThreadJank_Header]
 // [Start resourceleak_events_Header_2]
+// [Start AsanEvent_Call_Capi_Function]
+// [Start PssLeakEvent_Call_Capi_Function]
 import testNapi from 'libentry.so';
+// [StartExclude AsanEvent_Call_Capi_Function]
 // [End EventSub_Capi_Header]
 // [End MainThreadJank_Header]
 import hidebug from '@kit.PerformanceAnalysisKit'
+// [StartExclude PssLeakEvent_Call_Capi_Function]
 // [Start ArkWeb_Fling_Jank_ArkTS_Add_Watcher_Header]
 // 该变量在/pages/ArkWebPage.ets文件中进行定义，用于实现webId到网页url的映射
 // [StartExclude resourceleak_events_Header_2]
@@ -427,30 +435,40 @@ export default class EntryAbility extends UIAbility {
     }).catch((err: BusinessError) => {
       hilog.error(0x0000, 'testTag', `HiAppEvent code: ${err.code}, message: ${err.message}`);
     });
+    // [StartExclude PssLeakEvent_ArkTS_Add_Watcher]
     if (deviceInfo.sdkApiVersion >= 20) {  // API Version 20及以后版本，支持设置资源泄漏日志配置参数
+      // [EndExclude PssLeakEvent_ArkTS_Add_Watcher]
       // 完成自定义配置键值对赋值
       // [Start resourceleak_events_arkts_3] 
       // [Start resourceleak_events_1]
       let configParams: Record<string, hiAppEvent.ParamType> = {
-        // [StartExclude PssLeakEvent_ArkTS_Add_Watcher]
-        // [StartExclude resourceleak_events_arkts_2]
-        // [StartExclude resourceleak_events_1]
-        "js_heap_logtype": "event_rawheap",
-        // [EndExclude resourceleak_events_arkts_2]
-        // [EndExclude PssLeakEvent_ArkTS_Add_Watcher]
-        // [EndExclude resourceleak_events_1]
-        // [StartExclude resourceleak_events_arkts_3] 
-        'js_heap_logtype': 'event', // 仅获取事件
-        // [EndExclude resourceleak_events_arkts_3] 
+        // [StartExclude resourceleak_events_arkts_3]
+        //  "js_heap_logtype": "event_rawheap", // 获取事件和堆快照。从API版本26.0.0开始支持该参数
+        "js_heap_logtype": "event", // 仅获取事件。从API版本26.0.0开始支持该参数
+        // [EndExclude resourceleak_events_arkts_3]
       };
       // 设置资源泄漏事件的自定义配置
       hiAppEvent.setEventConfig(hiAppEvent.event.RESOURCE_OVERLIMIT, configParams);
       // [End resourceleak_events_arkts_3]
       // [End resourceleak_events_1]
     }
+    if (deviceInfo.sdkApiVersion >= 24) {  // 从API version 24开始，支持设置页面切换日志
+      // 配置页面切换日志
+      let switchLogPolicy: hiAppEvent.EventPolicy = {
+        "resourceOverlimitPolicy": {
+          "pageSwitchLogEnable": true
+        }
+      };
+      // 开发者可以设置资源泄漏日志配置参数
+      hiAppEvent.configEventPolicy(switchLogPolicy).then(() => {
+        hilog.info(0x0000, 'testTag', `HiAppEvent success to config event policy.`);
+      }).catch((err: BusinessError) => {
+        hilog.error(0x0000, 'testTag', `HiAppEvent code: ${err.code}, message: ${err.message}`);
+      });
+    }
     hiAppEvent.addWatcher({
       // 自定义观察者名称，系统会使用名称来标识不同的观察者
-      name: 'pssLeakWatcher',
+      name: "pssLeakWatcher",
       // 订阅感兴趣的系统事件，此处是订阅了资源泄漏事件
       appEventFilters: [
         {
@@ -467,6 +485,8 @@ export default class EntryAbility extends UIAbility {
           for (const eventInfo of eventGroup.appEventInfos) {
             // 获取到资源泄漏事件发生时内存信息
             hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo=${JSON.stringify(eventInfo)}`);
+            // 开发者可以获取到资源泄漏事件的页面切换日志
+            hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo.params.page_switch_log=${JSON.stringify(eventInfo.params['page_switch_log'])}`);
           }
         }
       }
@@ -569,7 +589,34 @@ export default class EntryAbility extends UIAbility {
       }
     });
     // [End AppFreezeWarning_ArkTS_Add_Watcher]
-    // [Start AsanEvent_ArkTS_Add_Watcher]
+    // [Start AsanEvent_ArkTS_Config_Policy]
+    if (deviceInfo.sdkApiVersion >= 24) {  // API Version 24及以后版本，支持设置页面切换日志
+      // 配置页面切换日志
+      // [EndExclude address_sanitizer_events_md_ALL]
+      let switchLogPolicy: hiAppEvent.EventPolicy = {
+        "addressSanitizerPolicy": {
+          "pageSwitchLogEnable": true
+        }
+      };
+      // 开发者可以设置地址越界日志配置参数
+      hiAppEvent.configEventPolicy(switchLogPolicy).then(() => {
+        // [StartExclude address_sanitizer_events_md_ALL]
+        hilog.info(0x0000, 'testTag', `HiAppEvent success to config event policy.`);
+        // [EndExclude address_sanitizer_events_md_ALL]
+        // [StartExclude AsanEvent_ArkTS_Config_Policy]
+        hilog.info(0x0000, 'hiAppEvent', `Set addressSanitizer config policy successfully.`);
+        // [EndExclude AsanEvent_ArkTS_Config_Policy]
+      }).catch((err: BusinessError) => {
+        // [StartExclude address_sanitizer_events_md_ALL]
+        hilog.error(0x0000, 'testTag', `HiAppEvent code: ${err.code}, message: ${err.message}`);
+        // [EndExclude address_sanitizer_events_md_ALL]
+        // [StartExclude AsanEvent_ArkTS_Config_Policy]
+        hilog.error(0x0000, 'hiAppEvent', `Failed to set addressSanitizer config policy. code: ${err.code}, message: ${err.message}`);
+        // [EndExclude AsanEvent_ArkTS_Config_Policy]
+      });
+      // [End address_sanitizer_events_md_ALL]
+    }
+
     hiAppEvent.addWatcher({
       // 开发者可以自定义观察者名称，系统会使用名称来标识不同的观察者
       name: 'sanitzierWatcher',
@@ -599,11 +646,13 @@ export default class EntryAbility extends UIAbility {
             hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo.type=${eventInfo.params['type']}`);
             hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo.external_log=${JSON.stringify(eventInfo.params['external_log'])}`);
             hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo.log_over_limit=${eventInfo.params['log_over_limit']}`);
+            // 开发者可以获取到地址越界事件的页面切换日志
+            hilog.info(0x0000, 'testTag', `HiAppEvent eventInfo.params.page_switch_log=${JSON.stringify(eventInfo.params['page_switch_log'])}`);
           }
         }
       }
     });
-    // [End AsanEvent_ArkTS_Add_Watcher]
+    // [End AsanEvent_ArkTS_Config_Policy]
     // [Start TimeOutEvent_ArkTS_Add_Watcher]
     // 添加主线程超时事件观察者
     hiAppEvent.addWatcher({
@@ -819,12 +868,12 @@ export default class EntryAbility extends UIAbility {
     // 在onCreate()函数中新增接口调用，启动时注册系统事件观察者T
     testNapi.RegisterAppHicollieWatcherT();
     // [End Register_AppHicollie_WatcherT]
-    // [Start AsanEvent_Call_Capi_Function]
+    // [EndExclude AsanEvent_Call_Capi_Function]
     // 在onCreate()函数中新增接口调用
     // 启动时，注册系统事件观察者
     testNapi.registerSanitizerReceiveWatcher();
     // [End AsanEvent_Call_Capi_Function]
-    // [Start PssLeakEvent_Call_Capi_Function]
+    // [EndExclude PssLeakEvent_Call_Capi_Function]
     // 在onCreate()函数中新增接口调用
     // 启动时，注册系统事件观察者
     testNapi.registerLeakReceiveWatcher();
