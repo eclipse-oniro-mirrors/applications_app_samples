@@ -105,7 +105,7 @@ export default class UpdateByStatusFormAbility extends FormExtensionAbility {
         }
         await storeDB.flush();
       } catch (error) {
-        hilog.error(DOMAIN_NUMBER, TAG, `onFormEvent catch error, code: ${error.code}, message: ${error.message}`);
+        hilog.error(DOMAIN_NUMBER, TAG, `onFormEvent catch error, code: ${(error as BusinessError).code}, message: ${(error as BusinessError).message}`);
       }
     }).catch((error: BusinessError) => {
       hilog.error(DOMAIN_NUMBER, TAG, `Failed to get preferences. error code: ${error.code}, error message: ${error.message}`);
