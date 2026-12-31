@@ -46,7 +46,6 @@ struct Index {
   @State pageKey: string = '';
   @State resultMsg: string = '尚未调用';
 
-  // [Start onscreen_page_info]
   private buildPageInfo(liveStatus: onScreen.OnscreenLiveStatus): onScreen.OnscreenPageInfo | undefined {
     let sessionId: long;
     try {
@@ -72,6 +71,7 @@ struct Index {
     return info;
   }
 
+  // [Start onscreen_declare]
   private async doDeclare(): Promise<void> {
     try {
       const info: onScreen.OnscreenPageInfo | undefined =
@@ -87,6 +87,9 @@ struct Index {
     }
   }
 
+  // [End onscreen_declare]
+
+  // [Start onscreen_update]
   private async doUpdate(liveStatus: onScreen.OnscreenLiveStatus): Promise<void> {
     if (this.pageKey === '') {
       this.resultMsg = '请先 declare 获取 key';
@@ -107,7 +110,7 @@ struct Index {
       this.resultMsg = `update failed, ${JSON.stringify(err)}`;
     }
   }
-  // [End onscreen_page_info]
+  // [End onscreen_update]
 
   build() {
     Column({ space: 16 } as ColumnOptions) {
