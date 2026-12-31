@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-import { router } from '@kit.ArkUI'
 import { hilog } from '@kit.PerformanceAnalysisKit'
 import { BusinessError } from '@kit.BasicServicesKit'
 import trafficFilterSdk from 'libentry.so'
@@ -46,7 +45,7 @@ struct QueryProcessPage {
     Column() {
       Row() {
         Button('<').fontSize(20).fontColor('#000000').backgroundColor('#FFFFFF')
-          .onClick(() => router.back())
+          .onClick(() => this.getUIContext().getRouter().back())
         Text('Query Process Demo')
           .fontSize(24)
           .fontWeight(500)
